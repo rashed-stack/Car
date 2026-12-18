@@ -111,9 +111,15 @@ Open spec proposals this package depends on (review/mind/SPEC_CHANGES_PROPOSED.m
 - **Q19** (expressions beyond the revision B head pitch range): `working` holds H2 at -25 and -28 deg in 12
   frames; the revision B head is collision-free only from -20 to +22.5 deg. `validate_expressions.py` prints
   a warning naming Q19 for each such frame; the character is unchanged until revision C.
+  Resolved in revision C, C-99: the head band is -28..29 deg and the warning applies only while the spec is
+  at revision B.
 - **Q20** (the spec's privacy sentence): "Audio is deleted after transcription; camera frames are dropped
   from history after each turn" is true of the robot's own copy only. `PRIVACY.md` lists every data flow.
-- **Q13** (retention days, from the brain fixes) is quoted in `PRIVACY.md`.
+  Resolved in revision C, C-100: `brain.memory[2]` and the box text; the judge's product facts quote the box
+  text, read from the spec (`evals/run.py` BOX_TEXT).
+- **Q13** (retention days, from the brain fixes) is quoted in `PRIVACY.md`. Resolved in revision C, C-93:
+  90 / 7 / 30 days and messages 7 days (spec `brain.retention`), tested against the spec and the brain
+  (`tests/test_revc_persona.py`).
 
 C1. **Read-only connectors were refused in the evaluation.** Since the brain's per-connector table
 (review B06), a tool with no entry is asked aloud; the evaluation's simulated owner said no unless the last

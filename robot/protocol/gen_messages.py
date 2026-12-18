@@ -20,7 +20,12 @@ LIMITS = os.path.join(HERE, "limits.json")
 OUT = os.path.join(HERE, "messages.json")
 
 PROTO_MAJOR = 2
-PROTO_MINOR = 0
+PROTO_MINOR = 1
+# Oldest minor the spine accepts in HELLO (same major). Protocol 2.1 changed existing payloads (HELLO_ACK, SENSORS,
+# SIM_INPUT) to carry revision C, so a 2.0 brain is refused with ERR_VERSION; see PROTOCOL.md section 5.1.
+PROTO_MINOR_MIN = 1
+# Host-build telemetry ids start here (SIM_STATUS); real firmware never sends an id in this range.
+HOST_ID_FIRST = 0xF0
 DEFAULT_TCP_PORT = 27182
 MAX_PAYLOAD = 120
 
@@ -77,7 +82,7 @@ SAFETY_FIELDS = [
     ("cliff_edge_to_brake_ms", "u8", "ms", 1, None, "Worst-case time from the edge to braking that the edge margins assume."),
     ("floor_frames", "u8", "", 1, None, "Consecutive depth frames that must show flat floor to confirm it."),
     ("floor_frame_age_max_ms", "u8", "ms", 1, None, "Oldest depth frame that may count."),
-    ("floor_tolerance_mm", "u8", "mm", 1, None, "Each zone within this of the expected range (or the fraction below, whichever is larger)."),
+    ("floor_tolerance_mm", "u8", "mm", 1, None, "Each zone within the smaller of this and the fraction below of the expected range."),
     ("floor_tolerance_permille", "u8", "", 0.001, None, "Each zone within this fraction of the expected range."),
     ("floor_bow_agree_mm", "u8", "mm", 1, None, "The two bow zones must agree with the bow cliff sensors within this."),
     ("slope_stop_cdeg", "u16", "deg", 0.01, None, "Floor slope above this for slope_persist_ms: stop and sit."),
@@ -111,6 +116,11 @@ def build(lim):
     v_fast = m["wheel_speed_fwd_confirmed_mm_s"]
     v_rev = m["wheel_speed_rev_mm_s"]
     yaw = m["yaw_rate_dps"]
+    rules = lim["rules"]
+    ext = lim["limits_ext"]
+    n_cliff = rules["cliff_sensor_count"]
+    # SIM_STATUS goes out every second loop tick (10 ms at 200 Hz): fast enough for the tests to see a 20 ms cliff reaction.
+    sim_status_period = 2 * link["loop_period_ms"]
 
     enums = {
         "state": {
@@ -130,6 +140,7 @@ def build(lim):
             "ERR_INHIBIT": 0x14, "ERR_NO_LEASE": 0x15, "ERR_BUSY": 0x16, "ERR_UNSUPPORTED_BODY": 0x17,
             "ERR_DEV_ONLY": 0x18, "ERR_FAULT_ACTIVE": 0x19, "ERR_POSTURE": 0x1A, "ERR_NO_SURFACE": 0x1B,
             "ERR_BAD_LENGTH": 0x1C, "ERR_UNKNOWN_ID": 0x1D, "ERR_INTERNAL": 0x1E, "ERR_OUT_OF_ENVELOPE": 0x1F,
+            "ERR_REVERSE_NOT_RETRACE": 0x20,
         },
         "event": {
             "MOTION_END": 1, "REFLEX": 2, "FAULT_RAISED": 3, "FAULT_CLEARED": 4,
@@ -140,6 +151,7 @@ def build(lim):
             "STOPPED": 6, "LINK_LOST": 7, "CLIFF": 8, "NO_FLOOR": 9, "BUMPER": 10, "TILT": 11, "HELD": 12,
             "BACK_TOUCH": 13, "HATCH": 14, "TRAVEL_CAP": 15, "FAULT": 16, "BATTERY": 17, "THERMAL": 18,
             "ESTOP": 19, "IDLE": 20, "BRAIN_ALIVE_LINE": 21, "SLOPE": 22, "OUT_OF_ENVELOPE": 23,
+            "CLIFF_SIDE": 24, "RETRACE_LIMIT": 25, "SLOPE_MODE": 26,
         },
         "thermal_step": {"NORMAL": 0, "SLOW": 1, "SIT": 2, "CUT": 3},
         "battery_step": {"NORMAL": 0, "LOW": 1, "CRITICAL": 2},
@@ -149,6 +161,7 @@ def build(lim):
         },
         "light_colour": {"TEAL": 0, "WHITE": 1, "AMBER": 2, "VIOLET": 3},
         "log_level": {"DEBUG": 0, "INFO": 1, "WARN": 2, "ERROR": 3},
+        "stop_kind": {"NONE": 0, "EMERGENCY": 1, "PLANNED": 2, "SLOWING": 3, "POWER_CUT": 4},
     }
     bitfields = {
         "resource_mask": {
@@ -160,7 +173,7 @@ def build(lim):
         "inhibit": {
             "NO_LINK": 0, "BODY_UNKNOWN": 1, "BATTERY_LOW": 2, "ON_PAD": 3, "CLIFF_BOW": 4, "CLIFF_STERN": 5,
             "BUMPER": 6, "TILT": 7, "BACK_TOUCH": 8, "HATCH_OPEN": 9, "THERMAL_SLOW": 10, "THERMAL_SIT": 11,
-            "HELD": 12, "FAULT": 13, "ESTOP": 14, "SLOPE": 15, "BOOTING": 16,
+            "HELD": 12, "FAULT": 13, "ESTOP": 14, "SLOPE": 15, "BOOTING": 16, "SLOPE_MODE": 17,
         },
         "faults": {
             "STOP_BUTTON": 0, "SERVO_OVERTEMP": 1, "SERVO_STALL": 2, "SERVO_BUS": 3, "WHEEL_BUS": 4, "IMU": 5,
@@ -180,7 +193,9 @@ def build(lim):
             "N1_RANGE": 0, "N2_RANGE": 1, "N1_N2_SUM": 2, "H1_RANGE": 3, "H2_LOW": 4, "H2_HIGH": 5, "H3_RANGE": 6,
             "CURRENT_OUTSIDE": 8,
         },
-        "cliff_sensors": {"BOW_LEFT": 0, "BOW_RIGHT": 1, "STERN_LEFT": 2, "STERN_RIGHT": 3},
+        "cliff_sensors": {"BOW_LEFT": 0, "BOW_RIGHT": 1, "STERN_LEFT": 2, "STERN_RIGHT": 3, "SIDE_LEFT": 4, "SIDE_RIGHT": 5},
+        "joint_bits": {"N1": 0, "N2": 1, "H1": 2, "H2": 3, "H3": 4, "T1": 5, "HL": 6, "HR": 7},
+        "sim_status_flags": {"SLOPE_MODE": 0, "RETRACE_ACTIVE": 1, "BACKOFF": 2, "WHEEL_HOLD": 3, "SETTLE": 4},
         "bumpers": {"LEFT": 0, "RIGHT": 1},
         "held_cause": {"LOW_ACCELERATION": 0, "WHEEL_LOAD_GONE": 1, "GRIP_LEFT": 2, "GRIP_RIGHT": 3},
         "sim_inputs": {
@@ -190,6 +205,11 @@ def build(lim):
         },
     }
     fault_all = (1 << len(bitfields["faults"])) - 1
+    if len(bitfields["cliff_sensors"]) != n_cliff:
+        raise SystemExit("bitfield cliff_sensors has %d sensors; limits.json rules.cliff_sensor_count is %d"
+                         % (len(bitfields["cliff_sensors"]), n_cliff))
+    cliff_all = (1 << n_cliff) - 1
+    flags_all = (1 << len(bitfields["sim_status_flags"])) - 1
     ttl = lambda: F("ttl_ms", "u8", "Intent time-to-live. The motion this command starts stops unless a RENEW (or, for "
                     "WHEEL_VELOCITY, another WHEEL_VELOCITY) arrives within this time.", "ms", 1, (1, ttl_max))
     mflags = lambda: F("flags", "u8", "Motion flags asserted by bodyd; never set from a model request alone.", "", 1, (0, 3),
@@ -223,7 +243,8 @@ def build(lim):
     msg(0x01, "HELLO", B2S, "command",
         "Open or restart the link. Reports the protocol version the brain speaks.",
         [F("proto_major", "u8", "Protocol major version the brain implements.", rng=(1, 255)),
-         F("proto_minor", "u8", "Protocol minor version the brain implements.")],
+         F("proto_minor", "u8", "Protocol minor version the brain implements. The spine refuses a minor below "
+           "proto_minor_min (%d) with ERR_VERSION." % PROTO_MINOR_MIN)],
         response="HELLO_ACK", needs_link=False)
     msg(0x02, "HEARTBEAT", B2S, "heartbeat",
         "Brain liveness, every %d ms. Not answered. Only this message resets the heartbeat timer. No payload." % m["heartbeat_period_ms"],
@@ -236,9 +257,14 @@ def build(lim):
     msg(0x05, "GET_MOTION_LIMITS", B2S, "command", "Read back the motion, timing and reflex limits in force.", [],
         response="MOTION_LIMITS", needs_link=False)
     msg(0x06, "GET_SAFETY_LIMITS", B2S, "command",
-        "Read back the revision B safety limits in force: neck and head envelope, spine-owned poses, posture rates, cliff "
+        "Read back the safety limits in force: neck and head envelope, spine-owned poses, posture rates, cliff "
         "timing, floor confirmation, slope rule, brake ramp and knock profile.", [],
         response="SAFETY_LIMITS", needs_link=False)
+    msg(0x07, "GET_LIMITS_EXT", B2S, "command",
+        "Read back one page of the extended limit figures (every figure limits_ext_crc32 covers, in its order).",
+        [F("page", "u8", "Page to read, 0 to pages - 1 (%d pages of %d values)." % (ext["pages"], ext["page_values"]),
+           rng=(0, ext["pages"] - 1))],
+        response="LIMITS_EXT", needs_link=False)
     msg(0x10, "LEASE", B2S, "command",
         "Grant or renew the motion lease on the named resources. A lease permits motion; it does not start any.",
         [F("mask", "u8", "Resources the lease covers.", rng=(1, 255), bits="resource_mask"),
@@ -271,16 +297,21 @@ def build(lim):
            enum="pose"), mflags(), ttl()],
         response="ACK")
     msg(0x14, "WHEEL_MOVE", B2S, "command",
-        "Bounded relative move: turn in place by turn_cdeg, then drive straight by distance_mm.",
+        "Bounded relative move: turn in place by turn_cdeg, then drive straight by distance_mm. Standing only "
+        "(ERR_POSTURE otherwise). A negative distance is a retrace: turn_cdeg must be 0 and the distance within the retrace "
+        "allowance (ERR_REVERSE_NOT_RETRACE otherwise).",
         [F("distance_mm", "i16", "Straight-line distance after the turn; positive is forward.", "mm", 1, (-travel, travel)),
          F("turn_cdeg", "i16", "Turn in place before driving; positive turns left (counter-clockwise seen from above).",
            "deg", 0.01, (-18000, 18000)),
-         F("speed_mm_s", "u16", "Requested cruise speed. Clamped to the cap in force.", "mm/s", 1, (1, v_fast)),
+         F("speed_mm_s", "u16", "Requested cruise speed. Clamped to the cap in force (reverse, slope mode, floor "
+           "confirmation).", "mm/s", 1, (1, v_fast)),
          F("yaw_rate_dps", "u8", "Requested turn rate. Clamped to the cap in force.", "deg/s", 1, (1, yaw)),
          mflags(), ttl()],
         response="ACK")
     msg(0x15, "WHEEL_VELOCITY", B2S, "command",
-        "Velocity set-point for local navigation behaviours. Each frame refreshes the intent expiry of the run.",
+        "Velocity set-point for local navigation behaviours. Each frame refreshes the intent expiry of the run. Standing "
+        "only (ERR_POSTURE otherwise). Forward with a turn is an arc: the turn rate is clamped to the arc cap and the "
+        "floor-confirmed boost is off. Reverse must be straight and within the retrace allowance (ERR_REVERSE_NOT_RETRACE).",
         [F("v_mm_s", "i16", "Forward speed; negative reverses. Clamped to the cap in force.", "mm/s", 1, (-v_rev, v_fast)),
          F("yaw_rate_cdps", "i16", "Turn rate; positive turns left. Clamped to the cap in force.", "deg/s", 0.01,
            (-yaw * 100, yaw * 100)),
@@ -323,14 +354,18 @@ def build(lim):
         "Host build only: set every simulated sensor input at once. Real firmware answers ERR_DEV_ONLY.",
         [F("inputs", "u16", "Simulated switch and sensor conditions; a set bit asserts the condition.", rng=(0, 0x3FFF),
            bits="sim_inputs"),
-         F("cliff_mm", "u8", "Cliff sensor readings: bow left, bow right, stern left, stern right. 0 = flat floor "
-           "(the distance expected for the current pose), 1 to 254 = this reading, 255 = no reading.", "mm", count=4),
+         F("cliff_mm", "u8", "Cliff sensor readings: bow left, bow right, stern left, stern right, side left, side right. "
+           "0 = flat floor (the distance expected for the current pose), 1 to 254 = this reading, 255 = no reading.", "mm",
+           count=n_cliff),
          F("depth_floor_mm", "u16", "Floor confirmed ahead by the depth sensor; 65535 = not available.", "mm"),
          F("battery_mV", "u16", "Pack voltage.", "V", 0.001, (0, 20000)),
          F("battery_pct", "u8", "State of charge.", "%", 1, (0, 100)),
          F("servo_temp_C", "i8", "Temperature reported by every servo.", "C", 1, (-40, 125)),
          F("pitch_err_cdeg", "i16", "Added to the simulated torso pitch (tilt off the commanded attitude).", "deg", 0.01, (-9000, 9000)),
-         F("roll_err_cdeg", "i16", "Added to the simulated torso roll.", "deg", 0.01, (-9000, 9000))],
+         F("roll_err_cdeg", "i16", "Added to the simulated torso roll.", "deg", 0.01, (-9000, 9000)),
+         F("stalled", "u8", "Joints whose simulated servo reports a stall (bit = joint index, N1 to HR).", bits="joint_bits"),
+         F("cliff_stale", "u8", "Cliff sensors whose reading does not refresh (the sensor repeats its last value).",
+           rng=(0, cliff_all), bits="cliff_sensors")],
         response="ACK", needs_link=False)
 
     # ------------------------------------------------- spine to brain: responses
@@ -341,7 +376,8 @@ def build(lim):
          F("detail", "u16", "Depends on result and command; see PROTOCOL.md section 7.2.")])
     msg(0x81, "HELLO_ACK", S2B, "response",
         "Answer to HELLO: versions, build, and the body read from the keel identity chip.",
-        [F("result", "u8", "OK, ERR_VERSION (major versions differ) or ERR_NO_LINK (brain-alive line low). The link is up only after OK.",
+        [F("result", "u8", "OK, ERR_VERSION (major versions differ, or the brain's minor is below proto_minor_min) or "
+           "ERR_NO_LINK (brain-alive line low). The link is up only after OK.",
            rng=(0, max(enums["result"].values())), enum="result"),
          F("proto_major", "u8", "Protocol major version the spine implements."),
          F("proto_minor", "u8", "Protocol minor version the spine implements."),
@@ -355,7 +391,9 @@ def build(lim):
          F("body_serial", "u8", "Undercarriage serial number from the identity chip; all 0 when not read.", count=8),
          F("limits_crc32", "u32", "CRC-32 of the limit table in force; see PROTOCOL.md section 9.3."),
          F("uptime_ms", "u32", "Spine time since boot.", "ms"),
-         F("reset_reason", "u8", "Why the spine last booted.", rng=(0, 4), enum="reset_reason")])
+         F("reset_reason", "u8", "Why the spine last booted.", rng=(0, 4), enum="reset_reason"),
+         F("limits_ext_crc32", "u32", "CRC-32 over the limits_crc32 bytes followed by every LIMITS_EXT value; see PROTOCOL.md "
+           "section 9.5.")])
     msg(0x82, "STATUS", S2B, "response",
         "Snapshot for the status tool and for resynchronising after a lost event.",
         [F("state", "u8", "Controller state.", rng=(0, 7), enum="state"),
@@ -422,8 +460,15 @@ def build(lim):
          F("thermal_slow_pct", "u8", "Speed caps are multiplied by this at the SLOW thermal step.", "%"),
          F("knock_taps_max", "u8", "Most taps per KNOCK.")])
     msg(0x85, "SAFETY_LIMITS", S2B, "response",
-        "Revision B safety limits in force. Field names match limits.json 'safety'.",
+        "Safety limits in force. Field names match limits.json 'safety'.",
         [F(name, typ, meaning, unit, scale, count=count) for (name, typ, unit, scale, count, meaning) in SAFETY_FIELDS])
+    msg(0x86, "LIMITS_EXT", S2B, "response",
+        "One page of the extended limit figures. Value i of page p is figure p x %d + i of limits.json 'limits_ext.fields'."
+        % ext["page_values"],
+        [F("page", "u8", "Page number.", rng=(0, ext["pages"] - 1)),
+         F("pages", "u8", "Number of pages.", rng=(ext["pages"], ext["pages"])),
+         F("count", "u8", "Values used on this page; the rest are 0.", rng=(0, ext["page_values"])),
+         F("values", "i32", "Figures, as the integers in limits.json.", count=ext["page_values"])])
     got = [f[0] for f in SAFETY_FIELDS]
     if got != list(lim["safety"]):
         raise SystemExit("SAFETY_FIELDS in gen_messages.py and limits.json 'safety' differ: %r vs %r" % (got, list(lim["safety"])))
@@ -457,8 +502,8 @@ def build(lim):
          F("pack_temp_C", "i8", "Pack thermistor; -128 = not known.", "C"),
          F("servo_temp_C", "i8", "Servo temperature in joint order; -128 = not available.", "C", count=8),
          F("servo_load_pct", "i8", "Servo load as a signed percentage of its cap in joint order; -128 = not available.", "%", count=8),
-         F("cliff_mm", "u8", "Cliff sensor range: bow left, bow right, stern left, stern right; 254 = 254 or more, 255 = no reading.",
-           "mm", count=4),
+         F("cliff_mm", "u8", "Cliff sensor range: bow left, bow right, stern left, stern right, side left, side right; "
+           "254 = 254 or more, 255 = no reading.", "mm", count=n_cliff),
          F("depth_floor_mm", "u16", "Floor confirmed ahead by the depth sensor; 65535 = not available.", "mm"),
          F("io", "u16", "Inputs and outputs.", bits="io"),
          F("thermal_step", "u8", "Step of the thermal ladder.", rng=(0, 3), enum="thermal_step")])
@@ -476,6 +521,27 @@ def build(lim):
         "Free text for developers. Never parsed by software.",
         [F("level", "u8", "Severity.", rng=(0, 3), enum="log_level"),
          F("text", "text", "Printable ASCII (0x20 to 0x7E), no terminator; length is the rest of the payload.", max_len=100)])
+    nb = len(lim["joints"])
+    msg(0xF0, "SIM_STATUS", S2B, "telemetry",
+        "Host build only: what the spine is doing to the actuators, for the simulator and the tests, every %d ms while the "
+        "link is up. Real firmware never sends it." % sim_status_period,
+        [F("t_ms", "u32", "Spine time since boot (wraps).", "ms"),
+         F("torque_cap_permille", "u16", "Torque cap in force per joint (N1 to HR), as thousandths of stall.", "", 0.001,
+           (0, 1000), count=nb),
+         F("current_cap_mA", "u16", "Current cap in force per joint; 0 = capped by torque instead.", "A", 0.001, count=nb),
+         F("light_pattern", "u8", "Pattern shown on the strips.", rng=(0, 10), enum="light_pattern"),
+         F("light_colour", "u8", "Colour shown.", rng=(0, 3), enum="light_colour"),
+         F("light_brightness_pct", "u8", "Brightness shown.", "%", 1, (0, 100)),
+         F("light_param", "u8", "Pattern parameter shown."),
+         F("light_ms_left", "u16", "Time left of the pattern; 0 = until replaced.", "ms", 1, (0, link["lights_max_ms"])),
+         F("stop_kind", "u8", "How the wheels are being stopped now.", rng=(0, 4), enum="stop_kind"),
+         F("brake_mm_s2", "u16", "Deceleration in use now; 0 when not stopping.", "mm/s2", 1, (0, m["wheel_brake_mm_s2"])),
+         F("flags", "u8", "Wheel rules in force.", rng=(0, flags_all), bits="sim_status_flags"),
+         F("retrace_allowance_mm", "u16", "Reverse distance the robot may retrace now.", "mm", 1,
+           (0, rules["retrace_allowance_max_mm"]))])
+    for x in msgs:
+        if (x["id"] >= HOST_ID_FIRST) != (x["name"] == "SIM_STATUS"):
+            raise SystemExit("message %s is in the wrong id range" % x["name"])
 
     constants = {
         "default_tcp_port": DEFAULT_TCP_PORT,
@@ -501,6 +567,14 @@ def build(lim):
         "log_max_per_s": link["log_max_per_s"],
         "host_boot_ms": link["host_boot_ms"],
         "heartbeat_gap_max_ms": link["heartbeat_gap_max_ms"],
+        "proto_minor_min": PROTO_MINOR_MIN,
+        "host_id_first": HOST_ID_FIRST,
+        "sim_status_period_ms": sim_status_period,
+        "cliff_sensor_count": n_cliff,
+        "limits_ext_pages": ext["pages"],
+        "limits_ext_page_values": ext["page_values"],
+        "limits_ext_count": ext["count"],
+        "hello_ack_v20_size": 27,
     }
     return {
         "about": "Message catalogue for the Risha brain-to-spine link, generated by gen_messages.py. Do not edit by hand.",

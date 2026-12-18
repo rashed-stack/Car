@@ -3,12 +3,19 @@
 
     python render.py [view ...]        (no arguments: every view)
 
-Builds one GLB per scene (sit, stand, exploded, cutaway) from the mesh cache
+Builds one GLB per scene (sit, stand, exploded, cutaway, underside) from the mesh cache
 that build.py leaves in out/_tmp, then renders them with three.js in headless
 Chromium (render/render.js).  Scene files go to the directory given by
 RISHA_SCRATCH (default: <cache>/scenes).  three.js is looked for in
 RISHA_THREE_ROOT (a directory containing node_modules/three; default
 <cache>/three).  <cache> is out/_tmp unless RISHA_TMP is set.
+
+The underside view (revision C, keel access) shows the sitting robot from
+straight below with the parts the battery swap removes first left out
+(params keel_access.removed_for_swap) and the four keel screws drawn as pale
+M4 heads (7 x 3 mm) at the spec bolt pattern under the Glide plate.  The
+screws are not CAD parts; they are drawn here from
+keel_interface.mechanical.bolt_pattern_mm.positions.
 """
 from __future__ import annotations
 
@@ -21,7 +28,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from risha_cad.core import PARAMS, CAD_DIR, TMP_DIR  # noqa: E402
+from risha_cad.core import PARAMS, SPEC, CAD_DIR, TMP_DIR  # noqa: E402
 from risha_cad import export  # noqa: E402
 
 OUT = os.path.join(CAD_DIR, "out")
@@ -67,6 +74,23 @@ def scene_items(table, poses, meshes, pose="sit", explode=False, cutaway=False, 
             v = (M[:3, :3] @ m.vertices.T).T + M[:3, 3]
             pts.append(v[::7])
     return items, np.vstack(pts)
+
+
+def underside_items(table, poses, meshes):
+    """Sitting, every part except those the battery swap removes first, plus the keel screw heads at the spec positions."""
+    import trimesh
+    removed = set(PARAMS.get("keel_access", {}).get("removed_for_swap", []))
+    items, pts = scene_items(table, poses, meshes)
+    items = [x for x in items if x[0].split("/")[0] not in removed]
+    rows = {r["name"]: r for r in table["parts"]}
+    z0 = rows["keel_plate_glide"]["bbox_mm"]["min"][2]
+    T = poses.get("sit", {}).get("link_transforms", {})
+    Tch = np.array(T["chassis"]) if "chassis" in T else np.eye(4)
+    for i, (x, y) in enumerate(SPEC["keel_interface"]["mechanical"]["bolt_pattern_mm"]["positions"]):
+        hd = trimesh.creation.cylinder(radius=3.5, height=3.0, sections=40)
+        hd.apply_translation([x, y, z0 - 1.5])
+        items.append(("keel_screw_%d/0" % i, hd, "frosted", "light", Tch))
+    return items, pts
 
 
 def camera(pts, az_deg, el_deg, fov=24.0, aspect=4 / 3, margin=1.1):
@@ -122,6 +146,7 @@ def main():
         ("exploded", "exploded", {"explode": True}, 40, 12, {"width": 1600, "height": 2160, "ground": False}),
         ("cutaway_left", "cutaway", {"cutaway": True}, 78, 8, {}),
         ("cutaway_three_quarter", "cutaway", {"cutaway": True}, 52, 16, {}),
+        ("underside", "underside", {}, 0, -89.9, {"width": 1600, "height": 1200, "ground": False}),
     ]
     if table.get("wade_parts"):
         views.append(("wade_ready_three_quarter_front", "wade", {"rows_key": "wade_parts"}, 38, 10, {"width": 1600, "height": 1980}))
@@ -132,6 +157,13 @@ def main():
         if sc == "wade":
             from risha_cad import wade
             path, pts = wade.render_scene(table, poses, meshes, SCENES)
+        elif sc == "underside":
+            if sc not in scenes:
+                items, upts = underside_items(table, poses, meshes)
+                upath = os.path.join(SCENES, "underside.glb")
+                export.write_glb(upath, items)
+                scenes[sc] = (upath, upts)
+            path, pts = scenes[sc]
         else:
             path, pts = scene(sc, **kw)
         w, h = extra.get("width", W), extra.get("height", H)

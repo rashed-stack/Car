@@ -5,6 +5,7 @@
 - Before the first sale you need roughly **USD 270,000-620,000 of outside spend** (tooling, certification, builds, design help, fixtures; brief 05 estimate), plus the team. At USD 464 a robot, that is about 580-1,340 robots to earn it back (our arithmetic on those estimates).
 - We never pay for an owner's Claude use out of the hardware price. Owners pay for their own brain. That is what keeps the numbers from breaking (brief 05 section 7).
 - The founders' batch is 200-300 robots at full price, built after the design is real. Engineering is never paid for from pre-orders.
+- Revision C does not change the price or the production estimate. It adds two side edge sensors and their brackets to the prototype: parts USD 1,376.84 (was USD 1,360.84 in revision B), budget USD 1,580 for the first robot.
 
 Every figure here is an estimate unless marked otherwise. Sources: [spec.json](../design/spec.json) `price`, `bom_production_estimate`, `brain.monthly_cost`; [MASTER_SPEC.md](../design/MASTER_SPEC.md) section 13; briefs [01](../research/01-market-and-competitors.md), [04](../research/04-claude-integration.md), [05](../research/05-regulatory-and-manufacturing.md). Parts detail: [BOM.md](BOM.md). Arithmetic marked "derived" is ours, on the spec's numbers; `check_docs.py` recomputes it.
 
@@ -42,7 +43,7 @@ With fees and warranty at the same percentages (USD 42 and 84) and the other per
 
 ### The prototype is not the product
 
-The first hand-built robot costs USD 1,360.84 in parts (budget about USD 1,565). The production estimate is lower because it assumes a Compute Module in place of the Raspberry Pi, custom boards, volume servo prices and moulded plastics.
+The first hand-built robot costs USD 1,376.84 in parts (budget about USD 1,580 for the first robot, the parts plus 15%, rounded to USD 10). The production estimate is lower because it assumes a Compute Module in place of the Raspberry Pi, custom boards, volume servo prices and moulded plastics.
 
 ## 3. The founders' batch
 
@@ -95,15 +96,15 @@ The twelve-week prototype is the spec's plan; the later phases are brief 05's st
 
 | Phase | Time | Outside cash (estimate) | Exit |
 |---|---|---|---|
-| Twelve-week prototype (spec) | 12 weeks | About USD 1,565 for the robot, plus about USD 1,337 for the Wade prototype parts and about USD 150 of GPU time | Demo day (M5) |
-| Second unit, week 11 (spec plan; three-person team only) | Weeks 11-12 | About USD 1,360.84 in parts, about USD 1,565 with 15% contingency (the same parts list again; the first robot's spares do not cover it) | A second person builds from the assembly guide |
+| Twelve-week prototype (spec) | 12 weeks | About USD 1,580 for the robot, plus about USD 1,337 for the Wade prototype parts and about USD 150 of GPU time | Demo day (M5) |
+| Second unit, week 11 (spec plan; three-person team only) | Weeks 11-12 | About USD 1,376.84 in parts, about USD 1,580 with 15% contingency (the same parts list again; the first robot's spares do not cover it) | A second person builds from the assembly guide |
 | Bench and test equipment for the twelve weeks | Weeks 1-9 | Not priced in the spec or the briefs: force plate, sound meter, logic analyser, tilting board, flex-rig drive, Micro-Fit 3.0 sample (list in [BUILD_GUIDE.md](BUILD_GUIDE.md) section 2). Buy or borrow; get prices in week 0 | The bench gates and the safety week |
 | Proof of concept, 1-2 units (brief 05) | 2-3 months | USD 5,000-15,000 | Works, talks, docks |
 | Alpha, 10 units, lent not sold | 3-4 months | USD 30,000-70,000 | 10 homes for 4 weeks, failure log |
 | Beta, 100 units, sold to adults in certified regions | 6-8 months | USD 170,000-350,000 | Return and repair rates measured |
 | Production, 1,000-5,000 units | 6-9 months | USD 90,000-240,000 of one-off costs plus USD 0.5M-3M of inventory | Yield above 95%, repairs under 10% |
 
-How the twelve-week figure relates to brief 05's proof-of-concept row: the spec's plan costs about USD 3,050 of parts and GPU time for one robot, the Wade parts and the leg computing, or about USD 4,600 with the second unit. That is below brief 05's USD 5,000-15,000 for a 1-2 unit proof of concept because the spec's figure leaves out the unpriced bench equipment, shipping and rework (our arithmetic; both are estimates). Budget toward the brief 05 range.
+How the twelve-week figure relates to brief 05's proof-of-concept row: the spec's plan costs about USD 3,050 of parts and GPU time for one robot, the Wade parts and the leg computing, or about USD 4,650 with the second unit. That is below brief 05's USD 5,000-15,000 for a 1-2 unit proof of concept because the spec's figure leaves out the unpriced bench equipment, shipping and rework (our arithmetic; both are estimates). Budget toward the brief 05 range.
 
 End to end, brief 05 estimates 17-24 months and roughly USD 0.3M-0.7M of outside spend before inventory. In the spec, the founders' batch (200-300) sits in the beta-to-production step.
 

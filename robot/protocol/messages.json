@@ -3,7 +3,7 @@
  "protocol": {
   "name": "risha-spine-link",
   "major": 2,
-  "minor": 0
+  "minor": 1
  },
  "byte_order": "little-endian",
  "framing": {
@@ -103,7 +103,15 @@
   "sim_default_servo_temp_C": 30,
   "log_max_per_s": 10,
   "host_boot_ms": 300,
-  "heartbeat_gap_max_ms": 80
+  "heartbeat_gap_max_ms": 80,
+  "proto_minor_min": 1,
+  "host_id_first": 240,
+  "sim_status_period_ms": 10,
+  "cliff_sensor_count": 6,
+  "limits_ext_pages": 6,
+  "limits_ext_page_values": 28,
+  "limits_ext_count": 146,
+  "hello_ack_v20_size": 27
  },
  "enums": {
   "state": {
@@ -172,7 +180,8 @@
    "ERR_BAD_LENGTH": 28,
    "ERR_UNKNOWN_ID": 29,
    "ERR_INTERNAL": 30,
-   "ERR_OUT_OF_ENVELOPE": 31
+   "ERR_OUT_OF_ENVELOPE": 31,
+   "ERR_REVERSE_NOT_RETRACE": 32
   },
   "event": {
    "MOTION_END": 1,
@@ -208,7 +217,10 @@
    "IDLE": 20,
    "BRAIN_ALIVE_LINE": 21,
    "SLOPE": 22,
-   "OUT_OF_ENVELOPE": 23
+   "OUT_OF_ENVELOPE": 23,
+   "CLIFF_SIDE": 24,
+   "RETRACE_LIMIT": 25,
+   "SLOPE_MODE": 26
   },
   "thermal_step": {
    "NORMAL": 0,
@@ -245,6 +257,13 @@
    "INFO": 1,
    "WARN": 2,
    "ERROR": 3
+  },
+  "stop_kind": {
+   "NONE": 0,
+   "EMERGENCY": 1,
+   "PLANNED": 2,
+   "SLOWING": 3,
+   "POWER_CUT": 4
   }
  },
  "bitfields": {
@@ -290,7 +309,8 @@
    "FAULT": 13,
    "ESTOP": 14,
    "SLOPE": 15,
-   "BOOTING": 16
+   "BOOTING": 16,
+   "SLOPE_MODE": 17
   },
   "faults": {
    "STOP_BUTTON": 0,
@@ -360,7 +380,26 @@
    "BOW_LEFT": 0,
    "BOW_RIGHT": 1,
    "STERN_LEFT": 2,
-   "STERN_RIGHT": 3
+   "STERN_RIGHT": 3,
+   "SIDE_LEFT": 4,
+   "SIDE_RIGHT": 5
+  },
+  "joint_bits": {
+   "N1": 0,
+   "N2": 1,
+   "H1": 2,
+   "H2": 3,
+   "H3": 4,
+   "T1": 5,
+   "HL": 6,
+   "HR": 7
+  },
+  "sim_status_flags": {
+   "SLOPE_MODE": 0,
+   "RETRACE_ACTIVE": 1,
+   "BACKOFF": 2,
+   "WHEEL_HOLD": 3,
+   "SETTLE": 4
   },
   "bumpers": {
    "LEFT": 0,
@@ -421,7 +460,7 @@
       0,
       255
      ],
-     "meaning": "Protocol minor version the brain implements."
+     "meaning": "Protocol minor version the brain implements. The spine refuses a minor below proto_minor_min (1) with ERR_VERSION."
     }
    ],
    "payload_size_min": 2,
@@ -504,10 +543,36 @@
    "response": "SAFETY_LIMITS",
    "needs_link": false,
    "retry": true,
-   "summary": "Read back the revision B safety limits in force: neck and head envelope, spine-owned poses, posture rates, cliff timing, floor confirmation, slope rule, brake ramp and knock profile.",
+   "summary": "Read back the safety limits in force: neck and head envelope, spine-owned poses, posture rates, cliff timing, floor confirmation, slope rule, brake ramp and knock profile.",
    "fields": [],
    "payload_size_min": 0,
    "payload_size_max": 0
+  },
+  {
+   "id": 7,
+   "id_hex": "0x07",
+   "name": "GET_LIMITS_EXT",
+   "direction": "brain_to_spine",
+   "kind": "command",
+   "response": "LIMITS_EXT",
+   "needs_link": false,
+   "retry": true,
+   "summary": "Read back one page of the extended limit figures (every figure limits_ext_crc32 covers, in its order).",
+   "fields": [
+    {
+     "name": "page",
+     "type": "u8",
+     "unit": "",
+     "scale": 1,
+     "range": [
+      0,
+      5
+     ],
+     "meaning": "Page to read, 0 to pages - 1 (6 pages of 28 values)."
+    }
+   ],
+   "payload_size_min": 1,
+   "payload_size_max": 1
   },
   {
    "id": 16,
@@ -717,7 +782,7 @@
    "response": "ACK",
    "needs_link": true,
    "retry": true,
-   "summary": "Bounded relative move: turn in place by turn_cdeg, then drive straight by distance_mm.",
+   "summary": "Bounded relative move: turn in place by turn_cdeg, then drive straight by distance_mm. Standing only (ERR_POSTURE otherwise). A negative distance is a retrace: turn_cdeg must be 0 and the distance within the retrace allowance (ERR_REVERSE_NOT_RETRACE otherwise).",
    "fields": [
     {
      "name": "distance_mm",
@@ -748,9 +813,9 @@
      "scale": 1,
      "range": [
       1,
-      250
+      180
      ],
-     "meaning": "Requested cruise speed. Clamped to the cap in force."
+     "meaning": "Requested cruise speed. Clamped to the cap in force (reverse, slope mode, floor confirmation)."
     },
     {
      "name": "yaw_rate_dps",
@@ -759,7 +824,7 @@
      "scale": 1,
      "range": [
       1,
-      65
+      50
      ],
      "meaning": "Requested turn rate. Clamped to the cap in force."
     },
@@ -799,7 +864,7 @@
    "response": "ACK",
    "needs_link": true,
    "retry": false,
-   "summary": "Velocity set-point for local navigation behaviours. Each frame refreshes the intent expiry of the run.",
+   "summary": "Velocity set-point for local navigation behaviours. Each frame refreshes the intent expiry of the run. Standing only (ERR_POSTURE otherwise). Forward with a turn is an arc: the turn rate is clamped to the arc cap and the floor-confirmed boost is off. Reverse must be straight and within the retrace allowance (ERR_REVERSE_NOT_RETRACE).",
    "fields": [
     {
      "name": "v_mm_s",
@@ -808,7 +873,7 @@
      "scale": 1,
      "range": [
       -50,
-      250
+      180
      ],
      "meaning": "Forward speed; negative reverses. Clamped to the cap in force."
     },
@@ -818,8 +883,8 @@
      "unit": "deg/s",
      "scale": 0.01,
      "range": [
-      -6500,
-      6500
+      -5000,
+      5000
      ],
      "meaning": "Turn rate; positive turns left. Clamped to the cap in force."
     },
@@ -1112,14 +1177,14 @@
     {
      "name": "cliff_mm",
      "type": "u8",
-     "count": 4,
+     "count": 6,
      "unit": "mm",
      "scale": 1,
      "range": [
       0,
       255
      ],
-     "meaning": "Cliff sensor readings: bow left, bow right, stern left, stern right. 0 = flat floor (the distance expected for the current pose), 1 to 254 = this reading, 255 = no reading."
+     "meaning": "Cliff sensor readings: bow left, bow right, stern left, stern right, side left, side right. 0 = flat floor (the distance expected for the current pose), 1 to 254 = this reading, 255 = no reading."
     },
     {
      "name": "depth_floor_mm",
@@ -1186,10 +1251,34 @@
       9000
      ],
      "meaning": "Added to the simulated torso roll."
+    },
+    {
+     "name": "stalled",
+     "type": "u8",
+     "unit": "",
+     "scale": 1,
+     "range": [
+      0,
+      255
+     ],
+     "bitfield": "joint_bits",
+     "meaning": "Joints whose simulated servo reports a stall (bit = joint index, N1 to HR)."
+    },
+    {
+     "name": "cliff_stale",
+     "type": "u8",
+     "unit": "",
+     "scale": 1,
+     "range": [
+      0,
+      63
+     ],
+     "bitfield": "cliff_sensors",
+     "meaning": "Cliff sensors whose reading does not refresh (the sensor repeats its last value)."
     }
    ],
-   "payload_size_min": 16,
-   "payload_size_max": 16
+   "payload_size_min": 20,
+   "payload_size_max": 20
   },
   {
    "id": 128,
@@ -1217,7 +1306,7 @@
      "scale": 1,
      "range": [
       0,
-      31
+      32
      ],
      "enum": "result",
      "meaning": "0x00 OK, 0x01 OK_CLAMPED, 0x10 and above refused."
@@ -1252,10 +1341,10 @@
      "scale": 1,
      "range": [
       0,
-      31
+      32
      ],
      "enum": "result",
-     "meaning": "OK, ERR_VERSION (major versions differ) or ERR_NO_LINK (brain-alive line low). The link is up only after OK."
+     "meaning": "OK, ERR_VERSION (major versions differ, or the brain's minor is below proto_minor_min) or ERR_NO_LINK (brain-alive line low). The link is up only after OK."
     },
     {
      "name": "proto_major",
@@ -1404,10 +1493,21 @@
      ],
      "enum": "reset_reason",
      "meaning": "Why the spine last booted."
+    },
+    {
+     "name": "limits_ext_crc32",
+     "type": "u32",
+     "unit": "",
+     "scale": 1,
+     "range": [
+      0,
+      4294967295
+     ],
+     "meaning": "CRC-32 over the limits_crc32 bytes followed by every LIMITS_EXT value; see PROTOCOL.md section 9.5."
     }
    ],
-   "payload_size_min": 27,
-   "payload_size_max": 27
+   "payload_size_min": 31,
+   "payload_size_max": 31
   },
   {
    "id": 130,
@@ -1448,7 +1548,7 @@
      "scale": 1,
      "range": [
       0,
-      131071
+      262143
      ],
      "bitfield": "inhibit",
      "meaning": "Inhibit conditions in force."
@@ -1575,7 +1675,7 @@
      "scale": 1,
      "range": [
       0,
-      23
+      26
      ],
      "enum": "reason",
      "meaning": "Reason code of the most recent reflex since boot; 0 = none."
@@ -2090,7 +2190,7 @@
    "name": "SAFETY_LIMITS",
    "direction": "spine_to_brain",
    "kind": "response",
-   "summary": "Revision B safety limits in force. Field names match limits.json 'safety'.",
+   "summary": "Safety limits in force. Field names match limits.json 'safety'.",
    "fields": [
     {
      "name": "env_n1_min_cdeg",
@@ -2343,7 +2443,7 @@
       0,
       255
      ],
-     "meaning": "Each zone within this of the expected range (or the fraction below, whichever is larger)."
+     "meaning": "Each zone within the smaller of this and the fraction below of the expected range."
     },
     {
      "name": "floor_tolerance_permille",
@@ -2575,6 +2675,63 @@
    "payload_size_max": 112
   },
   {
+   "id": 134,
+   "id_hex": "0x86",
+   "name": "LIMITS_EXT",
+   "direction": "spine_to_brain",
+   "kind": "response",
+   "summary": "One page of the extended limit figures. Value i of page p is figure p x 28 + i of limits.json 'limits_ext.fields'.",
+   "fields": [
+    {
+     "name": "page",
+     "type": "u8",
+     "unit": "",
+     "scale": 1,
+     "range": [
+      0,
+      5
+     ],
+     "meaning": "Page number."
+    },
+    {
+     "name": "pages",
+     "type": "u8",
+     "unit": "",
+     "scale": 1,
+     "range": [
+      6,
+      6
+     ],
+     "meaning": "Number of pages."
+    },
+    {
+     "name": "count",
+     "type": "u8",
+     "unit": "",
+     "scale": 1,
+     "range": [
+      0,
+      28
+     ],
+     "meaning": "Values used on this page; the rest are 0."
+    },
+    {
+     "name": "values",
+     "type": "i32",
+     "count": 28,
+     "unit": "",
+     "scale": 1,
+     "range": [
+      -2147483648,
+      2147483647
+     ],
+     "meaning": "Figures, as the integers in limits.json."
+    }
+   ],
+   "payload_size_min": 115,
+   "payload_size_max": 115
+  },
+  {
    "id": 160,
    "id_hex": "0xA0",
    "name": "STATE",
@@ -2624,7 +2781,7 @@
      "scale": 1,
      "range": [
       0,
-      131071
+      262143
      ],
      "bitfield": "inhibit",
      "meaning": "Inhibit conditions in force."
@@ -2859,14 +3016,14 @@
     {
      "name": "cliff_mm",
      "type": "u8",
-     "count": 4,
+     "count": 6,
      "unit": "mm",
      "scale": 1,
      "range": [
       0,
       255
      ],
-     "meaning": "Cliff sensor range: bow left, bow right, stern left, stern right; 254 = 254 or more, 255 = no reading."
+     "meaning": "Cliff sensor range: bow left, bow right, stern left, stern right, side left, side right; 254 = 254 or more, 255 = no reading."
     },
     {
      "name": "depth_floor_mm",
@@ -2904,8 +3061,8 @@
      "meaning": "Step of the thermal ladder."
     }
    ],
-   "payload_size_min": 35,
-   "payload_size_max": 35
+   "payload_size_min": 37,
+   "payload_size_max": 37
   },
   {
    "id": 162,
@@ -2945,7 +3102,7 @@
      "scale": 1,
      "range": [
       0,
-      23
+      26
      ],
      "enum": "reason",
      "meaning": "Reason code."
@@ -3042,6 +3199,156 @@
    ],
    "payload_size_min": 1,
    "payload_size_max": 101
+  },
+  {
+   "id": 240,
+   "id_hex": "0xF0",
+   "name": "SIM_STATUS",
+   "direction": "spine_to_brain",
+   "kind": "telemetry",
+   "summary": "Host build only: what the spine is doing to the actuators, for the simulator and the tests, every 10 ms while the link is up. Real firmware never sends it.",
+   "fields": [
+    {
+     "name": "t_ms",
+     "type": "u32",
+     "unit": "ms",
+     "scale": 1,
+     "range": [
+      0,
+      4294967295
+     ],
+     "meaning": "Spine time since boot (wraps)."
+    },
+    {
+     "name": "torque_cap_permille",
+     "type": "u16",
+     "count": 8,
+     "unit": "",
+     "scale": 0.001,
+     "range": [
+      0,
+      1000
+     ],
+     "meaning": "Torque cap in force per joint (N1 to HR), as thousandths of stall."
+    },
+    {
+     "name": "current_cap_mA",
+     "type": "u16",
+     "count": 8,
+     "unit": "A",
+     "scale": 0.001,
+     "range": [
+      0,
+      65535
+     ],
+     "meaning": "Current cap in force per joint; 0 = capped by torque instead."
+    },
+    {
+     "name": "light_pattern",
+     "type": "u8",
+     "unit": "",
+     "scale": 1,
+     "range": [
+      0,
+      10
+     ],
+     "enum": "light_pattern",
+     "meaning": "Pattern shown on the strips."
+    },
+    {
+     "name": "light_colour",
+     "type": "u8",
+     "unit": "",
+     "scale": 1,
+     "range": [
+      0,
+      3
+     ],
+     "enum": "light_colour",
+     "meaning": "Colour shown."
+    },
+    {
+     "name": "light_brightness_pct",
+     "type": "u8",
+     "unit": "%",
+     "scale": 1,
+     "range": [
+      0,
+      100
+     ],
+     "meaning": "Brightness shown."
+    },
+    {
+     "name": "light_param",
+     "type": "u8",
+     "unit": "",
+     "scale": 1,
+     "range": [
+      0,
+      255
+     ],
+     "meaning": "Pattern parameter shown."
+    },
+    {
+     "name": "light_ms_left",
+     "type": "u16",
+     "unit": "ms",
+     "scale": 1,
+     "range": [
+      0,
+      60000
+     ],
+     "meaning": "Time left of the pattern; 0 = until replaced."
+    },
+    {
+     "name": "stop_kind",
+     "type": "u8",
+     "unit": "",
+     "scale": 1,
+     "range": [
+      0,
+      4
+     ],
+     "enum": "stop_kind",
+     "meaning": "How the wheels are being stopped now."
+    },
+    {
+     "name": "brake_mm_s2",
+     "type": "u16",
+     "unit": "mm/s2",
+     "scale": 1,
+     "range": [
+      0,
+      2000
+     ],
+     "meaning": "Deceleration in use now; 0 when not stopping."
+    },
+    {
+     "name": "flags",
+     "type": "u8",
+     "unit": "",
+     "scale": 1,
+     "range": [
+      0,
+      31
+     ],
+     "bitfield": "sim_status_flags",
+     "meaning": "Wheel rules in force."
+    },
+    {
+     "name": "retrace_allowance_mm",
+     "type": "u16",
+     "unit": "mm",
+     "scale": 1,
+     "range": [
+      0,
+      200
+     ],
+     "meaning": "Reverse distance the robot may retrace now."
+    }
+   ],
+   "payload_size_min": 48,
+   "payload_size_max": 48
   }
  ]
 }

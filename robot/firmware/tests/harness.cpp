@@ -152,7 +152,7 @@ void Rig::boot() {
 int Rig::hello(uint8_t major) {
   Hello h;
   h.proto_major = major;
-  h.proto_minor = 0;
+  h.proto_minor = kProtoMinor;  // protocol 2.1: proto_minor_min is 1
   hb_running = true;
   last_hb = hal.now_ms();
   int r = cmd(h);
@@ -216,6 +216,10 @@ void Rig::stand(uint8_t pose_) {
     tick();
     if (c.posture() == pose_) break;
   }
+  stand_done_ms = hal.now_ms();
+  // Revision C (spec slope_mode.entry_rule): the wheels start only wheel_start_settle_ms after the hip move;
+  // a stood-up rig waits that out so that a test's drive starts when it is sent.
+  for (int i = 0; i < 100 && c.settling() && c.posture() == pose_; ++i) tick();
 }
 
 }  // namespace t

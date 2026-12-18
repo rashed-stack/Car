@@ -28,6 +28,7 @@ from fake_client import FakeClient  # noqa: E402
 from risha_brain.app.stack import make_stack  # noqa: E402
 from risha_brain.app.config import load_config  # noqa: E402
 from risha_brain.voice.base import ConsoleTTS  # noqa: E402
+from risha_brain.policy import AuditLog  # noqa: E402
 
 
 async def stack(tmp_path, scripts=(), **kw):
@@ -89,7 +90,10 @@ def test_v1_after_a_stop_word_nothing_the_model_calls_moves_the_robot(tmp_path):
     def first(name, args):
         full = ("mcp__body__" if name.startswith("body.") else "mcp__mind__") + name.split(".")[1]
         for e in dec:
-            if e["tool"] == full and all(e["input"].get(k) == v for k, v in args.items()):
+            # Q13 (revision C): the audit log keeps the input of the robot's own tools only; an outside
+            # tool's input is written redacted, so it is compared in its redacted form
+            want = args if full.startswith("mcp__body__") else AuditLog._redact(args)
+            if e["tool"] == full and all(e["input"].get(k) == v for k, v in want.items()):
                 return e
         raise AssertionError(f"no decision for {name} {args}: {[(e['tool'], e['input']) for e in dec]}")
     for name, args in MOVES_AFTER_STOP:

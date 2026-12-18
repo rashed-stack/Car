@@ -50,14 +50,16 @@ target_compile_definitions(risha_spine PRIVATE
   PICO_STDIO_USB_STDOUT_TIMEOUT_US=0)
 # P-15: development images (DEV_HIP_MOVE with the jumper) are a separate, explicit build.
 option(RISHA_DEV_BUILD "Development image: DEV_HIP_MOVE compiled in (refused without the jumper)" OFF)
+# Revision C (founder decision 35): the knock is bench-gated; it is compiled only into development images
+# (where C4 also needs the jumper). A production image refuses KNOCK with ERR_DEV_ONLY and has no knock code.
 if(RISHA_DEV_BUILD)
-  target_compile_definitions(risha_spine PRIVATE RISHA_DEV_BUILD=1 RISHA_WITH_DEV_HIP=1)
+  target_compile_definitions(risha_spine PRIVATE RISHA_DEV_BUILD=1 RISHA_WITH_DEV_HIP=1 RISHA_WITH_KNOCK=1)
 else()
-  target_compile_definitions(risha_spine PRIVATE RISHA_DEV_BUILD=0 RISHA_WITH_DEV_HIP=0)
+  target_compile_definitions(risha_spine PRIVATE RISHA_DEV_BUILD=0 RISHA_WITH_DEV_HIP=0 RISHA_WITH_KNOCK=0)
 endif()
-# P-18 (proposal Q8): stop-button sense contact. OFF: normally open, low while pressed (revision B
-# wiring; a broken wire reads as released). ON: normally closed, a broken wire reads as pressed.
-option(RISHA_STOP_SENSE_NC "Stop-button sense contact is normally closed (proposal Q8)" OFF)
+# P-18 (proposal Q8), revision C founder decision 25: stop-button sense contact. ON (default): normally
+# closed, a broken wire reads as pressed. OFF: normally open (revision B wiring; a broken wire reads as released).
+option(RISHA_STOP_SENSE_NC "Stop-button sense contact is normally closed (founder decision 25)" ON)
 if(RISHA_STOP_SENSE_NC)
   target_compile_definitions(risha_spine PRIVATE RISHA_STOP_SENSE_NC=1)
 else()

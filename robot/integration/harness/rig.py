@@ -55,6 +55,7 @@ WORK = default_work()
 HOST_BIN = os.environ.get("RISHA_MCU_HOST", os.path.join(WORK, "build", "risha_mcu_host"))
 
 ENUM_NAMES = {t: {v: k for k, v in e.items()} for t, e in ENUMS.items()}
+N_CLIFF = len(BITFIELDS["cliff_sensors"])      # revision C: six cliff sensors (bow, stern, side pairs)
 
 
 def bits(table: str, value: int) -> list[str]:
@@ -310,11 +311,12 @@ class RawClient:
             await asyncio.sleep(max(0.0, nxt - loop.time()))
 
     async def sim(self, bits_=(), **kw):
-        f = {"inputs": mask("sim_inputs", bits_), "cliff_mm": [0, 0, 0, 0],
+        f = {"inputs": mask("sim_inputs", bits_), "cliff_mm": [0] * N_CLIFF,
              "depth_floor_mm": CONSTANTS["sim_default_depth_floor_mm"],
              "battery_mV": CONSTANTS["sim_default_battery_mV"],
              "battery_pct": CONSTANTS["sim_default_battery_pct"],
-             "servo_temp_C": CONSTANTS["sim_default_servo_temp_C"], "pitch_err_cdeg": 0, "roll_err_cdeg": 0}
+             "servo_temp_C": CONSTANTS["sim_default_servo_temp_C"], "pitch_err_cdeg": 0, "roll_err_cdeg": 0,
+             "stalled": 0, "cliff_stale": 0}          # revision C (Q24): stall and stale bits, all clear
         f.update(kw)
         if any(f["cliff_mm"]) or f["depth_floor_mm"] != CONSTANTS["sim_default_depth_floor_mm"]:
             # a cliff or depth stimulus: the mark just before it times a reaction to a sensor reading,

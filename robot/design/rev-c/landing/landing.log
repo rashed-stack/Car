@@ -1,0 +1,751 @@
+
+######## block s00a_prechecks   2026-12-18 03:40:40 UTC   load: 0.17 0.17 0.09
+#!/bin/bash
+# Landing of revision C on the official tree (stage 3, 2026-12-18). Commands copied from the guide each step names
+# (apply/LANDING.md, LANDING-MIND.md, the bundles' REGENERATE.md, PREPARED-OUTPUTS.md). Only the scratch paths differ.
+# Lines marked "# extra:" only observe; they change no official file.
+S=/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad
+B=$S/revc/stage3/land-B
+W=$S/revc/stage3/land-W
+L=/home/user/Car/robot/design/rev-c/landing
+PYENV=$S/cadenv/bin
+cd /home/user/Car/robot
+#### Before any change (task item 1)
+date -u; uptime; df -h $S | tail -1
+Fri Dec 18 03:40:40 UTC 2026
+ 03:40:40 up 8 min,  0 user,  load average: 0.17, 0.17, 0.09
+/dev/vda        252G   62G  6.9G  91% /
+(cd /home/user/Car && git status --short -- . ':!robot/persona/evals/heldout_r9'; git rev-parse HEAD)
+?? robot/design/rev-c/landing/
+5c0721920528e628973e55ab05d0ee1517d252a0
+for p in design protocol firmware brain persona integration cad drawings sim docs; do f=design/rev-c/apply/$p/$p.diff; echo "$p $(sha256sum $f | cut -c1-8) files=$(grep -c '^+++ ' $f) bytes=$(stat -c %s $f)"; done
+design 2f0bc504 files=8 bytes=773108
+protocol 8ba071ea files=13 bytes=339546
+firmware 48755390 files=36 bytes=321412
+brain 3b852c28 files=51 bytes=450043
+persona 230713a8 files=18 bytes=70231
+integration 19277d19 files=20 bytes=301872
+cad 6d6cf242 files=17 bytes=134653
+drawings b3e7bc70 files=8 bytes=33171
+sim 29b6bdd0 files=18 bytes=284317
+docs 3cff3594 files=23 bytes=339188
+sha256sum design/rev-c/spec.json design/spec.json design/rev-c/apply/LANDING.md design/rev-c/apply/LANDING-MIND.md design/rev-c/apply/PREPARED-OUTPUTS.md design/rev-c/proposals-mind/poses_brain.diff design/rev-c/proposals-mind/expressions.diff design/rev-c/apply/brain/persona_STOP_DESIGN.diff design/rev-c/apply/cad/cad-outputs-revC.tar.gz design/rev-c/apply/sim/sim-outputs-revC-close5.tar.gz
+9c21c9ebe5e6c8a4322801056c489dc643cd59da57803cd057a90feeb160c8ce  design/rev-c/spec.json
+3310815ddbdc7a787d3e2440093ed799e5405cbf230ae2d767597dc59dc1fc50  design/spec.json
+51042294a2f97554bd4983a1b38d13a8cccea411abe62497f348352b00678149  design/rev-c/apply/LANDING.md
+c0982f3d8c08a02c971b3b937a5fdd7a7a740e36dd482990122c17bb53e62d28  design/rev-c/apply/LANDING-MIND.md
+d98eb7324a6946a233eacfb7ba6263047d2bc1fd1ae484c89728dd0d4b958c62  design/rev-c/apply/PREPARED-OUTPUTS.md
+1c6a0dbcac779882e91af173efa8424b54f67717b4099b5ad52fde11972a657c  design/rev-c/proposals-mind/poses_brain.diff
+c10f744c2b00ddfc70a4d048108ab6c7b5db0d11e7f13248116cb57b409bcf2f  design/rev-c/proposals-mind/expressions.diff
+83682a9a823cb06e9bc05494102d3e0b46e0736153a1eaea78b30d07d700dfb3  design/rev-c/apply/brain/persona_STOP_DESIGN.diff
+8a45a1ba2b3ead4d52e0803496c251fc6939ebc65b0b178cc42192a7613fe183  design/rev-c/apply/cad/cad-outputs-revC.tar.gz
+2807154223509a8f87d3d32ef74887e4543742b4c211869ff31a8552b7c9effc  design/rev-c/apply/sim/sim-outputs-revC-close5.tar.gz
+######## end of block s00a_prechecks   2026-12-18 03:40:41 UTC   rc=0
+
+######## block s00b_step0   2026-12-18 03:40:41 UTC   load: 0.17 0.17 0.09
+#!/bin/bash
+# Landing of revision C on the official tree (stage 3, 2026-12-18). Commands copied from the guide each step names
+# (apply/LANDING.md, LANDING-MIND.md, the bundles' REGENERATE.md, PREPARED-OUTPUTS.md). Only the scratch paths differ.
+# Lines marked "# extra:" only observe; they change no official file.
+S=/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad
+B=$S/revc/stage3/land-B
+W=$S/revc/stage3/land-W
+L=/home/user/Car/robot/design/rev-c/landing
+PYENV=$S/cadenv/bin
+cd /home/user/Car/robot
+#### LANDING step 0: the ten base checks (no base list names persona/evals/heldout_r9: grep -c heldout_r9 of each list is 0)
+grep -c heldout_r9 design/rev-c/apply/*/base.sha256
+design/rev-c/apply/brain/base.sha256:0
+design/rev-c/apply/cad/base.sha256:0
+design/rev-c/apply/design/base.sha256:0
+design/rev-c/apply/docs/base.sha256:0
+design/rev-c/apply/drawings/base.sha256:0
+design/rev-c/apply/firmware/base.sha256:0
+design/rev-c/apply/integration/base.sha256:0
+design/rev-c/apply/persona/base.sha256:0
+design/rev-c/apply/protocol/base.sha256:0
+design/rev-c/apply/sim/base.sha256:0
+## design/REGENERATE.md "Before you start" 1
+sha256sum -c design/rev-c/apply/design/base.sha256 | grep -v ': OK$'     # six lines (+ cache lines if caches are absent)
+sha256sum: WARNING: 6 computed checksums did NOT match
+design/rev-c/APPLY.md: FAILED
+design/rev-c/PROGRESS-install-lead.md: FAILED
+design/rev-c/PROGRESS-install-protocol.md: FAILED
+design/rev-c/budgets-report.txt: FAILED
+design/rev-c/budgets.py: FAILED
+design/rev-c/evidence/recheck/tools/mut_lead.sh: FAILED
+sha256sum design/rev-c/budgets.py design/rev-c/budgets-report.txt   # extra: must be 161860a3... and 04c2e479...
+161860a31fc648fe146f9eba5d917de5fb42e3e13309e4ea4328b6d9f96b0586  design/rev-c/budgets.py
+04c2e479245faa18446c6e8d42ce1543adc66ccf5bbbdfa36d27762c1909dfad  design/rev-c/budgets-report.txt
+## cad/REGENERATE.md section 0
+sha256sum -c design/rev-c/apply/cad/base.sha256 | grep -v ': OK$'
+## drawings/REGENERATE.md section 0
+sha256sum -c design/rev-c/apply/drawings/base.sha256 | grep -v ': OK$'
+## sim/REGENERATE.md section 0.2
+sha256sum -c design/rev-c/apply/sim/base.sha256 | grep -v ': OK$'
+## docs/REGENERATE.md section 1, first line
+sha256sum -c --quiet design/rev-c/apply/docs/base.sha256
+echo "docs base rc=$?"   # extra:
+docs base rc=0
+## LANDING-MIND step 0
+grep -E "  protocol/" design/rev-c/apply/protocol/base.sha256 | grep -v "__pycache__\|\.pytest_cache" | sha256sum -c --quiet
+sha256sum -c --quiet design/rev-c/apply/firmware/base.sha256
+sha256sum -c --quiet design/rev-c/apply/brain/base.sha256
+sha256sum -c --quiet design/rev-c/apply/persona/base.sha256
+persona/evals/round4/PROGRESS-audit.md: FAILED
+persona/tests/test_round4_fixes.py: FAILED
+sha256sum: WARNING: 2 computed checksums did NOT match
+sha256sum -c --quiet design/rev-c/apply/integration/base.sha256
+date -u
+Fri Dec 18 03:41:13 UTC 2026
+######## end of block s00b_step0   2026-12-18 03:41:13 UTC   rc=0
+
+######## block s01_design   2026-12-18 03:41:22 UTC   load: 0.42 0.24 0.11
+#!/bin/bash
+# Landing of revision C on the official tree (stage 3, 2026-12-18). Commands copied from the guide each step names
+# (apply/LANDING.md, LANDING-MIND.md, the bundles' REGENERATE.md, PREPARED-OUTPUTS.md). Only the scratch paths differ.
+# Lines marked "# extra:" only observe; they change no official file.
+S=/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad
+B=$S/revc/stage3/land-B
+W=$S/revc/stage3/land-W
+L=/home/user/Car/robot/design/rev-c/landing
+PYENV=$S/cadenv/bin
+cd /home/user/Car/robot
+#### LANDING step 1 = LANDING-MIND step 1 (= design/REGENERATE.md steps 0 and 1)
+cp design/spec.json      design/spec.revB.json
+cp design/MASTER_SPEC.md design/MASTER_SPEC.revB.md
+cp design/budgets.py     design/budgets.revB.py
+cp protocol/limits.json  protocol/limits.revB.json
+ls design/spec.revA.json
+design/spec.revA.json
+cd design/rev-c
+python3 - <<'PY'
+import json
+s = json.load(open("spec.json"))
+s["revision"] = "C"
+json.dump(s, open("spec.json", "w"), indent=2, ensure_ascii=False); open("spec.json", "a").write("\n")
+PY
+python3 tools/merge_master.py spec.json MASTER_SPEC.md --report merge/merge_master.log
+wrote MASTER_SPEC.md, 229807 bytes, 129 steps logged
+cd ../..
+grep -n "not yet adopted\|candidate, not adopted\|revision C candidate" design/rev-c/MASTER_SPEC.md   # prints nothing (design/REGENERATE.md step 1)
+echo "grep rc=$?"   # extra:
+grep rc=1
+cp design/rev-c/spec.json       design/spec.json
+cp design/rev-c/MASTER_SPEC.md  design/MASTER_SPEC.md
+cp design/rev-c/budgets.py      design/budgets.py
+(cd design && python3 budgets.py --save | tail -1)
+  RESULT: PASS (no failures; 5 warnings listed above)
+sha256sum design/spec.json
+7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059  design/spec.json
+# extra: counts and the other sha256 of design/REGENERATE.md step 1
+for k in PASS WARN FAIL; do echo "$k $(grep -c "^  \[$k\] " design/budgets-report.txt)"; done
+PASS 583
+WARN 5
+FAIL 0
+sha256sum design/rev-c/spec.json design/MASTER_SPEC.md design/rev-c/MASTER_SPEC.md design/budgets.py design/rev-c/budgets.py design/budgets-report.txt design/rev-c/budgets-report.txt
+7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059  design/rev-c/spec.json
+7dde1882aa4a9ddc7d9f28195800c7db6f0fd785b37dd09a9904833b526215fb  design/MASTER_SPEC.md
+7dde1882aa4a9ddc7d9f28195800c7db6f0fd785b37dd09a9904833b526215fb  design/rev-c/MASTER_SPEC.md
+161860a31fc648fe146f9eba5d917de5fb42e3e13309e4ea4328b6d9f96b0586  design/budgets.py
+161860a31fc648fe146f9eba5d917de5fb42e3e13309e4ea4328b6d9f96b0586  design/rev-c/budgets.py
+04c2e479245faa18446c6e8d42ce1543adc66ccf5bbbdfa36d27762c1909dfad  design/budgets-report.txt
+04c2e479245faa18446c6e8d42ce1543adc66ccf5bbbdfa36d27762c1909dfad  design/rev-c/budgets-report.txt
+wc -c design/budgets.py design/budgets-report.txt
+262596 design/budgets.py
+ 78722 design/budgets-report.txt
+341318 total
+ls -l design/*.revB.* protocol/*.revB.*
+-rw-r--r-- 1 root root 169476 Dec 18 03:41 design/MASTER_SPEC.revB.md
+-rw-r--r-- 1 root root  95157 Dec 18 03:41 design/budgets.revB.py
+-rw-r--r-- 1 root root 242539 Dec 18 03:41 design/spec.revB.json
+-rw-r--r-- 1 root root  14058 Dec 18 03:41 protocol/limits.revB.json
+(cd /home/user/Car && git status --short robot/design/rev-c/merge)   # extra: merge log unchanged byte for byte
+date -u
+Fri Dec 18 03:41:23 UTC 2026
+######## end of block s01_design   2026-12-18 03:41:23 UTC   rc=0
+
+######## block s02_protocol   2026-12-18 03:41:32 UTC   load: 0.35 0.23 0.11
+#!/bin/bash
+# Landing of revision C on the official tree (stage 3, 2026-12-18). Commands copied from the guide each step names
+# (apply/LANDING.md, LANDING-MIND.md, the bundles' REGENERATE.md, PREPARED-OUTPUTS.md). Only the scratch paths differ.
+# Lines marked "# extra:" only observe; they change no official file.
+S=/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad
+B=$S/revc/stage3/land-B
+W=$S/revc/stage3/land-W
+L=/home/user/Car/robot/design/rev-c/landing
+PYENV=$S/cadenv/bin
+cd /home/user/Car/robot
+#### LANDING step 2 = LANDING-MIND step 2
+patch -p1 --dry-run < design/rev-c/apply/protocol/protocol.diff > /dev/null
+echo "dry run rc=$?"   # extra:
+dry run rc=0
+patch -p1           < design/rev-c/apply/protocol/protocol.diff | grep -c "^patching file"
+13
+cd protocol
+python3 gen_limits.py | tail -1; python3 gen_messages.py | tail -1; python3 gen_vectors.py | tail -1
+wrote /home/user/Car/robot/protocol/limits.json: 8 joints, 27 motion fields, 43 safety fields, 46 rule fields, 146 LIMITS_EXT figures in 6 pages, 17 decisions, 0 spec inconsistencies
+wrote /home/user/Car/robot/protocol/messages.json: 32 messages (20 brain to spine, 12 spine to brain)
+wrote /home/user/Car/robot/protocol/vectors.json: 379 vectors checksum 2, cliff 41, envelope 35, error 22, frame 171, identity 11, range 21, scenario 31, stream 12, version 12, wheel_check 21
+sha256sum limits.json vectors.json
+9dc2e59be23aac36ebc850c6a0a868ef521a249f0a4d6f6401bdf9e4fffc2204  limits.json
+75e0e7969431812095f043153893992938a2934b8ce2f63ce040bb7432eb7abf  vectors.json
+python3 gen_limits.py --check && python3 gen_messages.py --check && python3 gen_vectors.py --check
+limits.json is up to date
+messages.json and MESSAGES.md are up to date
+vectors.json is up to date
+python3 ref_codec.py --selftest
+ref_codec selftest ok: protocol 2.1, 32 messages, HELLO frame 070101020107b300
+nice -n 19 python3 -m pytest -q -p no:cacheprovider tests | tail -1
+334 passed in 8.55s
+cd ..
+find protocol -name '*.rej' -o -name '*.orig'   # extra:
+date -u
+Fri Dec 18 03:41:44 UTC 2026
+######## end of block s02_protocol   2026-12-18 03:41:44 UTC   rc=0
+
+######## block s03a_firmware   2026-12-18 03:41:50 UTC   load: 0.46 0.26 0.13
+#!/bin/bash
+# Landing of revision C on the official tree (stage 3, 2026-12-18). Commands copied from the guide each step names
+# (apply/LANDING.md, LANDING-MIND.md, the bundles' REGENERATE.md, PREPARED-OUTPUTS.md). Only the scratch paths differ.
+# Lines marked "# extra:" only observe; they change no official file.
+S=/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad
+B=$S/revc/stage3/land-B
+W=$S/revc/stage3/land-W
+L=/home/user/Car/robot/design/rev-c/landing
+PYENV=$S/cadenv/bin
+cd /home/user/Car/robot
+#### LANDING step 3 = LANDING-MIND step 3, first block
+patch -p1 --dry-run < design/rev-c/apply/firmware/firmware.diff > /dev/null
+echo "dry run rc=$?"   # extra:
+dry run rc=0
+patch -p1           < design/rev-c/apply/firmware/firmware.diff | grep -c "^patching file"
+36
+find firmware -name '*.rej' -o -name '*.orig'   # extra:
+nice -n 19 cmake -S firmware -B $B -DCMAKE_BUILD_TYPE=Release > /dev/null
+nice -n 19 cmake --build $B -j2 > /dev/null && echo build ok
+build ok
+grep "RISHA_SANITIZE" $B/CMakeCache.txt   # extra: the memory-error detectors are on in this build
+RISHA_SANITIZE:BOOL=ON
+(cd $B && nice -n 19 ctest 2>&1 | tail -3)
+100% tests passed, 0 tests failed out of 187
+
+Total Test time (real) =  36.62 sec
+$B/risha_mcu_host --port 27391 --quiet & sleep 1
+python3 firmware/tools/host_smoke.py --port 27391 | tail -1; kill %1
+host smoke test passed
+wait
+date -u
+Fri Dec 18 03:43:01 UTC 2026
+######## end of block s03a_firmware   2026-12-18 03:43:01 UTC   rc=0
+
+######## block s03b_scenarios   2026-12-18 03:45:40 UTC   load: 0.94 0.58 0.29
+#!/bin/bash
+# Landing of revision C on the official tree (stage 3, 2026-12-18). Commands copied from the guide each step names
+# (apply/LANDING.md, LANDING-MIND.md, the bundles' REGENERATE.md, PREPARED-OUTPUTS.md). Only the scratch paths differ.
+# Lines marked "# extra:" only observe; they change no official file.
+S=/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad
+B=$S/revc/stage3/land-B
+W=$S/revc/stage3/land-W
+L=/home/user/Car/robot/design/rev-c/landing
+PYENV=$S/cadenv/bin
+cd /home/user/Car/robot
+#### LANDING step 3 = LANDING-MIND step 3, second block (the protocol scenarios, a command of its own)
+nice -n 19 python3 firmware/tools/run_scenarios.py --host $B/risha_mcu_host --repeat 3 | tail -1
+93 of 93 scenario runs passed
+date -u
+Fri Dec 18 03:49:47 UTC 2026
+######## end of block s03b_scenarios   2026-12-18 03:49:47 UTC   rc=0
+
+######## block s04_brain   2026-12-18 03:49:57 UTC   load: 0.32 0.58 0.37
+#!/bin/bash
+# Landing of revision C on the official tree (stage 3, 2026-12-18). Commands copied from the guide each step names
+# (apply/LANDING.md, LANDING-MIND.md, the bundles' REGENERATE.md, PREPARED-OUTPUTS.md). Only the scratch paths differ.
+# Lines marked "# extra:" only observe; they change no official file.
+S=/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad
+B=$S/revc/stage3/land-B
+W=$S/revc/stage3/land-W
+L=/home/user/Car/robot/design/rev-c/landing
+PYENV=$S/cadenv/bin
+cd /home/user/Car/robot
+#### LANDING step 4 = LANDING-MIND step 4
+uptime   # extra:
+ 03:49:57 up 17 min,  0 user,  load average: 0.32, 0.58, 0.37
+patch -p1 < design/rev-c/proposals-mind/poses_brain.diff | grep -c "^patching file"
+2
+patch -p1 < design/rev-c/proposals-mind/expressions.diff | grep -c "^patching file"
+3
+patch -p1 --dry-run < design/rev-c/apply/brain/brain.diff > /dev/null
+echo "dry run rc=$?"   # extra:
+dry run rc=0
+patch -p1           < design/rev-c/apply/brain/brain.diff | grep -c "^patching file"
+51
+patch -p1 < design/rev-c/apply/brain/persona_STOP_DESIGN.diff
+patching file persona/evals/round4/STOP_DESIGN.md
+find brain design/rev-c/proposals-mind -name '*.rej' -o -name '*.orig'   # extra:
+(cd brain && python3 scripts/gen_expressions.py && python3 scripts/gen_expressions.py --check)
+gen_expressions: wrote /home/user/Car/robot/brain/risha_brain/data/expressions.json (13 expressions, 9169 bytes)
+gen_expressions --check: expressions.json matches the generated copy
+(cd brain && nice -n 19 python3 -m pytest -q -p no:cacheprovider tests > $W/brain_pytest.log 2>&1; tail -1 $W/brain_pytest.log)
+1377 passed in 468.11s (0:07:48)
+(cd brain && python3 scripts/doc_counts.py --log $W/brain_pytest.log --check)
+echo "doc_counts rc=$?"   # extra:
+doc_counts rc=0
+cp $W/brain_pytest.log $L/brain_pytest.log   # extra: keep the log
+grep -E "^FAILED" $W/brain_pytest.log   # extra: which tests failed, if any
+# Known timing misses (LANDING.md): each failed named 5 ms test run alone 5 times with LANDING-MIND step 6's run-alone commands
+for t in "tests/test_round4_fixes4.py::test_r1_r2_the_hold_decision_and_the_list_check_on_5000_characters_are_fast" "tests/test_round4_fixes3.py::test_w3_the_check_on_5000_characters_stays_under_5_ms" "tests/test_round4_fixes2.py::test_n1_the_check_on_5000_characters_stays_under_5_ms"; do if grep -q "^FAILED $t" $W/brain_pytest.log; then echo "run alone 5 times: $t"; (cd brain && for i in 1 2 3 4 5; do python3 -m pytest -q -p no:cacheprovider "$t" | tail -1; done); fi; done
+(cd brain && python3 examples/quickstart.py | tail -1)
+quickstart: stood, glided, refused to drive in tall, sat
+uptime   # extra:
+ 03:57:53 up 25 min,  0 user,  load average: 0.84, 0.54, 0.40
+date -u
+Fri Dec 18 03:57:53 UTC 2026
+######## end of block s04_brain   2026-12-18 03:57:53 UTC   rc=0
+
+######## block s05_persona   2026-12-18 03:58:36 UTC   load: 0.39 0.46 0.38
+#!/bin/bash
+# Landing of revision C on the official tree (stage 3, 2026-12-18). Commands copied from the guide each step names
+# (apply/LANDING.md, LANDING-MIND.md, the bundles' REGENERATE.md, PREPARED-OUTPUTS.md). Only the scratch paths differ.
+# Lines marked "# extra:" only observe; they change no official file.
+S=/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad
+B=$S/revc/stage3/land-B
+W=$S/revc/stage3/land-W
+L=/home/user/Car/robot/design/rev-c/landing
+PYENV=$S/cadenv/bin
+cd /home/user/Car/robot
+#### LANDING step 5 = LANDING-MIND step 5 (the cp line skipped: official tree, LANDING.md "Steps 1 to 6")
+patch -p1 --dry-run < design/rev-c/apply/persona/persona.diff > /dev/null
+echo "dry run rc=$?"   # extra:
+dry run rc=0
+patch -p1           < design/rev-c/apply/persona/persona.diff | grep -c "^patching file"
+18
+# the guide's find walks the whole tree: persona/evals/heldout_r9 excluded (task rule 5)
+find . -path ./persona/evals/heldout_r9 -prune -o \( -name '*.rej' -o -name '*.orig' \) -print
+(cd brain && python3 scripts/gen_expressions.py && python3 scripts/gen_expressions.py --check)
+gen_expressions: wrote /home/user/Car/robot/brain/risha_brain/data/expressions.json (13 expressions, 9169 bytes)
+gen_expressions --check: expressions.json matches the generated copy
+cd persona
+python3 validate_expressions.py | tail -1
+RESULT: PASS
+python3 check_skills.py | grep RESULT
+RESULT: PASS
+RESULT: PASS
+nice -n 19 python3 -m pytest -q -p no:cacheprovider tests | tail -1
+99 passed in 122.30s (0:02:02)
+cd ..
+date -u
+Fri Dec 18 04:00:38 UTC 2026
+######## end of block s05_persona   2026-12-18 04:00:38 UTC   rc=0
+
+######## block s06_integration   2026-12-18 04:00:48 UTC   load: 0.11 0.34 0.35
+#!/bin/bash
+# Landing of revision C on the official tree (stage 3, 2026-12-18). Commands copied from the guide each step names
+# (apply/LANDING.md, LANDING-MIND.md, the bundles' REGENERATE.md, PREPARED-OUTPUTS.md). Only the scratch paths differ.
+# Lines marked "# extra:" only observe; they change no official file.
+S=/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad
+B=$S/revc/stage3/land-B
+W=$S/revc/stage3/land-W
+L=/home/user/Car/robot/design/rev-c/landing
+PYENV=$S/cadenv/bin
+cd /home/user/Car/robot
+#### LANDING step 6 = LANDING-MIND step 6
+uptime   # extra:
+ 04:00:48 up 28 min,  0 user,  load average: 0.11, 0.34, 0.35
+patch -p1 --dry-run < design/rev-c/apply/integration/integration.diff > /dev/null
+echo "dry run rc=$?"   # extra:
+dry run rc=0
+patch -p1           < design/rev-c/apply/integration/integration.diff | grep -c "^patching file"
+20
+find integration -name '*.rej' -o -name '*.orig'   # extra:
+python3 integration/tools/make_collision_free.py integration/gapmap.json --check
+/home/user/Car/robot/integration/collision_free.json: matches the gap map
+echo "collision_free --check rc=$?"   # extra:
+collision_free --check rc=0
+RISHA_WORK=$W nice -n 19 bash integration/run_all.sh > $W/run_all.log 2>&1; tail -3 $W/run_all.log
+=== paid end-to-end runs with the real model: skipped (pass --with-model)
+
+ALL PASSED
+cp $W/run_all.log $L/run_all.log   # extra: keep the log
+grep -E "^FAILED|failed" $W/run_all.log | head -20   # extra:
+100% tests passed, 0 tests failed out of 187
+cross-package checks: 18 pass, 0 warnings (open, named), 0 failed
+# Known timing misses (LANDING.md): each failed named 5 ms test run alone 5 times with LANDING-MIND step 6's run-alone commands
+for t in "tests/test_round4_fixes4.py::test_r1_r2_the_hold_decision_and_the_list_check_on_5000_characters_are_fast" "tests/test_round4_fixes3.py::test_w3_the_check_on_5000_characters_stays_under_5_ms" "tests/test_round4_fixes2.py::test_n1_the_check_on_5000_characters_stays_under_5_ms"; do if grep -q "^FAILED $t" $W/run_all.log; then echo "run alone 5 times: $t"; (cd brain && for i in 1 2 3 4 5; do python3 -m pytest -q -p no:cacheprovider "$t" | tail -1; done); fi; done
+uptime   # extra:
+ 04:29:33 up 57 min,  0 user,  load average: 0.47, 0.22, 0.25
+date -u
+Fri Dec 18 04:29:33 UTC 2026
+######## end of block s06_integration   2026-12-18 04:29:33 UTC   rc=0
+
+######## block s07_cad   2026-12-18 04:33:51 UTC   load: 0.00 0.08 0.18
+#!/bin/bash
+# Landing of revision C on the official tree (stage 3, 2026-12-18). Commands copied from the guide each step names
+# (apply/LANDING.md, LANDING-MIND.md, the bundles' REGENERATE.md, PREPARED-OUTPUTS.md). Only the scratch paths differ.
+# Lines marked "# extra:" only observe; they change no official file.
+S=/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad
+B=$S/revc/stage3/land-B
+W=$S/revc/stage3/land-W
+L=/home/user/Car/robot/design/rev-c/landing
+PYENV=$S/cadenv/bin
+cd /home/user/Car/robot
+#### LANDING step 7: cad/REGENERATE.md sections 0 and 1, then the repository archive (PREPARED-OUTPUTS.md, step 7 fallback)
+## section 0.1 (0.2, the base check, ran in step 0)
+sha256sum design/spec.json
+7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059  design/spec.json
+## section 1
+patch -p1 --dry-run < design/rev-c/apply/cad/cad.diff | grep -c "^checking file cad/"
+17
+patch -p1           < design/rev-c/apply/cad/cad.diff | grep -c "^patching file"
+17
+find cad -name '*.rej' -o -name '*.orig'
+sha256sum cad/params.json cad/check.py cad/render.py
+a04a64df67a9ef4f94e895414b072b1b916e81ce9bdb91ada81b7051e89b2093  cad/params.json
+399865333eecba2f2555025c3a295b356340fc36e2503c153c0bb3456a3adb47  cad/check.py
+def862e1c6e42e43150483918b0857a8543c889b98b4f4e4b94f215d28d6f0fb  cad/render.py
+## LANDING.md step 7 comparison block, run because the private trees still exist (recorded; not needed to pass)
+IB=$S/revc/install-body/robot
+diff -rq -x __pycache__ -x .pytest_cache -x out -x CHECK_REPORT.md -x PRINT_GUIDE.md cad $IB/cad; echo "cad inputs vs install-body rc=$?"
+cad inputs vs install-body rc=0
+cmp design/spec.json $IB/design/spec.json; echo "spec vs install-body rc=$?"
+spec vs install-body rc=0
+diff -rq -x __pycache__ -x .pytest_cache -x out -x CHECK_REPORT.md -x PRINT_GUIDE.md cad $S/revc/install-body-check/robot/cad; echo "extra: cad inputs vs install-body-check rc=$?"
+extra: cad inputs vs install-body-check rc=0
+cmp design/spec.json $S/revc/install-body-check/robot/design/spec.json; echo "extra: spec vs install-body-check rc=$?"
+extra: spec vs install-body-check rc=0
+## PREPARED-OUTPUTS.md step 7 (the repository copy; in place of cad/REGENERATE.md section 4)
+CA=design/rev-c/apply/cad/cad-outputs-revC.tar.gz
+sha256sum $CA                                   # 8a45a1ba2b3ead4d52e0803496c251fc6939ebc65b0b178cc42192a7613fe183
+8a45a1ba2b3ead4d52e0803496c251fc6939ebc65b0b178cc42192a7613fe183  design/rev-c/apply/cad/cad-outputs-revC.tar.gz
+tar -tzf $CA | wc -l                            # 155
+155
+comm -23 <(find cad -type f ! -path 'cad/out/*' ! -path '*/__pycache__/*' ! -path '*/.pytest_cache/*' | LC_ALL=C sort) <( (sed 's/^[0-9a-f]\{64\}  //' design/rev-c/apply/cad/base.sha256; sed -n 's/^+++ b\/\([^\t]*\).*/\1/p' design/rev-c/apply/cad/cad.diff) | LC_ALL=C sort -u)   # prints nothing
+tar -xzmf $CA                                   # exit 0
+echo "tar rc=$?"   # extra:
+tar rc=0
+sha256sum -c design/rev-c/apply/cad/logs/cad_generated.sha256 | grep -v ': OK$'         # prints nothing
+sha256sum -c design/rev-c/apply/cad/logs/cad_generated.sha256 | grep -c ': OK$'         # 155
+155
+grep -m1 -o '32 pass, 1 findings (WARN), 0 fail' cad/CHECK_REPORT.md                     # 32 pass, 1 findings (WARN), 0 fail
+32 pass, 1 findings (WARN), 0 fail
+date -u
+Fri Dec 18 04:33:54 UTC 2026
+######## end of block s07_cad   2026-12-18 04:33:54 UTC   rc=0
+
+######## block s08_drawings   2026-12-18 04:33:58 UTC   load: 0.08 0.10 0.18
+#!/bin/bash
+# Landing of revision C on the official tree (stage 3, 2026-12-18). Commands copied from the guide each step names
+# (apply/LANDING.md, LANDING-MIND.md, the bundles' REGENERATE.md, PREPARED-OUTPUTS.md). Only the scratch paths differ.
+# Lines marked "# extra:" only observe; they change no official file.
+S=/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad
+B=$S/revc/stage3/land-B
+W=$S/revc/stage3/land-W
+L=/home/user/Car/robot/design/rev-c/landing
+PYENV=$S/cadenv/bin
+cd /home/user/Car/robot
+#### LANDING step 8: drawings/REGENERATE.md sections 0 to 2
+## section 0.1 (0.3, the base check, ran in step 0; 0.2 done by step 7)
+sha256sum design/spec.json
+7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059  design/spec.json
+export PATH=$PYENV:$PATH                      # "Py-cad" first on PATH
+export NODE_PATH=/opt/node-tools/node_modules # LANDING.md step 8
+export PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers
+## section 1
+patch -p1 --dry-run < design/rev-c/apply/drawings/drawings.diff | grep -c "^checking file drawings/"
+8
+patch -p1           < design/rev-c/apply/drawings/drawings.diff | grep -c "^patching file"
+8
+find drawings -name '*.rej' -o -name '*.orig'
+grep -n '"revision"' drawings/layout.json
+9: "revision": "C"
+sha256sum drawings/layout.json drawings/risha_draw/s06_keel.py
+484d095f1fb4822b6673a52597d331b213729751f932b3c94b419a6432d2dff8  drawings/layout.json
+44d63d26b4037ed0f49a064f0e80cec31f9e3d87a15c00e10f7f0529d5ce6bbb  drawings/risha_draw/s06_keel.py
+## section 2
+cd drawings
+nice -n 19 python make_all.py > $L/draw_make.log 2>&1; echo "make_all rc=$?"; grep -E "gen_views|pdf|index.html|check.py" $L/draw_make.log
+make_all rc=0
+gen_views: 67 parts, 21 s, /home/user/Car/robot/drawings/views/partviews.json.gz 0.17 MB
+pdf /home/user/Car/robot/drawings/risha-drawing-set.pdf 15 pages
+index.html: 15 sheets
+check.py: 155 passed, 0 failed, 0 warnings
+nice -n 19 python check.py -v > $L/draw_check.log 2>&1; echo "check rc=$?"; grep -E "overall width|check.py:" $L/draw_check.log | tail -2
+check rc=0
+check.py: 155 passed, 0 failed, 0 warnings
+  PASS geometry overall width: spec 204, CAD 204.4
+cd ..
+date -u
+Fri Dec 18 04:35:05 UTC 2026
+######## end of block s08_drawings   2026-12-18 04:35:05 UTC   rc=0
+
+######## block s09_sim_apply   2026-12-18 04:35:13 UTC   load: 0.72 0.31 0.25
+#!/bin/bash
+# Landing of revision C on the official tree (stage 3, 2026-12-18). Commands copied from the guide each step names
+# (apply/LANDING.md, LANDING-MIND.md, the bundles' REGENERATE.md, PREPARED-OUTPUTS.md). Only the scratch paths differ.
+# Lines marked "# extra:" only observe; they change no official file.
+S=/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad
+B=$S/revc/stage3/land-B
+W=$S/revc/stage3/land-W
+L=/home/user/Car/robot/design/rev-c/landing
+PYENV=$S/cadenv/bin
+cd /home/user/Car/robot
+#### LANDING step 9: sim/REGENERATE.md sections 0 and 1 (the /tmp file of 0.3 put in the private folder)
+## section 0.1 (0.2, the base check, ran in step 0)
+sha256sum design/spec.json
+7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059  design/spec.json
+## section 0.3
+cp sim/results/edge_sweep.json $S/revc/stage3/edge_sweep_revB.json
+sha256sum $S/revc/stage3/edge_sweep_revB.json      # 0027e16f4e483040affa8765dece3392322a97693d386ee19b28bd3ceaf4a998
+0027e16f4e483040affa8765dece3392322a97693d386ee19b28bd3ceaf4a998  /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/stage3/edge_sweep_revB.json
+## section 1
+patch -p1 --dry-run < design/rev-c/apply/sim/sim.diff | grep -c "^checking file sim/"
+18
+patch -p1           < design/rev-c/apply/sim/sim.diff | grep -c "^patching file"
+18
+find sim -name '*.rej' -o -name '*.orig'
+date -u
+Fri Dec 18 04:35:13 UTC 2026
+######## end of block s09_sim_apply   2026-12-18 04:35:13 UTC   rc=0
+
+######## block s10_sim_results   2026-12-18 04:35:16 UTC   load: 0.72 0.31 0.25
+#!/bin/bash
+# Landing of revision C on the official tree (stage 3, 2026-12-18). Commands copied from the guide each step names
+# (apply/LANDING.md, LANDING-MIND.md, the bundles' REGENERATE.md, PREPARED-OUTPUTS.md). Only the scratch paths differ.
+# Lines marked "# extra:" only observe; they change no official file.
+S=/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad
+B=$S/revc/stage3/land-B
+W=$S/revc/stage3/land-W
+L=/home/user/Car/robot/design/rev-c/landing
+PYENV=$S/cadenv/bin
+cd /home/user/Car/robot
+#### LANDING step 10: the comparison (run because the private trees still exist; recorded, not needed to pass), then PREPARED-OUTPUTS.md step 10 (the repository copy, $SA)
+R=$S/revc/close5-body/robot
+A=$S/revc/close5-body/sim-outputs-revC-close5.tar.gz
+diff -rq -x __pycache__ -x .pytest_cache -x MUJOCO_LOG.TXT -x results -x models -x media -x SIM_REPORT.md -x smoke_test_result.json sim $R/sim; echo "sim text tree rc=$?"
+sim text tree rc=0
+cmp design/spec.json $R/design/spec.json; echo "spec rc=$?"
+spec rc=0
+sha256sum $A; cmp $A design/rev-c/apply/sim/sim-outputs-revC-close5.tar.gz; echo "extra: scratch archive equals the repository archive rc=$?"
+2807154223509a8f87d3d32ef74887e4543742b4c211869ff31a8552b7c9effc  /tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/close5-body/sim-outputs-revC-close5.tar.gz
+extra: scratch archive equals the repository archive rc=0
+## PREPARED-OUTPUTS.md step 10 block
+SA=$PWD/design/rev-c/apply/sim/sim-outputs-revC-close5.tar.gz
+comm -23 <(find sim -type f ! -path 'sim/results/*' ! -path 'sim/models/*' ! -path 'sim/media/*' ! -name SIM_REPORT.md ! -name smoke_test_result.json ! -name MUJOCO_LOG.TXT ! -path '*/__pycache__/*' ! -path '*/.pytest_cache/*' | LC_ALL=C sort) <( (sed 's/^[0-9a-f]\{64\}  //' design/rev-c/apply/sim/base.sha256; sed -n 's/^+++ b\/\([^\t]*\).*/\1/p' design/rev-c/apply/sim/sim.diff) | LC_ALL=C sort -u)   # prints nothing
+sha256sum $SA                                   # 2807154223509a8f87d3d32ef74887e4543742b4c211869ff31a8552b7c9effc
+2807154223509a8f87d3d32ef74887e4543742b4c211869ff31a8552b7c9effc  /home/user/Car/robot/design/rev-c/apply/sim/sim-outputs-revC-close5.tar.gz
+rm -rf sim/results && mkdir sim/results
+(cd sim && tar xzf $SA)                                                                           # exit 0
+echo "tar rc=$?"   # extra:
+tar rc=0
+(cd sim && sha256sum -c ../design/rev-c/apply/sim/logs/sim_generated.sha256 | grep -v ': OK$')    # prints nothing (97 files OK)
+echo "sim outputs: $(cd sim && sha256sum -c ../design/rev-c/apply/sim/logs/sim_generated.sha256 2>/dev/null | grep -c ': OK$') of 97 OK"   # extra:
+sim outputs: 97 of 97 OK
+cp sim/SIM_REPORT.md $S/revc/stage3/SIM_REPORT.unpacked.md   # extra:
+export PATH=$PYENV:$PATH                        # "Py-sim" first on PATH
+export MUJOCO_GL=egl
+cd sim
+nice -n 19 python make_report.py | tail -1       # spec stamp: 0 of 52 results run with other spec values or unstamped
+spec stamp: 0 of 52 results run with other spec values or unstamped
+nice -n 19 python -m pytest -q -p no:cacheprovider tests | tail -1                                # 52 passed, 2 xfailed
+52 passed, 2 xfailed in 8.49s
+grep -c "No explanation written yet" SIM_REPORT.md   # extra:
+0
+cd ..
+cmp sim/SIM_REPORT.md $S/revc/stage3/SIM_REPORT.unpacked.md; echo "extra: SIM_REPORT rewritten byte-identical rc=$?"
+extra: SIM_REPORT rewritten byte-identical rc=0
+rm -f $S/revc/stage3/SIM_REPORT.unpacked.md   # extra: scratch file
+date -u
+Fri Dec 18 04:35:34 UTC 2026
+######## end of block s10_sim_results   2026-12-18 04:35:34 UTC   rc=0
+
+######## block s11_docs   2026-12-18 04:35:38 UTC   load: 0.67 0.33 0.26
+#!/bin/bash
+# Landing of revision C on the official tree (stage 3, 2026-12-18). Commands copied from the guide each step names
+# (apply/LANDING.md, LANDING-MIND.md, the bundles' REGENERATE.md, PREPARED-OUTPUTS.md). Only the scratch paths differ.
+# Lines marked "# extra:" only observe; they change no official file.
+S=/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad
+B=$S/revc/stage3/land-B
+W=$S/revc/stage3/land-W
+L=/home/user/Car/robot/design/rev-c/landing
+PYENV=$S/cadenv/bin
+cd /home/user/Car/robot
+#### LANDING step 11: docs/REGENERATE.md sections 1 to 3 (section 1's base check ran in step 0)
+patch -p1 --dry-run < design/rev-c/apply/docs/docs.diff | grep -c "checking file"
+23
+patch -p1           < design/rev-c/apply/docs/docs.diff > /dev/null; echo "apply rc=$?"
+apply rc=0
+# the guide's find walks the whole tree: persona/evals/heldout_r9 excluded (task rule 5)
+find . -path ./persona/evals/heldout_r9 -prune -o \( -name '*.rej' -o -name '*.orig' \) -print
+cd docs
+python3 bom.py > $L/docs_bom.log 2>&1; echo "bom rc=$?"; head -1 $L/docs_bom.log; tail -1 $L/docs_bom.log
+bom rc=0
+prototype total USD 1376.84 == spec 1376.84: OK
+wrote BOM.csv and BOM.md
+python3 bom.py --check > /dev/null; echo "bom --check rc=$?"
+bom --check rc=0
+python3 gen_risks.py
+wrote RISKS.md with 19 risks
+python3 check_docs.py > $L/check_docs.log 2>&1; echo "check_docs rc=$?"; grep -E "^RESULT|^TOTAL|mismatches|^FAIL" $L/check_docs.log
+check_docs rc=0
+TOTAL figures: 1026  spec 968  source 55  derived 3  spec/source 0  FAIL 0
+labelled key figures checked against named spec fields: 232, mismatches 0
+measured figures checked against the CAD, drawings, simulation and package records: 74, mismatches 0
+founder decisions checked against the spec and the revision C decisions page: 38, mismatches 0
+RESULT: PASS
+nice -n 19 python3 -m pytest -q -p no:cacheprovider test_check_docs.py > $L/test_check_docs.log 2>&1; echo "pytest rc=$?"; tail -1 $L/test_check_docs.log
+pytest rc=0
+68 passed in 34.64s
+cd ..
+date -u
+Fri Dec 18 04:36:13 UTC 2026
+######## end of block s11_docs   2026-12-18 04:36:13 UTC   rc=0
+
+######## block s12_final   2026-12-18 04:36:20 UTC   load: 0.75 0.40 0.29
+#!/bin/bash
+# Landing of revision C on the official tree (stage 3, 2026-12-18). Commands copied from the guide each step names
+# (apply/LANDING.md, LANDING-MIND.md, the bundles' REGENERATE.md, PREPARED-OUTPUTS.md). Only the scratch paths differ.
+# Lines marked "# extra:" only observe; they change no official file.
+S=/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad
+B=$S/revc/stage3/land-B
+W=$S/revc/stage3/land-W
+L=/home/user/Car/robot/design/rev-c/landing
+PYENV=$S/cadenv/bin
+cd /home/user/Car/robot
+#### LANDING step 12: the final checks
+(cd design && python3 budgets.py | tail -1)
+  RESULT: PASS (no failures; 5 warnings listed above)
+(cd design/rev-c && python3 tools/make_founder_page.py --check spec.json FOUNDER_DECISIONS.md | tail -3; echo "founder --check rc=${PIPESTATUS[0]}")
+0 figures not found in spec.json
+page equals a rebuild from spec.json byte for byte
+founder --check rc=0
+export PATH=$PYENV:$PATH
+(cd drawings && nice -n 19 python check.py -v | grep "check.py:"; echo "drawings check rc=${PIPESTATUS[0]}")
+check.py: 155 passed, 0 failed, 0 warnings
+drawings check rc=0
+(cd docs && python3 check_docs.py | grep "^RESULT")
+RESULT: PASS
+tail -1 $W/run_all.log    # 12.5: the run_all.sh of step 6 (no mind package changed after it)
+ALL PASSED
+date -u
+Fri Dec 18 04:36:22 UTC 2026
+######## end of block s12_final   2026-12-18 04:36:22 UTC   rc=0
+
+######## block s13_finish   2026-12-18 04:36:25 UTC   load: 0.77 0.41 0.29
+#!/bin/bash
+# Landing of revision C on the official tree (stage 3, 2026-12-18). Commands copied from the guide each step names
+# (apply/LANDING.md, LANDING-MIND.md, the bundles' REGENERATE.md, PREPARED-OUTPUTS.md). Only the scratch paths differ.
+# Lines marked "# extra:" only observe; they change no official file.
+S=/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad
+B=$S/revc/stage3/land-B
+W=$S/revc/stage3/land-W
+L=/home/user/Car/robot/design/rev-c/landing
+PYENV=$S/cadenv/bin
+cd /home/user/Car/robot
+#### LANDING step 13 = LANDING-MIND step 7
+(cd design && python3 budgets.py | tail -1)
+  RESULT: PASS (no failures; 5 warnings listed above)
+rm design/spec.revB.json design/MASTER_SPEC.revB.md design/budgets.revB.py protocol/limits.revB.json
+ls design/*.revB.* protocol/*.revB.* 2>&1   # extra: gone
+ls: cannot access 'design/*.revB.*': No such file or directory
+ls: cannot access 'protocol/*.revB.*': No such file or directory
+date -u
+Fri Dec 18 04:36:25 UTC 2026
+######## end of block s13_finish   2026-12-18 04:36:25 UTC   rc=0
+
+######## block s14_after   2026-12-18 04:36:34 UTC   load: 0.65 0.40 0.29
+#!/bin/bash
+# Landing of revision C on the official tree (stage 3, 2026-12-18). Commands copied from the guide each step names
+# (apply/LANDING.md, LANDING-MIND.md, the bundles' REGENERATE.md, PREPARED-OUTPUTS.md). Only the scratch paths differ.
+# Lines marked "# extra:" only observe; they change no official file.
+S=/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad
+B=$S/revc/stage3/land-B
+W=$S/revc/stage3/land-W
+L=/home/user/Car/robot/design/rev-c/landing
+PYENV=$S/cadenv/bin
+cd /home/user/Car/robot
+#### After step 13 (task item 5): leftovers, backups, spec hashes, what version control sees (heldout_r9 excluded everywhere)
+find . -path ./persona/evals/heldout_r9 -prune -o \( -name '*.rej' -o -name '*.orig' \) -print | wc -l
+0
+ls design/spec.revB.json design/MASTER_SPEC.revB.md design/budgets.revB.py protocol/limits.revB.json 2>&1
+ls: cannot access 'design/spec.revB.json': No such file or directory
+ls: cannot access 'design/MASTER_SPEC.revB.md': No such file or directory
+ls: cannot access 'design/budgets.revB.py': No such file or directory
+ls: cannot access 'protocol/limits.revB.json': No such file or directory
+sha256sum design/spec.json design/rev-c/spec.json
+7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059  design/spec.json
+7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059  design/rev-c/spec.json
+# every bundle fully applied: the reverse dry run succeeds (read-only)
+for p in protocol firmware brain persona integration cad drawings sim docs; do patch -p1 -R --dry-run -s < design/rev-c/apply/$p/$p.diff > /dev/null 2>&1; echo "$p reverse dry run rc=$?"; done
+protocol reverse dry run rc=0
+firmware reverse dry run rc=0
+brain reverse dry run rc=0
+persona reverse dry run rc=0
+integration reverse dry run rc=0
+cad reverse dry run rc=0
+drawings reverse dry run rc=0
+sim reverse dry run rc=0
+docs reverse dry run rc=0
+patch -p1 -R --dry-run -s < design/rev-c/proposals-mind/poses_brain.diff > /dev/null 2>&1; echo "poses_brain reverse dry run rc=$?"
+poses_brain reverse dry run rc=0
+patch -p1 -R --dry-run -s < design/rev-c/proposals-mind/expressions.diff > /dev/null 2>&1; echo "expressions reverse dry run rc=$?"
+expressions reverse dry run rc=1
+patch -p1 -R --dry-run -s < design/rev-c/apply/brain/persona_STOP_DESIGN.diff > /dev/null 2>&1; echo "persona_STOP_DESIGN reverse dry run rc=$?"
+persona_STOP_DESIGN reverse dry run rc=0
+(cd /home/user/Car && git status --short -- . ':!robot/persona/evals/heldout_r9' > $L/git_status_after.txt; wc -l < $L/git_status_after.txt; cut -c1-2 $L/git_status_after.txt | sort | uniq -c)
+507
+      2  D
+    435  M
+     70 ??
+(cd /home/user/Car && git status --short --ignored -- . ':!robot/persona/evals/heldout_r9' | grep '^!!')
+!! robot/brain/.pytest_cache/
+!! robot/brain/e2e/__pycache__/
+!! robot/brain/risha_brain/__pycache__/
+!! robot/brain/risha_brain/app/__pycache__/
+!! robot/brain/risha_brain/body/__pycache__/
+!! robot/brain/risha_brain/demo/__pycache__/
+!! robot/brain/risha_brain/link/__pycache__/
+!! robot/brain/risha_brain/tools/__pycache__/
+!! robot/brain/risha_brain/virtual_mcu/__pycache__/
+!! robot/brain/risha_brain/voice/__pycache__/
+!! robot/brain/risha_brain/voice/adapters/__pycache__/
+!! robot/brain/scripts/__pycache__/
+!! robot/brain/tests/__pycache__/
+!! robot/cad/__pycache__/
+!! robot/cad/risha_cad/__pycache__/
+!! robot/design/rev-b/cad/__pycache__/
+!! robot/design/rev-b/cad/out/
+!! robot/design/rev-b/cad/risha_cad/__pycache__/
+!! robot/design/rev-b/sim/.pytest_cache/
+!! robot/design/rev-b/sim/__pycache__/
+!! robot/design/rev-b/sim/models/
+!! robot/design/rev-b/sim/results/
+!! robot/design/rev-b/sim/tests/__pycache__/
+!! robot/design/rev-b/sim/wade_rl/__pycache__/
+!! robot/design/rev-b/tools/__pycache__/
+!! robot/design/rev-c/tools/__pycache__/
+!! robot/docs/__pycache__/
+!! robot/drawings/risha_draw/__pycache__/
+!! robot/integration/.pytest_cache/
+!! robot/integration/diff/__pycache__/
+!! robot/integration/e2e/__pycache__/
+!! robot/integration/harness/__pycache__/
+!! robot/integration/tests/__pycache__/
+!! robot/integration/tools/__pycache__/
+!! robot/persona/.pytest_cache/
+!! robot/persona/__pycache__/
+!! robot/persona/evals/__pycache__/
+!! robot/persona/evals/heldout_r7/__pycache__/
+!! robot/persona/evals/heldout_r7b/__pycache__/
+!! robot/persona/evals/heldout_r8/__pycache__/
+!! robot/persona/tests/__pycache__/
+!! robot/protocol/.pytest_cache/
+!! robot/protocol/__pycache__/
+!! robot/protocol/tests/__pycache__/
+!! robot/sim/.pytest_cache/
+!! robot/sim/__pycache__/
+!! robot/sim/tests/__pycache__/
+!! robot/sim/wade_rl/__pycache__/
+find . -path ./persona/evals/heldout_r9 -prune -o \( -name MUJOCO_LOG.TXT -o -name '*.log' -newer design/rev-c/landing/PROGRESS-landing.md -o -name CMakeCache.txt -o -name build -type d \) -print 2>/dev/null | grep -v '^./design/rev-c/landing' | head -30
+date -u
+Fri Dec 18 04:36:34 UTC 2026
+######## end of block s14_after   2026-12-18 04:36:34 UTC   rc=0

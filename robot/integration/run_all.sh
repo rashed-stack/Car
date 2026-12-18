@@ -72,17 +72,19 @@ quickstart() {
 }
 step "brain quickstart against the C++ host (exit 1 on any refused tool or wrong pose)" quickstart
 
-step "protocol behaviour scenarios on the C++ host (vectors.json, 21)" bash -o pipefail -c "python3 '$ROBOT/firmware/tools/run_scenarios.py' --host '$RISHA_MCU_HOST' --port 27300 2>&1 | tail -3"
+step "protocol behaviour scenarios on the C++ host (vectors.json, every scenario)" bash -o pipefail -c "python3 '$ROBOT/firmware/tools/run_scenarios.py' --host '$RISHA_MCU_HOST' --port 27300 2>&1 | tail -3"
 step "protocol package tests" pyt protocol "$ROBOT/protocol" -- tests
 step "persona package tests" pyt persona "$ROBOT/persona" -- tests
 step "brain unit tests" pyt brain "$ROBOT/brain" -- tests
 step "brain test count in README/VERIFICATION matches this run (review I-11)" python3 "$ROBOT/brain/scripts/doc_counts.py" --log "$WORK/logs/brain.log" --check
 step "integration tests (brain on the C++ host)" pyt integration-cpp "$HERE" --
 step "integration tests (same tests on the virtual controller)" pyt integration-py "$HERE" RISHA_INTEGRATION_CONTROLLER=py --
-step "cross-package checks (limits outside the checksum, head pitch, open proposals by name)" python3 "$HERE/tools/cross_check.py" --build "$WORK/build"
+step "collision_free.json is the tool output of the stored revision C gap map" python3 "$HERE/tools/make_collision_free.py" "$HERE/gapmap.json" --check
+step "cross-package checks (both checksums, head pitch, expressions, guest controls, confirm question, guest memory)" python3 "$HERE/tools/cross_check.py" --build "$WORK/build"
 step "differential test, virtual vs C++ controller (all scenarios)" bash -o pipefail -c "cd '$HERE' && python3 diff/run_diff.py --out '$WORK/diff' > '$WORK/diff_latest.txt' 2>&1; rc=\$?; grep -v -e '^    -' -e 'socket.send' '$WORK/diff_latest.txt' | tail -90; exit \$rc"
-step "brain-lost timing through the whole stack, straight (20 repeats)" bash -o pipefail -c "cd '$HERE' && python3 tools/brain_lost.py --repeat 20 --out '$WORK/brain_lost.json' 2>&1 | grep -v 'link failure' | tail -6"
-step "brain-lost timing through the whole stack, turning at the yaw cap (20 repeats; review P-03)" bash -o pipefail -c "cd '$HERE' && python3 tools/brain_lost.py --repeat 20 --turn --out '$WORK/brain_lost_turn.json' 2>&1 | grep -v 'link failure' | tail -7"
+step "brain-lost timing through the whole stack, driving standing at the confirmed top speed (20 repeats, each under the spec budget of 1400 ms; Q21)" bash -o pipefail -c "cd '$HERE' && python3 tools/brain_lost.py --repeat 20 --budget --out '$WORK/brain_lost.json' 2>&1 | grep -v -e 'link failure' -e 'sent around the gate' | tail -7"
+step "brain-lost timing through the whole stack, arcs and spins at the revision C caps (20 repeats, under 1400 ms; review P-03)" bash -o pipefail -c "cd '$HERE' && python3 tools/brain_lost.py --repeat 20 --turn --budget --out '$WORK/brain_lost_turn.json' 2>&1 | grep -v -e 'link failure' -e 'sent around the gate' | tail -8"
+step "brain-lost timing through the whole stack, tall and not moving (10 repeats, under 1400 ms)" bash -o pipefail -c "cd '$HERE' && python3 tools/brain_lost.py --repeat 10 --tall --budget --out '$WORK/brain_lost_tall.json' 2>&1 | grep -v -e 'link failure' -e 'sent around the gate' | tail -7"
 
 if [ "$WITH_MODEL" = 1 ]; then
   step "PAID: brain app end-to-end with the real model on the C++ host" bash -o pipefail -c "cd '$HERE' && python3 e2e/run_e2e_cpp.py"

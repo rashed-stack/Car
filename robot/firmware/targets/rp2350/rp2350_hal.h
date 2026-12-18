@@ -6,6 +6,7 @@
 #include "drivers/feetech_sts.h"
 #include "drivers/half_duplex_uart.h"
 #include "drivers/i2c_devices.h"
+#include "risha/cliff_schedule.h"
 #include "risha/hal.h"
 
 class SpineHal : public risha::Hal {
@@ -44,8 +45,9 @@ class SpineHal : public risha::Hal {
   int16_t batt_mA_ = 0;
   uint16_t touch_bits_ = 0, expander_bits_ = 0;
   bool touch_ok_ = false, expander_ok_ = false;
-  // cliff readings: one per sensor every cliff_sample_period_ms (every other tick), numbered
-  uint8_t cliff_mm_[4] = {255, 255, 255, 255};
-  bool cliff_ok_[4] = {};
-  uint16_t cliff_seq_[4] = {};
+  // cliff readings: six sensors on the 10 ms time base (risha::CliffSchedule), numbered per new range
+  risha::CliffSchedule cliff_sched_;
+  uint8_t cliff_mm_[risha::kCliffSensors] = {255, 255, 255, 255, 255, 255};
+  bool cliff_ok_[risha::kCliffSensors] = {};
+  uint16_t cliff_seq_[risha::kCliffSensors] = {};
 };

@@ -20,7 +20,8 @@ finishes its write at once. It is also "robust": if the brain dies holding it, t
 C library cannot provide it, a record lock (fcntl.lockf) is used instead (offset 80 says which).
 
 Layout (little-endian):
-  0  d  loop_beat      time.monotonic() of the brain loop's last check-in (brain writes)
+  0  d  loop_beat      time.monotonic() of the brain loop's last check-in (brain writes; written and read
+                       only under the lock, CHECK-MIND round 4)
   8  B  stream_seq     the stream counter (under the lock)
   9  B  enabled        1: send heartbeats. The brain sets it at link up and clears it at link down; the
                        helper clears it itself when the check-in is older than stall_limit_s or a write fails
@@ -197,15 +198,7 @@ def main(argv) -> int:
         if not mm[OFF_EN]:
             last = None
             continue
-        beat = struct.unpack_from("<d", mm, OFF_BEAT)[0]
         stall = struct.unpack_from("<d", mm, OFF_STALL)[0]
-        if now - beat > stall:                                   # the brain's loop is stuck or dead
-            with lock:
-                if mm[OFF_EN]:
-                    mm[OFF_EN] = 0
-                    struct.pack_into("<I", mm, OFF_WD, struct.unpack_from("<I", mm, OFF_WD)[0] + 1)
-                    struct.pack_into("<dd", mm, OFF_STOP_AGE, now - beat, now)
-            continue
         w0 = time.monotonic()
         with lock:
             waited = (time.monotonic() - w0) * 1000.0
@@ -213,6 +206,16 @@ def main(argv) -> int:
                 struct.pack_into("<d", mm, OFF_LOCKWAIT, waited)
             if not mm[OFF_EN] or struct.unpack_from("<I", mm, OFF_GEN)[0] != gen_seen:
                 continue                                         # stopped while waiting for the lock
+            # CHECK-MIND round 4: the check-in time is read under the lock the brain writes it under (Link._check_in);
+            # read without it, a write half done (struct.pack_into zero-fills first) read as 0.0 and stopped the
+            # heartbeat with "had not checked in for <uptime> ms". The age is taken now, after any wait for the lock.
+            beat = struct.unpack_from("<d", mm, OFF_BEAT)[0]
+            now = time.monotonic()
+            if now - beat > stall:                               # the brain's loop is stuck or dead
+                mm[OFF_EN] = 0
+                struct.pack_into("<I", mm, OFF_WD, struct.unpack_from("<I", mm, OFF_WD)[0] + 1)
+                struct.pack_into("<dd", mm, OFF_STOP_AGE, now - beat, now)
+                continue
             seq = (mm[OFF_SEQ] + 1) & 0xFF
             mm[OFF_SEQ] = seq
             try:

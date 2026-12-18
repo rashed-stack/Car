@@ -2,9 +2,10 @@
 
 **What this means for you.**
 - The working name is **Risha** (Arabic ريشة, "feather; also a quill"). On the box: "Risha, Powered by Claude". The wake phrases are "Hey Risha" and "Ya Risha".
-- No trademark search has been run on any name. One must be run before anything is printed: the week-10 shell, packaging, the website, or a public film (open decision 4 in [FOUNDER_DECISIONS.md](FOUNDER_DECISIONS.md)).
+- No trademark search has been run on any name. One must be run before anything is printed: the week-10 shell, packaging, the website, or a public film (open decision 2 in [FOUNDER_DECISIONS.md](FOUNDER_DECISIONS.md)).
 - Search all five candidates at once, so a fallback is ready if Risha is blocked.
 - The two bodies are called **Glide** (wheels, default) and **Wade** (legs, later).
+- Revision C (the current design) does not change this page. For the robot as a whole: it glides at 0.15 m/s (0.18 m/s only with the floor confirmed), never drives in the tall pose and reverses only by retracing its path; parts cost USD 1,376.84 against a USD 1,580 first-unit budget; 38 founder decisions are open, each with a decide-by week, and the safe answer to each is already built ([FOUNDER_DECISIONS.md](FOUNDER_DECISIONS.md)).
 
 Sources: [spec.json](../design/spec.json) `name`, `name_arabic`, `name_meaning`, `brand_line`, `wake_phrases`, `alternate_names`, `names_ruled_out`; [MASTER_SPEC.md](../design/MASTER_SPEC.md) section 1; brief [04](../research/04-claude-integration.md) section 7; risk register ([RISKS.md](RISKS.md)).
 

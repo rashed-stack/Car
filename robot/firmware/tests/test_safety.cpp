@@ -37,12 +37,15 @@ struct Keeper {
   }
 };
 
+// Revision C: the top forward speed the wire allows (the confirmed-floor cap), read from the generated limits.
+constexpr int kTop = lim::k_wheel_speed_fwd_confirmed_mm_s;
+
 bool seated(t::Rig& r) { return r.c.posture() == posture::SIT && !r.out().motor_enable; }
 bool wheels_stopped(t::Rig& r) { return r.out().wheel_mm_s[0] == 0 && r.out().wheel_mm_s[1] == 0; }
 int body_speed(t::Rig& r) { return (r.out().wheel_mm_s[0] + r.out().wheel_mm_s[1]) / 2; }
 
 // Boot, HELLO, stand, then start a long forward WHEEL_MOVE and run until it reaches speed.
-void drive_forward(t::Rig& r, Keeper& k, uint16_t speed = 200, uint8_t pose_ = pose::STAND) {
+void drive_forward(t::Rig& r, Keeper& k, uint16_t speed = (uint16_t)kTop, uint8_t pose_ = pose::STAND) {
   r.boot();
   r.hello();
   r.stand(pose_);
@@ -208,9 +211,10 @@ TEST(thermal_sit_aborts_and_sits) {
   Keeper k{r, 0};
   drive_forward(r, k);
   REQUIRE(body_speed(r) > 150);
+  const int v0 = body_speed(r);  // the top speed (revision B: 200 mm/s, checked < 190)
   r.clear();
   r.hal.servo_temp_C = 62;
-  int tb = k.until([&] { return body_speed(r) < 190; }, 200);
+  int tb = k.until([&] { return body_speed(r) < v0 - 10; }, 200);
   CHECK(tb >= 0 && tb <= 10);
   CHECK_EQ(r.c.thermal_step(), thermal_step::SIT);
   int ts = k.until([&] { return seated(r); }, 3000);
@@ -297,13 +301,24 @@ TEST(wheel_reverse_capped) {
   r.hello();
   r.stand();
   r.lease(0xC0);
+  // Revision C (PROTOCOL.md 13.4): a reverse is a retrace. Drive forward first to build the allowance, then
+  // reverse all of it at the most the wire allows.
+  WheelMove fw;
+  fw.distance_mm = 400;
+  fw.speed_mm_s = (uint16_t)kTop;
+  fw.yaw_rate_dps = 30;
+  fw.ttl_ms = 250;
+  r.clear();
+  REQUIRE(r.cmd(fw) == result::OK);
+  k.mask = 0xC0;
+  k.until([&] { return r.motion_end_count(0x80) > 0; }, 5000);
+  REQUIRE((int)r.c.retrace_allowance_mm() >= lim::rules::retrace_allowance_max_mm - 1);
   WheelMove wm;
-  wm.distance_mm = -800;
+  wm.distance_mm = (int16_t)-(int)r.c.retrace_allowance_mm();
   wm.speed_mm_s = (uint16_t)lim::k_wheel_speed_fwd_confirmed_mm_s;  // the most the wire allows (revision A: 350)
   wm.yaw_rate_dps = (uint8_t)lim::k_yaw_rate_dps;  // revision A asked 90; the wire now stops at the table value
   wm.ttl_ms = 250;
-  r.cmd(wm);
-  k.mask = 0xC0;
+  CHECK_EQ(r.cmd(wm), result::OK_CLAMPED);
   int low = 0;
   for (int i = 0; i < 300; ++i) { k.tick(); low = std::min(low, body_speed(r)); }
   CHECK(low >= -lim::k_wheel_speed_rev_mm_s);
@@ -321,18 +336,19 @@ TEST(wheel_acceleration_capped) {
   r.lease(0xC0);
   WheelMove wm;
   wm.distance_mm = 1000;
-  wm.speed_mm_s = 200;
+  wm.speed_mm_s = (uint16_t)kTop;
   wm.yaw_rate_dps = (uint8_t)lim::k_yaw_rate_dps;  // revision A asked 90; the wire now stops at the table value
   wm.ttl_ms = 250;
   r.cmd(wm);
   k.mask = 0xC0;
-  int t = k.until([&] { return body_speed(r) >= 199; }, 2000);
-  // 200 mm/s at 600 mm/s2 takes 333 ms at the least
-  CHECK(t >= 320);
+  int t = k.until([&] { return body_speed(r) >= kTop - 1; }, 2000);
+  // the top speed at wheel_accel takes kTop / accel at the least (revision B: 200 mm/s, 333 ms, checked >= 320)
+  const int least = kTop * 1000 / lim::k_wheel_accel_mm_s2;
+  CHECK(t >= least - 13);
   int maxstep = 0, prev = body_speed(r);
   for (int i = 0; i < 100; ++i) { k.tick(); maxstep = std::max(maxstep, abs(body_speed(r) - prev)); prev = body_speed(r); }
   CHECK(maxstep <= lim::k_wheel_accel_mm_s2 * (int)kTickMs / 1000 + 1);
-  fprintf(stderr, "  0 -> 200 mm/s took %d ms (cap gives 333)\n", t);
+  fprintf(stderr, "  0 -> %d mm/s took %d ms (cap gives %d)\n", kTop, t, least);
 }
 
 // ---------------------------------------------------------------- wheels.brake_m_s2
@@ -340,12 +356,12 @@ TEST(wheel_brake_on_stop) {
   t::Rig r;
   Keeper k{r, 0};
   drive_forward(r, k);
-  REQUIRE(body_speed(r) >= 199);
+  REQUIRE(body_speed(r) >= kTop - 1);
   Stop s;
   r.cmd(s);
   int t = k.until([&] { return wheels_stopped(r); }, 1000);
-  // 200 mm/s at 2000 mm/s2: 100 ms
-  CHECK(t >= 0 && t <= 110);
+  // the top speed at the brake rate (revision B: 200 mm/s at 2000 mm/s2, 100 ms, checked <= 110)
+  CHECK(t >= 0 && t <= kTop * 1000 / lim::k_wheel_brake_mm_s2 + 10);
   int ts = k.until([&] { return seated(r); }, 3000);
   CHECK(ts >= 0);
   CHECK_EQ(r.inv.violations, 0);
@@ -391,7 +407,7 @@ TEST(wheel_travel_cap_ends_velocity_run) {
   for (int i = 0; i < 2400 && seen < 0; ++i) {  // 12 s
     if (i % 20 == 0) {
       WheelVelocity wv;
-      wv.v_mm_s = 200;
+      wv.v_mm_s = (int16_t)kTop;
       wv.ttl_ms = 250;
       r.post(wv);
     }
@@ -420,7 +436,7 @@ TEST(intent_expiry_brakes) {
   // Revision B: intent expiry is a planned stop. Braking starts within the 250 ms intent, the
   // deceleration ramps from 0 to the brake rate over planned_stop_ramp_ms, and MOTION_END comes when
   // the wheels are at rest (PROTOCOL.md 8.1, 11.3).
-  int tb = k.until([&] { return body_speed(r) < 199; }, 1000);
+  int tb = k.until([&] { return body_speed(r) < kTop - 1; }, 1000);
   CHECK(tb >= 0 && tb <= 250 + 10);
   int t = k.until([&] { return r.motion_end_count(0x80) > 0; }, 1000);
   CHECK(t >= 0 && t <= (int)lim::k_planned_stop_ramp_ms + 10);
@@ -442,7 +458,7 @@ TEST(lease_expiry_ends_motion) {
   uint32_t t_lease = r.hal.now_ms();
   WheelMove wm;
   wm.distance_mm = 1000;
-  wm.speed_mm_s = 200;
+  wm.speed_mm_s = (uint16_t)kTop;
   wm.yaw_rate_dps = (uint8_t)lim::k_yaw_rate_dps;  // revision A asked 90; the wire now stops at the table value
   wm.ttl_ms = 250;
   r.cmd(wm);
@@ -454,7 +470,7 @@ TEST(lease_expiry_ends_motion) {
     for (auto& e : r.events(event::MOTION_END))
       if (e.f("reason") == reason::LEASE_EXPIRED) ended = (int)(r.hal.now_ms() - t_lease);
   }
-  // Revision B: a planned stop from 200 mm/s; MOTION_END at rest, planned_stop_ramp_ms after expiry.
+  // Revision B: a planned stop from the top speed; MOTION_END at rest, planned_stop_ramp_ms after expiry.
   CHECK(ended >= 2000 && ended <= 2000 + (int)lim::k_planned_stop_ramp_ms + 10);
   CHECK_EQ(r.c.lease_mask(), 0);
   CHECK(wheels_stopped(r));
@@ -533,7 +549,7 @@ TEST(tilt_stops_and_sits) {
   r.hal.pitch_err_cdeg = 1600;  // 16 deg off the pose's pitch
   int t = k.until([&] { return (r.c.inhibit() >> inhibit::TILT) & 1; }, 500);
   CHECK(t >= (int)lim::k_tilt_persist_ms - 5 && t <= (int)lim::k_tilt_persist_ms + 10);
-  CHECK(body_speed(r) < 200);
+  CHECK(body_speed(r) < kTop);
   r.hal.pitch_err_cdeg = 0;
   int ts = k.until([&] { return seated(r); }, 3000);
   CHECK(ts >= 0);
@@ -635,10 +651,25 @@ TEST(bumper_stops_forward_drive_without_sit) {
 TEST(heartbeat_loss_sits_within_1500ms_from_tall) {
   t::Rig r;
   Keeper k{r, 0};
-  const int top = lim::k_wheel_speed_fwd_confirmed_mm_s;  // 250 mm/s in revision B
-  drive_forward(r, k, (uint16_t)top, pose::TALL);
+  // Revision C: the wheels move only standing (rules.travel_posture_mask), so in TALL the robot is parked:
+  // a WHEEL_MOVE is refused with ERR_POSTURE (detail TALL), and the brain-lost sit starts from rest.
+  // (Revision B drove in TALL at 250 mm/s here; the standing top-speed case is in revb_brain_lost_from_tall_250_20_runs
+  // and the sweep ctrl_q21_brain_lost_sweep.)
+  r.boot();
+  r.hello();
+  r.stand(pose::TALL);
   REQUIRE(r.c.posture() == posture::TALL);
-  REQUIRE(body_speed(r) >= top - 2);
+  r.lease(0xC0);
+  WheelMove wm;
+  wm.distance_mm = 500;
+  wm.speed_mm_s = (uint16_t)kTop;
+  wm.yaw_rate_dps = 30;
+  wm.ttl_ms = 250;
+  int det = -1;
+  CHECK_EQ(r.cmd(wm, &det), result::ERR_POSTURE);
+  CHECK_EQ(det, posture::TALL);
+  k.mask = 0xC0;
+  k.ms(100);
   r.clear();
   uint32_t t_last = r.last_hb;
   r.stop_heartbeat();
@@ -646,7 +677,7 @@ TEST(heartbeat_loss_sits_within_1500ms_from_tall) {
   int tl = k.until([&] { return !r.c.link_up(); }, 500);
   int lost_after = (int)(r.hal.now_ms() - t_last);
   CHECK(lost_after >= (int)lim::k_heartbeat_lost_ms && lost_after <= (int)lim::k_heartbeat_lost_ms + 5);
-  CHECK(body_speed(r) < top);  // braking in the detecting tick
+  CHECK_EQ(body_speed(r), 0);  // parked: nothing to brake
   int ts = k.until([&] { return seated(r); }, 3000);
   CHECK(ts >= 0 && ts <= (int)lim::k_brain_lost_sit_ms);
   // and from the last heartbeat itself (the stricter clock): seated with MOTOR_ENABLE low
@@ -829,7 +860,9 @@ TEST(idle_sits_after_20s) {
   r.stand();
   REQUIRE(r.c.posture() == posture::STAND);
   r.clear();
-  int t = k.until([&] { return r.c.posture() != posture::STAND; }, 25000);
+  k.until([&] { return r.c.posture() != posture::STAND; }, 25000);
+  // Revision C: stand() also waits out the wheel start settle; the idle time runs from the end of the hip move.
+  int t = (int)(r.hal.now_ms() - r.stand_done_ms);
   CHECK(t >= (int)lim::k_idle_sit_s * 1000 - 20 && t <= (int)lim::k_idle_sit_s * 1000 + 10);
   CHECK(k.until([&] { return seated(r); }, 3000) >= 0);
   CHECK_EQ(last_reflex_reason(r), reason::IDLE);
@@ -915,12 +948,18 @@ TEST(loop_overrun_latches_internal_fault) {
   CHECK_EQ(r.c.state(), state::FAULT);
   CHECK_EQ(r.c.lease_mask(), 0);  // every lease revoked; the reflex sit now owns HIPS and WHEELS
   CHECK(k.until([&] { return seated(r); }, 3000) >= 0);
-  // 10 ms late (two ticks) is tolerated
+  // a 10 ms gap (two ticks) is tolerated
   t::Rig q;
   q.boot();
   q.hal.advance(5);
   q.tick();
   CHECK(!((q.c.faults() >> faults::INTERNAL) & 1));
+  // final audit F1: an 11 ms gap (above two ticks) latches INTERNAL; the earlier rule tolerated up to 15 ms
+  t::Rig u;
+  u.boot();
+  u.hal.advance(6);
+  u.tick();
+  CHECK((u.c.faults() >> faults::INTERNAL) & 1);
   FaultClear fc;
   fc.faults = 1u << faults::INTERNAL;
   CHECK(r.cmd(fc) != result::OK);  // never clears; reset the spine

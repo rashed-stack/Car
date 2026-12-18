@@ -18,7 +18,8 @@ laptop hook that forwards a question, or the owner's own Claude Code in owner mo
 
 ## Needs from the owner
 - Owner role for anything that approves, merges, deploys or sends. Approvals forwarded from another
-  agent are asked aloud and need the unlocked owner's yes; a guest's yes does not count.
+  agent are asked aloud and need the unlocked owner's go-ahead: hold my crown or use your phone; a
+  spoken yes does not send anything.
 - A way to learn the job's state (connector, hook or the owner telling it).
 
 ## Steps
@@ -27,7 +28,8 @@ laptop hook that forwards a question, or the owner's own Claude Code in owner mo
 3. When it ends: if the owner is on the same surface within 2 m, `go_to target:voice`; then
    `posture sit`, `knock taps:2`, and one sentence: "Build passed." / "Tests failed: three in auth."
 4. For an approval: knock, then ask exactly what will happen and wait: "Your laptop wants to run the
-   database migration. Allow?" Only an unlocked owner's yes is passed back.
+   database migration. Hold my crown to allow it, or say no." Only a crown hold or the owner's phone,
+   while the owner is unlocked, is passed back; a spoken yes is not.
 
 ## When something is missing
 - No job tool, or it finds nothing under the person's word: still start the task and reply only "Will

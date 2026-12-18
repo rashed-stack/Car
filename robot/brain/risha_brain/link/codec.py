@@ -397,6 +397,56 @@ def reported_limits_crc32(joint_limits: list[dict], motion_limits: dict, safety_
     return zlib.crc32(blob) & 0xFFFFFFFF
 
 
+# ------------------------------------------------- LIMITS_EXT (protocol 2.1, PROTOCOL.md 9.5, Q22)
+
+def _read_path(limits: dict, path: str):
+    """The limits.json value at a path such as 'joints[0].hard_min_cdeg' or 'rules.arc_yaw_dps'."""
+    node = limits
+    for part in path.split("."):
+        name, _, rest = part.partition("[")
+        if name:
+            node = node[name]
+        while rest:
+            idx, _, rest = rest.partition("]")
+            node = node[int(idx)]
+            rest = rest[1:] if rest.startswith("[") else rest
+    return node
+
+
+def limits_ext_values(limits: dict) -> list[int]:
+    """The LIMITS_EXT values, read from limits.json at each listed path (not from the listed copy)."""
+    return [int(_read_path(limits, path)) for path, _ in limits["limits_ext"]["fields"]]
+
+
+def _ext_crc(start: int, values) -> int:
+    c = start
+    for v in values:
+        c = zlib.crc32(int(v).to_bytes(4, "little", signed=True), c)
+    return c & 0xFFFFFFFF
+
+
+def limits_ext_crc32(limits: dict, body_type: int) -> int:
+    """PROTOCOL.md 9.5: CRC-32 continued from limits_crc32 over the LIMITS_EXT values as little-endian i32."""
+    return _ext_crc(limits_crc32(limits, body_type), limits_ext_values(limits))
+
+
+def limits_ext_page(limits: dict, page: int) -> dict:
+    """The LIMITS_EXT payload for one page (count 0 past the last page)."""
+    ext = limits["limits_ext"]
+    per, vals = ext["page_values"], limits_ext_values(limits)
+    first = page * per
+    chunk = vals[first:first + per] if first < len(vals) else []
+    return {"page": page, "pages": ext["pages"], "count": len(chunk), "values": chunk + [0] * (per - len(chunk))}
+
+
+def reported_limits_ext_crc32(reported_limits_crc32_value: int, pages: list[dict]) -> int:
+    """CRC-32 over the LIMITS_EXT pages as a spine reported them, continued from its reported limits CRC."""
+    values = []
+    for p in sorted(pages, key=lambda d: d["page"]):
+        values += list(p["values"])[:p["count"]]
+    return _ext_crc(reported_limits_crc32_value, values)
+
+
 # ------------------------------------------------- neck and head envelope (PROTOCOL.md 8.12)
 
 ENVELOPE_JOINTS = ("N1", "N2", "H1", "H2", "H3")      # wire indices 0 to 4

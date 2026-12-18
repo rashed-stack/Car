@@ -241,7 +241,7 @@
       -15,
       15
     ],
-    "neck_opening_radius": 25.0,
+    "neck_opening_radius": 26.5,
     "grille_holes_d": 3.0,
     "grille_pitch": 5.2,
     "mic_port_d": 2.0,
@@ -251,7 +251,10 @@
     "section_exponent": 2.4,
     "_egg_note": "Cross-sections of the egg are superellipses with this exponent (2 = true ellipse). 2.4 keeps the 120 x 98 x 84 extents and gives the crown slightly more room for the microphone board.",
     "turret_trim_clearance": 0.5,
-    "_turret_trim_note": "Review fix M2/M3: the inward ends of the eye turrets are trimmed around the H3 servo box and the microphone board disc (spec boxes) with this clearance. Only the turrets are trimmed; the crown wall and crest pocket wall are not."
+    "_turret_trim_note": "Review fix M2/M3: the inward ends of the eye turrets are trimmed around the H3 servo box and the microphone board disc (spec boxes) with this clearance. Only the turrets are trimmed; the crown wall and crest pocket wall are not.",
+    "neck_opening_margin_deg": 2.0,
+    "_revc_opening_note": "Revision C (mech lane): the neck opening in the lower shell and the speaker chamber's neck keep-out are cut for the H2 and H3 ranges plus this margin, with five roll samples, so the neck top clears them 2 degrees beyond every head-joint limit.",
+    "neck_opening_on_h1_axis": true
   },
   "crest": {
     "_about": "Blade 44 long measured pivot to tip, 5 thick, 20 tall at the root tapering to the tip. The blade's upper edge is straight; the fin hangs below it and sinks into a pocket in the head when flat. The mounting angle is solved so the highest point is at spec z = 300 at the 65 degree detent (see SPEC_ISSUES.md).",
@@ -285,7 +288,12 @@
     "sleeve_radius_y": 26.0,
     "lower_top_radius": 15.5,
     "wrist_plate_front_x": 41.5,
-    "_wrist_note": "Review fix M2: the wrist bracket's horn plate ends at this x (the H2 servo runs to x 46.5) and the front cheek is gone, so the bracket clears the H3 output boss over the H2 range."
+    "_wrist_note": "Review fix M2: the wrist bracket's horn plate ends at this x (the H2 servo runs to x 46.5) and the front cheek is gone, so the bracket clears the H3 output boss over the H2 range.",
+    "upper_rear_wall": 1.2,
+    "upper_top_front_chamfer": 3.0,
+    "_revc_note": "Revision C (mech lane): upper_rear_wall makes the upper link's rear wall an upright 1.2 mm plate behind the H1 servo pocket, stopping upper_rear_wall_top_below_servo_top mm below the servo top (the old wedge above it, under 0.8 mm thick, is removed), and removes the 0.3 mm wedge under the pocket floor (walls under 0.8 mm); upper_top_front_chamfer is a 45 degree chamfer on the link's top front edge so it clears the H3 servo 2 degrees beyond the H2 and H3 limits.",
+    "upper_rear_wall_top_below_servo_top": 6.0,
+    "upper_ear_overlap": 1.0
   },
   "glide": {
     "arm_recess_y": 49.8,
@@ -338,7 +346,34 @@
     "keel_access_hole_d": 9.0,
     "fender_min_wall": 1.8,
     "sensor_pocket_clearance": 0.2,
-    "_fender_note": "Review fix M7: the fender arch keeps fender_min_wall of material over the wheel sweep (measured walls then 1.6 mm or more over 95% of the area); the old arch left 0.9 to 1.5 mm."
+    "_fender_note": "Review fix M7: the fender arch keeps fender_min_wall of material over the wheel sweep (measured walls then 1.6 mm or more over 95% of the area); the old arch left 0.9 to 1.5 mm.",
+    "hatch_edge_fix": true,
+    "_revc_hatch_note": "Revision C (mech lane): the battery hatch's lower edge is trimmed square to the sloping bilge and the coin hole is cut right through the wall (both left walls under 0.8 mm).",
+    "cliff_trial_pair": null,
+    "_cliff_trial_note": "Revision C (mech lane) trial fit, from cad/cliff.py: a sensor face at (102.5, +/-80, 12) in a pod on each fender nose sees the floor sitting, standing and tall and stays clear of the wheel over the hip range. Set to null to build without it. Not in the spec.",
+    "cliff_sight_window": {
+      "half_angle_deg": 12.5,
+      "extra_radius_mm": 1.0,
+      "prefixes": [
+        "cliff_bow",
+        "cliff_stern"
+      ]
+    },
+    "_cliff_window_note": "Revision C (reconcile lane, F-2 and F-5): a conical sight window is cut under each bow sensor (through the fender) and each stern sensor (through the skeg): the sensor's 25 deg cone (half-angle 12.5 deg, as cad/cliff.py) from 0.5 mm below the face to below the floor, its radius grown by extra_radius_mm (0.3 mm at the apex + 1.0).",
+    "cliff_side_bracket": {
+      "beam_x_max": 100.0,
+      "inner_y": 88.6,
+      "outer_wall": 2.0,
+      "side_wall": 2.0,
+      "roof": 3.8,
+      "tab_x": [
+        86.0,
+        100.0
+      ],
+      "tab_y_min": 83.0,
+      "tab_z_max": 32.0
+    },
+    "_cliff_side_bracket_note": "Revision C (reconcile lane, F-1): the side cliff sensor's outrigger is printed with the fender: a beam outboard of the tyre (inner face y 88.6, 1.6 mm clear of the tyre's outer face at 87.0, as fender_tyre_clearance) from the sensor pocket forward to the fender nose, joined to the nose by a tab trimmed to the outside of the wheel sweep. The sensor sits in a pocket open underneath (face at the spec position z, flush with the beam underside); outer_wall and side_wall are the walls round the pocket, roof the material above it."
   },
   "keel": {
     "m4_tap_drill": 3.3,
@@ -704,7 +739,9 @@
       300,
       0
     ],
-    "_poses_note": "The standing and tall poses are written to one STEP file as two sub-assemblies that share the part geometry (two separate files would add about 4.7 MB). The tall pose is shifted by tall_pose_shift_mm so the two do not overlap."
+    "_poses_note": "The standing and tall poses are written to one STEP file as two sub-assemblies that share the part geometry (two separate files would add about 4.7 MB). The tall pose is shifted by tall_pose_shift_mm so the two do not overlap.",
+    "merge_identical_points": true,
+    "_merge_note": "Revision C (reconcile lane, F-3): identical CARTESIAN_POINT, DIRECTION and VECTOR instances are merged after rounding (core.merge_identical_entities). Lossless: the geometry written is unchanged; it took the stand-and-tall assembly from 5.04 to 4.31 MB."
   },
   "mass_notes": {
     "_about": "Known reasons for a gap between the mass estimated from the model and the spec part mass.",
@@ -758,7 +795,15 @@
       "leg_harness",
       "wade_fasteners",
       "joint_boots_x4"
-    ]
+    ],
+    "keel_access": {
+      "deck_and_shroud_hole_d": 9.0,
+      "gait_board_hole_d": 10.0,
+      "foot_notch_abs_y": 13.0,
+      "foot_notch_half_length_x": 5.0,
+      "foot_notch_corner_radius": 2.0
+    },
+    "_keel_access_note": "Revision C (reconcile lane, F-4; spec keel_interface.mechanical.wade_side_access): 9 mm holes in the pelvis deck and shroud at the four keel screws, two 10 mm holes in the gait controller board at the front pair, and a notch in each foot's inner edge to |y| 13 for 10 mm round the front screw column's x (the hip roll servo position comes from the spec)."
   },
   "print_notes": {
     "_about": "Print guidance per printed part, used by print_guide.py. Suggestions from the geometry; none of these parts has been printed.",
@@ -903,91 +948,7 @@
   },
   "known_spec_conflicts": {
     "_about": "Overlaps that come from spec positions or sizes and cannot be fixed inside the CAD package. check.py reports each as a WARN with its proposal id; the proposals are in review/body/SPEC_CHANGES_PROPOSED.md. 'outside:<shell>' means the part reaches through that shell's outer surface; 'keel_screw' means the part blocks a keel-screw driver column.",
-    "items": [
-      {
-        "a": "servo_HL_hip_left",
-        "b": "keel_screw",
-        "proposal": "M1",
-        "note": "the front keel screws at (+40, +/-25) are directly above the hip servo bodies (spec positions); no driver or screw head fits"
-      },
-      {
-        "a": "servo_HR_hip_right",
-        "b": "keel_screw",
-        "proposal": "M1",
-        "note": "as above, right side"
-      },
-      {
-        "a": "head_shell_upper",
-        "b": "mic_array",
-        "proposal": "M3",
-        "note": "the 65 mm board at (36, 0, 271) runs into the front crown wall and the crest pocket wall (the eye turrets are trimmed for it)"
-      },
-      {
-        "a": "head_frame_speaker_chamber",
-        "b": "mic_array",
-        "proposal": "M3",
-        "note": "the board's rear edge (x 3.5) runs 0.5 mm into the chamber's front wall (spec boxes)"
-      },
-      {
-        "a": "servo_H3_head_roll",
-        "b": "head_shell_lower",
-        "proposal": "M2",
-        "note": "the front lower corners of the H3 box (x 78, z 229) touch the inside of the chin"
-      },
-      {
-        "a": "torso_shell",
-        "b": "fan_and_duct",
-        "proposal": "M4-fan",
-        "note": "the fan box reaches x -87; the stern wall's inside face is at x -86.2"
-      },
-      {
-        "a": "torso_shell",
-        "b": "servo_T1_tail",
-        "proposal": "M4-T1",
-        "note": "the top corners of the T1 box (z 125) run into the roof of the back near the stern"
-      },
-      {
-        "a": "servo_T1_tail",
-        "b": "outside:torso",
-        "proposal": "M4-T1",
-        "note": "the T1 box's top rear corners reach through the outer surface of the back"
-      },
-      {
-        "a": "glide_tub",
-        "b": "glide_board",
-        "proposal": "M4-glide-board",
-        "note": "the board's front end runs into the swing-arm recess wall and its lower outer edge into the bilge"
-      },
-      {
-        "a": "glide_board",
-        "b": "outside:hull",
-        "proposal": "M4-glide-board",
-        "note": "the board's front end reaches through the hull at the swing-arm recess"
-      },
-      {
-        "a": "torso_shell",
-        "b": "depth_sensor",
-        "proposal": "M4-depth",
-        "note": "the tilted board's top edge runs into the chest wall above the window"
-      },
-      {
-        "a": "depth_sensor",
-        "b": "outside:torso",
-        "proposal": "M4-depth",
-        "note": "the tilted board's top edge reaches through the chest"
-      },
-      {
-        "a": "servo_HL_hip_left",
-        "b": "outside:hull",
-        "proposal": "M4-hip",
-        "note": "the hip servo's lower outer edge pokes 0.7 mm through the bilge round below the swing-arm recess (SPEC_ISSUES 19)"
-      },
-      {
-        "a": "servo_HR_hip_right",
-        "b": "outside:hull",
-        "proposal": "M4-hip",
-        "note": "as above, right side"
-      }
-    ]
+    "items": [],
+    "_pruned_rev_c": "Revision C (mech lane): all 14 entries removed because the revision C spec patch moves or resizes the parts: servo_HL_hip_left / keel_screw (M1); servo_HR_hip_right / keel_screw (M1); head_shell_upper / mic_array (M3); head_frame_speaker_chamber / mic_array (M3); servo_H3_head_roll / head_shell_lower (M2); torso_shell / fan_and_duct (M4-fan); torso_shell / servo_T1_tail (M4-T1); servo_T1_tail / outside:torso (M4-T1); glide_tub / glide_board (M4-glide-board); glide_board / outside:hull (M4-glide-board); torso_shell / depth_sensor (M4-depth); depth_sensor / outside:torso (M4-depth); servo_HL_hip_left / outside:hull (M4-hip); servo_HR_hip_right / outside:hull (M4-hip)"
   }
 }

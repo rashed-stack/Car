@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "date": "2026-12-03",
+  "date": "2026-12-04",
   "name": "Risha",
   "name_arabic": "ريشة",
   "name_meaning": "feather; also a quill",
@@ -70,40 +70,42 @@
   },
   "envelope_mm": {
     "height": 309.0,
-    "width": 176,
+    "width": 204,
     "depth": 262,
     "notes": {
       "height_sitting_crest_flat": 290,
       "height_standing_crest_up": 316.0,
       "height_tall_pose_crest_up": 318.2,
       "turning_circle_diameter_about_axle_midpoint": 380.0,
-      "head_width_across_eye_bezels": 114,
-      "height_basis": "Measured in the revision B CAD: the whole body turns about the tail-wheel axle; neck and head in the neutral pose; crest up"
+      "head_width_across_eye_bezels": 118.6,
+      "height_basis": "Measured in the revision B CAD (the revision C trial build agrees within 0.4 mm: sitting 308.8, standing 315.6, tall 318.1, mech lane check.py): the whole body turns about the tail-wheel axle; neck and head in the neutral pose; crest up",
+      "width_basis": "Revision C: 204 mm over the two side cliff-sensor outriggers (the revision C CAD measures 204.4: cad/check.py, reconcile lane); the shell and fenders are 176 mm wide",
+      "height_in_named_poses": "The heights above are for the neutral neck. Some named poses are taller (look_down tips the head forward and lifts the crest at the back). Anything that uses the height as a clearance (dock, shelf, carry case, doorway sensor) uses the tallest named pose, measured in the CAD (cad/expressive.py) for each revision, on Glide and on Wade"
     }
   },
-  "mass_g_target": 2505,
+  "mass_g_target": 2522,
   "mass_rollup_g": {
     "head": 267,
     "neck": 183,
     "torso": 622,
     "core": 1072,
-    "glide": 1288,
-    "rollup": 2360,
+    "glide": 1307,
+    "rollup": 2379,
     "contingency_fraction": 0.06,
-    "design_mass": 2505,
+    "design_mass": 2522,
     "hard_cap": 2750,
-    "head_share_of_design_mass": 0.107
+    "head_share_of_design_mass": 0.106
   },
   "centre_of_mass_mm": {
     "sitting": [
-      13.1,
+      13.5,
       -0.1,
-      80.1
+      79.8
     ],
     "standing": [
-      5.8,
+      6.3,
       -0.1,
-      89.0
+      88.8
     ],
     "core_only_sitting_frame": [
       8.9,
@@ -211,14 +213,14 @@
       "role": "reSpeaker Flex XVF3800: four-microphone ring under the crown mesh plus DSP board",
       "material": "PCB, rubber microphone boots",
       "bbox_mm": [
-        65,
-        65,
+        56.0,
+        56.0,
         8
       ],
       "position_mm": [
-        36,
+        38.5,
         0,
-        271
+        270.5
       ],
       "mass_g": 20
     },
@@ -226,17 +228,17 @@
       "name": "speaker_driver",
       "assembly": "core",
       "group": "head",
-      "role": "40 mm 4 ohm 5 W full-range driver at the back of the head, firing rearward through the nape grille; its magnet is balance mass behind the head pitch axis",
+      "role": "36 mm 4 ohm 3 to 5 W full-range driver, 15 mm deep or less at the back of the head, firing rearward through the nape grille; its magnet is balance mass behind the head pitch axis",
       "material": "Off-the-shelf driver",
       "bbox_mm": [
-        18,
-        40,
-        40
+        15,
+        36,
+        36
       ],
       "position_mm": [
-        -19,
+        -20.5,
         0,
-        244
+        246
       ],
       "mass_g": 22
     },
@@ -360,9 +362,9 @@
         20
       ],
       "position_mm": [
-        65,
+        64,
         0,
-        239
+        240
       ],
       "mass_g": 18
     },
@@ -472,7 +474,7 @@
         20
       ],
       "position_mm": [
-        29.5,
+        26.5,
         0,
         240
       ],
@@ -611,7 +613,7 @@
       "name": "power_board",
       "assembly": "core",
       "group": "torso",
-      "role": "Charger, three 5 V buck converters, input e-fuse, small-servo rail switch, battery monitor",
+      "role": "Charger, three 5 V buck converters, Pi-branch e-fuse, small-servo rail switch, battery monitor",
       "material": "Protoboard with modules (product: main board)",
       "bbox_mm": [
         80,
@@ -675,7 +677,7 @@
       "position_mm": [
         -70,
         0,
-        112
+        109.5
       ],
       "mass_g": 18
     },
@@ -701,17 +703,17 @@
       "name": "fan_and_duct",
       "assembly": "core",
       "group": "torso",
-      "role": "30 mm exhaust fan and duct to the stern vent",
+      "role": "30 mm exhaust fan (low-profile, 30 x 30 x 15 class) and duct to the stern vent",
       "material": "Fan, PETG duct",
       "bbox_mm": [
+        29,
         30,
-        30,
-        20
+        17
       ],
       "position_mm": [
-        -72,
+        -71.5,
         0,
-        89
+        87.6
       ],
       "mass_g": 10
     },
@@ -727,7 +729,7 @@
         13
       ],
       "position_mm": [
-        76,
+        72,
         0,
         84
       ],
@@ -833,7 +835,7 @@
       "name": "fender_left",
       "assembly": "glide",
       "group": "glide",
-      "role": "Wheel arch over the left wheel, carries the left bow cliff sensor",
+      "role": "Wheel arch over the left wheel, carries the left bow cliff sensor (with a conical sight window) and, on an outrigger printed with it, the left side cliff sensor",
       "material": "PETG print",
       "bbox_mm": [
         80,
@@ -845,7 +847,7 @@
         72,
         42
       ],
-      "mass_g": 14,
+      "mass_g": 21.5,
       "mass_not_modelled_g": {
         "cliff-sensor bracket and two heat-set inserts (estimate)": 2
       }
@@ -854,7 +856,7 @@
       "name": "fender_right",
       "assembly": "glide",
       "group": "glide",
-      "role": "Wheel arch over the right wheel, carries the right bow cliff sensor",
+      "role": "Wheel arch over the right wheel, carries the right bow cliff sensor (with a conical sight window) and, on an outrigger printed with it, the right side cliff sensor",
       "material": "PETG print",
       "bbox_mm": [
         80,
@@ -866,7 +868,7 @@
         -72,
         42
       ],
-      "mass_g": 14,
+      "mass_g": 21.5,
       "mass_not_modelled_g": {
         "cliff-sensor bracket and two heat-set inserts (estimate)": 2
       }
@@ -920,7 +922,7 @@
       ],
       "position_mm": [
         26,
-        32,
+        31.2,
         27.6
       ],
       "mass_g": 55
@@ -938,7 +940,7 @@
       ],
       "position_mm": [
         26,
-        -32,
+        -31.2,
         27.6
       ],
       "mass_g": 55
@@ -1112,17 +1114,17 @@
       "name": "boost_18v_and_motor_switch",
       "assembly": "glide",
       "group": "glide",
-      "role": "18 V boost stage for the hub motors and the undercarriage actuator rail switch gated by MOTOR_ENABLE; on the hull floor between the hip servos",
+      "role": "18 V boost stage for the hub motors and the undercarriage actuator rail switch gated by MOTOR_ENABLE; on the hull floor ahead of the hip servos, turned across the hull, clear of the front keel-screw columns",
       "material": "PCB modules",
       "bbox_mm": [
-        45,
         22,
+        45,
         12
       ],
       "position_mm": [
-        26,
+        61,
         0,
-        16
+        18
       ],
       "mass_g": 18
     },
@@ -1138,9 +1140,9 @@
         20
       ],
       "position_mm": [
-        -28,
+        -32.5,
         -45,
-        22
+        28
       ],
       "mass_g": 10
     },
@@ -1148,7 +1150,7 @@
       "name": "cliff_sensors_x4",
       "assembly": "glide",
       "group": "glide",
-      "role": "Four single-zone time-of-flight sensors (positions in the sensor table)",
+      "role": "Six single-zone time-of-flight sensors (positions in the sensor table; revision C adds the side pair on outrigger brackets)",
       "material": "PCB breakouts",
       "bbox_mm": [
         8,
@@ -1160,7 +1162,10 @@
         0,
         24
       ],
-      "mass_g": 4
+      "mass_g": 8,
+      "mass_not_modelled_g": {
+        "two 4-wire leads to the Glide board, 0.25 m each (estimate)": 2
+      }
     },
     {
       "name": "bumper_switches_x2",
@@ -1363,7 +1368,7 @@
         0
       ],
       "origin_mm": [
-        37,
+        34.0,
         0,
         240
       ],
@@ -1392,7 +1397,7 @@
       "origin_mm": [
         40,
         0,
-        239
+        240
       ],
       "range_deg": [
         -20,
@@ -1418,7 +1423,7 @@
       "origin_mm": [
         -70,
         0,
-        112
+        109.5
       ],
       "range_deg": [
         -30,
@@ -1557,8 +1562,8 @@
       "required_continuous_torque_Nm": 0.1,
       "continuous": true,
       "note": "Bench-gate requirements, not datasheet values",
-      "speed_cap_m_s": 0.2,
-      "speed_cap_floor_confirmed_m_s": 0.25
+      "speed_cap_m_s": 0.15,
+      "speed_cap_floor_confirmed_m_s": 0.18
     },
     {
       "name": "DR_wheel_right",
@@ -1584,8 +1589,8 @@
       "required_continuous_torque_Nm": 0.1,
       "continuous": true,
       "note": "Bench-gate requirements, not datasheet values",
-      "speed_cap_m_s": 0.2,
-      "speed_cap_floor_confirmed_m_s": 0.25
+      "speed_cap_m_s": 0.15,
+      "speed_cap_floor_confirmed_m_s": 0.18
     },
     {
       "name": "TW_tail_wheel",
@@ -1679,8 +1684,8 @@
           10.8,
           12.6
         ],
-        "low_voltage_test": "Run each motor without the 18 V boost stage at 9.0, 10.8 and 12.6 V: record no-load rpm, rpm at 0.10 N-m, whether the drive faults; the boost stage may be removed only if 0.25 m/s (66 rpm) holds at 10.2 V under 0.10 N-m",
-        "noise_test": "A-weighted sound level at 1 m, robot gliding at 0.20 m/s on a hard floor, background under 25 dB(A); gate 35 dB(A)"
+        "low_voltage_test": "Run each motor without the 18 V boost stage at 9.0, 10.8 and 12.6 V: record no-load rpm, rpm at 0.10 N-m, whether the drive faults; the boost stage may be removed only if 0.18 m/s (47.75 rpm, revision C floor-confirmed cap; revision B 0.25 m/s, 66 rpm) holds at 10.2 V under 0.10 N-m",
+        "noise_test": "A-weighted sound level at 1 m, robot gliding at 0.15 m/s (the revision C forward cap) on a hard floor, background under 25 dB(A); gate 35 dB(A)"
       },
       "listing_figures_research_06": {
         "source": "research/06-actuator-and-price-spot-check.md (search-result summaries of listings, 1 December 2026; no datasheet read)",
@@ -1753,7 +1758,7 @@
     "link_to_brain": "USB serial: COBS framing, CRC-16/CCITT-FALSE, one-byte sequence numbers, answer within 20 ms, 50 ms time-out, two retries; 20 Hz heartbeat and 100 Hz state, sensor summary at 10 Hz; plus one hardware brain-alive line (active high, pulled down at the spine, 20 ms low = brain lost; ignored only in a hardware development build with the jumper fitted; the host and simulated builds always act on it)",
     "rule": "Final say on all motion. Accepts intent frames with an expiry of at most 250 ms. Neck, head and tail targets (N1, N2, H1, H2, H3, T1) are intent frames in every build (clamped target, duration, expiry), but a neck or head target is accepted only inside the CAD-verified envelope of safety_limits.neck_head_keepout (otherwise refused, OUT_OF_ENVELOPE); the named postures outside it (tuck, preen, knock) run only as spine-owned posture sequences along their verified paths. Direct hip targets only in development builds with a jumper fitted; Wade leg targets are not on this link. Revision A allowed raw joint targets only in development builds with a jumper: this is a declared loosening, mitigated by the keep-out (CHANGES.md AF2)",
     "other_controllers": [
-      "Two ESP32-S3 on the eye boards (radios off): eye rendering at 60 fps, crown touch",
+      "Prototype: two ESP32-S3 eye boards whose firmware contains no radio code (the build fails if Wi-Fi or Bluetooth code is linked) and is checked at assembly (electronics.eye_board_radio); production: an eye driver with no radio. Eye rendering at 60 fps, crown touch",
       "Wade only: RP2350 gait controller in the pelvis"
     ],
     "protocol_decisions": [
@@ -1769,7 +1774,7 @@
       "Motor start waits until both hip servos and both hub motors answer, at most 500 ms, then faults",
       "Wheels compensate during sit and stand so the tyre contact stays put: wheel speed = -(L sin(theta) + r) x d(theta)/dt (to be checked on the bench)",
       "Steady gaze stage 1: H2 cancels torso pitch and H3 torso roll; yaw and the full neck geometry come later",
-      "Waddle and bank have no message in protocol 1.0 and are deferred"
+      "Waddle and bank have no message in protocol 1.0 or 2.0 and are deferred"
     ],
     "pin_map_rp2350_proposed": {
       "basis": "Firmware proposal (firmware/targets/rp2350/pin_map.h), adopted for revision B; unverified against a board layout",
@@ -1808,7 +1813,51 @@
       "adc_pack_ntc": 26,
       "adc_vbat": 27
     },
-    "identity_chip_layout_proposed": "Firmware proposal, not part of the keel interface until the lead approves it: bytes 0-1 'R' 'B'; 2 layout version (1); 3 body type; 4 hardware revision; 5-12 serial; 13-16 CRC-32 (IEEE 802.3, the checksum keel_interface.identity_chip names) of bytes 0-12, low byte first; pack and calibration records follow from byte 20, each ending in its own CRC-32. Wrong magic, version or CRC: BAD_CHECKSUM. The firmware's CRC-16 layout must change to this"
+    "identity_chip_layout_proposed": "Firmware proposal, not part of the keel interface until the lead approves it: bytes 0-1 'R' 'B'; 2 layout version (1); 3 body type; 4 hardware revision; 5-12 serial; 13-16 CRC-32 (IEEE 802.3, the checksum keel_interface.identity_chip names) of bytes 0-12, low byte first; pack and calibration records follow from byte 20, each ending in its own CRC-32. Wrong magic, version or CRC: BAD_CHECKSUM. The firmware reads this layout (CRC-32) since revision B. The record format from byte 20 is not fixed yet: open decision 16",
+    "loop_timing": {
+      "nominal_period_ms": 5,
+      "design_limit_period_ms": 7,
+      "estimated_chip_period_ms": 6.5,
+      "late_window_ticks": 20,
+      "late_rule": "Fault INTERNAL when the mean loop period over the last 20 ticks is above the 7 ms design limit (the sum of the last 20 gaps above 140 ms), or when any single gap is above 10 ms (two ticks of the 5 ms loop; max_single_gap_ms). A 6.5 ms loop (gaps of 6 and 7 ms) never faults; an 8 ms loop faults after 152 ms",
+      "why": "The brain-lost budget (tick_allowance) was measured in the firmware host simulation at loop periods of 5, 6 and 7 ms. The edge margins were simulated with a 60 ms edge-to-brake time, not with a loop period. With no gap above 10 ms no 10 ms cliff mark is skipped, so the second confirming reading comes at most 30 ms after the reading before the edge: edge-to-brake at most 55 ms (safety_limits.cliff.worst_case_edge_to_brake_ms; 45 ms on an even 5 ms loop), inside the 60 ms simulated, by arithmetic and not simulated. A search over tick sequences that obey this rule found 54.5 ms at worst; with the earlier 15 ms single-gap limit it found 69.5 ms (final audit F1). A mean above 7 ms, or one gap above 10 ms, and the spine stops and sits instead of running on figures that were never checked",
+      "bench_gate": "Measure the worst and mean tick on the RP2350 with every bus running before the first powered bench test; bus traffic moves to DMA, interrupts or the second core if the mean is above 6.5 ms",
+      "cliff_sampling_rule": "Each cliff sensor is read on a 10 ms time base (safety_limits.cliff.sensor_sample_period_ms), not on every second loop tick: a read falls on the first tick at or after its 10 ms mark, so at a 7 ms loop two readings are at most 14 ms apart and 10 ms apart on average. Today's firmware reads them every second tick (14 ms apart at a 7 ms loop): that changes. Under the loop rule (no gap above 10 ms) each read comes less than 10 ms after its mark, so no mark is skipped",
+      "max_single_gap_ms": 10
+    },
+    "power_up_grace": {
+      "grace_ms": 500,
+      "silent_fault_ms": 50,
+      "rule": "After MOTOR_ENABLE goes high, each hip servo and hub motor has up to 500 ms to give its first answer; no hip or wheel move starts before all four have answered. Once a device has answered, the normal silent rule applies to it (50 ms silent raises SERVO_BUS or WHEEL_BUS). A device that never answers raises the fault at 500 ms. The neck and head servos have no grace",
+      "bench_gate": "Week-2 bench: time from MOTOR_ENABLE to the first answer of each STS3215 hip and each hub motor, 20 power-ups; pass if the slowest is under 250 ms"
+    },
+    "limits_checksum": {
+      "today": "limits_crc32 (HELLO_ACK) covers JOINT_LIMITS x 8 (min, max, speed, torque, retract torque, current, temperatures, stall), MOTION_LIMITS and SAFETY_LIMITS: 308 bytes",
+      "must_also_cover": [
+        "joints: hard_min, hard_max and rest of each joint",
+        "poses: hip sit, stand and tall angles; body pitch sit, stand and tall; neck rest; tuck, preen left, preen right and knock (all five joints)",
+        "bodies: Glide wheel radius and track",
+        "reflex: battery persistence and clear level, held and tilt clear times, servo silent time, motor-enable-off delay, hip pose tolerance, pick-up acceleration, neck soft torque, worst-case sit figures, thermal hysteresis",
+        "link: loop period, servo bus, state and sensor periods, answer deadline and time-out, retries, brain-alive low time, heartbeat gap, boot and retry times, duplicate window, log rate, joint move and light limits",
+        "revision C wheel rules: arc yaw cap and wheel-speed rule, slope mode (on and off angles and times, speed, spin, brake), reverse rule (allowance, heading tolerance, back-off speed, no-allowance back-off enabled or not), travel poses, back-off by pose",
+        "revision C cliff figures: six trigger distances per pose (bow, stern, side), stale-reading time",
+        "revision C knock figures: approach angle, torque cap, contact lag, reach tolerance",
+        "firmware timing figures: loop design limit and late window, sit arrive margin, wheel mismatch speed and time, transmit-blocked time, power-up grace"
+      ],
+      "rule": "The spine reports a second checksum, limits_ext_crc32, in HELLO_ACK: CRC-32 (the zlib one) over the 308 bytes above followed by every figure in must_also_cover, packed as little-endian integers in the order of a new read-back message LIMITS_EXT. The spine computes it at boot from the constants it was built with, not from a stored copy. The brain computes the same value from its own limits.json",
+      "on_mismatch": "The brain does not take a lease on the wheels, hips or neck: it refuses every motion tool, keeps the eyes, lights and voice, tells the owner in one sentence that the body's safety settings do not match its own, and logs both checksums and the build identity. The spine is not changed by a mismatch; it keeps enforcing its own figures. A development build may override the refusal only with the hardware jumper fitted"
+    },
+    "host_build_telemetry": {
+      "scope": "Host and simulated builds only (the differential test between the C++ spine and the brain's virtual controller); none of it is sent by the chip build. SIM_INPUT exists and gains bits; SIM_STATUS is a new message (protocol minor version step)",
+      "required": [
+        "SIM_INPUT: one 'stalled' bit per joint (position frozen, load reported 100 percent), to exercise R4 stall detection",
+        "SIM_INPUT: one 'stale' bit per cliff sensor (reading counter frozen), to exercise the stale-reading rule (Q4, Q9)",
+        "SIM_STATUS: the torque cap in force per joint (permille), every state period, to compare the knock N1 cap (136 permille for the whole descent) and the neck-soft cap",
+        "SIM_STATUS: the light state (pattern, colour, timer left), to compare lights",
+        "SIM_STATUS: the active stop kind and brake rate (emergency 2.0 or 1.8, planned, slowing), the slope-mode flag and the retrace allowance left, for the revision C wheel rules"
+      ],
+      "test": "integration differential scenarios: stall on N1 at the cap, knock on a surface 10 mm high, every light pattern, slope mode on and off, cliff stop with back-off; both controllers must match within one tick"
+    }
   },
   "sensors": [
     {
@@ -1832,7 +1881,7 @@
       "name": "microphones_x4",
       "part": "reSpeaker Flex XVF3800 Circular-4",
       "position_mm": [
-        36,
+        38.5,
         0,
         288
       ],
@@ -1844,12 +1893,12 @@
       "name": "depth_8x8",
       "part": "VL53L8CX",
       "position_mm": [
-        76,
+        72,
         0,
         84
       ],
       "read_by": "spine",
-      "use": "Confirms floor ahead before speed may exceed 0.20 m/s; obstacles",
+      "use": "Confirms floor ahead before speed may exceed 0.15 m/s (up to 0.18); obstacles",
       "note": "Chest window, tilted 25 degrees down",
       "fov_deg": {
         "horizontal": 45,
@@ -1868,7 +1917,7 @@
       ],
       "read_by": "spine",
       "use": "Edge stop",
-      "note": "Front outer corner of the left fender, looking straight down: 40 mm ahead of and 12 mm outboard of the wheel contact"
+      "note": "Front outer corner of the left fender, looking straight down: 40 mm ahead of and 12 mm outboard of the wheel contact. Revision C: a conical sight window through the fender (the sensor's 25 deg cone, its radius grown by 1 mm; the trial model had 112.7 mm3 of fender in the cone): cad/cliff.py and the sensor-view probe find the cone clear sitting, standing and tall; the position is kept because every revision C edge margin was simulated with it"
     },
     {
       "name": "cliff_bow_right",
@@ -1880,7 +1929,7 @@
       ],
       "read_by": "spine",
       "use": "Edge stop",
-      "note": "Mirror of the left"
+      "note": "Mirror of the left. Revision C: a conical sight window through the fender (the sensor's 25 deg cone, its radius grown by 1 mm; the trial model had 112.7 mm3 of fender in the cone): cad/cliff.py and the sensor-view probe find the cone clear sitting, standing and tall; the position is kept because every revision C edge margin was simulated with it"
     },
     {
       "name": "cliff_stern_left",
@@ -1892,7 +1941,7 @@
       ],
       "read_by": "spine",
       "use": "Edge stop when reversing and when the tail swings in a turn",
-      "note": "18 mm behind and 28 mm outboard of the tail wheel contact"
+      "note": "18 mm (seated; 15.2 standing, 13.1 tall: stability.sensor_lead_mm) behind and 28 mm outboard of the tail wheel contact. Revision C: a conical sight window through the skeg's aft edge (25 deg cone + 1 mm; the revision B skeg clipped the cone by 2.8 mm3): view clear in every pose"
     },
     {
       "name": "cliff_stern_right",
@@ -1904,7 +1953,7 @@
       ],
       "read_by": "spine",
       "use": "Edge stop when reversing and when the tail swings in a turn",
-      "note": "Mirror of the left"
+      "note": "Mirror of the left. Revision C: a conical sight window through the skeg's aft edge (25 deg cone + 1 mm; the revision B skeg clipped the cone by 2.8 mm3): view clear in every pose"
     },
     {
       "name": "bumper_left",
@@ -2048,6 +2097,32 @@
       ],
       "read_by": "spine",
       "use": "Limits, stall detection, thermal ladder"
+    },
+    {
+      "name": "cliff_side_left",
+      "row": "side",
+      "part": "Single-zone time-of-flight, VL6180X class behind the TCA9548A multiplexer (as the other four cliff sensors)",
+      "position_mm": [
+        80,
+        96,
+        12
+      ],
+      "read_by": "spine",
+      "use": "Edge stop when the robot travels nearly along an edge or meets it at 50 to 90 degrees (the bow sensors are only 12 mm outboard of the tyre)",
+      "note": "Revision C. On an outrigger printed with the left fender (drawn in the revision C CAD: a beam outboard of the tyre, 1.6 mm clear of it, from the sensor pocket to the fender nose; the pocket is open underneath), 20 mm ahead of the left wheel axle in the body frame and 24 mm outboard of the wheel centre, looking straight down (standing, the floor spot is about 24 mm ahead of the wheel contact: stability.sensor_lead_mm); inside the mech lane's 'outboard of the wheel' envelope (x 40 to 80, y 96 to 100, z 12). Floor spot 34 mm below standing"
+    },
+    {
+      "name": "cliff_side_right",
+      "row": "side",
+      "part": "Single-zone time-of-flight, VL6180X class behind the TCA9548A multiplexer (as the other four cliff sensors)",
+      "position_mm": [
+        80,
+        -96,
+        12
+      ],
+      "read_by": "spine",
+      "use": "Edge stop when the robot travels nearly along an edge or meets it at 50 to 90 degrees (the bow sensors are only 12 mm outboard of the tyre)",
+      "note": "Revision C. On an outrigger printed with the right fender (drawn in the revision C CAD: a beam outboard of the tyre, 1.6 mm clear of it, from the sensor pocket to the fender nose; the pocket is open underneath), 20 mm ahead of the right wheel axle in the body frame and 24 mm outboard of the wheel centre, looking straight down (standing, the floor spot is about 24 mm ahead of the wheel contact: stability.sensor_lead_mm); inside the mech lane's 'outboard of the wheel' envelope (x 40 to 80, y 96 to 100, z 12). Floor spot 34 mm below standing"
     }
   ],
   "displays": [
@@ -2139,7 +2214,7 @@
   "audio": {
     "microphones": "Four MEMS microphones on the crown, XMOS XVF3800 (reSpeaker Flex Circular-4, about USD 52, unverified)",
     "speaker": {
-      "driver": "40 mm, 4 ohm, 5 W full-range",
+      "driver": "36 mm, 4 ohm, 3 to 5 W full-range, 15 mm deep or less",
       "chamber_cc": 60,
       "chamber": "sealed, in the rear 40 mm of the head, outside the reach of the neck and the head-pitch servo",
       "grille_position_mm": [
@@ -2168,7 +2243,7 @@
       "fan_noise_dBA_at_0.5m_max": 30,
       "glide_noise_dBA_at_1m_max": 35
     },
-    "fallback": "If the week-3 head-balance gate or the week-4 barge-in test fails, the speaker and the microphone board move together to the chest as one rigid part (Linear-4 array across the chest, 40 mm driver in 70 cc)",
+    "fallback": "If the week-3 head-balance gate or the week-4 barge-in test fails, the speaker and the microphone board move together to the chest as one rigid part (Linear-4 array across the chest, the 36 mm driver (revision C) in 70 cc)",
     "wake_word": "Own model trained with openWakeWord's Apache-2.0 code on synthetic speech plus recordings of this robot's own servos; pretrained models are not used"
   },
   "power": {
@@ -2492,7 +2567,7 @@
         }
       ],
       "assumed_tyre_friction": 0.7,
-      "speed_needed_rpm_at_top_speed": 66.3
+      "speed_needed_rpm_at_top_speed": 47.75
     }
   },
   "stability": {
@@ -2520,83 +2595,269 @@
       "tall": 28.3
     },
     "brake_decel_m_s2": 2.0,
-    "pitch_over_limit_m_s2": 5.98,
-    "brake_margin": 2.38,
-    "side_tip_standing_deg": 26.0,
-    "side_tip_sitting_deg": 22.7,
-    "pad_load_share_sitting": 0.76,
+    "pitch_over_limit_m_s2": 5.93,
+    "brake_margin": 2.48,
+    "side_tip_standing_deg": 24.7,
+    "side_tip_sitting_deg": 21.7,
+    "pad_load_share_sitting": 0.77,
     "kinetic_energy_J": {
       "0.20": 0.05,
-      "0.35": 0.153,
-      "0.25": 0.078
+      "0.35": 0.154,
+      "0.25": 0.079,
+      "0.15": 0.028,
+      "0.18": 0.041
     },
-    "fall_energy_from_0.75m_desk_J": 18.4,
+    "fall_energy_from_0.75m_desk_J": 18.6,
     "stop_distance_mm": {
-      "forward_0.20": 19.0,
-      "forward_0.25": 26.9,
-      "reverse_0.05": 2.9,
-      "tail_swing_at_yaw_cap": 16.4,
-      "forward_0.35": 46.4,
-      "reverse_0.10": 7.0
+      "forward_0.20": 21.0,
+      "forward_0.25": 29.4,
+      "reverse_0.05": 3.4,
+      "tail_swing_at_yaw_cap": 12.5,
+      "forward_0.35": 49.9,
+      "reverse_0.10": 8.0,
+      "forward_0.15": 13.9,
+      "forward_0.18": 18.0,
+      "slope_mode_0.12_at_1.8": 10.6
     },
     "sensor_lead_mm": {
       "bow_ahead_of_wheel_contact": 40.0,
       "bow_outboard_of_wheel_centre": 12.0,
-      "stern_behind_tail_contact": 18,
-      "stern_outboard_of_tail_contact": 28
+      "stern_behind_tail_contact": 15.2,
+      "stern_outboard_of_tail_contact": 28,
+      "stern_behind_tail_contact_by_pose": {
+        "seated": 18.0,
+        "standing": 15.2,
+        "tall": 13.1
+      },
+      "side_ahead_of_wheel_contact_standing": 24.1,
+      "side_outboard_of_wheel_centre": 24.0
     },
-    "tail_swing_speed_m_s_at_yaw_cap": 0.181,
-    "com_inboard_of_wheel_line_mm": 55,
-    "side_tip_tall_deg": 23.3,
-    "side_tip_basis": "Support taken at the contact centres (pad centres, tyre centres, tail wheel as a point): the conservative reading",
+    "tail_swing_speed_m_s_at_yaw_cap": 0.1395,
+    "com_inboard_of_wheel_line_mm": 53.7,
+    "side_tip_tall_deg": 22.0,
+    "side_tip_basis": "Revision C: support at the contact centres (pad centres sitting, tyre centres standing and tall) and the tail wheel on its roller row away from the tip side (stability.tail_wheel_roller_row_y_mm), the worst case. Recomputed by budgets.py from the parts table; cross-checked on the posed CAD by cad/tip.py",
     "wheelbase_note": "Tail-wheel axle to drive-wheel axle along x: 160.0 mm standing (wheel_contact_x 60.0), 160.9 mm sitting (60.9). wheelbase_mm is the standing figure",
     "wheelbase_sitting_mm": 160.9,
     "ground_clearance_standing_note": "Stern 7.6 mm is for a square stern corner at z = 6; the CAD stern is rounded and measures 9.1 mm standing (11.7 tall). The skeg figures are in parts[stern_skeg].clearance_mm",
     "edge_stop_margin_mm": {
-      "cliff_only_0.20_nominal": 25.9,
-      "cliff_only_worst": 20.1,
-      "depth_rule_worst": 25.5,
-      "depth_fault_worst": 17.5,
-      "depth_fault_at_0.35_worst": -1.6,
-      "reversing_worst": 10.1,
-      "reversing_at_0.10_worst": 6.3,
-      "basis": "Simulated (design/rev-b/sim, exp_glide.py cliff): wheel centre to the edge after the stop; sensor timing and the depth sensor model are assumptions; not tested on hardware"
+      "cliff_only_worst": 15.4,
+      "depth_rule_worst": 16.2,
+      "depth_fault_worst": 11.9,
+      "reversing_worst": 17.5,
+      "arc_worst": 17.9,
+      "turn_on_the_spot_worst": 15.2,
+      "slopes_forward_worst": 16.1,
+      "slopes_reversing_worst": 17.5,
+      "turn_on_the_spot_slopes_worst": 13.0,
+      "arcs_slopes_worst": 17.5,
+      "placed_then_forward_worst": 15.7,
+      "placed_then_forward_set_down_under_rule_worst_change": -0.0,
+      "reflex_backoff_placed_worst_change": 0.0,
+      "basis": "Revision C, sim/exp_revc.py: closest approach of any wheel centre during the stop; worst over design and hard-cap mass, tyre friction 0.3/0.5/0.8, sampling phase, edge-to-brake 45 and 60 ms (60 ms covers the 55 ms worst case the loop rule allows, cliff.worst_case_edge_to_brake_ms), thin ray and 25 deg cone; standing; every approach angle 0 to 89.5 deg; reversing = the retrace rule; slopes up to the stop-and-sit slope in five directions (turning: four); turning on the spot at 50 deg/s (30 in slope mode); forward and depth fault include a finer start and phase grid near the worst angles (forward_fine, start offsets up to 10 mm) and a 0.5 deg / 1 ms grid (audit-fix lane, tools/attack.py fine); the lower figure is quoted; placed_then_forward = set down with a floor spot up to 10 mm past the edge and told to go forward (worst where it was set down at the rule or further back; where it was set down closer than the rule, how much closer it then got). Sensor beam, timing and friction are assumptions; not tested on hardware. The desk is assumed square-edged with tyre friction 0.3 or more (safety_limits.cliff.desk_assumptions)"
     },
-    "brake_margin_quasi_static": 2.99,
-    "pitch_over_step_m_s2": 4.75,
+    "brake_margin_quasi_static": 2.97,
+    "pitch_over_step_m_s2": 4.95,
     "brake_margin_min_rule": 2.0,
-    "brake_margin_basis": "Revision B states the margin for a brake applied as a step (unlimited jerk): the compliant hips and neck overshoot and the tail wheel lifts at 4.75 m/s2 in the worst simulated case (tall pose; 5.00 standing at design and hard-cap mass), against 5.98 m/s2 when the deceleration is raised slowly (the closed form, brake_margin_quasi_static). Rule: at least 2.0",
-    "sensor_lead_note": "The 40 mm bow lead covers the stop from 0.20 m/s with the worst-case 45 ms edge-to-brake time; it does not cover 0.35 m/s (revision A's floor-confirmed cap), which simulated at -1 to -5 mm when the cliff sensors act alone",
+    "brake_margin_basis": "Revision C: step brake (unlimited jerk), standing (tall does not travel), facing down the slope; tail unloaded 30 ms or more; 0.05 m/s2 grid (sim/exp_revc.py brake). Brake 2.0 m/s2 below the slope-mode threshold, 1.8 m/s2 from it. Worst margin 2.14 (rule at least 2.0 at every slope up to the stop-and-sit slope)",
+    "sensor_lead_note": "The 40 mm bow lead (38.5 recomputed by budgets.py) covers the stop from 0.15 m/s with the worst-case 55 ms edge-to-brake time and the 25 deg cone assumed in revision C (simulated, stability.edge_stop_margin_mm); revision B's 0.20 m/s left 9.4 mm with that cone, and 0.35 m/s (revision A's floor-confirmed cap) simulated at -1 to -5 mm even with a thin ray",
     "tail_swing_radius_mm": 159.8,
-    "stop_distance_basis": "Closed form v x t + v^2 / (2 x 2.0 m/s2) with t = the worst-case edge-to-brake time 45 ms (safety_limits.cliff.worst_case_edge_to_brake_ms; revision A used 20 ms). forward_0.35 and reverse_0.10 are revision A's caps, kept for comparison only. The tail swing figure takes the tail-wheel contact as decelerating at 2.0 m/s2, which is conservative: on a turn on the spot the drive wheels brake at 2.0 m/s2 at 72 mm from the turn centre, so the tail at 160 mm slows at about 4.4 m/s2",
-    "tail_swing_margin_mm": 11.6,
+    "stop_distance_basis": "Closed form v x t + v^2 / (2 x 2.0 m/s2) with t = the worst-case edge-to-brake time 55 ms (safety_limits.cliff.worst_case_edge_to_brake_ms; revision B used 45 ms, revision A 20 ms). forward_0.35 and reverse_0.10 are revision A's caps, kept for comparison only. The tail swing figure takes the tail-wheel contact as decelerating at 2.0 m/s2, which is conservative: on a turn on the spot the drive wheels brake at 2.0 m/s2 at 72 mm from the turn centre, so the tail at 160 mm slows at about 4.4 m/s2",
+    "tail_swing_margin_mm": 15.5,
     "tail_swing_simulated_mm": {
-      "worst_at_yaw_cap": 17.2,
-      "worst_at_90_deg_s_revision_A": 9.5,
-      "runs_each": 40,
+      "worst_at_yaw_cap": 15.2,
+      "yaw_cap_deg_s": 50.0,
+      "worst_on_slopes": 13.0,
+      "slope_mode_yaw_deg_s": 30.0,
+      "any_fell_on_slopes": false,
       "any_fell": false,
-      "basis": "design/rev-b/sim exp_glide.py spin_edge: turn on the spot beside a straight desk edge 90, 115 or 140 mm from the turn centre, crossed after 30 or 60 degrees of turn; design and hard-cap mass; floor friction 0.5 and 1.0; two sampling phases; brake rule 2.0 m/s2 at the tyre. Minimum over both tyres and the tail roller of the contact-to-edge distance after the stop. Yaw ramp and contact model are estimates"
+      "runs_each": 12,
+      "worst_by_case": {
+        "45ms_cone": 16.6,
+        "45ms_ray": 19.3,
+        "60ms_cone": 15.2,
+        "60ms_ray": 18.2
+      },
+      "basis": "Revision C sim/exp_revc.py spin and slope_turns: turning on the spot at the yaw cap (50 deg/s level, 30 in slope mode), standing, every approach angle of the tail path to the edge (2.5 deg steps), design and hard-cap mass, friction 0.3/0.5/0.8, two phases, 45 and 60 ms, ray and 25 deg cone; closest approach of any wheel contact; slopes just under the slope-mode threshold and at the stop-and-sit slope, downhill towards, across (both sides) and away from the edge, 60 ms"
     },
-    "tail_swing_rule": "Turning on the spot, the stern cliff sensor (28 mm outboard of the tail-wheel contact) must stop the tail swing with at least the reversing margin (safety_limits.cliff.min_axle_to_edge_mm_reversing, 10 mm), closed form, worst-case timing. At revision A's 90 deg/s this leaves 0.95 mm; at 65 deg/s it leaves 11.6 mm (simulation: stability.tail_swing_simulated_mm)"
+    "tail_swing_rule": "Turning on the spot, the stern cliff sensor (28 mm outboard of the tail-wheel contact) must stop the tail swing with at least the reversing margin (safety_limits.cliff.min_axle_to_edge_mm_reversing, 10 mm), closed form, worst-case timing. With revision C's worst-case timing (55 ms): at revision A's 90 deg/s this would leave -1.6 mm and at revision B's 65 deg/s 9.8 mm (both under the rule); at revision C's 50 deg/s 15.5 mm (revision B's 45 ms gave 0.95, 11.6 and 16.9 mm) (simulation: stability.tail_swing_simulated_mm). Revision C: simulated with the 25 deg cone, 45 and 60 ms, and on slopes in four directions (tail_swing_simulated_mm); 50 deg/s on the level, 30 deg/s in slope mode",
+    "tail_wheel_roller_row_y_mm": 6.5,
+    "brake_margin_by_slope": {
+      "0_deg_design": 2.475,
+      "1.99_deg_design": 2.325,
+      "2_deg_design": 2.583,
+      "5_deg_design": 2.333,
+      "7_deg_design": 2.139,
+      "0_deg_cap": 2.475,
+      "1.99_deg_cap": 2.325,
+      "2_deg_cap": 2.583,
+      "5_deg_cap": 2.333,
+      "7_deg_cap": 2.167
+    },
+    "pose_change_edge_mm": {
+      "forward_stop_then_poses_worst": 16.71,
+      "retrace_stop_then_poses_worst": 29.09,
+      "rule_mm": {
+        "forward_stop_then_poses_worst": 15,
+        "retrace_stop_then_poses_worst": 10
+      },
+      "toward_edge_with_hold_mm": {
+        "stand->sit at 45 deg/s": 1.14,
+        "stand->sit at 29.5 deg/s": 1.13,
+        "sit->stand at 29.5 deg/s": 0.37,
+        "stand->tall at 29.5 deg/s": 0.06,
+        "tall->stand at 29.5 deg/s": 4.92,
+        "tall->sit at 45 deg/s": 6.04
+      },
+      "toward_edge_without_hold_mm": {
+        "stand->sit at 45 deg/s": 11.05,
+        "stand->sit at 29.5 deg/s": 11.01,
+        "sit->stand at 29.5 deg/s": 10.27,
+        "stand->tall at 29.5 deg/s": 8.78,
+        "tall->stand at 29.5 deg/s": 13.68,
+        "tall->sit at 45 deg/s": 26.28
+      },
+      "basis": "audit-fix A1: (1) settled robot, nearest wheel centre 15 mm from an edge (normal 0 = ahead ... 315), hips moved at the posture or reflex rate, nothing driven, wheel hold on (spec rule) or off (information); design and hard-cap mass, friction 0.3/0.8. (2) cliff_run (forward, cone, 60 ms) or retrace_run, then the reflex back-off away from the tripped row until it reads floor (at most backoff_max_mm, reverse cap) and sit (reflex rate), stand, tall, stand with the wheel hold; closest approach of any wheel centre. With the hold the drive wheels do not roll; the tail contact still moves with the body (tall to sit 6.0 mm, tall to stand 4.9 mm toward an edge behind): a parked robot changing pose 15 mm from an edge can end 8.9 mm from it, on the desk; the stern row then reads the edge and safety_limits.cliff.stationary_trip applies (not simulated). closest_with_hold_mm: closest approach of any wheel centre to an edge during the pose change, wheel hold on, placed 15 mm from the edge; level = the pose_change grid (eight directions, friction 0.3/0.8); slope_<d>deg_toward_edge = sim/exp_revc.py pose_change_slope: the desk slopes d deg down towards the edge (gravity turned), edge ahead, left, behind or right, design and hard-cap mass, friction 0.3/0.5, the creep while settling on the slope included (256 runs including 64 on a level desk with the same set-up, 0 falls). On the steepest slope below the stop-and-sit slope (6.9 deg) tall->sit at the reflex rate ends 7.84 mm from an edge behind and tall->stand (the move slope mode itself commands, wheels.slope_mode.poses_allowed) 8.94 mm, against 8.94 mm on a level desk: about 1.1 mm worse, still on the desk; the stern row then reads the edge and safety_limits.cliff.stationary_trip applies (not simulated)",
+      "closest_with_hold_mm": {
+        "level": {
+          "tall->sit at 45 deg/s": 8.94
+        },
+        "slope_2deg_toward_edge": {
+          "stand->sit at 45 deg/s": 13.7,
+          "tall->stand at 29.5 deg/s": 9.9,
+          "tall->sit at 45 deg/s": 8.78,
+          "sit->stand at 29.5 deg/s": 14.24
+        },
+        "slope_5deg_toward_edge": {
+          "stand->sit at 45 deg/s": 13.13,
+          "tall->stand at 29.5 deg/s": 9.31,
+          "tall->sit at 45 deg/s": 8.2,
+          "sit->stand at 29.5 deg/s": 13.67
+        },
+        "slope_6.9deg_toward_edge": {
+          "stand->sit at 45 deg/s": 12.76,
+          "tall->stand at 29.5 deg/s": 8.94,
+          "tall->sit at 45 deg/s": 7.84,
+          "sit->stand at 29.5 deg/s": 13.31
+        }
+      }
+    },
+    "slope_entry_edge_mm": {
+      "started_on_slope_worst": 16.6,
+      "rising_slope_worst": 16.66,
+      "rule_mm": 15,
+      "started_on_slope_by_deg": {
+        "2": 16.7,
+        "5": 16.6,
+        "6.9": 16.6
+      },
+      "rising_slope_runs": 672,
+      "rising_slope_falls": 0,
+      "brake_margin_before_first_reading": 2.25,
+      "brake_margin_before_first_reading_slope_deg": 3.04,
+      "basis": "audit-fix A2: cliff_worst on slopes with the slope-mode caps from rest (start_on_slope); cliff_run with a record hook that turns gravity to tilt the desk down towards the edge from 0 to the slope over ramp_s, starting 0.3 s after the start (the robot is then at the level cap), the spine reading the tilt every 10 ms with 5 ms latency and starting slope mode on the first reading of the threshold or more (rising_slope); pitch_over_step at the level brake on the steepest slope reachable before that first reading. Cone, 60 ms, design and hard-cap mass"
+    },
+    "edge_outside_rating_mm": {
+      "chamfer_45deg_forward_to_flat_end": {
+        "0.13 m/s, chamfer 0.5 mm": 16.1,
+        "0.13 m/s, chamfer 1 mm": 15.6,
+        "0.13 m/s, chamfer 2 mm": 14.6,
+        "0.13 m/s, chamfer 3 mm": 13.6,
+        "0.14 m/s, chamfer 0.5 mm": 16.09,
+        "0.14 m/s, chamfer 1 mm": 15.59,
+        "0.14 m/s, chamfer 2 mm": 14.59,
+        "0.14 m/s, chamfer 3 mm": 13.59,
+        "0.15 m/s, chamfer 0.5 mm": 15.76,
+        "0.15 m/s, chamfer 1 mm": 15.26,
+        "0.15 m/s, chamfer 2 mm": 14.26,
+        "0.15 m/s, chamfer 3 mm": 13.26
+      },
+      "friction_0.25_slope_mode_6.9deg_downhill_forward": 14.26,
+      "friction_0.25_level_caps_1.99deg_forward": 15.65,
+      "shove": "5 N on the chassis towards the edge, standing, hard-cap mass, nearest wheel 15 mm from the edge: friction 0.5 moved 0.1 to 2.2 mm, never fell; friction 0.3 pushed off in 5 of 12 cases (1 s or longer)",
+      "rule_mm": 15,
+      "basis": "Audit-fix lane, tools/auditfix_attack.py (the audit's attack.py functions): cone, 60 ms, design and hard-cap mass, friction 0.3 and 0.5 (chamfer) or 0.25 (low friction), 0.5 deg-coarse approach angles; closest approach of any wheel centre to where the flat desk top ends. Outside the rating (safety_limits.cliff.desk_assumptions); no run fell off. Not made by sim/run_all.sh and read by no automatic check (revc_claims.py, make_report.py, budgets.py): re-run tools/auditfix_attack.py (chamfer, lowmu, shove) to check these figures after any change to the wheels, brakes, sensors or mass"
+    },
+    "knock_stiffer_tip_N": {
+      "12_3x_stiffer": {
+        "impact_N": 9.16,
+        "held_N": 7.73
+      },
+      "12_light_damping": {
+        "impact_N": 7.76,
+        "held_N": 7.4
+      },
+      "15": {
+        "impact_N": 7.57,
+        "held_N": 7.57
+      },
+      "10_soft_0.3k": {
+        "impact_N": 7.56,
+        "held_N": 7.55
+      },
+      "10_10x_stiffer": {
+        "impact_N": 14.81,
+        "held_N": 7.78
+      },
+      "0_3x_stiffer": {
+        "impact_N": 8.13,
+        "held_N": 7.76
+      },
+      "5_3x_stiffer": {
+        "impact_N": 8.23,
+        "held_N": 7.76
+      }
+    },
+    "knock_stiffer_tip_N_basis": "stability.knock_stiffer_tip_N: impact and held force at the bill tip, sim/exp_revc.py knock profile at the revision C knock pose (N2 52, H2 28) with the tip contact stiffness and damping varied (audit-fix tools/auditfix_attack.py knock, re-run by the final-merge lane after the knock pose moved from H2 32 to 28; key = surface error in mm, then the tip variant). Not made by sim/run_all.sh and read by no automatic check: re-run tools/auditfix_attack.py knock after any change to the knock profile, N1, the knock pose or the bill tip. safety_limits.knock.bench_gate keeps the knock off until the measured tip gives at most 12 N impact and 8 N held"
   },
   "contact_forces_N": [
     {
       "where": "Bill tip during a knock",
-      "limit": "N1 torque-limited to 0.48 N-m during the tap, plus up to 0.47 N-m from the weight of the outstretched neck (held force); impact limited by the final-approach speed (10 deg/s at N1) and the silicone cap",
+      "limit": "N1 torque-limited to 0.40 N-m for the whole descent and the press, press from measured contact; impact limited by the 10 deg/s final approach from 25 mm and the silicone cap",
       "lever_mm": 117,
       "force_N": 8.0,
       "impact_force_N": 12.0,
       "simulated_N": {
-        "held_N": 6.4,
-        "impact_N": 6.5,
-        "impact_worst_sensitivity_N": 8.4,
-        "impact_without_soft_cap_N": 21.4,
-        "impact_at_full_N1_speed_N": 18.0,
-        "revA_method_impact_N": 32.3,
-        "revA_method_impact_TPU_N": 93.6,
-        "effective_mass_at_tip_kg": 2.09,
-        "lever_mm": 129.1,
-        "basis": "design/rev-b/sim exp_glide.py knock; contact stiffness and damping are estimates"
+        "held_N": 7.74,
+        "impact_N": 8.39,
+        "by_surface_error_mm": {
+          "-10": {
+            "impact_N": 0.0,
+            "held_N": 0.0
+          },
+          "0": {
+            "impact_N": 7.74,
+            "held_N": 7.73
+          },
+          "2.5": {
+            "impact_N": 7.74,
+            "held_N": 7.73
+          },
+          "5": {
+            "impact_N": 7.72,
+            "held_N": 7.71
+          },
+          "8": {
+            "impact_N": 7.7,
+            "held_N": 7.69
+          },
+          "10": {
+            "impact_N": 7.67,
+            "held_N": 7.67
+          },
+          "12": {
+            "impact_N": 7.65,
+            "held_N": 7.65
+          },
+          "10_tip_3x_stiffer": {
+            "impact_N": 8.39,
+            "held_N": 7.74
+          },
+          "10_light_damping": {
+            "impact_N": 7.75,
+            "held_N": 7.47
+          }
+        },
+        "basis": "Revision C profile with the poses lane's knock pose (N2 52, H2 28): sim/exp_revc.py knock (DYN's script, unchanged) re-run by the reconcile lane on the current candidate (2522 g) with only expressive_poses_deg.knock.H2 set to 28; 25 mm slow approach, N1 capped at 0.40 N-m for the whole descent, press 3 deg past measured contact (the sim does not apply the spine's N1 73 deg clamp, so its press is deeper than the spine's on surfaces at or below nominal: conservative); surface 10 mm low to 12 mm high; contact stiffness and damping are estimates. Held force 7.74 N against the 8 N limit is a margin of 0.26 N (3 percent) in a model whose head mass at the tip is unverified: the force plate at the safety week must confirm it. The same run at H2 32 gives 7.81 N held and 8.12 N impact (the candidate's row). Re-run by the final-merge lane on the merged simulation (dyn, audit-fix and close-out sim diffs): identical rows (proposals-mind/evidence-final/revc_knock_h2_28_merged.json)"
       }
     },
     {
@@ -2636,10 +2897,10 @@
       "description": "Point the gaze",
       "args": {
         "target": "person | sound | place:NAME | angles",
-        "yaw_deg": "-150..150",
-        "pitch_deg": "-30..35"
+        "yaw_deg": "-148..148",
+        "pitch_deg": "-28..29"
       },
-      "limits": "Head joints only. Head speed at most the joint caps (H1 300, H2 and H3 240 deg/s); while a person is speaking each head joint at most 20% of its cap (H1 60, H2 and H3 48 deg/s). Targets outside the neck and head envelope (safety_limits.neck_head_keepout) are refused by the spine; the tool clamps to the envelope first and says so"
+      "limits": "Head joints only. Head speed at most the joint caps (H1 300, H2 and H3 240 deg/s); while a person is speaking each head joint at most 20% of its cap (H1 60, H2 and H3 48 deg/s). The tool clamps every target into the neck and head envelope read from limits.json (safety_limits.neck_head_keepout: yaw -148..148, roll -18..18, pitch from -28 up to 29 - 0.175 |yaw| - |roll|/2; joints it does not name stay where they are) before sending it, and reports the joints it clamped to the model; the spine refuses anything outside"
     },
     {
       "name": "express",
@@ -2678,11 +2939,11 @@
       "name": "go",
       "description": "Relative move",
       "args": {
-        "distance_cm": "-30..100",
+        "distance_cm": "-20..100",
         "turn_deg": "-180..180",
-        "pace": "slow | normal (slow = half the cap in force and half the yaw rate; normal = the cap in force)"
+        "pace": "slow | normal (slow = half the level forward cap, 0.075 m/s, fixed for the whole move and never raised by floor confirmation; 0.025 m/s back along the path; half the turn rates, 25 deg/s on the spot and 15 deg/s in an arc; normal = the cap in force, which the spine lowers by itself during the move)"
       },
-      "limits": "0.20 m/s (0.25 m/s only while the depth sensor confirms 300 mm of floor ahead, safety_limits.wheels.floor_confirmation); reverse 0.05 m/s; 1.0 m per call; runs under a 2 s lease that only bodyd can renew; returns the distance covered and why it stopped; refused while seated ('posture stand first')"
+      "limits": "0.15 m/s (0.18 m/s only while the depth sensor confirms 300 mm of floor ahead, safety_limits.wheels.floor_confirmation); turning while moving at most 30 deg/s with the outer wheel at the cap (safety_limits.wheels.arc_rule); turn on the spot at most 50 deg/s; slope mode from 2 deg (0.12 m/s, 30 deg/s); a negative distance_cm only backs along the straight path just driven (safety_limits.wheels.reverse_rule), at 0.05 m/s (REVERSE_NOT_RETRACE otherwise); 1.0 m per call; runs under a 2 s lease that only bodyd can renew; returns the distance covered and why it stopped; refused while seated or tall ('posture stand first')"
     },
     {
       "name": "go_to",
@@ -2698,7 +2959,7 @@
       "args": {
         "taps": "1..5"
       },
-      "limits": "Only when sitting; held tip force at most 8 N and impact at most 12 N (final 10 mm at 10 deg/s on N1, silicone-capped tip); refused unless the depth sensor confirms a surface 150 mm ahead; at most 5 taps"
+      "limits": "Only when sitting; held tip force at most 8 N and impact at most 12 N (final 25 mm at 10 deg/s on N1 capped at 0.4 N-m, silicone-capped tip); refused unless the depth sensor confirms a surface 150 mm ahead; at most 5 taps"
     },
     {
       "name": "play",
@@ -2720,7 +2981,7 @@
       "args": {
         "mode": "glance (640x480) | detail (1024x768)"
       },
-      "limits": "Returns 'shutter closed' unless the crest is up. In a remote session the camera must first be enabled by a person at the robot. Frames are dropped from history after the turn"
+      "limits": "Returns 'shutter closed' unless the crest is up. In a remote session, and every owner-mode session is one, the camera stays off until a person at the robot holds the crown after the announcement; that allows the camera for that session only, and each photo is marked by a shutter chime and a white flash of both eyes. In product mode frames are dropped from the session history after the turn; in owner mode they stay in the owner's Claude Code history"
     },
     {
       "name": "hear_direction",
@@ -2810,13 +3071,13 @@
       "hub_motors": "Read the hub motors' temperature and fault flags if their bus reports them (unverified); thresholds set at gate G0 from the bench run. Until then the 1.0 m travel cap and the 20 s idle rule bound wheel duty"
     },
     "wheels": {
-      "speed_m_s": 0.2,
-      "speed_floor_confirmed_m_s": 0.25,
+      "speed_m_s": 0.15,
+      "speed_floor_confirmed_m_s": 0.18,
       "floor_confirm_mm": 300,
       "reverse_m_s": 0.05,
       "accel_m_s2": 0.6,
       "brake_m_s2": 2.0,
-      "yaw_rate_deg_s": 65.0,
+      "yaw_rate_deg_s": 50.0,
       "travel_per_command_m": 1.0,
       "floor_confirmation": {
         "sensor": "depth_8x8",
@@ -2826,12 +3087,70 @@
         "distance_ahead_of_wheel_contact_mm": 300,
         "tolerance_mm": 10,
         "tolerance_fraction": 0.03,
-        "rule": "Speed above 0.20 m/s (up to 0.25 m/s) only while the last two depth frames, each under 100 ms old, show flat floor (every zone within 10 mm or 3% of the range expected for the current pose) out to at least 300 mm ahead of the drive-wheel contact. When the confirmation is lost the spine brakes to 0.20 m/s at the brake rate (2.0 m/s2), not the planned slowing rate",
+        "rule": "Speed above 0.15 m/s (up to 0.18 m/s) only while the last two depth frames, each under 100 ms old, show flat floor (every zone within the smaller of 10 mm and 3% of the range expected for the current pose) out to at least 300 mm ahead of the drive-wheel contact. When the confirmation is lost the spine brakes to 0.15 m/s at the brake rate (2.0 m/s2), not the planned slowing rate",
         "cross_check": "The two zones nearest the bow must agree with the bow cliff sensors' floor reading within 10 mm, or the frame does not confirm",
-        "residual_risk": "If the depth sensor wrongly confirms floor, the cliff sensors alone stop the robot from 0.25 m/s; the cap is set so that this single fault still leaves at least 10 mm (simulated worst case in stability.edge_stop_margin_mm)"
+        "residual_risk": "If the depth sensor wrongly confirms floor, the cliff sensors alone stop the robot from 0.18 m/s; the cap is set so that this single fault still leaves at least 10 mm (simulated worst case with the 25 deg cone and 60 ms in stability.edge_stop_margin_mm)"
       },
       "planned_stop_ramp_s": 0.2,
-      "brake_rule": "Every wheel deceleration the spine commands is capped at 2.0 m/s2, on every path including emergency stops, whatever torque the fitted motor can make (the listing figure, 0.85 N-m, could brake at about 5.6 m/s2 and pitch the robot onto its bow). Emergency stops (cliff, tilt, slope, stop button, brain lost) apply 2.0 m/s2 at once; planned stops ramp the brake rate up over 0.2 s. No new neck gesture starts during an emergency stop"
+      "brake_rule": "Every wheel deceleration the spine commands is capped at 2.0 m/s2 (1.8 m/s2 in slope mode, wheels.slope_mode), on every path including emergency stops, whatever torque the fitted motor can make (the listing figure, 0.85 N-m, could brake at about 5.6 m/s2 and pitch the robot onto its bow). Emergency stops (cliff, tilt, slope, brain lost) apply 2.0 m/s2 at once. The stop button is not a braked stop: it removes the hub motors' power (safety_limits.stop_button) and the wheels coast (open decision 38); planned stops ramp the brake rate up over 0.2 s. No new neck gesture starts during an emergency stop",
+      "travel_poses": {
+        "poses": [
+          "stand"
+        ],
+        "rule": "Wheels (straight, arcs, turning on the spot, the reflex back-off) move only in the standing pose. In TALL the spine refuses WHEEL_MOVE and WHEEL_VELOCITY (ERR_POSTURE); the brain lowers to stand first (19.5 deg of hip travel, 0.66 s at the 29.5 deg/s posture rate)",
+        "why": "Tall pitches the body 12.8 deg nose up: the stern spot is 13.1 mm behind the tail contact (18.0 seated, 15.2 standing), the bow and side spots are higher and wider, the brake margin is lower (step tail lift 4.65 m/s2 level, 3.55 at 7 deg) and the robot slides first on side slopes"
+      },
+      "reverse_rule": {
+        "mode": "retrace",
+        "rule": "The wheels reverse only back along the straight path the robot has just driven forward, by at most the distance it drove (wheel odometry) and at most allowance_max_mm, at the reverse cap, heading held on the IMU yaw recorded on the way forward (within heading_tolerance_deg), no yaw command (no reversing arcs). Any other reverse command is refused (reason REVERSE_NOT_RETRACE)",
+        "allowance_max_mm": 200,
+        "heading_tolerance_deg": 3,
+        "allowance_cleared_by": [
+          "pick-up or held detection (safety_limits.free_fall_or_pick_up)",
+          "a commanded sit, tuck or preen, or sitting by the idle rule",
+          "any turn on the spot or arc",
+          "wheel slip (odometry and IMU disagree by more than 10 percent or 3 deg)",
+          "TALL",
+          "motor enable low (stop button, fault)",
+          "power-up and body change"
+        ],
+        "kept_by": "A reflex sit after a cliff stop keeps the allowance as long as the wheel encoders and the IMU see no movement while seated, so the robot can stand and back away along the path it came in on",
+        "reflex_backoff": "After a forward cliff stop the spine's back-off (at most backoff_max_mm, stops as soon as the triggered row reads floor) is inside the allowance (the robot has just driven that ground). Without an allowance (the robot was set down with its bow over an edge: the week-12 edge demonstration) the back-off runs at reflex_backoff_speed_m_s and only when no stern or side sensor reads beyond its trigger. Bench gate: that no-allowance back-off is disabled by default (the robot refuses and sits without backing off) until the week-7 edge bench shows the stern sensor reports a drop no more than 1.2 mm past its axis; then it is enabled. Reason: on a shelf whose back edge is 12 to 25 mm behind the tail wheel the back-off ends 8.6 mm from that edge with the 25 deg cone (11.2 mm with a thin ray)",
+        "reflex_backoff_speed_m_s": 0.02,
+        "reflex_backoff_without_allowance": "disabled until bench gate",
+        "docking": "Docking drives forward onto the pad and sits (dock.behaviour); it never reverses, so the rule does not touch it"
+      },
+      "arc_rule": {
+        "yaw_rate_deg_s": 30.0,
+        "wheel_speed_cap": "the forward cap in force (0.15 m/s level, 0.12 in slope mode); no floor-confirmed boost in an arc",
+        "rule": "While the robot moves forward and turns at once (an arc), the yaw rate is capped at 30 deg/s and the faster drive wheel at the forward cap, so the body speed is at most 0.112 m/s on the level (0.082 in slope mode). Turning on the spot (no forward speed) has its own cap (yaw_rate_deg_s, 50 deg/s; 30 in slope mode). Reversing arcs are refused (reverse_rule)"
+      },
+      "slope_mode": {
+        "threshold_deg": 2.0,
+        "persistence_ms": 0,
+        "measure": "The R24 slope figure (torso pitch error and roll combined, any direction)",
+        "speed_m_s": 0.12,
+        "floor_confirmed_boost": false,
+        "brake_m_s2": 1.8,
+        "turn_on_the_spot_yaw_deg_s": 30.0,
+        "release_deg": 1.5,
+        "rule": "From the first reading of 2 deg or more (entry_rule), the forward cap is 0.12 m/s, turning on the spot is capped at 30 deg/s, the floor-confirmed boost is off and every brake (planned and emergency) is capped at 1.8 m/s2; below 1.5 deg for 500 ms the level caps return. The stop-and-sit rule (slope.stop_and_sit_deg) is unchanged. While slope mode is on the robot holds only SIT or STAND (poses_allowed): the spine refuses TALL (ERR_POSTURE) and, if the robot is in TALL when slope mode starts, lowers it to STAND (19.5 deg of hip travel, 0.66 s at the 29.5 deg/s posture rate), because tall slides first on a held side slope (sim/results/lowmu_tilt.json); it may rise to TALL again once slope mode has cleared",
+        "poses_allowed": [
+          "sit",
+          "stand"
+        ],
+        "release_persistence_ms": 500,
+        "start_settle_ms": 200,
+        "entry_rule": "Slope mode starts on the first R24 reading of 2 deg or more (no persistence to enter). A robot faster than the slope-mode cap when it starts brakes to 0.12 m/s at the slope-mode brake (1.8 m/s2). Every emergency stop uses the brake for the latest slope reading (1.8 m/s2 from 2 deg). The wheels do not start until the slope figure has been valid for start_settle_ms after power-up, a set-down (pick-up cleared), a body change or a hip move"
+      },
+      "stop_kinds": "Emergency stop (2.0 m/s2 from the first tick; 1.8 m/s2 in slope mode): every reflex that stops the wheels (protocol 2.0 section 13.2, for example cliff, no floor, tilt, slope), every fault, STOP and a lost brain link. Power cut (no brake): the stop button opens MOTOR_ENABLE at once; the hub motors' integrated drives lose power and give no designed braking torque, so the wheels coast and the cliff reflex cannot brake them (any drag from the unpowered drives is unverified; not simulated; open decision 38). Planned stop (brake rate ramped up over 0.2 s): HALT, intent expiry, lease expiry. Planned slowing (0.6 m/s2): the end of a move and the travel cap. Losing floor confirmation above 0.15 m/s is not a stop: the speed comes down to 0.15 m/s at the brake rate and the motion carries on. The brake rule's four named emergency causes are examples, not the whole list",
+      "speed_plausibility": {
+        "mismatch_mm_s": 50,
+        "persist_ms": 200,
+        "rule": "Either wheel's measured speed more than 50 mm/s from the speed commanded on the previous tick for 200 ms raises WHEEL_BUS; the travel cap counts the larger of measured and commanded travel",
+        "why_200_ms": "Longer than the longest revision C brake (100 ms from 0.18 m/s at 1.8 m/s2), so a hub motor that lags its command by up to 50 ms (100 mm/s behind at 2.0 m/s2) does not trip it while braking",
+        "bench_gate": "Week-7 hub-motor bench: lag and slip of the fitted motor at 0.6 and 2.0 m/s2; the figures change if a full-speed brake trips it"
+      }
     },
     "command_expiry": {
       "spine_frame_ms": 250,
@@ -2839,9 +3158,9 @@
       "renewable_by": "bodyd local behaviours only"
     },
     "cliff": {
-      "trigger": "Any of the four sensors reads more than 20 mm beyond the floor distance expected for the current hip pose, or no reading, for 10 ms (two consecutive readings 10 ms apart) (expected on a flat floor: bow 24 mm seated, 48 standing, 68 tall; stern 24, 22, 20)",
-      "action": "Brake at 2 m/s2, back off up to 20 mm, sit",
-      "no_reading": "A sensor that returns no floor (glass, glossy black) is treated as a cliff (reason NO_FLOOR): brake, back off, sit",
+      "trigger": "Any of the six sensors reads more than 20 mm beyond the floor distance expected for the current hip pose, or no reading, for 10 ms (two consecutive readings 10 ms apart) (expected on a flat floor: bow 24 mm seated, 48 standing, 68 tall; stern 24, 22, 20; side 12, 34, 53)",
+      "action": "Brake at 2 m/s2 (1.8 in slope mode), back off up to 20 mm (standing, inside the retrace allowance; backoff_rule), sit with the wheels held (posture.wheel_hold)",
+      "no_reading": "A sensor that returns no floor (glass, glossy black), or whose reading has gone stale (cliff.stale_reading), is treated as a cliff (reason NO_FLOOR): brake, back off only as backoff_rule allows, sit with the wheels held",
       "drop_beyond_expected_mm": 20,
       "expected_floor_distance_mm": {
         "bow": {
@@ -2853,20 +3172,54 @@
           "seated": 24.0,
           "standing": 21.8,
           "tall": 20.0
+        },
+        "side": {
+          "seated": 12.0,
+          "standing": 33.8,
+          "tall": 53.0
         }
       },
       "sensor_sample_period_ms": 10,
       "sensor_latency_ms": 5,
       "confirm_readings": 2,
       "reaction_ms": 20,
-      "worst_case_edge_to_brake_ms": 45,
-      "timing_basis": "Assumed for a VL6180X-class single-zone sensor ranging continuously at 100 Hz with a 5 ms maximum convergence time (a lost floor reports as no convergence after that time); worst case: the edge is crossed just after a reading (10 ms), a second reading confirms (10 ms), 5 ms latency, 20 ms spine reaction. Unverified until the cliff sensor is on the bench",
+      "worst_case_edge_to_brake_ms": 55,
+      "timing_basis": "Assumed for a VL6180X-class single-zone sensor ranging continuously at 100 Hz with a 5 ms maximum convergence time (a lost floor reports as no convergence after that time); worst case: the edge is crossed just after a reading, two more readings on the 10 ms time base confirm it (20 ms), a read falls on the first loop tick at or after its mark, which the loop rule lets be up to 10 ms late (realtime_controller.loop_timing.max_single_gap_ms), 5 ms latency, 20 ms spine reaction: 55 ms (45 ms on an even 5 ms loop). The edge margins were simulated at 60 ms. Unverified until the cliff sensor is on the bench",
       "min_axle_to_edge_mm_worst_case": 15,
       "min_axle_to_edge_mm_reversing": 10,
       "min_axle_to_edge_mm_single_fault": 10,
-      "worst_case_basis": "Drive-wheel centre to the edge after the stop, worst over design and hard-cap mass, floor friction 0.5, 0.7 and 1.0, and the sensor sampling phase, every approach (square, 45 and 70 degrees; reversing square and at 30 degrees, with its own minimum because the stern lead is 18 mm); single fault = the depth sensor wrongly confirming floor at the floor-confirmed cap, so only the cliff sensors stop the robot",
+      "worst_case_basis": "Revision C: closest approach of any wheel centre (both tyres and the tail roller) at any time during the stop, worst over design and hard-cap mass, tyre friction 0.3, 0.5 and 0.8, three sensor sampling phases, edge-to-brake 45 and 60 ms (60 ms covers the 55 ms worst case the loop rule allows, cliff.worst_case_edge_to_brake_ms), a thin ray and the 25 deg cone (beam); every approach angle 0 to 89.5 deg (2.5 deg steps, 1.25 deg near the worst); forward at both caps, arcs, turning on the spot, the reverse rule (retrace) and the reflex back-off; standing (the only travelling pose); slopes in every direction up to the stop-and-sit slope with the slope-mode caps (sim/exp_revc.py)",
       "pose_interpolation": "Between named poses the expected floor distances (and tilt references) are interpolated linearly on the hip angle",
-      "bench_confirmation": "The reversing margin (simulated worst 10.1 mm against the 10 mm rule) rests on the assumed 45 ms edge-to-brake time. Each extra 10 ms costs 0.5 mm at 0.05 m/s. The week-7 edge programme measures the edge-to-brake time on the bench; if it is over 45 ms the reverse cap is re-derived before the robot reverses near an edge"
+      "bench_confirmation": "Revision C margins (stability.edge_stop_margin_mm) already include a 60 ms edge-to-brake time and the 25 deg cone: forward 15.4 mm (rule 15), single fault 11.9 (rule 10), reversing by the retrace rule 17.5 (rule 10), turning on the spot 15.2 (rule 10). The week-7 edge programme measures the edge-to-brake time and where each sensor type first reports a drop (cliff.beam.bench_gate); if the time is over 60 ms or a sensor reports later than its spot radius past the edge, the caps are re-derived (sim/exp_revc.py) before the robot drives near an edge",
+      "backoff_max_mm": 20,
+      "beam": {
+        "field_of_view_deg": 25,
+        "source": "VL6180X class: field of view about +/-12.5 deg (ST application note AN4545); not measured",
+        "partial_edge": "Assumed worst case: the sensor keeps reading the desk while any part of its floor spot is on the desk (single-zone sensor; the far floor returns too little light to count)",
+        "spot_radius_mm_standing": {
+          "bow": 10.7,
+          "stern": 4.8,
+          "side": 7.5
+        },
+        "bench_gate": "Week-7 edge bench: drive each sensor type slowly over a square edge at its standing height (bow 48, stern 22, side 34 mm) and record where it first reports beyond the trigger, relative to its axis. Every revision C speed cap holds if that point is no more than the spot radius above past the edge; if it is more, the caps are re-derived (exp_revc.py) before the robot drives near an edge"
+      },
+      "stationary_trip": "A trip while the wheels are commanded still (parked, sitting, standing or tall): the spine keeps the hub speed loops at zero (held, not freewheeling), raises CLIFF with the row, refuses any wheel command towards the tripped row, and tells the brain. Only a standing robot moves away by itself (cliff.backoff_by_pose_mm; wheels move only standing, wheels.travel_poses): if the stern row tripped and the bow and side rows read floor, it drives forward away from the edge at the reverse cap until the stern row reads floor (at most backoff_max_mm); if the bow row tripped it backs off only when the no-allowance back-off is enabled (reverse_rule, bench-gated); a side-row trip is held (the wheels cannot move the robot sideways). Seated or tall the wheels stay held and the robot does not move by itself; the brain may stand it first (a pose change with the wheel hold, stability.pose_change_edge_mm), and the standing rule then applies. Not simulated. Limit, not cured: the hub motors cannot resist a sideways push, so on a slippery desk (friction 0.3) a steady push of about 5 N for 1 s or more can slide a parked robot off (stability.edge_outside_rating_mm.shove)",
+      "desk_assumptions": "The revision C edge margins assume a square desk edge and tyre friction 0.3 or more. A rounded or chamfered edge lets the robot stop with a wheel closer to where the flat top ends, and on friction under 0.3 the tyre cannot give the slope-mode brake down a steep slope (simulated: stability.edge_outside_rating_mm). Desks with rounded edges or friction under 0.3 are outside the rating until the week-7 edge bench (which adds a 3 mm chamfered or rounded edge) shows otherwise",
+      "stale_reading": {
+        "stale_after_readings": 2,
+        "stale_after_ms": 20,
+        "rule": "A cliff sensor whose reading counter has not advanced over two scheduled readings (20 ms at the 10 ms sampling, up to 28 ms at a 7 ms loop) counts as giving no reading: the cliff reflex runs (reason NO_FLOOR) under the normal trigger, and if it stays stale for 50 ms more the spine raises CLIFF_SENSOR",
+        "driver_contract": "Each cliff sensor reading carries a counter (or a fresh flag) set by the driver only when the sensor delivers a new range",
+        "why": "Today a stale sensor reaches the brake only through the fault path, 65 ms after its last update: 5 ms (0.9 mm at 0.18 m/s) beyond the 60 ms edge-to-brake time the revision C margins were simulated with. Through the no-reading trigger it brakes within about 50 ms (arithmetic, not simulated)",
+        "bench_gate": "At a 7 ms loop with every bus running, one hour of driving on a safe floor: no stop caused by a stale reading. If there are false stops, the counter rule moves to three readings and the figures are re-checked",
+        "depth_cross_check": "Not added in revision C (review P-14 leftover): a sensor that keeps updating with a wrong range is not cross-checked by the depth camera. It stays an open point for the week-7 edge bench, which decides whether it is needed. Brown-out behaviour is also left to the bench"
+      },
+      "backoff_by_pose_mm": {
+        "seated": 0,
+        "standing": 20,
+        "tall": 0
+      },
+      "backoff_rule": "Only after a forward stop on the bow or side row, only standing, and only inside the retrace allowance (wheels.reverse_rule): at most the smaller of backoff_max_mm and the allowance left, at the reverse cap, heading held; it stops as soon as the triggered row reads floor or any other row triggers. Without an allowance it runs at reflex_backoff_speed_m_s only once the bench gate enables it (off by default). After a stern-row stop the spine brakes and sits with no back-off. A trip while the wheels are commanded still follows cliff.stationary_trip, with the same per-pose rule (backoff_by_pose_mm): only a standing robot moves its wheels"
     },
     "tilt": "More than 15 degrees off the commanded attitude for 100 ms: stop and sit",
     "free_fall_or_pick_up": "Acceleration under 0.5 g for 60 ms, wheel load gone (both hip servos' load readings reverse sign, arm hanging, for 60 ms), or a grip touched: wheels off, neck soft (N1 and N2 limited to 15% of stall), hips hold; released after 1 s with no cause",
@@ -2877,15 +3230,39 @@
       "heartbeat_hz": 20,
       "reflex_sit_rate_deg_s": 45,
       "sit_budget_ms": {
-        "brake_from_floor_confirmed_cap": 125,
+        "brake_from_floor_confirmed_cap": 90,
         "hips_tall_to_sit_at_45_deg_s": 958,
         "motor_enable_off_after_sit": 200,
-        "total": 1283,
+        "total": 1300,
         "deadline": 1500,
-        "simulated_sit_from_tall_s": 0.96
+        "simulated_sit_from_tall_s": 0.96,
+        "brake_from_highest_wheel_speed": 100,
+        "tick_allowance": 42,
+        "basis": "Conservative sum, worst case of every revision C mode: brake from the highest wheel rim speed allowed (0.18 m/s; arcs and spins are lower) at the lowest brake rate (1.8 m/s2, slope mode), 100 ms; then the hips from TALL to SIT at the reflex rate; then motor enable off; plus six ticks of the 7 ms design-limit loop (total_terms). brake_from_floor_confirmed_cap (90 ms, the level brake at 2.0 m/s2) is kept for the body-side tools (sim/exp_glide.py) and is not part of total. Revision C drives only standing, so braking and a tall-to-sit never happen in the same sit; the sum covers both. It holds only while the spine enforces wheels.travel_poses and wheels.arc_rule: in simulation a spine that still lets the outer wheel reach 0.24 m/s in TALL took 1428 ms (72 ms to spare), and over the TCP host build a tall arc took 1403 to 1412 ms, over this budget. A slow or jammed hip servo can miss the deadline; safety_limits.posture.sit_done_rule bounds how long the motors then stay on. Since audit A2 slope mode starts on the first slope reading, so a robot driving at 0.18 m/s onto a slope brakes at 1.8 m/s2: that is the 100 ms term. The wheel hold during the reflex sit (posture.wheel_hold, audit A1) acts on the hub motors only and does not lengthen the hip move",
+        "total_terms": [
+          "brake_from_highest_wheel_speed",
+          "hips_tall_to_sit_at_45_deg_s",
+          "motor_enable_off_after_sit",
+          "tick_allowance"
+        ],
+        "simulated_worst_ms": {
+          "basis": "Firmware host simulation (test_ctrl_revc, 2026-12-04), last heartbeat to seated with motor enable low, worst over 5 to 7 loop alignments, loop periods 5, 6 and 7 ms; brake 2.0 m/s2 build (re-run by the verifier, byte-identical) and a private 1.8 m/s2 build for the slope-mode rows (control lane only, not repeated). Simulation only; nothing has run on hardware",
+          "tall_still_7ms": 1288,
+          "stand_straight_0.18_7ms": 938,
+          "stand_spin_50dps_7ms": 882,
+          "stand_arc_rule_7ms": 924,
+          "slope_mode_straight_0.12_7ms": 917,
+          "slope_mode_entry_at_0.18_7ms": 952,
+          "worst_allowed_by_revision_c": 1288,
+          "not_allowed_tall_arc_0.18_50dps_7ms_brake_1.8": 1428
+        }
       },
       "jitter_rule": "The brain keeps heartbeat gaps under 80 ms; if bring-up on the Pi shows pauses over 50 ms, the heartbeat moves to a real-time helper thread or native process. The 100 ms limit is not raised. Measured at gate M1",
-      "reflex_sits_and_thermal_slow": "Reflex sits run at 45 deg/s even at thermal step SLOW (which halves the 60 deg/s hip cap to 30): a sit is the safety action and at 30 deg/s the tall-to-sit budget would be 1.76 s, over the 1.5 s deadline"
+      "reflex_sits_and_thermal_slow": "Reflex sits run at 45 deg/s even at thermal step SLOW (which halves the 60 deg/s hip cap to 30): a sit is the safety action and at 30 deg/s the tall-to-sit budget would be 1.76 s, over the 1.5 s deadline",
+      "deadline_basis": "The 1.5 s runs from the last heartbeat the spine received: detection (lost_ms, 100 ms, two heartbeat periods: one missed beat brings the link down when the next beat is due and even slightly late) plus sit_budget_ms.total (1300 ms, tick allowance included) is 1400 ms, which must stay at or under the 1500 ms deadline (100 ms to spare at an even loop up to the 7 ms design limit, realtime_controller.loop_timing; the loop rule lets six ticks take up to 60 ms when they are uneven (no gap above 10 ms), which gives 1418 ms, still 82 ms inside the deadline: arithmetic, not simulated). The budget is claimed only once the spine refuses wheels in TALL and enforces the arc rule",
+      "lost_after_heartbeat_periods": 2,
+      "transmit_blocked_ms": 100,
+      "transmit_rule": "The spine never waits on a write: it writes whole frames only while the USB buffer has room, drops telemetry when it has not, and treats transmit_blocked_ms with no room as link loss (LINK_LOST, reflex sit)"
     },
     "battery": {
       "sit_and_dock_only_percent": 15,
@@ -2896,55 +3273,84 @@
       "low_release": "BATTERY_LOW releases at 20% or on pad power"
     },
     "unknown_body": "Body identity not recognised or checksum bad: MOTOR_ENABLE stays low. Protocol 1.x recognises Wade and never drives it: MOTOR_ENABLE stays low on Wade until the gait-controller protocol exists",
-    "stop_button": "Hardware: opens MOTOR_ENABLE and both core servo rail gates (the 5 V small-servo rail and the pack-voltage neck-servo rail). No firmware in the path. A second contact on the same button is sensed by the spine (GPIO, low while pressed); it latches fault STOP_BUTTON so that releasing the button does not restore motion until FAULT_CLEAR. The sense input is not in the power path",
+    "stop_button": "Hardware: opens MOTOR_ENABLE and both core servo rail gates (the 5 V small-servo rail and the pack-voltage neck-servo rail). No firmware in the path. A second contact on the same button, normally closed, is sensed by the spine (GPIO pulled up, held low by the closed contact while released; high while pressed or if the sense wire breaks); it latches fault STOP_BUTTON so that releasing the button does not restore motion until FAULT_CLEAR. The sense input is not in the power path. Bench test: pressing, and pulling the sense wire, each latch STOP_BUTTON. What the wheels do: with MOTOR_ENABLE open the hub motors' integrated drives are unpowered and give no designed braking torque, so a moving robot coasts to a stop on rolling drag (distance not measured: the week-2 hub-motor bench G0 measures the coast-down from 0.15 and 0.18 m/s), and neither the 2.0 m/s2 brake nor the wheel hold (posture.wheel_hold) acts; open decision 38",
     "hatch_switch": "Sit before the pack can be withdrawn; hold-up capacitors cover one sit",
     "idle_rule": "Sit after 20 s without hip or wheel motion (head-only motion does not count)",
-    "firmware_update": "Physical button on the prototype; signed image in production",
+    "firmware_update": "Prototype: the spine is updated only with its BOOTSEL button held at power-up (physical presence; the button is reached only with the shell opened, factory and repair, electronics.service_access); the USB reset paths (1200-baud and vendor reset interface) are compiled out and the build fails if they come back, so no program on the Pi can put the spine into its bootloader. Production: RP2350 secure boot (signed images, key hash and anti-rollback version in one-time memory: from memory, to confirm on the chip), images signed with a key held off the robot; the Pi cannot update the spine. Whether an owner may also enrol a signing key for the spine is an open founder decision; until it is answered brain.no_brick is unchanged",
     "knock": {
-      "pose": "expressive_poses_deg.knock (N2 52, H2 32); N1 finds the surface",
+      "pose": "expressive_poses_deg.knock (N2 52, H2 28); N1 finds the surface",
       "held_force_max_N": 8.0,
       "impact_force_max_N": 12.0,
-      "final_approach_mm": 10,
+      "final_approach_mm": 25,
       "final_approach_n1_deg_s": 10,
       "tip_speed_max_m_s": 0.025,
       "press_past_contact_deg": 3.0,
-      "n1_cap_Nm": 0.48,
+      "n1_cap_Nm": 0.4,
       "taps_max": 5,
-      "profile": "Move at the normal caps to the knock pose with the bill tip 10 mm above the surface (the spine knows the head pose and the depth sensor's range to the surface); the last 10 mm at N1 10 deg/s or less (tip 0.025 m/s); press at most 3 deg past first contact with N1 capped at 0.48 N-m; lift at once at the normal caps; at most 5 taps",
+      "profile": "Move at the normal caps to the knock pose with the bill tip 25 mm above the estimated surface; from there N1 is torque-capped at 0.40 N-m and moves at 10 deg/s or less (tip 0.025 m/s) until it is lifted clear; first contact is detected from the N1 servo load or position error; press at most 3 deg past the measured contact; lift at once; at most 5 taps",
       "surface_rule": "Refused unless the depth sensor confirms a surface at least 150 mm ahead of the bow, within 10 mm of the knock pose's reach",
-      "basis": "A torque cap bounds the held force but not the impact: the head and the servo's reflected rotor inertia (effective mass at the tip about 2 kg in the model, unverified) arrive with momentum. Revision A's 8 N was the held figure; the simulated revision A tap peaked at 32 N (model contact) and about 90 N with a TPU 95A tip stiffness estimate. Limits to be measured on a force plate at the safety week (M4)"
+      "basis": "A torque cap bounds the held force but not the impact: the head and the servo's reflected rotor inertia (effective mass at the tip about 2 kg in the model, unverified) arrive with momentum. Revision A's 8 N was the held figure; the simulated revision A tap peaked at 32 N (model contact) and about 90 N with a TPU 95A tip stiffness estimate. Limits to be measured on a force plate at the safety week (M4)",
+      "surface_tolerance_mm": 10,
+      "bench_gate": "Week-7 bench: measure the bill-tip contact stiffness (silicone cap on the PETG bill, force against deflection on a force plate) and re-run sim/exp_revc.py knock with it. The knock stays disabled until the measured impact is at most 12 N and the held force at most 8 N; a tip much stiffer than estimated exceeds the impact limit (stability.knock_stiffer_tip_N)",
+      "firmware_figures": {
+        "approach": "safety_limits.knock.approach_n1_deg (11 deg of N1, measured on the revision C 3D model at the knock pose; limits.json knock_approach_cdeg 1100)",
+        "n1_torque_cap_fraction": 0.136,
+        "contact_position_lag_deg": 1.0,
+        "contact_rule": "First contact is the first tick at which N1 is 1.0 deg or more behind its command, or its load reading rises above the free-descent load by the bench-set margin",
+        "reach_tolerance_mm": 10,
+        "reach_rule": "KNOCK is refused when the depth sensor's surface is more than surface_tolerance_mm (10 mm) from the knock pose's reach, either way. Inside that band a surface more than about 2 mm below the reach is a harmless miss: the spine never drives N1 past 73 deg, so the bill does not touch it (safety_limits.knock.reach_band_mm). The 25 mm approach starts 15 mm above the highest surface admitted"
+      },
+      "approach_n1_deg": 11,
+      "tip_speed_basis": "Revision C model, N2 52, H2 28: at 10 deg/s of N1 the bill tip moves 29 mm/s along its arc (166 mm from the N1 axis) and 21 to 24 mm/s towards a flat surface (24.4 at the start of the slow phase, 21.2 at contact); tip_speed_max_m_s (0.025) is the speed towards the surface",
+      "reach_band_mm": {
+        "below": 2,
+        "above": 10,
+        "note": "The spine never drives N1 past 73 deg (the clamp). On the revision C model the tip reaches 2.5 mm below the nominal surface at N1 73.14, so a surface more than about 2 mm lower than the knock pose's reach is a miss: no contact, no force, the KNOCK ends reporting no contact. A surface up to 10 mm higher is met inside the slow, torque-capped approach (25 mm). The press is also cut at N1 73: on a nominal surface it is about 1 deg, not 3."
+      }
     },
     "posture": {
       "sit_stand_time_s": 0.8,
       "posture_rate_deg_s": 29.5,
       "reflex_sit_rate_deg_s": 45,
-      "note": "Commanded sit, stand and tall move the hips at 23.6 deg in 0.8 s (29.5 deg/s); reflex sits (brain lost, cliff, tilt, stop) at 45 deg/s; the 60 deg/s cap is the limit the spine never exceeds"
+      "note": "Commanded sit, stand and tall move the hips at 23.6 deg in 0.8 s (29.5 deg/s); reflex sits (brain lost, cliff, tilt, stop) at 45 deg/s; the 60 deg/s cap is the limit the spine never exceeds",
+      "wheel_hold": {
+        "rule": "During every hip move (commanded sit, stand and tall, the reflex sits, the posture sequence) the spine holds each drive wheel's angle in the world: the hub speed command is offset by minus the hip rate (hip encoder) and minus the torso pitch rate (IMU gyro), so the tyres do not roll and the robot does not travel along the desk. Simulated with the hold: stability.pose_change_edge_mm",
+        "why": "Audit A1: with the wheels held still against the swing arm a pose change rolls the tyres with the arm; standing to sitting moved the tail wheel 11 mm and tall to sitting at the reflex rate 26 mm, so a robot that had stopped at an edge could sit itself over it",
+        "motors_disabled": "With MOTOR_ENABLE low (stop button, fault, unknown body) the hold is not available: the spine starts no hip move then (the stop button also cuts the servo rails; that slump is not simulated)",
+        "brain_side": "None: the hold is inside the spine's hip moves; the brain's pose commands are unchanged"
+      },
+      "sit_done_rule": "A sit (reflex or commanded) counts as done only when both hips are measured within 3 deg of the sit angle; motor enable goes low 200 ms after that. If a hip is not there sit_arrive_margin_ms (300 ms) after the planned arrival, the spine raises SERVO_STALL for that hip and keeps driving the hips while they still move. Motor enable goes low at the latest, and never before the planned arrival plus sit_arrive_margin_ms, when a hip has moved less than 1 deg in sit_no_progress_ms (500 ms), when the stall rule makes a hip limp (torque.stall_ms_to_limp), or sit_give_up_ms (10000 ms) after the planned arrival, whichever comes first; the robot then rests unpowered where the hips stopped. A jammed hip so keeps the motors on at most about 0.8 s past the planned arrival, a slow hip at most 10 s. What the body does when the hips lose power part-way down is not simulated: bench check",
+      "sit_arrive_margin_ms": 300,
+      "sit_no_progress_ms": 500,
+      "sit_give_up_ms": 10000,
+      "hips_wait_for_wheels": "A posture change that finds the wheels moving brakes them (planned stop) and starts the hips only when both wheels are at rest; the reflex sit does the same with an emergency stop; during the hip move the wheels are then held in place (posture.wheel_hold)"
     },
     "slope": {
       "stop_and_sit_deg": 7,
       "persistence_ms": 500,
-      "rule": "Floor slope measured by the IMU (any direction) above 7 degrees for 0.5 s: stop, sit, refuse travel and standing until the slope is under 6 degrees. The day-one rating stays 5 degrees",
+      "rule": "Floor slope measured by the IMU (any direction) above 7 degrees for 0.5 s: stop, sit, refuse travel and standing until the slope is under 6 degrees. The day-one rating stays 5 degrees. Revision C: from 2 deg the wheels run in slope mode (wheels.slope_mode)",
       "first_failure_simulated_deg": 14.0,
-      "basis": "On the simulated tilt table the first failure is not a tip but a slide: the uphill tyre unloads and slides and the robot yaws downhill about the omni tail wheel, from 14.0 degrees (tall pose, side slope, floor friction 0.5; 21.8 degrees standing with friction 1.5). The factor of 2 to the 7 degree rule holds at floor friction 0.5 and above; at 0.4 the first failure is 12.0 degrees (1.7 times) and at 0.3 it is 10.0 degrees (1.4 times; rear lift-off from 11.6) (audit runs, evidence/audit/lowmu_tilt.py, re-run in evidence/final). The rule is kept at 7 degrees: lowering it to keep a factor of 2 at friction 0.3 would put it at the day-one 5 degree rating. Simulated only; surface friction is not measured",
+      "basis": "Revision C: held slopes (1 s ramp, 15 s hold, wheels braked; bisection to 0.25 deg; sim/exp_revc.py hold, exp_glide.slope_threshold), standing (the only travelling pose), side, front and rear; first failure at friction 0.5 / 0.4 / 0.3 = 14 / 12 / 9.25 deg, so 2.00 / 1.71 / 1.32 times the 7 deg stop-and-sit slope. The ramped tilt table of revision B reported the angle after the slide had begun (finding D3). Tall is stationary in revision C; tall, side slope, slides at 13.25 / 11.5 / 9 (holds at 13 / 11.25 / 8.75) deg (sim/results/lowmu_tilt.json), so TALL is refused from the slope-mode threshold (wheels.slope_mode.poses_allowed: sit, stand) and these standing figures cover every pose held on a slope",
       "first_failure_by_friction_deg": {
         "0.5": 14.0,
         "0.4": 12.0,
-        "0.3": 10.0
-      }
+        "0.3": 9.25
+      },
+      "measurement": "The slope is the torso's attitude error from the pitch commanded for the present pose (pitch error and roll combined, any direction), because the torso pitches with the pose. It fires after 0.5 s above 7 degrees and clears after 0.5 s below 6 degrees. While it is set it blocks standing, travel and any hip raise, including development hip moves"
     },
     "neck_head_keepout": {
-      "summary": "N1 -48 to 73, N2 10 to 60, N1 + N2 at most 110; H1 -148 to 148, H3 -18 to 18, H2 from -28 up to 33 - |H1|/5 - |H3|/2",
+      "summary": "N1 -46 to 73, N2 10 to 60, N1 + N2 at most 106; H1 -148 to 148, H3 -18 to 18, H2 from -28 up to 29 - 0.175 |H1| - |H3|/2",
       "applies_to": "Every JOINT_MOVE target for N1, N2, H1, H2 and H3 in every build without the development jumper. The envelope is convex in joint space, so a straight move between two points inside it stays inside it; the spine checks the target and refuses it (OUT_OF_ENVELOPE) when it lies outside. When the current position is outside (after a posture sequence) only the posture's own return path is accepted",
       "envelope_deg": {
         "N1": [
-          -48,
+          -46,
           73
         ],
         "N2": [
           10,
           60
         ],
-        "N1_plus_N2_max": 110,
+        "N1_plus_N2_max": 106,
         "H1": [
           -148,
           148
@@ -2955,17 +3361,17 @@
         ],
         "H2": [
           -28,
-          33
+          29
         ],
-        "H2_max_base": 33,
-        "H2_per_abs_H1": 0.2,
+        "H2_max_base": 29,
+        "H2_per_abs_H1": 0.175,
         "H2_per_abs_H3": 0.5
       },
       "check_step_deg": {
         "N1": 10.0,
         "N2": 5.0
       },
-      "postures_outside": "tuck, preen_left, preen_right and knock (expressive_poses_deg) lie outside the envelope; they run only as spine-owned posture sequences (POSTURE), whose paths are checked in the CAD (cad/keepout.py) and on the week-2 neck rig",
+      "postures_outside": "tuck, preen_left, preen_right and knock (expressive_poses_deg) lie outside the envelope (their N1 or N2); they run only as spine-owned posture sequences (POSTURE, KNOCK), straight joint-space lines through rest, checked in the CAD (cad/keepout.py and the posecheck run) and on the week-2 neck rig. Their head pitch stays inside the head_clearance band",
       "extra_frames_checked": {
         "persona_working_frame": {
           "H1": 110,
@@ -2978,7 +3384,35 @@
           "what": "persona and brain 'working' frame"
         }
       },
-      "basis": "Revision B CAD (cad/keepout.py map: N1 x N2 x 45 head corner settings over the clamped ranges). Outside N2 10..60 the head's rear underside meets the lower link and N2 servo with the head pitched up and rolled, and with the neck fully folded back or forward the head meets the body; the head-pitch-up limit falls as the head turns or rolls. Mesh-based and sampled; not checked on hardware (week-2 neck rig)"
+      "basis": "Revision B CAD (cad/keepout.py map: N1 x N2 x 45 head corner settings over the clamped ranges). Outside N2 10..60 the head's rear underside meets the lower link and N2 servo with the head pitched up and rolled, and with the neck fully folded back or forward the head meets the body; the head-pitch-up limit falls as the head turns or rolls. Mesh-based and sampled; not checked on hardware (week-2 neck rig)",
+      "rig_pass_rule": "Week-2 neck rig: drive the real neck and head slowly along every edge and corner of the envelope and along each posture path, with contact paint or a feeler gauge on the parts the CAD names; no contact is allowed. On a fail the envelope is shrunk, never widened, and the CAD check is re-run",
+      "head_clearance": {
+        "rule": "Every head pitch the spine commands, in a JOINT_MOVE or in a spine-owned posture (tuck, preen, knock), lies in the band envelope_deg.H2 (-28 to 29 deg). Inside the head the H2 servo case and the H3 servo case then stay at least 0.6 mm apart in the 3D model. The band depends on H2 only (H1, H3, N1 and N2 do not change this gap).",
+        "gap_mm_by_H2_deg": {
+          "-30": 0.44,
+          "-28": 0.78,
+          "-25": 1.26,
+          "-20": 1.99,
+          "0": 4.0,
+          "20": 1.99,
+          "25": 1.26,
+          "28": 0.78,
+          "29": 0.61,
+          "30": 0.44,
+          "32": 0.14,
+          "33": 0.09,
+          "35": 0.0
+        },
+        "basis": "Revision C candidate CAD (mech_cad.diff applied, cad/build.py), poses lane gapmap.py: Manifold.min_gap between the neck-top parts (upper link, H1 servo, H2 servo, wrist bracket) and the head parts (H3 servo, shell, speaker chamber, camera), H1 0/+-45/+-90/+-148, H3 -18/0/18, H2 every 1 deg. The closest pair is always the H2 servo against the H3 servo. The CAD contact rule (over 0.5 mm3 and 0.1 mm deep) does not see this: the two cases overlap 0.35 mm3, 0.3 mm deep, at +41 deg and still pass. Servos are modelled as sharp-edged boxes; the real cases' rounded edges may add a few tenths of a millimetre (not measured).",
+        "rig_check": "Week-2 neck rig: at H2 -28 and +29 a 0.5 mm feeler passes between the H2 and H3 servo cases; the band is widened only after a CAD change that adds room and a new gap map",
+        "joint_end_stops": "The joint table keeps the H2 hard range -30 to 35 (soft -28 to 33). Between the H2 and H3 servo cases the 3D model gives 0.44 mm at -30 and 0.00 mm at +35, so the servo's own stop at +35 is a touch. Commanded pitch is held to -28 to 29. Whether the joint range becomes -30 to 31 (soft -28 to 29) or the parts move is the mechanical owner's call (open)"
+      },
+      "single_source": {
+        "rule": "The neck and head envelope and every spine pose are written once, here and in expressive_poses_deg. protocol/gen_limits.py turns them into protocol/limits.json; the firmware header (firmware/tools/gen_headers.py, with build-time checks against this file) and the limits checksum come from limits.json; the brain (look clamp, express, play, clip dry run), persona validate_expressions.py and check_skills.py, and integration cross_check.py read limits.json. No package keeps its own copy of a range, a pose or a knock figure.",
+        "expressions": "persona/expressions.json is the one authored copy of the expression keyframes. The brain plays that file (or a copy generated from it byte for byte, checked by integration cross_check.py); a hand-kept second copy is not allowed.",
+        "proof": "At each spec revision: cad/expressive.py and cad/keepout.py check (the envelope), and the poses lane's posecheck run over every spine posture path, every expression and gesture frame and the moves between them, and every skill clip, on the revision's CAD.",
+        "today": "Not yet true everywhere: the brain still keeps its own expressions file (brain/risha_brain/data/expressions.json) and its revision B range (tool_defaults.json head_pitch_rev_b), and integration keeps collision_free.json. The brain loader and the cross_check comparison are not written yet (brain and integration owners' to-do)"
+      }
     }
   },
   "colours": [
@@ -3086,7 +3520,7 @@
     },
     {
       "group": "Brain and electronics",
-      "item": "Speaker 40 mm 4 ohm 5 W and analog class-D amplifier",
+      "item": "Speaker 36 mm 4 ohm 3 to 5 W, 15 mm deep or less and analog class-D amplifier",
       "qty": 1,
       "unit_usd": 16,
       "line_usd": 16.0,
@@ -3123,9 +3557,9 @@
     {
       "group": "Brain and electronics",
       "item": "Single-zone time-of-flight breakouts (cliff)",
-      "qty": 4,
+      "qty": 6,
       "unit_usd": 8,
-      "line_usd": 32.0,
+      "line_usd": 48.0,
       "verified": false,
       "basis": "Estimate"
     },
@@ -3158,7 +3592,7 @@
     },
     {
       "group": "Brain and electronics",
-      "item": "Crest lever kit: two slide switches, three LEDs, detent, shutter blade",
+      "item": "Crest lever kit: two slide switches, three LEDs, detent, shutter slide",
       "qty": 1,
       "unit_usd": 9,
       "line_usd": 9.0,
@@ -3374,7 +3808,7 @@
     }
   ],
   "bom_prototype_groups_usd": {
-    "Brain and electronics": 494.45,
+    "Brain and electronics": 510.45,
     "Power and dock": 217.94,
     "Actuators": 404.45,
     "Structure and finish": 244.0
@@ -3397,7 +3831,7 @@
         "basis": "Brief 03 puts the voice parts at 10-15 (est.)"
       },
       {
-        "line": "Speaker, 40 mm, and chamber gasket",
+        "line": "Speaker, 36 mm, and chamber gasket",
         "usd": 4,
         "basis": "Estimate"
       },
@@ -3407,12 +3841,12 @@
         "basis": "Estimate; frames are downscaled to 1024 px or less for Claude"
       },
       {
-        "line": "Eyes: two bare 1.43 in AMOLED panels, driver, domes",
+        "line": "Eyes: two bare 1.43 in AMOLED panels, driver without a radio (RP2350 class), domes",
         "usd": 28,
         "basis": "Brief 03: panels 8-12 each (unverified)"
       },
       {
-        "line": "Depth sensor and four cliff sensors",
+        "line": "Depth sensor and six cliff sensors",
         "usd": 13,
         "basis": "Brief 03: 8-15"
       },
@@ -3480,8 +3914,8 @@
     "note": "Materials include packaging. All lines are estimates"
   },
   "price": {
-    "prototype_bom_usd": 1360.84,
-    "prototype_first_unit_budget_usd": 1565,
+    "prototype_bom_usd": 1376.84,
+    "prototype_first_unit_budget_usd": 1580,
     "production_bom_usd_at_1k": 575,
     "retail_usd": 1499,
     "retail_multiple_of_materials": 2.61,
@@ -3611,19 +4045,19 @@
       "wade_ready_stance": 200.0
     },
     "mechanical": {
-      "core_plate": "6061 aluminium, 96 x 64 x 4 mm, four tapped M4 holes",
-      "undercarriage_plate": "6061 aluminium, 96 x 64 x 3 mm, four 4.5 mm clearance holes",
+      "core_plate": "6061 aluminium, 96 x 64 x 4 mm, four tapped M4 holes on the revision C pattern (front pair 16 apart, rear pair 50 apart)",
+      "undercarriage_plate": "6061 aluminium, 96 x 64 x 3 mm, four 4.5 mm clearance holes on the revision C pattern (front pair 16 apart, rear pair 50 apart)",
       "bolt_pattern_mm": {
         "x": 80,
-        "y": 50,
+        "y": 16,
         "positions": [
           [
             40,
-            25
+            8
           ],
           [
             40,
-            -25
+            -8
           ],
           [
             -40,
@@ -3633,7 +4067,9 @@
             -40,
             -25
           ]
-        ]
+        ],
+        "y_rear": 50,
+        "note": "Revision C: trapezoid pattern. Front pair at x +40, y +/-8 (16 apart, between the Glide hip servos); rear pair at x -40, y +/-25 (50 apart). Screws go up from below through the undercarriage plate into the tapped core plate. Every undercarriage (Glide, Wade) keeps an 8 mm driver column clear from the floor to each screw head, with only the battery removed"
       },
       "screws": "M4 x 10 captive, 2.0 N-m",
       "dowels": "Two 4 mm steel pins on the centreline: a round hole at x = +30 and a slot at x = -30",
@@ -3654,7 +4090,8 @@
           26
         ]
       },
-      "numbers_basis": "Revision B addition: the same figures as revision A's text (dowels at x = +30 and -30, 4 mm; plates 4 and 3 mm; window 24 x 12 at (0, +26)), written as numbers"
+      "numbers_basis": "Revision B addition: the same figures as revision A's text (dowels at x = +30 and -30, 4 mm; plates 4 and 3 mm; window 24 x 12 at (0, +26)), written as numbers",
+      "wade_side_access": "Revision C, Wade side of the keel-screw access rule (built into the Wade envelope model, cad/risha_cad/wade.py; cad/wade_keel.py: all 4 screws clear from the floor, battery removed): a 9 mm clearance hole in the pelvis deck and the pelvis shroud under each of the four screws; two 10 mm holes in the gait controller board at (+40, +/-8) (about 6.5% of its area); the hip roll servos 1.5 mm further outboard (inner faces at y +/-29.5, position y +/-52.0); a notch in each foot's inner edge to y +/-13 over x 35 to 45 (2 mm corner radius) under the front screw column, so a straight driver reaches the front pair from the floor with the kit standing. The feet keep their 56 mm width (links_mm.foot_width) and outline elsewhere"
     },
     "connector": "14-way, two rows of seven, Molex Micro-Fit 3.0 class in the prototype (current rating from memory, unverified; no pin carries more than 5 A)",
     "pins": [
@@ -3785,7 +4222,7 @@
     },
     "mass_g": 320,
     "contacts": {
-      "on_pad": "Centre disc 24 mm across and a concentric ring from 20 to 44 mm radius, both raised 3 mm on a boss",
+      "on_pad": "Centre disc 24 mm across and a concentric ring from 20 to 44 mm radius, both standing 3 mm proud of the flat top (no boss; see dock.profile)",
       "on_robot": "Two sprung leaf contacts on the belly at (-4, 0) and (-36, 0), 32 mm apart",
       "position_tolerance_mm": 10,
       "heading": "any"
@@ -3806,7 +4243,7 @@
     },
     "safety": "Contacts are dead until a Hall sensor in the pad sees the belly magnet and a 1 mA identity check passes; then an e-fuse limits current to 3 A",
     "supply": "15 V from a USB-C power-delivery trigger and a third-party certified 45 W adapter; no mains voltage in our product",
-    "finding": "A clip-on upright reed marker for finding from up to 1.5 m, four small markers on the pad top for the last 0.5 m; line of sight only on day one. The fixed bill hides the camera's central view more than about 20 degrees below its axis, so the last half metre is done with the head turned to one side (proven or not at gate G1)",
+    "finding": "A clip-on upright reed marker for finding from up to 1.5 m, four small markers on the pad top for the last 0.5 m; line of sight only on day one. The fixed bill hides the camera's central view more than about 12 degrees below its axis (budgets.py: the bill tip sits 12 degrees below the camera axis), so the last half metre is done with the head turned to one side (proven or not at gate G1)",
     "behaviour": "Drive on standing, settle in the groove, sit; the belly contacts meet disc and ring. Seated on the pad the body does not turn; the head turns to whoever speaks",
     "wade": "The Wade rump rest carries the same two contacts at the same 32 mm pitch, so the same pad charges it; self-docking on legs is deferred",
     "fallback": "If the groove does not centre reliably: camera-only alignment and a 30 mm centre disc with a 16-48 mm ring",
@@ -3825,8 +4262,8 @@
     "glide": {
       "status": "Day-one default. Built in weeks 4 to 8",
       "body_type_code": "0x01",
-      "summary": "Sit-stand wheel base: two direct-drive hub wheels on hip swing arms, a 48 mm omni tail wheel, the battery, the 18 V boost stage, four cliff sensors, the charging contacts",
-      "mass_g": 1288,
+      "summary": "Sit-stand wheel base: two direct-drive hub wheels on hip swing arms, a 48 mm omni tail wheel, the battery, the 18 V boost stage, six cliff sensors (two on side outriggers), the charging contacts",
+      "mass_g": 1307,
       "parts": [
         "glide_tub",
         "fender_left",
@@ -3925,7 +4362,7 @@
         "height_walking_carriage_crest_flat": 392.0,
         "width": 150,
         "depth": 262,
-        "basis": "Ready stance = the Wade carriage under the revision A duck (156 mm) plus the revision B duck: 309 crest up, 290 crest flat. The walking-carriage heights (406 / 392) are revision A's: the neck was respaced in revision B and the Wade CAD was not rebuilt; recompute at APPLY.md step 2"
+        "basis": "Ready stance = the Wade carriage under the revision A duck (156 mm) plus the revision B duck: 309 crest up, 290 crest flat. The walking-carriage heights (406 / 392) are revision A estimates and are unconfirmed: 'neck lowered' names no joint angles, so the CAD cannot measure them. They are 50 mm under revision A's ready heights. Nothing depends on them. They are recomputed once the walking neck pose (N1, N2, H2) is named in expressive_poses_deg (open question for the mechanical designer)"
       },
       "links_mm": {
         "thigh": 65,
@@ -4031,7 +4468,7 @@
           ],
           "position_mm": [
             -30,
-            50.5,
+            52.0,
             141
           ],
           "mass_g": 74.5
@@ -4201,7 +4638,7 @@
           ],
           "position_mm": [
             -30,
-            -50.5,
+            -52.0,
             141
           ],
           "mass_g": 74.5
@@ -4847,7 +5284,8 @@
           "note": "Demand is capped by the foot: beyond it the heel lifts. The ankle uses the same 80% cap as the other leg joints"
         },
         "speed": "A 70 mm step at two steps a second is 0.14 m/s and needs about 27 rpm peak at the hip (estimate) against 45 rpm no-load for the STS3215 (unverified)",
-        "knee_capped_force_at_link_end_N_full_pack": 63
+        "knee_capped_force_at_link_end_N_full_pack": 63,
+        "design_mass_basis": "2.66 kg is revision A's design mass with the duck, kept on purpose: it is 20 g above revision B's 2.64 kg, so every Wade torque margin here is slightly conservative. Recompute if the Wade design mass rises above 2.66 kg"
       },
       "single_leg_rig": {
         "description": "One complete leg under a ballasted carriage on a vertical linear rail",
@@ -5128,7 +5566,7 @@
       "x": "-38 to +92",
       "y": "+/-49",
       "z": "202 to 290",
-      "note": "Smooth egg 130 long, 98 wide, 88 tall, blunt end to the rear (revision B: 10 mm longer at the rear and 4 mm taller than revision A, front, eyes and bill unchanged); the rear 40 mm is the speaker chamber. The eye bezels stand up to 8 mm proud of the egg (about 114 across the eyes)"
+      "note": "Smooth egg 130 long, 98 wide, 88 tall, blunt end to the rear (revision B: 10 mm longer at the rear and 4 mm taller than revision A, front, eyes and bill unchanged); the rear 40 mm is the speaker chamber. The eye bezels stand up to 8 mm proud of the egg (118.6 across the eyes, measured on the revision C CAD by tools/headwidth.py)"
     },
     {
       "feature": "Bill (fixed)",
@@ -5214,14 +5652,14 @@
     },
     {
       "link": "Head",
-      "size_mm": "120 x 98 x 84, plus 40 bill",
+      "size_mm": "130 x 98 x 88, plus 40 bill",
       "mass_g": 267,
       "contents": "Shell, fixed bill, speaker and chamber, two eye modules, microphone board, camera, hub, crest lever, H3 servo"
     },
     {
       "link": "Glide chassis",
       "size_mm": "170 x 132 x 38 hull band",
-      "mass_g": 676,
+      "mass_g": 695,
       "contents": "Tub, fenders, keel plate, two hip servos, battery and bay, boost stage, board, sensors, contacts, pads, skeg"
     },
     {
@@ -5258,7 +5696,7 @@
     },
     {
       "finding": "Moving bill at the speaker slot; weakest speaker",
-      "fix": "Fixed bill; 40 mm driver in a 60 cc sealed chamber; speech shown by light"
+      "fix": "Fixed bill; 40 mm driver (36 mm since revision C) in a 60 cc sealed chamber; speech shown by light"
     },
     {
       "finding": "One slider cuts camera and microphones together; speaker dead in privacy mode",
@@ -5340,7 +5778,7 @@
       "note": "Rear of the crown, three detents, hand-operated only"
     },
     {
-      "item": "Camera window and shutter blade",
+      "item": "Camera window and shutter slide",
       "position_mm": [
         89,
         0,
@@ -5382,7 +5820,7 @@
         -12,
         76
       ],
-      "note": "Stern, under the tail"
+      "note": "Stern, under the tail. Charge only: no data path (electronics.service_access). The item name is kept because the CAD reads it"
     },
     {
       "item": "Battery hatch",
@@ -5508,7 +5946,7 @@
         "bus": "Keel I2C",
         "type": "I2C, 400 kHz, through keel pins 10 and 11",
         "rate": "100 Hz polling",
-        "devices": "Identity memory, four cliff sensors behind a multiplexer, GPIO expander"
+        "devices": "Identity memory, six cliff sensors behind a multiplexer, GPIO expander"
       },
       {
         "bus": "Head USB",
@@ -5535,7 +5973,7 @@
       },
       {
         "connector": "USB-C",
-        "type": "USB-C receptacle, power delivery sink and USB 2.0 service",
+        "type": "USB-C receptacle, power delivery sink only: charge only, the USB data lines are not connected",
         "where": "Stern, under the tail"
       },
       {
@@ -5565,12 +6003,25 @@
       "yaw_range_deg": 150,
       "note": "22 AWG silicone for power, shielded twisted pair for USB. About 0.13 V drop at 2 A (estimate). The privacy switches act on rails inside the head, so no privacy wire runs through the neck"
     },
-    "processor_count": "Three processor types: Raspberry Pi (brain), RP2350 (spine; a second one in the Wade pelvis), ESP32-S3 on the two eye boards with radios off. Three actuator protocols: Feetech, Dynamixel, hub-motor serial",
-    "radio": "One: the computer's own Wi-Fi, used exactly as its grant describes (modular approval status from memory, unverified). No Bluetooth"
+    "processor_count": "Three processor types: Raspberry Pi (brain), RP2350 (spine; a second one in the Wade pelvis; production eye driver), ESP32-S3 on the two prototype eye boards with no radio code. Three actuator protocols: Feetech, Dynamixel, hub-motor serial",
+    "radio": "One: the computer's own Wi-Fi, used exactly as its grant describes (modular approval status from memory, unverified). No Bluetooth is used. Prototype only: the two ESP32-S3 eye boards contain radios that our firmware never starts; the production eye driver has none",
+    "eye_board_radio": {
+      "prototype": "Keep the two Waveshare ESP32-S3 AMOLED boards (no BOM change). Their firmware is built without the Wi-Fi and Bluetooth libraries; the build fails if radio symbols appear in the image (as the spine's check_image does for the USB reset paths). The Pi can still reflash them over USB: accepted for founder-held prototypes only, which are not sold",
+      "assembly_check": "With the eyes running, a 2.4 GHz scan (a phone's Wi-Fi and Bluetooth lists, or a scanner) shows no new device, and the board's firmware build hash is read back over USB and compared",
+      "production": "The eye driver on the head board is a microcontroller without any radio (RP2350 class with QSPI memory for the frames, or another radio-less part the eye designer proves at 60 fps). Two 466 x 466 frames at 2 bytes a pixel are 868 KB, more than the RP2350's 520 KB on-chip memory, so the single-driver design is unproven. Fallback: one radio-less driver per eye (cost estimate needed). Line 'Eyes: two bare 1.43 in AMOLED panels, driver, domes' keeps its USD 28 estimate, unverified. Its firmware is signed and its USB update path is closed in production",
+      "why_not_firmware_off_in_production": "A radio disabled in firmware can be turned on by whoever controls the Pi and keeps the device a multi-radio product for compliance; a part without a radio cannot",
+      "gate": "Production eye driver shown at 60 fps on two panels on the bench before the head board is laid out (no date yet)"
+    },
+    "service_access": {
+      "external": "None. The stern USB-C charges only; servicing is done over the network through the paired local page and, when the owner turns it on, key-only SSH (brain.local_page)",
+      "internal": "Factory and repair only, with the shell opened: the compute module's USB boot pads and the spine's BOOTSEL button and SWD pads, none reachable from outside",
+      "recovery": "A failed update falls back to the other system partition (updated); a robot that will not start is re-imaged in service, not by the owner over USB",
+      "bom": "No change: the prototype charge module is a power-delivery sink; its data pins stay unconnected"
+    }
   },
   "audience": {
     "primary": "Adults who already pay for Claude and use it for real work: developers on Claude Code first, then other Pro, Max and Ultra subscribers. They want their agent to have presence, to ask before it acts, and to come and tell them when it is done.",
-    "secondary": "The other people in that household, who get guest abilities (conversation, timers, house controls) and visible privacy controls.",
+    "secondary": "The other people in that household, who get guest abilities (conversation, timers, and lights, heating, music and blinds when the owner allows it; never locks, alarms or cameras) and visible privacy controls.",
     "positioning": "A household object for adults. Box marked 14+; the account holder is 18 or older. No toy channels, no child profiles, no children's content. Built to toy-grade pinch, small-part and battery-door rules anyway, because children will be in the room.",
     "not_for": "Children as primary users, chores, security patrols, or anyone who wants a walking robot on day one."
   },
@@ -5581,7 +6032,8 @@
     "The eyes never lie: when the camera is covered the lids drop and the gaze stops following people, because it cannot see them.",
     "Risha reacts to words, touch, sound direction and the presence of a person. It never infers a person's emotion from face or voice, in any mode.",
     "Sounds are its own: a designed adult voice and about 24 short synthesised sounds (soft clucks, murmurs, two-note chirps). No cartoon duck voice, no sampled animal or film sounds.",
-    "Arabic: Risha uses the masculine form for itself (agreeing with robot) and never guesses a listener's gender: it uses the person's own form, or neutral or plural forms"
+    "Arabic: Risha uses the masculine form for itself (agreeing with robot) and never guesses a listener's gender: it uses the person's own form, or neutral or plural forms",
+    "Every expression, gesture, skill clip and look target stays inside the neck and head envelope (safety_limits.neck_head_keepout, head pitch -28 to 29 degrees at revision C); persona/expressions.json is the one authored copy of the keyframes and is checked on the revision's 3D model, moves between frames included."
   ],
   "expression": [
     {
@@ -5785,8 +6237,8 @@
       {
         "process": "setupd",
         "runs_on": "Pi",
-        "unix_user": "risha",
-        "job": "Local page at risha.local: Wi-Fi set-up by temporary access point, API key entry, MCP servers, memory book, skills, owner unlock, mode switch. No web terminal until Anthropic confirms one in writing",
+        "unix_user": "setup",
+        "job": "Local page at risha.local, reachable only from a paired phone (brain.local_page): Wi-Fi set-up by temporary access point, API key entry, MCP servers, memory book, skills, owner unlock, mode switch. No web terminal until Anthropic confirms one in writing",
         "needs_internet": "No"
       },
       {
@@ -5804,7 +6256,7 @@
         "needs_internet": "No"
       }
     ],
-    "unix_users": "Three Linux users. `body` owns the spine's serial port and nothing else can open it. `risha` runs our services. `owner` runs the owner's Claude Code; its credential file (~/.claude/.credentials.json, mode 0600) is never read, copied or sent anywhere by anything we wrote (our services run as other users without access to it, and the root-owned updater does not open that home directory), and it reaches the body only through bodyd's socket.",
+    "unix_users": "Four Linux users. `body` owns the spine's serial port and nothing else can open it. `risha` runs our services (voiced, visiond, mindd). `setup` runs setupd and alone may write the owner's policy files (connector table, approved skills, house classes) and the key file, which risha may read; owner-added local MCP servers run as `mcp` without access to either. `owner` runs the owner's Claude Code; its credential file (~/.claude/.credentials.json, mode 0600) is never read, copied or sent anywhere by anything we wrote (our services run as other users without access to it, and the root-owned updater does not open that home directory), and it reaches the body only through bodyd's socket. setupd as `setup` gets, through polkit rules and nothing more, control of the Wi-Fi connection and the set-up access point (NetworkManager) and start and stop of the product-mode and owner-mode units; docs/RUN_ON_ROBOT names the rules and directory owners (not yet written).",
     "driver_order": [
       "spine reflexes",
       "the owner's hand (stop button, back touch, grips, pick-up)",
@@ -5888,15 +6340,15 @@
       "Never built: our own 'Sign in with Claude' screen, any flow that collects or relays a Claude account credential, or payment for a customer's subscription usage.",
       "Marketing does not say 'sign in with your Claude account' until Anthropic approves the onboarding flow in writing. The written question, with flow diagrams, goes out in week 1.",
       "On the founder's own prototype the founder's own plan may drive the Agent SDK directly (brief 04, section 6), which gives voice plus connectors on day one. That is personal use by the founder alone, not the shipped design: the consumer terms bar making an account available to others, and a household talking to the robot all day stretches 'ordinary, individual usage' (brief 04), so household trials and the filmed product-mode demonstrations run on an API key.",
-      "Owner unlock: tools that touch the owner's accounts, and approvals forwarded by the knock, are open for 30 minutes after the owner unlocks from the local page on their phone or from a Remote Control session. Otherwise anyone in the room has guest abilities: conversation, timers, house controls. No biometrics.",
-      "Remote sessions are disclosed: violet iris rings and violet speculum for the whole session, a spoken announcement naming the owner at the start, no silent mode. The camera stays off in a remote session until a person at the robot enables it, and the crest always wins.",
-      "Product-mode permissions: body tools, memory, the owner's MCP servers and web search. No shell and no file tools unless the owner turns on a developer switch. Permission mode is default with canUseTool answered by a spoken yes or a crown touch from an unlocked owner for anything that sends, deletes or shares; dontAsk is not used because it denies instead of asking (brief 04). Risha never moves money: it prepares the draft or the cart and hands it to the owner's phone.",
+      "Owner unlock: tools that touch the owner's accounts, and approvals forwarded by the knock, are open for 30 minutes after the owner unlocks from the local page on their phone or from a Remote Control session. Otherwise anyone in the room has guest abilities (brain.policy_defaults.guests): conversation, timers, web search, and lights, heating, music and blinds when the owner allows it; never locks, alarms, garage doors, gates or cameras. No biometrics.",
+      "Remote sessions are disclosed: violet iris rings and violet speculum for the whole session, a spoken announcement naming the owner at the start, no silent mode, and the light tool cannot change or switch off the violet. Every owner-mode session is a remote session, wherever the owner types from (no exemption for a console at the robot). The camera stays off in a remote session until a person at the robot holds the crown after the announcement; that allows it for that session only, it cannot be allowed from away or in advance, and each photo is marked by a shutter chime and a white flash of both eyes. The crest always wins.",
+      "Product-mode permissions: body tools, memory, the owner's MCP servers as classed in the owner's connector table (brain.policy_defaults.connector_table), and web search. No shell and no file tools: product mode has no developer switch (brain.developer_tools). Permission mode is default; canUseTool is answered by the physical confirmation (crown hold) or the paired phone, as brain.policy_defaults.confirmation sets out, and a spoken yes counts only for undoable actions on the robot itself; dontAsk is not used because it denies instead of asking (brief 04). Risha never moves money: tools that can pay are locked to 'never' when the connector is added and refused again at every call; it prepares the draft or the cart and hands it to the owner's paired phone.",
       "Guests and minors: guest abilities exist only in product mode; in owner mode nobody but the owner drives the owner's Claude session. Guest conversation runs under a conservative household prompt. Nothing in the product or its marketing invites children to use it; if we ever knowingly served under-18s, Anthropic's requirements for organisations serving minors would apply (age verification, content filtering, monitoring, AI disclosure; brief 04), and this specification does not meet them."
     ],
     "memory": [
-      "Plain Markdown on the robot under /home/risha/memory/: people.md, places.md, preferences.md, a dated journal/, and the persona in CLAUDE.md.",
+      "Plain Markdown on the robot under /var/lib/risha/memory/ on the encrypted data partition (brain.secrets_at_rest): people.md, places.md, preferences.md, a dated journal/, and the persona in CLAUDE.md.",
       "The owner can ask what it remembers, open the files in the memory book on the local page, edit them, or say 'forget that'.",
-      "People are known by what they say ('it's Omar'), not by biometrics. No voiceprints, no face templates. Audio is deleted after transcription; camera frames are dropped from history after each turn.",
+      "People are known by what they say ('it's Omar'), not by biometrics. No voiceprints, no face templates. The robot keeps no audio or video recordings: audio is discarded once it is turned into text, and the camera frames visiond uses on the robot (person boxes, pad and place markers) are discarded at once (a visiond requirement; visiond is not yet built or tested). What the robot hears, as text, a memory excerpt, and any photo it takes when asked to look are sent to Claude at Anthropic so it can answer, and audio goes to the speech provider when cloud speech is on; those services keep them under their own retention terms, which the robot cannot shorten. In product mode photos leave the robot's own session history after each turn; in owner mode they stay in the owner's Claude Code history. What the robot keeps, and for how long, is in brain.retention.",
       "A nightly tidy-up runs on the Batch API at half price. The agent session is recycled nightly because its memory grows with session length (brief 03).",
       "Offline: 'remember this' queues a note for Claude; the last synced agenda stays readable."
     ],
@@ -5906,10 +6358,10 @@
       "Every clip is checked three times before a motor moves: schema, kinematic dry run in bodyd (limits, self-collision, speed), then the spine's limit table. The spine's check includes the neck and head envelope (safety_limits.neck_head_keepout), so a clip that leaves it is refused even if the dry run misses it",
       "Claude can write a new skill on the robot, dry-run its moves and install it. Six ship with it: morning brief, focus keeper, agent concierge (the knock), home control, house messenger, wind-down. Six more may ship as small built-in skills if the persona package's set is adopted (low-battery pad, show-and-tell, guest welcome, quiet hours, read message, teach a place); the founder decides"
     ],
-    "offline": "With no internet Risha keeps: wake word, on-device speech (Moonshine v2 streaming, MIT), a fixed intent grammar (sit, stand, come here, go to your pad, sleep, stop; timers, alarms, clock; battery), lights and scenes through a Home Assistant on the home network, dictated notes queued for Claude, recall of stored memory by keyword, and all body language. About 1.0 s to respond (estimate). It says once that it is offline and what still works.",
+    "offline": "With no internet Risha keeps: wake word, on-device speech (Moonshine v2 streaming, MIT), a fixed intent grammar (sit, stand, come here, go to your pad, sleep, stop; timers, alarms, clock; battery), lights and scenes through a Home Assistant on the home network, dictated notes queued for Claude (from the unlocked owner only; a guest's 'remember' is refused, or kept as a message for a named person: brain.policy_defaults.guest_memory), recall of stored memory by keyword (for the unlocked owner only), and all body language. About 1.0 s to respond (estimate). It says once that it is offline and what still works.",
     "no_brick": [
       "No account with us is needed to set up or run. Wi-Fi set-up uses a temporary access point with a per-device password on a card: no Bluetooth, so no Bluetooth listing and no second radio; no default or skippable password (brief 05).",
-      "The body tool protocol, the spine firmware, the keel interface and the skills format are published. Keys and memory are on the robot.",
+      "The body tool protocol, the spine firmware, the keel interface and the skills format are published. Keys and memory are on the robot, on its encrypted data partition (brain.secrets_at_rest).",
       "Updates are signed with rollback. The owner can enrol their own signing key with a physical action; our key is held in escrow for release if security updates stop.",
       "The owner's own API key, or owner mode, needs none of our servers."
     ],
@@ -6014,7 +6466,7 @@
       "speech_usd": "Nothing with on-device speech. With cloud speech at 10 hours of talk a month, about 4.60 for recognition plus 1-9 for synthesis (unverified prices, brief 03)",
       "typical_total": "About USD 6 a month with on-device speech and USD 12-20 with cloud voice, paid by the owner. In owner mode the Claude cost is inside the plan the owner already has",
       "spend_cap": "Owner-set cap, default USD 30 a month, with a spoken warning at 80%",
-      "our_costs": "We pay for nobody's Claude usage out of the hardware price. Optional plan at about USD 19 a month (cloud voice and capped usage of Risha's own agent through our gateway; no API key is resold or handed to the owner) is priced at stated cost and is a convenience, not the business. A starter allowance of USD 5 of usage through our gateway in the first 14 days is recommended so the robot talks in its first five minutes (founder decision). Security updates for at least five years are reserved at USD 90 a unit (brief 05: USD 1-3 a month)",
+      "our_costs": "We pay for nobody's Claude usage out of the hardware price. Optional plan at about USD 19 a month (cloud voice and capped usage of Risha's own agent through our gateway; no API key is resold or handed to the owner) is priced at stated cost and is a convenience, not the business. A starter allowance of USD 5 of usage through our gateway in the first 14 days is recommended so the robot talks in its first five minutes (founder decision). Security updates for at least five years are reserved at USD 90 a unit, which covers USD 1.50 a month over five years (brief 05 gives USD 1-3 a month; open decision 17)",
       "caveat": "Token and usage counts are assumptions and unverified until measured on a real session in week 11",
       "gateway_scale": "Gateway usage runs on our own API organisation. A new organisation may start on an evaluation tier, the Build tier caps spend at USD 1,000 a month (about 38 family-profile robots) and at the cap the API refuses requests until the next month (brief 04), so a higher tier is requested before any pilot of that size. Whether a bundled, capped usage plan counts as reselling under the Commercial Terms goes into the written question to Anthropic"
     },
@@ -6023,16 +6475,123 @@
       "spend_warning_fraction": 0.8,
       "quiet_hours": "22:00-07:00 local (say forced soft at 30% volume; knock refused)",
       "confirmation_valid_s": 30,
-      "guests": "conversation, timers, house controls and every body tool except changing the named places; leaving the pad needs the owner",
-      "confirmation_prompt": "Says what will be sent and to whom (recipient and first words) before asking",
-      "sensitive_tools": "Send, delete, share and payment rules are applied from a per-connector table before any real account is attached; word matching on tool names is a fallback only"
+      "guests": "conversation, timers, web search, the comfort house controls (lights, scenes, climate, media players, blinds and shades) when the owner has allowed guests to use them (brain.policy_defaults.house_controls), and every body tool except changing the named places; leaving the pad needs the owner. Never security devices, never the owner's accounts, never memory except leaving a message and 'forget me' (brain.policy_defaults.guest_memory)",
+      "confirmation_prompt": "Says, in one or two sentences, what will happen and through which account, to whom (the first recipient and how many more), the first words or the item, what it costs when it costs anything (the deep model: its cost class), and whether it can be undone; then how to answer ('Hold my crown to send it, or say no'). The paired phone shows the same question with the full text",
+      "sensitive_tools": "Send, delete, share and payment rules come from the owner's per-connector table (brain.policy_defaults.connector_table) before any real account is attached; a tool with no row is asked for the owner and refused for a guest; word matching on tool names is only an extra refusal in front of the table, never a reason to allow",
+      "house_controls": {
+        "classes": {
+          "comfort": "Lights, climate (heating, cooling, fans), media players, covers whose device class is blind, shade, curtain or awning, and scenes whose every device is comfort. A guest may use them when the owner allows guests; the unlocked owner uses them without being asked",
+          "security": "Anything that opens the home or switches off protection: locks, alarm panels, garage doors, gates, doors and windows (covers of those classes), cameras and their power, sirens, safes, keypads and codes, intercoms and doorbells, water and gas valves, and generic calls that can reach any of them (Home Assistant call_service, automations, scripts, notify). Owner only, never a guest; reading their state (is the door locked, is the alarm set) is owner only too"
+        },
+        "classed_by": "The owner's connector table (brain.policy_defaults.connector_table), one row per device (Home Assistant entity), filled on the local page when the house server is added. setupd proposes the class from the device's domain and device class (lock, alarm_control_panel, camera, siren, valve and cover with class garage, gate, door or window are security; light, scene, climate, fan, media_player and cover with class blind, shade, curtain or awning are comfort; any other domain, such as a switch or smart plug, is proposed as security); the owner may move any row to security, and may move a row of another domain (a plug that feeds a lamp) to comfort, but never a device of the security domains and classes listed here. A tool's name alone never makes it comfort: security words in the tool name or its arguments (unlock, disarm, garage, door, gate, camera, alarm and the like) stay an extra refusal in front of the table",
+        "unclassed": "A device or tool with no row, or a call that names no single device (a generic service call, a 'turn on' without an entity), takes the security class",
+        "guest_switch": "One owner setting, 'Guests may use lights, heating, music and blinds'. The set-up page asks it; until the owner answers, it is off",
+        "owner_rule": "Unlocked owner: comfort runs without a question. Security: locking, arming and closing need the physical confirmation (crown hold) or the paired phone; unlocking, disarming, opening, and viewing or switching off a camera need the paired phone (brain.policy_defaults.confirmation)",
+        "offline": "The offline intent grammar follows the same classes: offline a guest gets comfort devices only and security devices are refused to guests; the owner uses the paired phone on the home network (setupd needs no internet)",
+        "refusal_lines": {
+          "security_to_guest": "That's a security device. Locks, alarms, the garage and cameras are only for the owner, from their phone. I can do the lights, heating, music or blinds.",
+          "unclassed_to_guest": "I don't know what kind of device that is yet, so I treat it like a lock: only the owner can use it. They can sort it out on my set-up page.",
+          "guests_not_allowed": "Guests can't use the house controls here. The owner can turn that on in my set-up page.",
+          "rule": "The robot names no device state and does not say whether the device exists; it uses the owner's name from the memory book in place of 'the owner' when it has one"
+        },
+        "scenes": "A scene, script or automation is comfort only if every device it sets is a comfort row. setupd reads the devices a scene sets from the house server; a scene that sets a lock, alarm panel, garage or gate cover, camera or any security row, or whose devices it cannot read, is security",
+        "named_calls": "A call that names a device by name or area instead of by entity (Home Assistant's assistant tools, for example HassTurnOn {name: 'Porch'}) is resolved against the house server's device list to the owner's table rows: exactly one comfort row makes it comfort; no match, several matches or any security row makes it security",
+        "tests": "The brain test runs the lane's 16 calls against a fixture owner table (guest switch off and on), plus a scene containing lock.front (refused to a guest), a name call that matches one comfort light (allowed with the switch on) and a name call that matches two devices (refused)"
+      },
+      "confirmation": {
+        "who_may_answer": "Only while the owner is unlocked. During the unlock the owner vouches for the room: any person at the robot can give the physical confirmation, and the spec says so (no voice identification, no biometrics). The paired phone (brain.local_page) is the owner's own answer. A guest is never asked: without the unlock such calls are refused",
+        "physical": "Crown hold: a touch held at least 1.0 s on the crown zone, started after the question has finished while the eyes show the confirm ring. A stroke or tap (petting) does not count. While the confirm ring shows, such a hold is an answer and does not wake Risha or interrupt it; outside the confirm ring a touch keeps its wake and interrupt meaning (sensors touch_crown)",
+        "answer_window_s": 20,
+        "grant": "A yes allows that one call with that exact input for confirmation_valid_s (30 s); a new recipient or new text is a new question",
+        "spoken_yes": "Counts only for actions that stay on the robot and can be undone: forgetting a note (kept restorable at least 7 days, brain.retention). For anything that leaves the robot, costs money or touches a security device a spoken yes is not an answer; the robot repeats how to answer once",
+        "spoken_no": "Any 'no', 'stop' or negation from anyone cancels at once, and wins over a yes in the same answer",
+        "phone_only": "Unlocking, disarming or opening a security device, and viewing or switching off a house camera, need the paired phone",
+        "crown_or_phone": "Sends, shares, posts, invites, deletes in the owner's accounts, unknown outside tools, locking or arming, installing a skill, the deep model, and approvals forwarded by the knock",
+        "timeout": "No answer in answer_window_s is a no"
+      },
+      "connector_table": {
+        "stored": "/var/lib/risha/policy/connectors.json on the encrypted data partition (brain.secrets_at_rest), owned by the setup user and readable, not writable, by risha (mindd and the MCP servers it starts). Every change keeps the previous version and is listed on the local page with its time",
+        "edited_by": "Only the owner, on the local page, from a paired phone, while unlocked (brain.local_page). Never by voice, never by the model, never by a tool call",
+        "rows": "One row per tool of each MCP server, and per device for the house server (brain.policy_defaults.house_controls): allow, confirm or never",
+        "defaults_when_added": {
+          "read": "allow for the unlocked owner (list, get, search, read); never for a guest",
+          "write_own": "confirm (create or change the owner's own items: a calendar entry, a note, a draft)",
+          "send": "confirm (send, reply, forward, post, share, invite, change who can see something)",
+          "delete": "confirm (delete, trash, cancel, unsubscribe, revoke)",
+          "pay": "never, locked",
+          "unknown": "confirm; a tool that appears later on a server already added has no row and is asked until the owner classes it"
+        },
+        "how_proposed": "setupd reads the server's tool list (name, description, input fields, and the MCP annotations read-only and destructive, which are hints and may only make a row stricter) and proposes each row; the owner confirms the table before the server is switched on",
+        "money_lock": "A tool is locked to never, and the page offers no other choice for it, when its name or description has a payment word in any supported language (pay, buy, order, checkout, transfer, charge, invoice, subscribe, top up, donate, bet and the like), when its input has a money field, or when the owner marks the server as a shop, bank or payment service (then every tool of it; setupd asks this for every server). At every call mindd refuses again any call whose name has a payment word, whose input has a money field, or whose input holds a value that looks like money (an IBAN pattern, or a number with a currency code or sign such as '500 EUR' or '$20'), whatever the table says",
+        "guest": "A guest uses no outside tool except web search and the comfort house controls the owner allowed",
+        "local_servers": "MCP servers the owner adds that run on the robot run as their own user (mcp), with no access to the API key file, the state folder or the memory book. mindd starts each one through a systemd template unit (one instance per server, User=mcp) that a polkit rule lets the risha user start and stop, and nothing else; not yet built or tested. Servers reached over the network are preferred",
+        "money_fields": "Matched on the whole field name, normalised to lower-case snake_case (paymentMethod becomes payment_method): amount, price, total, total_price, total_amount, currency, currency_code, payment_method, card_number, iban, bic, swift, account_number, and their translations. A part of a name does not count, so card_id, total_results and quantity stay ordinary. A bare number in a field named value on a server not marked as a bank is not caught at call time; it is caught at add time only (payment word in the description, or the server marked as a bank)",
+        "tests": "Deny for the unlocked owner, even with a table row 'allow': finalize {amount, currency}, submit {payment_method, total}, a call with an IBAN string, and bank__move {from, to, value} on a server marked as a bank. Stay as the table says: a card_id tool, a search with total_results and a shopping-list quantity. A table written by the risha user is refused at load. A mutant that drops the field rule is caught"
+      },
+      "guest_memory": {
+        "leave_message": "A guest may leave a message for a named person. It is kept in the memory book's messages section, outside the memory excerpt that goes into the prompt; on delivery the robot reads it out word for word and says it is a guest's message; it never takes part in a turn that can use the owner's tools. It is given to whoever later says that name (names are not checked, and the robot tells the sender so), deleted once delivered, and kept at most brain.retention.undelivered_message_days",
+        "forget_me": "A guest may say 'forget me'. Notes under the name they give are moved to the undo copies (restorable for brain.retention.forgotten_note_undo_days), out of the prompt at once, and the owner gets a notice on the local page with a one-tap restore. 'Forget me' never applies to the owner's own name",
+        "not_allowed": "A guest cannot read (recall) any note, cannot write notes about anyone, and cannot forget anything else",
+        "owner": "The unlocked owner keeps remember, recall and forget"
+      }
     },
     "process_rule": "bodyd is its own process; the agent SDK client never shares bodyd's event loop (an SDK start stalled a shared loop for 0.5 s in the brain prototype, long enough to lose the link)",
     "connection_loss_s": 12,
     "photo_frames": "After a turn with a photo the session is recycled between turns (fresh session, short text recap), so frames leave the history",
     "voice_session_hidden_tools": [
       "say"
-    ]
+    ],
+    "local_page": {
+      "pairing": "The first phone is paired at the robot: while no phone is paired (first boot, or after a factory reset) the eyes show the set-up ring; hold the crown 3 s and the page on the phone asks for the 6-digit code the left eye then shows (never spoken). Every later phone needs approval: on an already paired phone, during an owner unlock, tap 'pair a new phone'; only then do the eyes show the set-up ring, for 120 s, and the new phone is paired after its code and a confirm on the approving phone; every paired phone is told. The code is single-use, valid 120 s; 5 wrong codes end pairing for 15 minutes. At most 4 paired phones, each named and removable on the page",
+      "transport": "HTTPS only, with a per-device certificate made on first boot and again after a factory reset; its fingerprint is shown on the eye during pairing (not printed on the card, which is printed before first boot). The browser warns at pairing and the guide says what to compare; how each browser behaves later has not been tried, and some may warn again. HTTP answers only with a redirect. The page listens on the home network and the set-up access point only, and refuses requests from public addresses",
+      "sessions": "Pairing gives the phone a random 256-bit credential in a Secure, HttpOnly, SameSite=Strict cookie. It lapses after 90 days without use, and at once when unpaired, after a factory reset or when the owner taps 'sign out every phone'",
+      "unlock": "Owner unlock (30 minutes, brain.mode_notes) is a button on a paired phone. Actions that change permissions or secrets need an unlock from that phone in the last 5 minutes: the API key, MCP servers and the connector table, skills, the mode switch, SSH, unpairing, the memory book (read or edit) and factory reset",
+      "request_checks": "Every state-changing request needs the session cookie, a per-session anti-forgery token, an Origin and Host that are the robot's own, and a JSON body; no cross-origin access",
+      "unpaired_view": "An unpaired visitor sees only the robot's name, battery, mode and 'pair this phone'",
+      "lost_phone": "Unpair it from another paired phone. With none left, the only way at the robot is a factory reset (brain.secrets_at_rest.factory_reset), which erases keys, memory and every pairing; no gesture removes the pairings and keeps the data",
+      "ssh": "Off until the owner turns it on from a paired phone; key login only (the page takes the owner's public key); no password login",
+      "attempts_logged": "Pairing attempts and failures are written to the audit log and shown on the page"
+    },
+    "secrets_at_rest": {
+      "what_is_secret": "The API key, the owner's Claude login (owner mode), MCP server tokens (for example a Home Assistant long-lived token), the Wi-Fi password, paired-phone credentials, the memory book, journal, audit log and the policy files",
+      "where": "On one encrypted data partition (LUKS2, AES-XTS); the system partitions hold no secrets",
+      "key": "The partition key is wrapped with the computer's own device key held in its one-time-programmable memory (Raspberry Pi 5 and Compute Module 5 provide a 256-bit customer key in OTP, from memory, unverified: confirm in week 1), never on the card or eMMC",
+      "prototype": "Raspberry Pi 5 with a microSD card, data partition encrypted with the OTP-held key, signed boot NOT locked (a development board). A card taken alone gives nothing readable; the card with the same Pi gives everything to anyone who can boot their own system on it",
+      "product": "Compute Module 5 with eMMC (no removable card), signed boot locked at the factory so only our signed software (or software signed with an owner key enrolled under brain.no_brick) runs and can use the OTP key",
+      "hardware_added": "None. A TPM add-on board was considered and not taken: the Raspberry Pi boot chain does not measure into a TPM, so it would protect the card no better than the OTP key",
+      "keep_off_the_robot": "The owner is told at set-up to make a Console key for the robot alone, in its own workspace with a monthly spend limit set in the Console (server side, survives a stolen robot); our optional plan gives the robot tokens of at most 24 h from our gateway, revocable by the owner, instead of a key. Tokens for outside services are the narrowest the service offers",
+      "lost_robot": "The guide and the local page carry a lost-robot list: revoke the robot's API key in the Console; sign the robot out of the owner's Claude account (owner mode); revoke the Home Assistant token and other service tokens; change the Wi-Fi password; unpair phones from the remaining devices",
+      "factory_reset": "From a paired phone, or at the robot by holding crown and stop button for 10 s at power-on and confirming on the eye: the data partition's key slots are erased (its contents become unreadable at once), then the partition is made afresh",
+      "what_a_thief_can_still_do": "With the whole robot: switch it on and talk to it as a guest, which spends the owner's key up to the monthly cap until the key is revoked; use comfort house controls if the owner allowed guests and the robot is still on that Wi-Fi. Not without lab tools: read the memory, the keys or the login. A thief with lab tools (probing memory, fault injection) may still extract them; we do not claim otherwise. With the prototype (signed boot not locked): everything, by booting their own card on the same Pi. A thief cannot pair a phone without a factory reset, which erases the data first (brain.local_page)",
+      "owner_key_enrol": "Enrolling an owner signing key (brain.no_brick) first erases the data partition's key slots, as a factory reset does, so software signed with a new key never sees the old data. From memory, to confirm in week 1: on the Pi the boot key hash in OTP can be written only once, so an owner key would be checked in a later boot stage",
+      "factory_steps": "OTP provisioning, the signing-key ceremony and printing the password card are factory process steps with a cost to be quoted (not a BOM line)"
+    },
+    "retention": {
+      "journal_days": 90,
+      "forgotten_note_undo_days": 7,
+      "audit_days": 30,
+      "undelivered_message_days": 7,
+      "audit_content": "Time, tool, decision, rule and, for body tools, their arguments. For outside tools and memory the arguments and results are kept only as field names and lengths (no message text, no recipients beyond their count)",
+      "never_kept": "Audio, video, photos (product mode), transcripts outside the memory book and journal, voiceprints, face templates",
+      "owner_may_change": "On the local page the owner may shorten the journal to 0 days, the undo to 7 days at the shortest (a forget and a guest's 'forget me' must stay undoable; the owner can still delete one forgotten note at once from the paired phone) and the audit to 7 days; lengthen the journal up to 365 days, the undo up to 30 and the audit up to 90. 'Erase everything' empties memory, journal, undo copies, messages and the audit log at once",
+      "tidy": "Daily, at the nightly tidy-up, and at every start",
+      "implemented_before": "The brain fixes implemented journal 365, undo 30 and audit 90 days and keep the first 300 characters of outside-tool inputs; revision C sets the figures above"
+    },
+    "privacy_notice": {
+      "box_text": "Risha keeps no audio or video recordings, and photos you ask for are not kept in everyday mode. To understand you, what it hears is sent as text, with a few of its notes and any photo it takes when asked to look, to Claude by Anthropic, and to a speech service if you turn on cloud voice. It keeps short written notes in a memory book you can read, change and erase. Fold the crest to cut the camera and microphones off in hardware.",
+      "setup_page": "Before the API key is entered, the local page shows every data flow and how long each is kept (source: persona/PRIVACY.md, kept in step with brain.retention) and the owner taps 'I have read this'",
+      "photos_rule": "In product mode a photo is taken only when a person asks Risha to look, or when a skill the owner turned on needs one and says so aloud"
+    },
+    "owner_mode_body": {
+      "path": "The owner-mode body server reaches the body only through bodyd's local socket (owned by body; the owner user may connect to it, never to the serial port). bodyd runs the disclosure before it serves any tool except stop and status",
+      "ships_after": "Owner mode on a robot ships only after bodyd exists; until then owner mode has no body (the brain already refuses a serial controller path)",
+      "test": "An end-to-end test starts an owner-mode session and asserts the announcement, violet rings and speculum, a refused see before the crown hold, an allowed see after it, a refused light change, and the end of camera use when the session ends"
+    },
+    "developer_tools": {
+      "product_mode": "None. Product mode has no developer switch: no shell, no file tools, whoever asks",
+      "where_instead": "Owner mode: the owner's own Claude Code, as the owner user, under the owner's own login, with no API key in its environment (brain.modes)",
+      "why": "The product API key sits in the environment of the process that runs the agent; with a shell, one approved command can print it (review S12; the brain's per-command question and secret-word refusal narrow this, they do not close it)"
+    }
   },
   "demonstrations": [
     {
@@ -6047,17 +6606,17 @@
     },
     {
       "title": "Pull the plug",
-      "script": "While it glides, switch off the router or kill the brain process on screen. It stops and sits within 1.5 s, eyes still alive. Say 'lamp on': the lamp turns on through the home network. Fold the crest to half: the blade closes and the camera light dies; fold it flat: the microphone light dies, the amber one comes on, and the terminal shows both devices gone from the USB list.",
+      "script": "While it glides, switch off the router or kill the brain process on screen. It stops and sits within 1.5 s, eyes still alive. Say 'lamp on': the lamp turns on through the home network. Fold the crest to half: the shutter slide closes over the camera and the camera light dies; fold it flat: the microphone light dies, the amber one comes on, and the terminal shows both devices gone from the USB list.",
       "needs": "Safety and privacy shown as physics"
     },
     {
       "title": "From the phone, across town",
       "script": "In the Claude app, open the Remote Control session named 'Risha' and type: 'Stand up, look at my desk, and tell me whether I left my keys.' Its eyes take a violet ring, it says 'Remote session from Sara', stands, looks, answers in the app, then tucks back to sleep.",
-      "needs": "Owner mode; someone at the robot enabled the remote camera beforehand"
+      "needs": "Owner mode; a person at the robot held its crown after the announcement to allow the camera for this session"
     },
     {
       "title": "The knock",
-      "script": "A coding agent on the owner's laptop reaches a step that needs permission. A documented PreToolUse hook on the laptop forwards the question. Risha's tail has been ticking while the job ran; now it stands, glides into view, sits, taps the desk twice and asks: 'Claude on your laptop wants to run the database migration. Allow?' The owner, unlocked from their phone, says yes; the job continues; when the tests pass the tail wags.",
+      "script": "A coding agent on the owner's laptop reaches a step that needs permission. A documented PreToolUse hook on the laptop forwards the question. Risha's tail has been ticking while the job ran; now it stands, glides into view, sits, taps the desk twice and asks: 'Claude on your laptop wants to run the database migration. Allow?' The owner, unlocked from their phone, holds Risha's crown for a second; the job continues; when the tests pass the tail wags.",
       "needs": "Product mode voice; laptop hook"
     },
     {
@@ -6091,8 +6650,8 @@
   "mobility": {
     "day_one": [
       "Sit, stand, tall, tuck; sit and stand 50 times unattended",
-      "Glide at 0.20 m/s, and 0.25 m/s where the depth sensor confirms 300 mm of floor; turn on the spot at up to 90 deg/s; waddle and bank (deferred: no protocol message in 1.0)",
-      "Desks, tables, wood, tile, laminate, low-pile rugs up to about 8 mm pile; 5 degree slopes",
+      "Glide at 0.15 m/s, and 0.18 m/s where the depth sensor confirms 300 mm of floor; arcs at up to 30 deg/s with the outer wheel at the cap (about 0.11 m/s); reverse at 0.05 m/s only back along the path just driven, up to 200 mm; turn on the spot at up to 50 deg/s; on slopes of 2 degrees or more 0.12 m/s and 30 deg/s; wheels move only when standing (not in the tall pose)",
+      "Desks, tables, wood, tile, laminate, low-pile rugs up to about 8 mm pile; 5 degree slopes (stops and sits above 7)",
       "Cables up to about 6 mm, square edges up to 6 mm, rounded thresholds up to 8 mm (estimates, measured at gate G1)",
       "Edge stop on desks and at stair heads, forward, reversing and turning; bump stop; pick-up and held detection",
       "Come to a voice from up to 2 m; go to a place marker; return to the pad from up to 1.5 m in line of sight",
@@ -6103,7 +6662,7 @@
       "Thresholds above 10 mm, deep-pile carpet (asks to be carried); stairs never",
       "Glass and glossy black surfaces where the cliff sensors see no floor (it refuses to travel, which is the safe failure)",
       "Room-to-room navigation, mapping and finding the pad from another room. A costed navigation plan is a month-4 deliverable, not part of the twelve weeks",
-      "Moving bill, and a robot-triggered crest drop"
+      "Moving bill, a robot-triggered crest drop, waddle and bank (deferred: no message in protocol 1.0 or 2.0)"
     ],
     "week_12_video": [
       "Shown on the real robot: a finished-looking duck that sits, stands, glides, refuses a desk edge, docks itself, holds its gaze while carried, knocks, and talks through Claude in both modes, plus the six demonstrations.",
@@ -6159,7 +6718,7 @@
       },
       {
         "week": 7,
-        "body": "E and S: speed control, odometry, waddle and bank generator, steady-gaze loop. Edge programme on a desk: square, 30, 60 and 80 degree approaches, edge-parallel runs, reversing and turning in place at the edge, at three speeds",
+        "body": "E and S: speed control, odometry, steady-gaze loop (waddle and bank deferred). Edge programme on a desk: square, 30, 60 and 80 degree approaches, edge-parallel runs, reversing and turning in place at the edge, at three speeds; bench gates of revision C: edge-to-brake time and where each cliff sensor type first reports a drop (safety_limits.cliff.beam.bench_gate), which also enables the no-allowance back-off",
         "brain": "S: come-to-voice, place markers, stuck detection",
         "legs": "Rig: 30 minutes of squats under the true one-leg load, 5-minute hold, temperatures logged",
         "exit": "Zero falls in at least 400 approaches. Steady gaze holds while carried"
@@ -6255,10 +6814,10 @@
       "fallback": "Service loop at each joint; split the hub; camera to the chest"
     },
     {
-      "risk": "A fall from a desk: 18.7 J from 0.75 m",
+      "risk": "A fall from a desk: 18.6 J from 0.75 m",
       "why": "Injury, breakage, returns",
       "early_test": "Week 7 edge programme, including oblique, edge-parallel, reversing and turning approaches; glass and glossy black tested",
-      "fallback": "Default stays 0.20 m/s; refuse to travel where no floor is seen; the hull bottoms out with the centre of mass about 55 mm inboard if a wheel leaves the edge"
+      "fallback": "Default stays 0.15 m/s; refuse to travel where no floor is seen; the hull bottoms out with the centre of mass about 54 mm inboard if a wheel leaves the edge"
     },
     {
       "risk": "The pad's groove does not centre the robot, or pad finding is unreliable",
@@ -6304,7 +6863,7 @@
     },
     {
       "risk": "The Wade legs never reach living-room grade, or the STS3250 is not what its unverified figures say",
-      "why": "It is the founder's walking promise; the kit is 2.66 kg, above the 2.1 kg at which hobby-servo walking is demonstrated",
+      "why": "It is the founder's walking promise; the kit with the duck is 2.64 kg, above the 2.1 kg at which hobby-servo walking is demonstrated",
       "early_test": "Four servo samples and the single-leg rig before the legs are drawn; gates GL1-GL7; the kit is never pre-sold",
       "fallback": "Risha is complete without it. A lighter walking duck (audio in the chest, Compute Module) or quasi-direct-drive knees are the next steps"
     },
@@ -6366,9 +6925,9 @@
       "why": "All three judges liked the camera pack, but the legs need 12 V servos at about 7 A peaks, the hub motors need a boost stage either way, a 2S pack was the smallest energy of the three, and the old plan left the leg kit unable to charge on the dock it shipped with. One 3S system gives one charger and one pad for both bodies, a lower centre of mass and a right-sized pack per body. Cost: the pack is no longer an off-the-shelf format (see open decisions)"
     },
     {
-      "chosen": "Microphones and speaker together in the head; fixed bill; 40 mm driver in 60 cc",
+      "chosen": "Microphones and speaker together in the head; fixed bill; 40 mm driver in 60 cc (36 mm since revision C, P2)",
       "over": "Moving bill with a 32 mm driver in 32 cc; or a 70 cc chest speaker with head microphones",
-      "why": "Brief 03 says to keep speaker and microphones in one rigid part and the judges rated head microphones best. A bill that moved with every syllable changed the echo path and ran a servo beside the microphones during barge-in. The chest module is the named fallback. The chamber sits in the rear of a head lengthened to 120 mm, because the neck sweeps the lower half of the head (audit correction)"
+      "why": "Brief 03 says to keep speaker and microphones in one rigid part and the judges rated head microphones best. A bill that moved with every syllable changed the echo path and ran a servo beside the microphones during barge-in. The chest module is the named fallback. The chamber sits in the rear of a head lengthened to 120 mm (130 mm since revision B), because the neck sweeps the lower half of the head (audit correction)"
     },
     {
       "chosen": "Three-position crest lever with LEDs wired to the rails, plus an amber microphones-off LED",
@@ -6376,7 +6935,7 @@
       "why": "Lead's direction. It adds the camera-off, microphones-on state and is readable in silhouette. Camera-on with microphones-off is left out on purpose. The speaker path stays alive for chimes"
     },
     {
-      "chosen": "Cliff sensors outboard and 40 mm ahead of the wheels, two more beside the tail wheel, yaw rate capped at 90 deg/s (65 deg/s in revision B, so the stern pair stops the tail swing with the 45 ms worst-case timing)",
+      "chosen": "Cliff sensors outboard and 40 mm ahead of the wheels, two more beside the tail wheel, yaw rate capped at 90 deg/s (65 deg/s in revision B, 50 in revision C with a side pair on outriggers, so the stern pair stops the tail swing with the worst-case edge-to-brake timing (45 ms in revision B, 55 ms in revision C))",
       "over": "Three sensors inboard of the wheels",
       "why": "For edges approached at more than about 42 degrees a wheel reached the edge first. The stern pair also guards the tail as it swings in a turn"
     },
@@ -6408,7 +6967,7 @@
     {
       "chosen": "Leg kit on brief 02's recipe: STS3250 at knee, hip pitch and hip roll, STS3215 at hip yaw and ankle, 65 mm links, margins quoted after the torque cap",
       "over": "All STS3215 (walker), or an undesigned 'later'",
-      "why": "With the real duck fitted the legged robot is 2.66 kg, not 1.90 kg; an STS3215 knee would have under 2 times capped margin. The walker's 3.4 times headline ignored its own cap"
+      "why": "With the real duck fitted the legged robot is 2.66 kg (2.64 kg since revision B), not 1.90 kg; an STS3215 knee would have under 2 times capped margin. The walker's 3.4 times headline ignored its own cap"
     },
     {
       "chosen": "Walking policy frozen into a gait controller in the pelvis",
@@ -6456,14 +7015,40 @@
     "Name: confirm Risha (alternates Wanis, Sila, Taj, Labib) and commission the trademark search before anything is printed. [Decide by week 1 (before anything is printed). Owner: founder.]",
     "Price: USD 1,499 (2.61 times materials, 24-35% contribution depending on freight and duty), USD 1,399 (2.43 times, under the 2.5 floor), or hold launch until materials reach about USD 500. Size of the founders' batch (200-300). [Decide by month 4 (before founders' batch pre-orders). Owner: founder.]",
     "Production battery: our own 3S cartridge from a pack maker (about USD 11,000-17,000 of pack testing, unverified) or a catalogue certified 3S smart pack with the bay redesigned around it. Decide in month 4. [Decide by month 4. Owner: founder.]",
-    "Wade mass: accept 2.66 kg with six STS3250 servos (unverified figures, about USD 660-880 of servos in the prototype), or fund a lighter walking duck (audio in the chest, Compute Module) before leg hardware is built. [Decide by week 6 (before leg hardware is built). Owner: founder.]",
+    "Wade mass: accept 2.64 kg with six STS3250 servos (unverified figures, about USD 660-880 of servos in the prototype), or fund a lighter walking duck (audio in the chest, Compute Module) before leg hardware is built. [Decide by week 6 (before leg hardware is built). Owner: founder.]",
     "Owner mode at launch: accept SSH-only sign-in for developers until Anthropic answers in writing, and decide who sends the written question in week 1. [Decide by week 1. Owner: founder.]",
     "Do we run a gateway at all at launch? It is needed for the USD 5 starter allowance and the USD 19 optional plan, and it is the only recurring cost we would carry. [Decide by month 4 (before launch pricing; running cost not yet quoted). Owner: founder.]",
     "Run the Reachy Mini brain-adapter experiment in month 4 to measure retention before tooling? [Decide by month 4. Owner: founder.]",
     "Leg-track computing: rent GPU time (about USD 150, estimate) or buy one workstation. [Decide by week 1 (simulation starts in week 2). Owner: founder.]",
     "First markets and the counsel budget: EU first as brief 05 advises, or a US developer batch first. [Decide by month 4. Owner: founder.]",
     "Navigation: fund the month-4 costed plan for room-to-room navigation, or sell the first batch as a one-surface robot. [Decide by month 4. Owner: founder.]",
-    "Head revision later: keep the fixed bill for good, or plan a moving bill once barge-in is proven. [Decide by month 6 (after barge-in is proven). Owner: founder.]"
+    "Head revision later: keep the fixed bill for good, or plan a moving bill once barge-in is proven. [Decide by month 6 (after barge-in is proven). Owner: founder.]",
+    "Keel connector pin layout (keel_interface.connector_layout): approve it after a real Micro-Fit 3.0 housing and header are checked against the 3.0 mm pitch. [Decide by week 3 (before the keel plates are cut in week 4). Owner: founder.]",
+    "Neck and head moves in normal use (safety_limits.neck_head_keepout): accept neck, head and tail targets in every build inside the CAD-checked envelope (a declared loosening of revision A's development-only rule), or keep revision A's rule. [Decide by week 2 (the neck rig). Owner: founder.]",
+    "Skills at launch: the six in brain.skills, or twelve with the persona package's set. [Decide by week 10 (before the robot lives in the founder's home). Owner: founder.]",
+    "Identity memory (realtime_controller.identity_chip_layout_proposed): approve the byte layout into the keel interface, and fix the format of the pack and calibration records from byte 20. [Decide by week 6 (the identity chip is fitted). Owner: founder.]",
+    "Security-update reserve: keep USD 90 a unit (USD 1.50 a month over five years) or raise it to USD 180 (USD 3 a month, the top of brief 05's range; contribution falls by USD 90 a unit). [Decide by month 4 (before launch pricing). Owner: founder.]",
+    "Counsel and trademark-search budget for weeks 1 to 10 (the name check in week 1, the design-rights review in week 10), separate from the month-4 market choice in decision 10. [Decide by week 1. Owner: founder.]",
+    "Revision C keel bolt pattern (keel_interface.mechanical.bolt_pattern_mm, a hard limit): approve moving the two front screws inboard to (+40, +/-8) so all four can be driven from below; Wade prototype parts must be drilled on the new pattern. [Decide by week 3 (before the keel plates are cut in week 4). Owner: founder, with the lead.]",
+    "Revision C driving limits: accept 0.15 m/s forward (0.18 with the floor confirmed), 50 deg/s turning on the spot, arcs at 30 deg/s, reverse only back along the path just driven, and no driving in the tall pose, all of which the simulated desk-edge margins need with the assumed sensor beam; the week-7 bench may allow faster figures. [Decide by week 6 (first glide). Owner: founder.]",
+    "Revision C side cliff sensors on outriggers: accept a robot 204 mm wide over the brackets (176 mm shell), USD 16 more in the prototype and about 9 g (two sensors 2 g, outriggers about 4.4 g, leads 2 g), or keep 176 mm and accept that edges met nearly parallel are not covered. [Decide by week 6 (fenders and sensors are fitted). Owner: founder.]",
+    "Revision C speaker: accept a 36 mm driver (was 40 mm; somewhat less loudness and bass) so the head pitch joint keeps room for its -30 to +35 degree travel (commanded head pitch is still held to -28 to +29 degrees, decision 26), or keep 40 mm and narrow head pitch to about -20/+22 degrees (seven expressions change). [Decide by week 3 (head v1). Owner: founder, with the audio owner.]",
+    "Week-12 desk-edge film: the robot backs away by itself only along ground it has just driven; backing off after being set down with its nose already over an edge stays off until the week-7 bench passes. Accept filming it set down at or just short of the edge. [Decide by week 7. Owner: founder.]",
+    "Spine firmware signing: production spines accept only images signed with the company key, so owners cannot load their own safety-controller software (the owner-key promise in brain.no_brick then covers the Pi's software only); or an owner may enrol a key for the spine too. Default until decided: company key only for the spine, brain.no_brick text unchanged. [Decide before the production board. Owner: founder.]",
+    "Stop button sense contact: change it to normally closed so that a broken sense wire reads as 'pressed' (cost 0 to 2 USD a robot and up to about 2 g, to be quoted; CAD must check the 14 mm hole), or keep today's contact (the hardware cut is the same; only the software latch is lost if the wire breaks). Default: normally closed. [Decide before the spine carrier board. Owner: founder.]",
+    "Revision C head look-up limit: accept 29 degrees (the pitch and roll motors keep at least 0.61 mm apart in the 3D model; look up and the knock's head angle drop by 4 degrees) until the mechanical owner makes room, or keep 33 degrees with a 0.09 mm gap that the neck rig will probably find rubbing. Separately, the pitch motor's own hard stop at +35 degrees is a touch in the 3D model (0.00 mm; 0.44 mm at -30): commanded pitch never goes there, but whether the joint range becomes -30 to 31 or the parts move is the mechanical owner's call (safety_limits.neck_head_keepout.head_clearance.joint_end_stops). Default: 29 degrees. [Decide by week 2 (neck rig). Owner: founder, with the mechanical owner.]",
+    "Confirming outside actions: a spoken yes no longer counts for sends, deletes, shares, the deep model or the knock; the answer is a 1-second crown hold or the paired phone (unlocking a door or disarming the alarm: phone only). Accept, or allow a spoken yes for sends while the owner is unlocked? [Decide by week 8 (before household trials). Owner: founder.]",
+    "Guests and house controls: lights, heating, music and blinds for guests only after the owner says yes at set-up (off until answered); locks, alarms, garage, gates and cameras never. Accept, or turn guest comfort controls on by default? [Decide by week 8. Owner: founder.]",
+    "Retention: journal 90 days, forgotten notes restorable 7 days, audit log 30 days; the owner may shorten or lengthen them within limits (undo never under 7 days). Accept, or keep the brain's current 365 / 30 / 90? [Decide by week 8. Owner: founder.]",
+    "Developer switch: removed from product mode (developers use owner mode). Accept, or bring it back as a separate Unix user without the API key? [Decide by week 10. Owner: founder.]",
+    "Guest memory: guests may leave a message and say 'forget me', nothing else. Accept, or let guests keep and recall their own notes under the name they give? [Decide by week 10. Owner: founder.]",
+    "Remote camera: allowed only by a crown hold at the robot, per session; never in advance (so no 'check on the house while everyone is out'). Accept, or allow a standing owner permission for an empty house? [Decide by week 10. Owner: founder.]",
+    "Local page certificate: a per-device certificate made by the robot, with a browser warning at pairing and the fingerprint compared on the eye (no dependency on us; browser behaviour not yet tried), or a certificate under our own domain (no warning, needs our server). [Decide by month 4. Owner: founder.]",
+    "Desk rating: the robot is rated for desks with a square edge and a top it grips (tyre friction 0.3 or more) (safety_limits.cliff.desk_assumptions). On a 2 mm bevel the forward stop ends 14.26 mm from where the flat top ends (rule 15) and driving slower does not cure it; on a very slippery top a steady 5 N sideways push can slide a parked robot off. Accept this rating and say it in the user guide, or fund a design change (wider sensor spacing or slower caps re-derived for bevelled edges) after the week-7 edge bench, which adds a 3 mm bevelled or rounded edge. Default: the rating as written. [Decide by week 7 (edge bench). Owner: founder.]",
+    "Knock bench gate: the knock stays switched off until the bill tip's stiffness is measured on the week-7 bench and the measured impact is at most 12 N and the held force at most 8 N (safety_limits.knock.bench_gate). In simulation at the knock pose (H2 28) the estimated tip gives 7.74 N held and 8.39 N impact; a tip 3 times stiffer 9.16 N and 10 times stiffer 14.81 N impact (over the limit). Accept the gate (the knock may arrive a few weeks after the other moves), or ship without the knock. Default: the gate. [Decide by week 7 (tip bench). Owner: founder.]",
+    "Pose change from tall at an edge: with the wheels held, going from tall to sitting still moves the tail contact 6.04 mm toward an edge behind, because the body changes shape; a robot parked 15 mm from an edge ends 8.94 mm from it on a level desk and 7.84 mm on a desk sloping 6.9 degrees toward the edge (on the desk; the stern sensors then see the edge and the parked-trip rule applies). Accept, or have the spine refuse TALL whenever a stern sensor is near an edge (needs a rule and a bench test). Default: accept. [Decide by week 7 (edge bench). Owner: founder, with the lead.]",
+    "Parked robot at an edge: when an edge sensor trips while the robot stands still, the spine holds the wheels and refuses to drive toward that edge; only a standing robot moves away by itself (seated or tall it waits for the brain), and the hub motors cannot resist a sideways push (about 5 N for 1 s on a slippery desk can slide it off). Not simulated. Accept, or add a hardware brake or a seated-pose escape (new parts or new simulation). Default: accept, bench-tested in week 7. [Decide by week 7 (edge bench). Owner: founder, with the lead.]",
+    "Stop button while driving: the button opens MOTOR_ENABLE in hardware, so the hub motors lose power and the wheels coast; the spine cannot brake them (safety_limits.stop_button). Pressed while the robot drives toward a desk edge at up to 0.18 m/s it may roll further than the 18 mm the braked stop needs (coast-down not measured, not simulated). Accept the plain power cut (the person pressing is at the robot), or make the button brake first: the sense contact makes the spine brake at 2 m/s2 and a hardware delay (about 0.2 s; one timer part, not quoted) opens MOTOR_ENABLE after, or choose hub-motor drives that short-brake when unpowered (bench G0 checks). Default: the power cut as built, with the coast-down measured on bench G0. [Decide before the spine carrier board. Owner: founder, with the lead.]"
   ],
   "audit": {
     "date": "2026-12-01",
@@ -6546,13 +7131,13 @@
     "still_open": [
       "STS3250 torque, rating and supply range (brief 02 lists 6-12 V; a full 3S pack is 12.6 V): bench gate before the legs are drawn",
       "Hub motor data: bench gate G0",
-      "Head packaging is checked in the revision B CAD (cad/check.py head sweep over H1 -150..150, H2 -30..35, H3 -20..20; cad/keepout.py for the neck and head envelope); the rear-firing speaker (61.4 cc net chamber) still needs the week-3 and week-4 gates; the chest audio module remains the fallback",
-      "Wade is 160 g over brief 02 guidance for hobby-servo walking and its rear tip margin on both feet is 10.7 degrees",
-      "Resolved in revision B: the floor-confirmed cap is 0.25 m/s, from which the cliff sensors alone still stop with at least 10 mm (simulated worst case); 0.35 m/s would need a longer bow sensor lead",
-      "The longer Wade pelvis frame and shroud are not yet in the mass table: about 12 g, inside the 203 g contingency, to be settled at weigh-in gate GL2"
+      "Head packaging is checked in the revision C CAD (cad/check.py head sweep over H1 -150..150, H2 -30..35, H3 -20..20; cad/margin.py; cad/keepout.py for the neck and head envelope; the real-gap map in safety_limits.neck_head_keepout.head_clearance); the rear-firing speaker (61.4 cc net chamber) still needs the week-3 and week-4 gates; the chest audio module remains the fallback",
+      "Wade is 140 g over brief 02 guidance for hobby-servo walking and its rear tip margin on both feet is 10.7 degrees",
+      "Resolved in revision B: the floor-confirmed cap is 0.25 m/s, from which the cliff sensors alone still stop with at least 10 mm (simulated worst case); 0.35 m/s would need a longer bow sensor lead; revision C lowers it to 0.18 m/s (forward cap 0.15) after the 25 deg cone was assumed (DYN.md D-2)",
+      "The longer Wade pelvis frame and shroud are not yet in the mass table: about 12 g, inside the 196 g contingency, to be settled at weigh-in gate GL2"
     ]
   },
-  "revision": "B (part 1: mechanical; part 2: dynamics, limits and conventions)",
+  "revision": "C",
   "expressive_poses_deg": {
     "neutral": {
       "N1": -13.3,
@@ -6588,8 +7173,8 @@
       "what": "Scrutiny: side-on, looks with one eye"
     },
     "look_up": {
-      "H2": 33,
-      "what": "Looks up (clamp limit)"
+      "H2": 29,
+      "what": "Looks up (envelope limit, head facing forward)"
     },
     "look_down": {
       "H2": -28,
@@ -6625,18 +7210,18 @@
     "knock": {
       "N1": 72,
       "N2": 52,
-      "H2": 32,
+      "H2": 28,
       "touches_surface": true,
-      "what": "Knock (sitting): soft bill tip on the surface about 169 mm ahead of the origin; between taps N2 lifts 15 degrees"
+      "what": "Knock (sitting): soft bill tip on the surface about 160 mm ahead of the origin, bill nearly upright; between taps N1 lifts back to the approach point and N2 holds (safety_limits.knock.profile is the rule)"
     },
     "tuck": {
-      "N1": -40,
+      "N1": -38,
       "N2": -20,
       "H1": 148,
       "H2": -20,
       "what": "Tuck (full privacy): head turned back and laid over the back between the wings; the head then rests on the felt pad when the neck servos relax (contact not modelled)"
     },
-    "_basis": "Revision B: named sitting poses (degrees; joints not listed stay at the neutral S-pose, head joints at 0). Each is inside the controller clamp (range less 2 degrees) and free of collision in the revision B CAD (cad/expressive.py). The spine refuses neck and head targets outside safety_limits.neck_head_keepout; tuck, preen and knock lie outside it and run only as spine-owned posture sequences (cad/keepout.py checks their paths)"
+    "_basis": "Revision C: named sitting poses (degrees; joints not listed stay at the neutral S-pose, head joints at 0). Each is inside the controller clamp (range less 2 degrees), inside the head pitch band of safety_limits.neck_head_keepout.head_clearance, and free of collision in the revision C CAD (cad/expressive.py; poses lane posecheck: also in the standing and tall body poses and along the straight move from rest). The spine refuses neck and head targets outside safety_limits.neck_head_keepout; tuck, preen and knock lie outside it and run only as spine-owned posture sequences"
   },
   "body_tools_defaults": {
     "look": {

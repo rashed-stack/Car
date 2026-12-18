@@ -2,9 +2,10 @@
 
 **What this means for you.**
 - Five answers from Anthropic decide how Risha may be sold and marketed. Until they arrive in writing, the plan assumes the cautious reading. Product mode, our own agent on an API key, ships regardless. Owner mode is typed only, for developers. Marketing never says "sign in with your Claude account".
-- The spec plans for this letter to go out in week 1 (open decision 2 in [FOUNDER_DECISIONS.md](FOUNDER_DECISIONS.md)). Send it to Anthropic's sales or partnerships contact; the legal pages point use-case questions to sales (brief 04).
+- The spec plans for this letter to go out in week 1 (open decision 6 in [FOUNDER_DECISIONS.md](FOUNDER_DECISIONS.md)). Send it to Anthropic's sales or partnerships contact; the legal pages point use-case questions to sales (brief 04).
 - Fill in the two placeholders. Attach simple flow diagrams of the two sign-in routes; the spec asks for them. Do not add personal details beyond what you choose to sign with.
 - Keep the reply: it becomes evidence in the compliance file ([SAFETY_AND_COMPLIANCE.md](SAFETY_AND_COMPLIANCE.md), Part C).
+- Revision C (the current design) does not change this page. For the robot as a whole: it glides at 0.15 m/s (0.18 m/s only with the floor confirmed), never drives in the tall pose and reverses only by retracing its path; parts cost USD 1,376.84 against a USD 1,580 first-unit budget; 38 founder decisions are open, each with a decide-by week, and the safe answer to each is already built ([FOUNDER_DECISIONS.md](FOUNDER_DECISIONS.md)).
 
 Sources: brief [04](../research/04-claude-integration.md) sections 6-9 and "Not verified"; brief [01](../research/01-market-and-competitors.md) verification rows 6-10; [spec.json](../design/spec.json) `brain.modes`, `brain.mode_notes`, `brain.monthly_cost`, `brand_line`; [MASTER_SPEC.md](../design/MASTER_SPEC.md) sections 10.6 and 10.10.
 

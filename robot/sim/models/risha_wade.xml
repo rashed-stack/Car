@@ -68,7 +68,7 @@
     <light name="fill" pos="-0.8 0.8 1.2" dir="0.5 -0.5 -1" diffuse="0.22 0.22 0.24" specular="0 0 0" castshadow="false" directional="true" />
     <geom name="floor" type="plane" size="0 0 0.05" material="desk" class="world" />
     <body name="torso" pos="0 0 0">
-      <inertial pos="-0.0101098 0.0001749 0.2020517" mass="1.2843535" fullinertia="0.003815362 0.0050366877 0.0035348545 -0.0000022715 -0.0002153363 -0.0000006624" />
+      <inertial pos="-0.0101156 0.0001749 0.2020021" mass="1.2843535" fullinertia="0.0038076913 0.0050261174 0.003531955 -0.0000022728 -0.0002189156 -0.0000006736" />
       <freejoint name="root" />
       <geom name="torso_shell" type="ellipsoid" rgba="0.7255 0.698 0.651 1" class="col" pos="-0.003 0 0.236" size="0.085 0.066 0.05" />
       <geom name="chest" type="sphere" rgba="0.7255 0.698 0.651 1" class="col" pos="0.034 0 0.247" size="0.03" />
@@ -82,10 +82,10 @@
       <site name="imu" pos="0.044 0 0.216" size="0.003" rgba="1 0 0 0" />
       <site name="collar" pos="0.038 0 0.269" size="0.003" rgba="1 0 0 0" />
       <site name="keel_centre" pos="0 0 0.2" size="0.003" rgba="1 0 0 0" />
-      <body name="tail" pos="-0.07 0 0.268">
-        <inertial pos="-0.038 0 0.012" mass="0.0172831" fullinertia="0.0000050294 0.0000033702 0.0000067404 0 0 0" />
+      <body name="tail" pos="-0.07 0 0.2655">
+        <inertial pos="-0.038 0 0.0145" mass="0.0172831" fullinertia="0.0000050294 0.0000033702 0.0000067404 0 0 0" />
         <joint name="T1_tail_wag" type="hinge" axis="0 0 1" class="xl330" range="-0.523599 0.523599" />
-        <geom name="tail" type="box" rgba="0.7255 0.698 0.651 1" class="col" pos="-0.038 0 0.012" size="0.024 0.021 0.004" quat="0.965926 0 0.258819 0" />
+        <geom name="tail" type="box" rgba="0.7255 0.698 0.651 1" class="col" pos="-0.038 0 0.0145" size="0.024 0.021 0.004" quat="0.965926 0 0.258819 0" />
       </body>
       <body name="neck_lower_link" pos="0.038 0 0.269">
         <inertial pos="-0.0114059 0 0.0449653" mass="0.1090998" fullinertia="0.0000867438 0.0000830953 0.0000244002 0 0.0000017853 0" />
@@ -96,25 +96,25 @@
           <joint name="N2_neck_elbow_pitch" type="hinge" axis="0 1 0" class="sts3215" range="-0.785398 1.570796" ref="0.4412116" />
           <geom name="neck_upper" type="capsule" rgba="0.9137 0.8902 0.8392 1" class="col" fromto="0 0 0 0.0119 0 0.0561" size="0.02" />
           <body name="wrist" pos="0.0119 0 0.0561">
-            <inertial pos="-0.006 0 0.01" mass="0.0194435" fullinertia="0.0000017434 0.0000025212 0.0000029684 0 0 0" />
+            <inertial pos="-0.009 0 0.01" mass="0.0194435" fullinertia="0.0000017434 0.0000025212 0.0000029684 0 0 0" />
             <joint name="H1_head_yaw" type="hinge" axis="0.259 0 0.966" class="xl330" range="-2.617994 2.617994" />
-            <body name="head_cradle" pos="0.0015 0 0.01">
-              <inertial pos="0.028 0 -0.001" mass="0.0194435" fullinertia="0.0000025212 0.0000017434 0.0000029684 0 0 0" />
+            <body name="head_cradle" pos="-0.0015 0 0.01">
+              <inertial pos="0.03 0 0" mass="0.0194435" fullinertia="0.0000025212 0.0000017434 0.0000029684 0 0 0" />
               <joint name="H2_head_pitch" type="hinge" axis="0 -1 0" class="xl330" range="-0.523599 0.610865" />
-              <body name="head" pos="0.003 0 -0.001">
-                <inertial pos="-0.0071149 -0.0007447 0.0086553" mass="0.2538462" fullinertia="0.0003616329 0.000572991 0.0006824288 -0.0000024357 -0.0000006283 0.0000004594" />
+              <body name="head" pos="0.006 0 0">
+                <inertial pos="-0.0070426 -0.0007447 0.0078" mass="0.2538462" fullinertia="0.0003577116 0.0005736984 0.0006819322 -0.0000024494 0.0000005811 0.0000004321" />
                 <joint name="H3_head_roll" type="hinge" axis="1 0 0" class="xl330" range="-0.349066 0.349066" />
-                <geom name="head_shell" type="ellipsoid" rgba="0.7255 0.698 0.651 1" class="col" pos="-0.013 0 0.007" size="0.065 0.049 0.044" />
-                <geom name="bill" type="ellipsoid" rgba="0.8902 0.6039 0.1765 1" class="bill" pos="0.069 0 -0.001" size="0.023 0.022 0.0075" />
-                <geom name="eye_left" type="ellipsoid" rgba="0.0431 0.0431 0.0471 1" class="vis" pos="0.018 0.042 0.012" size="0.009 0.02 0.02" quat="0.938917 0 -0.046413 0.341" material="gloss" />
-                <geom name="iris_left" type="cylinder" rgba="0.851 0.5569 0.1686 1" class="vis" pos="0.024334 0.047315 0.012723" size="0.011 0.0006" quat="0.737277 -0.434261 0.517532 0" />
-                <geom name="pupil_left" type="cylinder" rgba="0.0431 0.0431 0.0471 1" class="vis" pos="0.024792 0.047699 0.012776" size="0.007 0.0006" quat="0.737277 -0.434261 0.517532 0" />
-                <geom name="eye_right" type="ellipsoid" rgba="0.0431 0.0431 0.0471 1" class="vis" pos="0.018 -0.042 0.012" size="0.009 0.02 0.02" quat="0.938917 0 -0.046413 -0.341" material="gloss" />
-                <geom name="iris_right" type="cylinder" rgba="0.851 0.5569 0.1686 1" class="vis" pos="0.024334 -0.047315 0.012723" size="0.011 0.0006" quat="0.737277 0.434261 0.517532 0" />
-                <geom name="pupil_right" type="cylinder" rgba="0.0431 0.0431 0.0471 1" class="vis" pos="0.024792 -0.047699 0.012776" size="0.007 0.0006" quat="0.737277 0.434261 0.517532 0" />
-                <site name="bill_tip" pos="0.092 0 -0.001" size="0.003" rgba="1 0 0 0" />
-                <site name="camera" pos="0.049 0 0.016" size="0.003" rgba="1 0 0 0" />
-                <body name="crest" pos="-0.034 0 0.048">
+                <geom name="head_shell" type="ellipsoid" rgba="0.7255 0.698 0.651 1" class="col" pos="-0.013 0 0.006" size="0.065 0.049 0.044" />
+                <geom name="bill" type="ellipsoid" rgba="0.8902 0.6039 0.1765 1" class="bill" pos="0.069 0 -0.002" size="0.023 0.022 0.0075" />
+                <geom name="eye_left" type="ellipsoid" rgba="0.0431 0.0431 0.0471 1" class="vis" pos="0.018 0.042 0.011" size="0.009 0.02 0.02" quat="0.938917 0 -0.046413 0.341" material="gloss" />
+                <geom name="iris_left" type="cylinder" rgba="0.851 0.5569 0.1686 1" class="vis" pos="0.024334 0.047315 0.011723" size="0.011 0.0006" quat="0.737277 -0.434261 0.517532 0" />
+                <geom name="pupil_left" type="cylinder" rgba="0.0431 0.0431 0.0471 1" class="vis" pos="0.024792 0.047699 0.011776" size="0.007 0.0006" quat="0.737277 -0.434261 0.517532 0" />
+                <geom name="eye_right" type="ellipsoid" rgba="0.0431 0.0431 0.0471 1" class="vis" pos="0.018 -0.042 0.011" size="0.009 0.02 0.02" quat="0.938917 0 -0.046413 -0.341" material="gloss" />
+                <geom name="iris_right" type="cylinder" rgba="0.851 0.5569 0.1686 1" class="vis" pos="0.024334 -0.047315 0.011723" size="0.011 0.0006" quat="0.737277 0.434261 0.517532 0" />
+                <geom name="pupil_right" type="cylinder" rgba="0.0431 0.0431 0.0471 1" class="vis" pos="0.024792 -0.047699 0.011776" size="0.007 0.0006" quat="0.737277 0.434261 0.517532 0" />
+                <site name="bill_tip" pos="0.092 0 -0.002" size="0.003" rgba="1 0 0 0" />
+                <site name="camera" pos="0.049 0 0.015" size="0.003" rgba="1 0 0 0" />
+                <body name="crest" pos="-0.034 0 0.047">
                   <inertial pos="0 0 -0.005" mass="0.0151227" fullinertia="0.0000003075 0.0000008519 0.0000009074 0 0 0" />
                   <geom name="crest" type="box" rgba="0.8902 0.6039 0.1765 1" class="col" pos="-0.016581 0 0.011184" size="0.02 0.0025 0.006" quat="0.956305 0 0.292372 0" />
                   <site name="crest_tip" pos="-0.033162 0 0.022368" size="0.003" rgba="1 0 0 0" />
@@ -125,7 +125,7 @@
         </body>
       </body>
       <body name="hip_yoke_left" pos="0 0.038 0.172">
-        <inertial pos="-0.0252542 0.0105226 -0.0289435" mass="0.0955974" fullinertia="0.0000255617 0.000029665 0.0000392745 0.0000047739 -0.0000049649 0.0000020687" />
+        <inertial pos="-0.0252542 0.0117853 -0.0289435" mass="0.0955974" fullinertia="0.0000260677 0.000029665 0.0000397805 0.0000053468 -0.0000049649 0.0000023169" />
         <joint name="hip_yaw_left" type="hinge" axis="0 0 1" class="sts3215" range="-0.436332 0.698132" />
         <geom name="yoke_left" type="cylinder" rgba="0.1843 0.2039 0.2157 1" class="vis" fromto="0 0 0 0 0 -0.023" size="0.013" />
         <body name="hip_cross_left" pos="0 0 -0.031">
@@ -156,7 +156,7 @@
         </body>
       </body>
       <body name="hip_yoke_right" pos="0 -0.038 0.172">
-        <inertial pos="-0.0252542 -0.0105226 -0.0289435" mass="0.0955974" fullinertia="0.0000255617 0.000029665 0.0000392745 -0.0000047739 -0.0000049649 -0.0000020687" />
+        <inertial pos="-0.0252542 -0.0117853 -0.0289435" mass="0.0955974" fullinertia="0.0000260677 0.000029665 0.0000397805 -0.0000053468 -0.0000049649 -0.0000023169" />
         <joint name="hip_yaw_right" type="hinge" axis="0 0 1" class="sts3215" range="-0.698132 0.436332" />
         <geom name="yoke_right" type="cylinder" rgba="0.1843 0.2039 0.2157 1" class="vis" fromto="0 0 0 0 0 -0.023" size="0.013" />
         <body name="hip_cross_right" pos="0 0 -0.031">

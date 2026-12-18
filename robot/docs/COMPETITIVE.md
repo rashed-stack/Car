@@ -4,6 +4,7 @@
 - Risha costs more than every companion robot in its size class, and it does not walk on day one. A USD 399 walking duck (Microduck) exists. Those are the two honest losses.
 - Risha wins on what it does for an adult who already uses Claude: it works through the owner's own tools, asks before acting, comes to tell you when a job is done, parks itself, has privacy you can see, needs no subscription, and cannot be bricked if we disappear. No shipping product does all of that (brief 01).
 - Every loss has a plan, set out at the end.
+- Revision C makes Risha slower than before (at most 0.18 m/s) and careful at desk edges. That is a small loss against faster desk robots and does not change the comparison.
 
 Sources: research brief [01](../research/01-market-and-competitors.md) (all rows), with newer dates and prices from brief [06](../research/06-actuator-and-price-spot-check.md); Risha figures from [spec.json](../design/spec.json). Brief 01's own markers are kept: "(unverified)" and "(from memory)" mean what they say. Prices are as reported by the briefs; none was checked by us.
 
@@ -15,7 +16,7 @@ Sources: research brief [01](../research/01-market-and-competitors.md) (all rows
 
 | Robot | Price (USD) | Size and body | Mobility | Brain | Openness | Availability |
 |---|---|---|---|---|---|---|
-| **Risha** (this design) | 1,499 (open decision) | Duck, about 310 mm tall sitting, 2,505 g design mass; 8 servos and 2 hub motors | Glides on two hub wheels and a tail wheel on desks and hard floors; legs (Wade) later | Claude: our agent (product mode) or the owner's own account (owner mode) | Body protocol, spine firmware, keel interface and skills format published; owner can enrol their own update key | Prototype at week 12; not for sale |
+| **Risha** (this design) | 1,499 (open decision) | Duck, about 310 mm tall sitting, 2,522 g design mass; 8 servos and 2 hub motors | Glides on two hub wheels and a tail wheel on desks and hard floors, slowly (at most 0.18 m/s); legs (Wade) later | Claude: our agent (product mode) or the owner's own account (owner mode) | Body protocol, spine firmware, keel interface and skills format published; owner can enrol their own update key for the main computer (the safety chip runs only our signed software, decision 24) | Prototype at week 12; not for sale |
 | Vector 2.0 | About 380-400 (date unclear) | Tracked desk bot, 4 motors (from memory) | Desk | Cloud voice; community Wire-Pod server can replace it | Python SDK; Wire-Pod open source | Current sales status unverified |
 | Cozmo | 180 at launch | Tracked toy | Desk | Phone, scripted | SDK | Legacy (unverified) |
 | EMO | 279; 369 with home station | Desk walker, 4 servos, screen face | Desk | Cloud ChatGPT | Closed (unverified) | Shipping |
@@ -55,7 +56,7 @@ Sources: research brief [01](../research/01-market-and-competitors.md) (all rows
 | Hengbot Sirius | 699 Kickstarter, later about 1,299 | Small robot dog | Walks | LLM | Not stated | Not stated |
 | Zeroth M1 / W1 | 2,899 / 4,999-5,599 | Small humanoid / tracked hauler | Walks / tracks | Not stated | Not stated | Shipment unverified |
 | Unitree R1 | 4,900-5,900 | 25 kg humanoid | Walks | Not stated | Not stated | Shipping since April 2026 |
-| Realbotix Echo Tabletop | 11,950 plus from 19.99 a month | 17-joint desk humanoid | None | Can use ChatGPT, Claude or Gemini | Not stated | Deliveries second half of 2027 |
+| Realbotix Echo Tabletop | 11,950 plus from 19.99 a month | 17-joint desk humanoid | None | Can use several third-party AI assistants, Claude among them | Not stated | Deliveries second half of 2027 |
 | 1X NEO | 20,000 or 499 a month (unverified) | Home humanoid | Walks | Partly remote-operated | Closed | Deliveries not confirmed |
 | Familiar | Not announced | Furry small-dog quadruped | Walks | On-device; does not talk | Not stated | Unveiled May 2026, no date |
 | Disney BDX | Not for sale | Park and film character | Walks | Not stated | Closed | Kept in-house |

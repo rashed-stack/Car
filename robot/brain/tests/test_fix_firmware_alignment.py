@@ -17,9 +17,9 @@ TICK = L["link"]["loop_period_ms"]
 def test_p13_tall_while_driving_hips_wait_for_the_wheels_at_rest():
     h = H()
     h.stand()
-    h.wheel_move(distance=900, speed=250)
+    h.wheel_move(distance=900, speed=M["wheel_speed_fwd_confirmed_mm_s"])       # revision C: read, not 250
     h.run(1200, renew=WHEELS, lease=HW)
-    assert h.m.v_body > 150                                    # driving
+    assert h.m.v_body > M["wheel_speed_fwd_mm_s"] - 1           # driving
     hip0 = h.m.cmd[6]
     h.lease(HW)
     h.ok("POSTURE", pose=POSE["TALL"], flags=0, ttl_ms=250)
@@ -46,7 +46,7 @@ def test_p17_backoff_at_thermal_slow_stays_within_the_reverse_cap_in_force():
     assert h.m.thermal_step == TH["SLOW"]
     h.wheel_move(distance=800, speed=120)
     h.run(1000, renew=WHEELS, lease=HW)
-    h.sim(cliff_mm=[69, 0, 0, 0])
+    h.sim(cliff_mm=[69, 0, 0, 0, 0, 0])                          # revision C: six cliff readings
     peak_rev = 0.0
     seen_backoff = False
     for _ in range(4000 // TICK):

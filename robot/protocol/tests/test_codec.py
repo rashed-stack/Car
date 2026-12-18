@@ -237,9 +237,10 @@ def test_error_carries_id_and_seq_when_crc_was_good():
 
 
 def test_little_endian_and_signed_fields():
-    # revision B: the speed cap is 250 mm/s (one byte), so the two-byte order is shown by turn_cdeg and the cap value
+    # the two-byte order is shown by turn_cdeg and the speed cap value, read from limits.json and checked against the spec
     cap = LIMITS["motion"]["wheel_speed_fwd_confirmed_mm_s"]
-    assert cap == 250
+    with open(os.path.join(os.path.dirname(rc.__file__), "..", "design", "spec.json")) as f:
+        assert cap == round(json.load(f)["safety_limits"]["wheels"]["speed_floor_confirmed_m_s"] * 1000)
     wire = rc.encode("WHEEL_MOVE", {"seq": 7, "distance_mm": -2, "turn_cdeg": 0x0102, "speed_mm_s": cap,
                                     "yaw_rate_dps": 5, "flags": 0, "ttl_ms": 9})
     raw = rc.cobs_decode(wire[:-1])

@@ -6,6 +6,8 @@
 - The duck and its undercarriage meet at one 14-pin connector in the keel. Any undercarriage that speaks this connector can carry the duck.
 - Eight wires run up the neck to the head. The privacy switches act inside the head, so no privacy wire runs through the neck.
 - Revision B changed four things here: the electronic fuse now guards only the robot computer's branch; the charger tells the spine when pad power is present; the keel connector's pin positions are written down (to be checked against a real connector); and the body's identity chip keeps its CRC-32 checksum, so the first firmware must change.
+- Revision C adds two things here: **six cliff sensors** on the keel I2C multiplexer (two at the bow, two at the stern, one on an outrigger bracket on each side; this is what makes the robot 204 mm wide), and a plain statement of what the stop button does to the wheels: it cuts the hub motors' power, so a moving robot coasts to a stop with no brake (open decision 38). The wiring itself is unchanged. The safety timing the harness must support: at most 55 ms from an edge to the brake, and brain lost to seated in at most 1,400 ms.
+- The whole robot: parts USD 1,376.84 against a USD 1,580 first-unit budget; 38 founder decisions open, each with a decide-by week ([FOUNDER_DECISIONS.md](FOUNDER_DECISIONS.md)), and the safe answer to each is already built.
 - This page is for briefing the electronics hire. The detailed drawings and firmware are in [drawings/](../drawings/), [protocol/](../protocol/) and [firmware/](../firmware/).
 
 Source: [spec.json](../design/spec.json) `electronics`, `keel_interface`, `power`, `safety_limits`; [MASTER_SPEC.md](../design/MASTER_SPEC.md) sections 6.9 and 7.
@@ -19,7 +21,7 @@ Source: [spec.json](../design/spec.json) `electronics`, `keel_interface`, `power
 5. In the undercarriage, a **rail switch** feeds the hip servos and the 18 V boost for the hub motors. It closes only while MOTOR_ENABLE is high. MOTOR_ENABLE is driven only by the spine and is broken by the stop button.
 6. **Charging:** the pad's 15 V arrives at the belly contacts and goes up keel pin 5 (DOCK_IN) to the charger in the core. The USB-C port at the stern also feeds the charger. The charger sends current back down VBAT to the pack. Its power-good line goes to spine GPIO 7 (DOCK_POWER), so the spine knows it is on the pad (revision B).
 7. **Hold-up:** 0.33 F of supercapacitors on the Glide board store about 10 J, enough for one sit if the pack is pulled while standing.
-8. **Stop-button sense (revision B):** a second contact on the same button goes to spine GPIO 19 (low while pressed). It is not in the power path; it latches a STOP_BUTTON fault so that releasing the button does not restore motion until a fault-clear command.
+8. **Stop-button sense (revision B):** a second contact on the same button goes to spine GPIO 19 (low while pressed). It is not in the power path; it latches a STOP_BUTTON fault so that releasing the button does not restore motion until a fault-clear command. With MOTOR_ENABLE open the hub motors' drives are unpowered and give no braking: the wheels coast (revision C states this; open decision 38).
 
 ## 2. Rails and fuses
 
@@ -47,10 +49,10 @@ Current: the core draws at most about 5.5 A from VBAT for a moment (computer at 
 | Servo bus B | Dynamixel protocol 2.0, 5 V | 1 Mbps, 100 Hz, return delay zero | H1, H2, H3, T1 |
 | Undercarriage serial | UART through keel pins 7 and 8 | 115,200 baud (unverified for the hub motor) | Glide: both hub motors. Wade: the gait controller |
 | Spine I2C | I2C, 400 kHz | 100 Hz polling | Inertial sensor, depth sensor, battery monitor, touch controller |
-| Keel I2C | I2C, 400 kHz, keel pins 10 and 11 | 100 Hz polling (cliff sensors read every 10 ms) | Identity memory, four VL6180X-class cliff sensors behind a TCA9548A multiplexer, GPIO expander (bumpers, hatch; bit 3 reserved) |
+| Keel I2C | I2C, 400 kHz, keel pins 10 and 11 | 100 Hz polling (cliff sensors read every 10 ms) | Identity memory, six VL6180X-class cliff sensors (revision C; was four) behind a TCA9548A multiplexer, GPIO expander (bumpers, hatch; bit 3 reserved) |
 | Head USB | USB 2.0 through the neck to a 4-port hub | High speed | Microphone board, camera, left eye, right eye |
 
-Three processor types: the robot computer (brain), the RP2350 spine (a second one in the Wade pelvis), and the ESP32-S3 on each eye board with its radio off. Three actuator protocols: Feetech, Dynamixel, hub-motor serial. One radio: the computer's Wi-Fi. No Bluetooth.
+Three processor types: the robot computer (brain), the RP2350 spine (a second one in the Wade pelvis), and the ESP32-S3 on each prototype eye board, built with no radio code (the production eye driver is an RP2350-class chip with no radio). Three actuator protocols: Feetech, Dynamixel, hub-motor serial. One radio: the computer's Wi-Fi. No Bluetooth.
 
 ## 4. Connectors
 
@@ -82,7 +84,7 @@ Three processor types: the robot computer (brain), the RP2350 spine (a second on
 | 13 | 3V3_AUX | Core to undercarriage | 300 mA for the identity memory and sensors |
 | 14 | PACK_NTC | Undercarriage to core | Pack thermistor |
 
-**Pin positions (revision B addition, pending a check against a real connector).** Seen from below the core plate, x forward: pitch 3.0 mm, two rows 3.0 mm apart. Row 1 (inboard, y = +24.5 mm) carries pins 1 to 7 from front to back, starting with pin 1 at (9.0, 24.5) mm; row 2 (outboard, y = +27.5 mm) carries pins 8 to 14 from front to back, pin 8 at (9.0, 27.5) mm. The 18 x 3 mm pin field sits inside the 24 x 12 mm window. The 3.0 mm pitch is from memory: check it against a real Micro-Fit 3.0 housing and header before the keel plates are cut. Revision A named the pins but not their positions, so this is an addition to the published keel interface and needs approval ([FOUNDER_DECISIONS.md](FOUNDER_DECISIONS.md), decision 14).
+**Pin positions (revision B addition, pending a check against a real connector).** Seen from below the core plate, x forward: pitch 3.0 mm, two rows 3.0 mm apart. Row 1 (inboard, y = +24.5 mm) carries pins 1 to 7 from front to back, starting with pin 1 at (9.0, 24.5) mm; row 2 (outboard, y = +27.5 mm) carries pins 8 to 14 from front to back, pin 8 at (9.0, 27.5) mm. The 18 x 3 mm pin field sits inside the 24 x 12 mm window. The 3.0 mm pitch is from memory: check it against a real Micro-Fit 3.0 housing and header before the keel plates are cut. Revision A named the pins but not their positions, so this is an addition to the published keel interface and needs approval ([FOUNDER_DECISIONS.md](FOUNDER_DECISIONS.md), decision 13).
 
 **Identity chip.** An I2C memory at address 0x50 in each undercarriage holds the body type (0x01 Glide, 0x02 Wade), hardware revision, serial number, allowed pack types and charge current, calibration, and a CRC-32 checksum. The limit tables live in the spine's own firmware; the chip only selects one. Unknown type or bad checksum: MOTOR_ENABLE stays low and the duck works as a seated talker. The legs (Wade) are recognised but never driven until their own controller protocol exists. Revision B keeps CRC-32, exactly as revision A published it. The first firmware used a CRC-16 layout and must change to the proposed CRC-32 layout (spec `realtime_controller.identity_chip_layout_proposed`: a 13-byte header with its CRC-32 in bytes 13-16, then records from byte 20, each ending in its own CRC-32).
 

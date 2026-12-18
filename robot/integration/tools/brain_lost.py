@@ -1,9 +1,19 @@
-"""Brain lost, through the whole stack (revision B, step 3).
+"""Brain lost, through the whole stack (revision C).
 
 Each repeat starts a fresh controller (the C++ host build by default), connects the real brain Body
-and Link to it over TCP, stands TALL, and drives forward with Body.go at normal pace (250 mm/s while
-the floor is confirmed). Once the wheels are at top speed the brain "hangs": the heartbeat task is
-cancelled and every later write is dropped, but the brain keeps reading what the controller sends.
+and Link to it over TCP, puts the robot in the case's posture and motion, and then the brain "hangs":
+the heartbeat task is cancelled and every later write is dropped, but the brain keeps reading what the
+controller sends.
+
+Cases (revision C drives only standing, spec wheels.travel_poses; arcs follow wheels.arc_rule):
+  straight  (default) standing, Body.go at normal pace: the floor-confirmed top speed
+            (motion.wheel_speed_fwd_confirmed_mm_s, 180 mm/s at revision C); cut at top speed.
+  --turn    standing, turning: even runs an arc at the arc rule's caps (WHEEL_VELOCITY v and yaw; the
+            spine holds the yaw at rules.arc_yaw_dps and the faster wheel at rules.arc_wheel_speed_mm_s),
+            odd runs a spin on the spot at motion.yaw_rate_dps; the direction alternates. Cut once the
+            controller reports the caps reached.
+  --tall    tall, not moving: the longest hip travel of a sit (spec sit_budget_ms, the worst allowed
+            case of Q21).
 
 Telemetry stops when the link is lost (PROTOCOL.md 10, R17), so the tool polls GET_STATUS (which
 needs no link) every --poll-ms and times, on the brain's clock, from the moment the last heartbeat
@@ -12,26 +22,24 @@ arrival time is an upper bound (it includes the TCP hops and up to one poll peri
 the last poll that was not yet seated is reported as the lower bound. The controller's LINK_LOST
 event `a` (age of the last heartbeat when it fired) is reported too.
 
-Limit: the brain-lost sit_budget_ms deadline in spec.json (1500 ms).
+Limits, both read from spec.json safety_limits.brain_heartbeat:
+  - the promise: seated with the motors off within sit_budget_ms.deadline (1,500 ms) of the last
+    heartbeat. A run over it FAILS.
+  - the claimed budget (Q21): detection (motion.heartbeat_lost_ms, 100 ms) + sit_budget_ms.total
+    (1,300 ms) = 1,400 ms. A run over it prints a WARNING naming Q21; with --budget the budget is the
+    pass limit (run_all.sh uses --budget: every run must be under 1,400 ms).
 
---turn (review P-03): instead of a straight go, the brain streams WHEEL_VELOCITY at the top speed and
-the yaw cap (250 mm/s and 65 deg/s while the floor is confirmed, tall), an arc, and hangs once both
-are reached. The outer wheel then runs at about 331 mm/s, so braking takes longer than straight: the
-spec budget (sit_budget_ms, PROTOCOL.md 11.1) assumes straight driving. The run reports the margin to
-the 1500 ms deadline and names proposal Q21 (review/mind/SPEC_CHANGES_PROPOSED.md) when the turning
-case is slower than the straight budget, so the gap stays visible until the spec takes it in.
-
-  python3 tools/brain_lost.py --repeat 20 --out /path/brain_lost.json [--controller cpp|py] [--turn]
+  python3 tools/brain_lost.py --repeat 20 --out /path/brain_lost.json [--controller cpp|py] [--turn|--tall] [--budget]
 """
 from __future__ import annotations
 
 import argparse
 import asyncio
 import json
+import math
 import os
 import statistics
 import sys
-import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "harness"))
@@ -76,7 +84,29 @@ def spec_budget() -> dict:
     return v
 
 
-async def _arc(link, v: int, yaw_cdps: int, stop: asyncio.Event):
+def budget_ms(lim: dict | None = None) -> int:
+    """Q21: detection + the spec's sit budget total (1,400 ms at revision C)."""
+    lim = lim or load_limits()
+    return int(lim["motion"]["heartbeat_lost_ms"]) + int(spec_budget()["total"])
+
+
+def turn_plan(lim: dict, i: int) -> dict:
+    """Run i of --turn: even runs an arc at the arc rule's caps, odd runs a spin on the spot; the direction
+    alternates every two runs. Returns the frame to stream and the speeds the controller should reach."""
+    ru, mo = lim["rules"], lim["motion"]
+    sign = 1 if (i // 2) % 2 == 0 else -1
+    if i % 2 == 0:
+        yaw = ru["arc_yaw_dps"]
+        track_mm = lim["bodies"]["glide"]["track_um"] / 1000.0
+        # the faster wheel at the arc cap: body speed = wheel cap - yaw (rad/s) x half the track
+        v_body = ru["arc_wheel_speed_mm_s"] - math.radians(yaw) * track_mm / 2.0
+        return {"kind": "arc", "v_cmd": mo["wheel_speed_fwd_confirmed_mm_s"], "yaw_cmd_cdps": sign * 100 * mo["yaw_rate_dps"],
+                "v_want": 0.97 * v_body, "yaw_want_cdps": 0.98 * 100 * yaw}
+    return {"kind": "spin", "v_cmd": 0, "yaw_cmd_cdps": sign * 100 * mo["yaw_rate_dps"], "v_want": 0.0,
+            "yaw_want_cdps": 0.98 * 100 * mo["yaw_rate_dps"]}
+
+
+async def _stream(link, v: int, yaw_cdps: int, stop: asyncio.Event):
     """WHEEL_VELOCITY every 50 ms (ttl 250 ms) and a LEASE every second, until `stop` is set."""
     n = 0
     while not stop.is_set():
@@ -90,16 +120,18 @@ async def _arc(link, v: int, yaw_cdps: int, stop: asyncio.Event):
             pass
 
 
-async def one(kind: str, top_wanted: float, poll_s: float, turn_cdps: int = 0) -> dict:
+async def one(kind: str, case: str, plan: dict, poll_s: float) -> dict:
     ctl = rig.start_controller(kind)
     body = Body(ctl.url)
-    out: dict = {"controller": kind}
+    out: dict = {"controller": kind, "case": case if case != "turn" else plan["kind"]}
+    go = None
     try:
         await body.start()
         loop = asyncio.get_running_loop()
-        res = await body.posture("tall")
-        if not res.ok or body.state.posture != "tall":
-            raise RuntimeError(f"could not stand tall: {res}")
+        pose = "tall" if case == "tall" else "stand"
+        res = await body.posture(pose)
+        if not res.ok or body.state.posture != pose:
+            raise RuntimeError(f"could not {pose}: {res}")
         seen: dict = {"link_lost": None, "peak_v": 0, "yaw_cdps": 0}
 
         def on_frame(name, f):
@@ -110,21 +142,24 @@ async def one(kind: str, top_wanted: float, poll_s: float, turn_cdps: int = 0) -
                 seen["link_lost"] = (f["t_ms"], f["a"], loop.time())
 
         unsub = body.link.subscribe(on_frame)
-        stop_arc = asyncio.Event()
-        if turn_cdps:
-            go = asyncio.ensure_future(_arc(body.link, int(top_wanted), turn_cdps, stop_arc))
-        else:
+        stop_stream = asyncio.Event()
+        if case == "turn":
+            go = asyncio.ensure_future(_stream(body.link, plan["v_cmd"], plan["yaw_cmd_cdps"], stop_stream))
+        elif case == "straight":
             go = asyncio.ensure_future(body.go(1000))
-        t_end = loop.time() + 5.0
-        yaw_wanted = 0.98 * abs(turn_cdps)          # STATE reports 64.45 deg/s for a 65 deg/s request
-        while loop.time() < t_end and (body.state.speed_mm_s < top_wanted
-                                       or abs(seen["yaw_cdps"]) < yaw_wanted):
-            await asyncio.sleep(0.002)
+        t_end = loop.time() + 6.0
+        if case == "tall":
+            await asyncio.sleep(0.3)                    # settled, not moving
+        else:
+            while loop.time() < t_end and (body.state.speed_mm_s < plan["v_want"]
+                                           or abs(seen["yaw_cdps"]) < plan["yaw_want_cdps"]):
+                await asyncio.sleep(0.002)
         speed_at_cut = body.state.speed_mm_s
         yaw_at_cut = seen["yaw_cdps"]
-        if speed_at_cut < top_wanted or abs(yaw_at_cut) < yaw_wanted:
-            raise RuntimeError(f"did not reach {top_wanted} mm/s and {turn_cdps} cdeg/s (at {speed_at_cut}, {yaw_at_cut})")
-        stop_arc.set()
+        if case != "tall" and (speed_at_cut < plan["v_want"] or abs(yaw_at_cut) < plan["yaw_want_cdps"]):
+            raise RuntimeError(f"did not reach {plan['v_want']:.0f} mm/s and {plan['yaw_want_cdps']:.0f} cdeg/s "
+                               f"(at {speed_at_cut}, {yaw_at_cut})")
+        stop_stream.set()
         # The brain hangs: no more heartbeats and no commands. Only GET_STATUS still goes out: it needs
         # no link (PROTOCOL.md 11) and is how this tool sees the robot once telemetry stops (R17).
         link = body.link
@@ -162,11 +197,11 @@ async def one(kind: str, top_wanted: float, poll_s: float, turn_cdps: int = 0) -
                 break
             lower = sent
         unsub()
-        go.cancel()
         if upper is None:
             raise RuntimeError(f"never seated with the motors off: {seen}")
         ll_t, ll_a, ll_rx = seen["link_lost"]
         out.update(
+            pose=pose,
             speed_at_cut_mm_s=speed_at_cut,
             yaw_at_cut_cdps=yaw_at_cut,
             peak_speed_mm_s=seen["peak_v"],
@@ -180,6 +215,8 @@ async def one(kind: str, top_wanted: float, poll_s: float, turn_cdps: int = 0) -
         )
         return out
     finally:
+        if go is not None:
+            go.cancel()
         try:
             await asyncio.wait_for(body.close(), 2.0)
         except Exception:
@@ -188,50 +225,63 @@ async def one(kind: str, top_wanted: float, poll_s: float, turn_cdps: int = 0) -
 
 
 def summary(vals: list[float]) -> dict:
-    return {"min": min(vals), "median": statistics.median(vals), "max": max(vals), "n": len(vals)}
+    return {"min": min(vals), "median": round(statistics.median(vals), 1), "max": max(vals), "n": len(vals)}
 
 
-async def main():
+async def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--repeat", type=int, default=20)
     ap.add_argument("--controller", choices=("cpp", "py"), default="cpp")
     ap.add_argument("--out", default=None)
     ap.add_argument("--poll-ms", type=float, default=5.0)
-    ap.add_argument("--turn", action="store_true", help="drive an arc at the yaw cap (review P-03)")
-    a = ap.parse_args()
-    limit = spec_limit_ms()
+    g = ap.add_mutually_exclusive_group()
+    g.add_argument("--turn", action="store_true", help="arcs at the arc rule's caps and spins at the yaw cap, standing")
+    g.add_argument("--tall", action="store_true", help="tall, not moving (the longest hip travel)")
+    ap.add_argument("--budget", action="store_true",
+                    help="fail above the claimed budget (detection + sit_budget_ms.total, Q21), not only the deadline")
+    a = ap.parse_args(argv)
+    deadline = spec_limit_ms()
     lim = load_limits()
+    budget = budget_ms(lim)
+    case = "turn" if a.turn else "tall" if a.tall else "straight"
     top_mm_s = lim["motion"]["wheel_speed_fwd_confirmed_mm_s"]
-    turn = lim["motion"]["yaw_rate_dps"] * 100 if a.turn else 0
     runs = []
     for i in range(a.repeat):
-        r = await one(a.controller, top_mm_s, a.poll_ms / 1000.0, turn_cdps=(turn if i % 2 == 0 else -turn))
+        if case == "turn":
+            plan = turn_plan(lim, i)
+        else:
+            plan = {"kind": case, "v_want": top_mm_s if case == "straight" else 0.0, "yaw_want_cdps": 0.0}
+        r = await one(a.controller, case, plan, a.poll_ms / 1000.0)
         runs.append(r)
-        print(f"  run {i + 1:2d}: speed {r['speed_at_cut_mm_s']:.0f} mm/s, yaw {r['yaw_at_cut_cdps'] / 100:.0f} deg/s; "
-              f"last heartbeat to seated with motors off "
+        print(f"  run {i + 1:2d} ({r['case']}, {r['pose']}): speed {r['speed_at_cut_mm_s']:.0f} mm/s, yaw "
+              f"{r['yaw_at_cut_cdps'] / 100:.0f} deg/s; last heartbeat to seated with motors off "
               f"{r['last_hb_to_seated_off_lower_ms']}..{r['last_hb_to_seated_off_ms']} ms; LINK_LOST after "
               f"{r['link_lost_a_ms']} ms (controller), seen by the brain {r['brain_last_hb_to_link_lost_rx_ms']} ms",
               flush=True)
     up_s = summary([r["last_hb_to_seated_off_ms"] for r in runs])
     lo_s = summary([r["last_hb_to_seated_off_lower_ms"] for r in runs])
     ll_s = summary([r["link_lost_a_ms"] for r in runs])
+    limit = budget if a.budget else deadline
     ok = up_s["max"] <= limit
-    res = {"controller": a.controller, "limit_ms": limit, "top_speed_mm_s": top_mm_s, "pose": "TALL",
-           "yaw_cdps": turn, "poll_ms": a.poll_ms, "last_hb_to_seated_off_ms": up_s, "lower_bound_ms": lo_s,
-           "link_lost_after_ms": ll_s, "margin_ms": round(limit - up_s["max"], 1), "pass": ok, "runs": runs}
-    how = f"arc at {turn / 100:.0f} deg/s" if turn else "straight"
-    print(f"brain lost -> seated, motors off ({a.repeat} runs, {a.controller}, tall, {top_mm_s} mm/s, {how}): "
+    over_budget = [i + 1 for i, r in enumerate(runs) if r["last_hb_to_seated_off_ms"] > budget]
+    res = {"controller": a.controller, "case": case, "deadline_ms": deadline, "budget_ms": budget, "limit_ms": limit,
+           "top_speed_mm_s": top_mm_s, "pose": "TALL" if case == "tall" else "STAND",
+           "poll_ms": a.poll_ms, "last_hb_to_seated_off_ms": up_s, "lower_bound_ms": lo_s,
+           "link_lost_after_ms": ll_s, "margin_to_budget_ms": round(budget - up_s["max"], 1),
+           "margin_to_deadline_ms": round(deadline - up_s["max"], 1), "runs_over_budget": over_budget,
+           "pass": ok, "runs": runs}
+    how = {"straight": f"standing, straight at {top_mm_s} mm/s", "tall": "tall, not moving",
+           "turn": f"standing, arcs at {lim['rules']['arc_yaw_dps']} deg/s (faster wheel "
+                   f"{lim['rules']['arc_wheel_speed_mm_s']} mm/s) and spins at {lim['motion']['yaw_rate_dps']} deg/s"}[case]
+    print(f"brain lost -> seated, motors off ({a.repeat} runs, {a.controller}, {how}): "
           f"min {up_s['min']} / median {up_s['median']} / max {up_s['max']} ms (lower bounds min {lo_s['min']} / "
-          f"median {lo_s['median']} / max {lo_s['max']} ms); limit {limit} ms, margin {limit - up_s['max']:.0f} ms: "
+          f"median {lo_s['median']} / max {lo_s['max']} ms); budget {budget} ms (margin {budget - up_s['max']:.0f} ms), "
+          f"deadline {deadline} ms (margin {deadline - up_s['max']:.0f} ms); limit used {limit} ms: "
           f"{'PASS' if ok else 'FAIL'}")
-    if turn:
-        # the spec's own budget is for straight driving: name the open proposal while turning is slower
-        # detection (heartbeat_lost_ms) + the spec's sit budget total (PROTOCOL.md 11.1), straight driving
-        spec_nominal = lim["motion"]["heartbeat_lost_ms"] + int(spec_budget()["total"])
-        if lo_s["min"] > spec_nominal:
-            print(f"WARNING (open proposal Q21, review P-03/I-12): turning at the yaw cap the sit takes at least "
-                  f"{lo_s['min']:.0f} ms from the last heartbeat, more than the spec's straight-line budget "
-                  f"({spec_nominal} ms nominal); margin to {limit} ms is only {limit - up_s['max']:.0f} ms.")
+    if over_budget:
+        print(f"WARNING (Q21, spec sit_budget_ms): {len(over_budget)} of {a.repeat} runs took longer than the claimed "
+              f"budget of {budget} ms (detection {lim['motion']['heartbeat_lost_ms']} + sit {spec_budget()['total']} ms): "
+              f"runs {over_budget}; worst {up_s['max']} ms")
     if a.out:
         os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
         with open(a.out, "w") as f:

@@ -284,8 +284,9 @@ by name at start (`risha_brain/open_proposals.py`; the application's `app_start`
 owner-mode server prints them to stderr). The full text is in `review/mind/SPEC_CHANGES_PROPOSED.md`.
 
 - **Q13** How long the journal (365 days), forgotten notes (30 days) and the audit log (90 days) are kept.
+  **Revision C: answered** (90 / 7 / 30 days, messages 7, undo never under 7) and implemented.
 - **Q14** Whether slow pace follows a lower cap during a move (R-B2 below; unchanged, 125 mm/s stays).
-- **Q15** The developer switch runs Bash, Write and Edit as the user holding the API key. Each call is now
+- **Q15** (**revision C: answered**, the switch is removed) The developer switch runs Bash, Write and Edit as the user holding the API key. Each call is now
   asked aloud and calls that name the key are refused; a separate user or a gateway token is still needed.
 - **Q16** The knock pose and the revision B head (R-C1 below).
 - **Q17** The per-connector table: unknown outside tools are asked; where the owner edits the table.
@@ -304,3 +305,128 @@ R-C1. **The knock pose leaves the revision B head pitch range.** The body review
    If the persona frames are ever played, `Body.move_joints` clamps H2 to -20.
 
 R-B2 (update). Review B24 asked for this again; it is now proposal Q14. Nothing changed in the code.
+
+## Revision C (2026-12-16, APPLY.md step 8)
+
+RC-1. **A stale scenario vector.** `scn_b_envelope_guard_stops_two_motions` starts with H2 at 30 deg,
+   outside the revision C envelope (`env_h2_max_base_cdeg` 2900). The virtual controller and the C++ host
+   both refuse its first JOINT_MOVE with ERR_OUT_OF_ENVELOPE (detail H2_HIGH); firmware hand-over issue
+   C-9. **Here:** the scenario test checks that refusal with the detail computed from limits.json, and
+   `test_revc_envelope_guard_stops_two_motions` runs the same guard from H2 = 25 deg. The protocol team
+   should regenerate the vector. **Done (RC-6).**
+RC-2. **Q19/Q23: the brain plays a generated copy of `persona/expressions.json`.** The two files have
+   different formats (persona: absolute-time frames from rest, eye objects, persona sound names; brain:
+   segments, eye state names, speaker sound ids). `scripts/gen_expressions.py` makes
+   `data/expressions.json` from the persona file; every brain-side choice is in `data/expression_map.json`
+   (time as differences; offsets from the rest pose of limits.json, `rel` for neck and head and `abs` for the
+   tail and for `working`; holds become pauses and holds at the end are dropped; `thinking` is played up to
+   its hold because the reflex layer holds it while the model works; a sound cue that is a spoken line plays
+   no sound; light duration 0 for a looping state, else the state's duration). `tests/test_revc_expressions.py`
+   fails while the two files disagree. Not played: working's tail metronome (`tail_track`), the persona's
+   looping, light details (segments, alternate colour, count). **For the persona team:** the `sorry` gesture
+   ends with N2 at 30 deg, not at the rest pose (25.3 deg), and `attention` and `sleepy` end away from rest;
+   played as offsets from where the head starts, a repeated gesture adds these offsets again (the spine's
+   soft ranges and envelope still hold). `asking_permission` holds rest, so `ask` moves no joint. Removed
+   from `open_proposals.OPEN`.
+RC-3. **Q22 refusal first.** `go` refuses LIMITS_MISMATCH before it checks the posture, so the model hears
+   the real reason; every other motion tool already did so through `Body._precheck`.
+RC-4. **The knock (bench-gated).** `rules.knock_enabled` is 0: the robot build refuses KNOCK with
+   ERR_DEV_ONLY; the host build runs it, so the knock tests still run.
+RC-5. **Open founder defaults, each in one constant:** `GUEST_HOUSE_CONTROLS_DEFAULT = False`,
+   `SPOKEN_YES_ANSWERS = ("mcp__memory__forget",)`, `CROWN_HOLD_MIN_S = 1.0`,
+   `REMOTE_CAMERA_WITHOUT_PERSON = False`, `POLICY_TABLE_DIR = "/var/lib/risha/policy"` (`policy.py`);
+   `UNDO_DAYS_MIN = 7` (`app/memory.py`).
+RC-6. **The stale vector regenerated (integration lane, 2026-12-16).** The protocol generator now starts
+   `scn_b_envelope_guard_stops_two_motions` inside the revision C envelope (protocol SPEC_ISSUES C-8), so
+   `test_protocol_scenarios.py` runs every scenario in full again; the STALE_REV_B special case is gone and
+   `test_envelope_guard_vector_starts_inside_the_revision_c_envelope` checks the vector's start instead.
+RC-7. **Arc to spin on the virtual controller (integration lane, 2026-12-16).** A spin frame after an arc let the
+   turn pass the arc cap (30 deg/s) while the body still moved forward (32 deg/s at 25 mm/s), against the spec's
+   arc rule ("while the robot moves forward and turns at once"); the C++ build held the cap but then jumped
+   (firmware C-12). Both now hold the arc cap on the target while the forward speed lasts. Test:
+   `test_revc_motion.py::test_arc_to_spin_keeps_the_arc_cap_while_moving_forward`.
+RC-8. **Turn caps rounded as the firmware (integration lane, 2026-12-16).** The spin cap and a WHEEL_MOVE turn cap
+   were exact here (30.00 deg/s) and whole mm/s rim speeds rounded down in the firmware (29.44 deg/s), so a
+   90 deg spin in slope mode ended 50 ms earlier here and the differential test failed its 25 ms tolerance.
+   Both now use the whole-mm/s rim speed rounded down (never above the cap). Test:
+   `test_revc_motion.py::test_turn_caps_are_whole_mm_s_rim_speeds_rounded_down_as_the_firmware`.
+   Rewritten by design: `test_virtual_mcu.py::test_wheel_speed_caps_by_direction_and_floor` checked the spin at
+   exactly 50 deg/s; it now checks the rounded cap (49.34 deg/s on the Glide track, never above 50).
+RC-9. **Slope mode from a level floor on the virtual controller (integration lane, 2026-12-16).** The pitch reading
+   is the posture reference plus the simulated error, read once per tick; the safety step compared it with the
+   reference of a later moment in the same tick. When the motors were cut while standing (battery critical, the
+   stop button while driving) the reference moved between the two, the error looked like 2 deg or more and slope
+   mode started on a level floor; the C++ build did not. The safety step now compares with the reference that
+   made the reading. Test:
+   `test_revc_motion.py::test_motors_cut_standing_on_a_level_floor_do_not_start_slope_mode`.
+
+RC-10. **The audit log's 30 days (Q13, founder decision 29) rested on one line (CHECK-MIND M4, fixed 2026-12-16).**
+   `AuditLog` kept 90 days unless told otherwise; the app set 30 days only after its first tidy (so the tidy at
+   start used 90), and the owner-mode stdio server built its log with the 90-day default and never tidied it. Now
+   `policy.AUDIT_RETENTION_DAYS` is read from `app_defaults.json` ("audit_retention_days", the one value) and is
+   every AuditLog's default; the app sets the figure in force before its first tidy; the stdio server tidies at
+   start. Tests: `test_revc_privacy.py::test_q13_audit_log_default_is_the_app_figure`,
+   `test_revc_privacy.py::test_q13_the_app_applies_its_audit_figure_before_the_first_tidy`,
+   `test_app_mcp_stdio.py::test_stdio_server_tidies_its_audit_log_to_the_app_figure` (each fails with its part
+   removed: bundle mutations M44 to M47).
+
+RC-11. **The retention figures were applied only at start (CHECK-MIND round 2, M104, fixed 2026-12-16; older than
+   revision C).** The audit log (30 days, founder decision 29), the journal (90 days), the undo copies (7) and the
+   undelivered messages (7) were tidied only when the app or the owner-mode stdio server started, although
+   `MemoryBook.tidy` said "at start and nightly"; a brain running 40 days without a restart kept 40-day-old lines.
+   Now each is applied at start and then once a day while running (`policy.RETENTION_TIDY_PERIOD_S`, one day): the
+   app's lag watch asks `RishaApp.retention_tidy_if_due()` every loop period (one subtraction), and the stdio server
+   runs a retention loop that asks `AuditLog.tidy_if_due()` every `mcp_stdio.RETENTION_CHECK_S` (one hour). A line
+   can therefore outlive its figure by at most a day. Tests: `test_revc_privacy.py::
+   test_m104_audit_log_tidies_once_a_day_on_its_own_clock`, `test_revc_privacy.py::
+   test_m104_the_app_applies_the_retention_figures_once_a_day_while_running`, `test_app_mcp_stdio.py::
+   test_stdio_server_tidies_its_audit_log_once_a_day_while_running` (bundle mutations M53 to M58).
+
+RC-12. **Two edge rules of the virtual controller had a second layer that hid the first (CHECK-MIND round 2, M103,
+   test gap, 2026-12-16).** "No back-off toward a row that has no floor" is the decision (`edge_backoff_dir`) and
+   the back-off's own stop when the row it drives toward trips. Either layer alone, and both together, could be
+   removed with the whole brain suite passing (only the differential scenario `both_rows_cliff` saw it). No
+   behaviour changed. The controller records the decision of its last cliff trip (`VirtualMCU.edge_dir_last`, an
+   observer, as the firmware's `last_edge_backoff_dir()`). Tests in `test_revc_motion.py`:
+   `test_no_backoff_toward_a_row_with_no_floor_layer_1_the_decision`,
+   `test_no_backoff_toward_a_row_with_no_floor_layer_1_whole_chain`,
+   `test_backoff_stops_when_the_row_it_drives_toward_trips_layer_2` (both directions) (bundle mutations M48 to M52).
+   CHECK-MIND round 3 (M202, M204): the layer 2 test now also trips each side sensor (4, 5) as the forward back-off
+   starts, not only the bow row (bundle mutation M59); `edge_dir_last` is set in `start_reflex_sit` (the direction
+   the sit is given), as the firmware's observer now is.
+
+RC-13. **A torn last line in the audit log stopped the brain (CHECK-MIND round 3, M201, fixed 2026-12-16; dates
+   from revision B).** A power cut while `audit.jsonl` appends a line with a non-ASCII letter can leave a cut
+   UTF-8 sequence at its end. `AuditLog.tidy` read the file as text and raised `UnicodeDecodeError`; its callers
+   caught only `OSError`. So the app did not start (at every boot, until the file was repaired), the owner-mode
+   stdio server's start failed, and since RC-11 the daily tidy ended the app's lag watch. The robot stayed safe
+   (with no brain the spine sits it). Now `tidy` reads bytes and decodes line by line: a line that does not decode
+   goes like any other unreadable line, the rest stay. As a side effect a text holding U+2028 (written raw by
+   `json.dumps(..., ensure_ascii=False)`) no longer splits its line in two. Every caller of a retention tidy
+   catches `(OSError, ValueError)` (app start, app daily tidy for the memory and the audit, `start()`, stdio start
+   and retention loop), and the lag watch logs any error of the daily tidy and keeps running. The memory tidy reads
+   no file content (names only), so it had no such fault. Tests: `test_revc_privacy.py::
+   test_m201_audit_tidy_drops_a_torn_last_line_and_keeps_the_rest`, `::test_m201_the_app_starts_and_its_lag_watch_
+   keeps_running_with_a_torn_audit_line`, `::test_m201_a_tidy_error_never_stops_the_app_or_its_daily_tidy`,
+   `test_app_session.py::test_m201_app_start_survives_a_tidy_that_raises_value_error`, `test_app_mcp_stdio.py::
+   test_stdio_server_starts_and_keeps_its_daily_tidy_with_a_torn_audit_line`, `::test_stdio_server_survives_a_tidy_
+   that_raises_value_error` (bundle mutations M61 to M68). Round 3 also counts the daily tidies in
+   `test_m104_the_app_applies_the_retention_figures_once_a_day_while_running` (exactly one in 0.3 s of the lag watch,
+   and not due again right after; M203, bundle mutation M60).
+
+RC-14. **Torn memory, message and skill files; the heartbeat helper's unexplained link drop (CHECK-MIND round 4,
+   M301 and the same fault class, fixed 2026-12-17).** (a) `MemoryBook` read `people.md`, the journal days and the
+   message days as text: a torn last letter after a power cut made `recall`, `forget`, `forget_me`, the prompt
+   excerpt and the message delivery raise, and since revision C (Q31) every heard sentence like "I'm Ana" or "it's
+   cold in here" raised out of `hear`. Every read path now uses `policy.read_lines` (bytes, line by line; a line
+   that does not decode is dropped, rule T1b: never kept with a replacement character), the delivery catches
+   `(OSError, ValueError)`, an append first ends a torn last line (`policy.open_append`, also for the audit log and
+   the owner notices), and the two rewrites (`forget`, `take_messages`) write a new file and rename it. (b) The same
+   class elsewhere: a torn `SKILL.md` leaves that skill out instead of stopping the start, `install_skill` writes
+   each file whole and `SKILL.md` last, and the place markers file is written whole and read safely. (c) The
+   helper's "the event loop had not checked in for N ms" with N = the computer's uptime: `struct.pack_into` fills
+   the 8 bytes with zeros before it writes the number, and the helper read the check-in time without the lock, so
+   it could read 0.0 (a 5 s probe: 8,014 such reads in 20.7 million). The loop now writes it under the device lock
+   and the helper reads it under the same lock; a loop that stops checking in still stops the heartbeat within
+   1.0 s plus one 50 ms period. Tests: `test_revc_privacy.py` (11 new, `test_m301_*`, `test_t1b_*`, `test_round4_*`),
+   `test_fix_leftovers.py::test_round4_*` (3 new); bundle mutations M69 to M89.

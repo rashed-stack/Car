@@ -97,7 +97,7 @@ def test_state_line_remote_session(tmp_path):
             p.start_remote_session("Sara")
             out.append(s.app.state_block())
             p.mark_disclosed()
-            p.enable_remote_camera()
+            p.enable_remote_camera(hold_s=1.0)          # revision C (Q18): a crown hold after the announcement
             out.append(s.app.state_block())
             p.end_remote_session()
             out.append(s.app.state_block())
@@ -639,9 +639,14 @@ def test_an_owner_is_never_asked_for_what_a_guest_may_do(tmp_path):
         s = await stack(tmp_path)
         try:
             p = s.app.policy
+            # revision C (Q25): comfort rows of the owner's table, the guest switch on; a call that names no device
+            # (light_turn_on {} in revision B) is unclassed now, so it names the desk lamp
+            p.house_table = {"light.desk_lamp": {"class": "comfort"}, "light.ceiling": {"class": "comfort"},
+                             "climate.living_room": {"class": "comfort"}}
+            p.guest_house_allowed = True
             calls = [("mcp__homeassistant__turn_on", {"entity": "light.desk_lamp"}),
                      ("mcp__homeassistant__turn_off", {"entity": "light.ceiling"}),
-                     ("mcp__homeassistant__light_turn_on", {}),
+                     ("mcp__homeassistant__light_turn_on", {"entity_id": "light.desk_lamp"}),
                      ("mcp__home_assistant__set_temperature", {"entity_id": "climate.living_room", "temperature": 22}),
                      ("mcp__timers__set_timer", {"minutes": 5}), ("mcp__clock__now", {})]
             guest = [p.decide(t, a).behavior for t, a in calls]
@@ -655,4 +660,4 @@ def test_an_owner_is_never_asked_for_what_a_guest_may_do(tmp_path):
     guest, owner, security = run(go())
     assert guest == ["allow"] * 6
     assert owner == ["allow"] * 6                      # before round 4: "ask" for every one of them
-    assert security == ["ask", "ask"]                  # locks still need the owner's spoken yes
+    assert security == ["ask", "ask"]                  # locks still need the owner (revision C: the phone)

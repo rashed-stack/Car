@@ -114,15 +114,20 @@ def test_other_quoted_numbers(doc, limits, vectors, catalogue):
     assert 8 * jl + ml + sf == 308 and jl == 18 and ml == 52 and sf == 112
 
 
-def test_rev_b_figures_are_quoted(doc, limits):
+def test_rev_b_figures_are_quoted(doc, limits, spec):
     """The figures a builder must not miss are written out in the sections where they apply."""
     m, s, r = limits["motion"], limits["safety"], limits["reflex"]
     s8, s11, s13 = section(doc, 8), section(doc, 11), section(doc, 13)
-    assert "%d mm/s" % m["wheel_speed_fwd_confirmed_mm_s"] in s8 and m["wheel_speed_fwd_confirmed_mm_s"] == 250
+    sl = spec["safety_limits"]
+    w = sl["wheels"]
+    assert "%d mm/s" % m["wheel_speed_fwd_confirmed_mm_s"] in s8
+    assert m["wheel_speed_fwd_confirmed_mm_s"] == round(w["speed_floor_confirmed_m_s"] * 1000)
     assert "%d mm/s" % m["wheel_speed_rev_mm_s"] in s8 and "%d deg/s" % m["yaw_rate_dps"] in s8
-    assert "%d ms" % r["worst_case_reflex_sit_ms"] in s11 and r["worst_case_reflex_sit_ms"] == 1283
+    assert "%d ms" % r["worst_case_reflex_sit_ms"] in s11
+    assert r["worst_case_reflex_sit_ms"] == sl["brain_heartbeat"]["sit_budget_ms"]["total"]
     assert "two readings %d ms apart" % s["cliff_sample_period_ms"] in s13
-    assert "%d ms" % s["cliff_edge_to_brake_ms"] in s13 and s["cliff_edge_to_brake_ms"] == 45
+    assert "%d ms" % s["cliff_edge_to_brake_ms"] in s13
+    assert s["cliff_edge_to_brake_ms"] == sl["cliff"]["worst_case_edge_to_brake_ms"]
     assert "### 8.12 Neck and head envelope" in doc
     assert "1000 * H2 <= 1000 * env_h2_max_base_cdeg - env_h2_per_abs_h1_permille * |H1| - env_h2_per_abs_h3_permille * |H3|" in doc
     s19 = section(doc, 19)
@@ -135,10 +140,12 @@ def test_worked_examples_match_the_vectors(doc, vectors):
     v = dict((x["name"], x) for x in vectors["vectors"])
     def spaced(h):
         return " ".join(h[i:i + 2] for i in range(0, len(h), 2)).upper()
-    for name in ("hello_v2_0", "lights_off", "ack_ok"):
+    for name in ("hello_v2_1", "hello_v2_0_old_brain", "lights_off", "ack_ok"):
         assert spaced(v[name]["hex"]) in doc, name
         assert spaced(v[name]["raw_hex"]) in doc, name
-    assert "0xA326" in doc and rc.crc16(bytes.fromhex("01010200")) == 0xA326
+    raw = bytes.fromhex(v["hello_v2_1"]["raw_hex"])
+    assert "0x%04X" % rc.crc16(raw[:-2]) in doc
+    assert "0xA326" in doc and rc.crc16(bytes.fromhex(v["hello_v2_0_old_brain"]["raw_hex"])[:-2]) == 0xA326
     assert "0x91B6" in doc and rc.crc16(bytes.fromhex("191a000000000000")) == 0x91B6
     assert "0x29B1" in doc
 

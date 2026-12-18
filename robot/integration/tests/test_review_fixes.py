@@ -242,8 +242,9 @@ import shutil  # noqa: E402
 
 CC_FILES = ["integration/collision_free.json", "brain/risha_brain/data/tool_defaults.json",
             "brain/risha_brain/data/expressions.json", "brain/risha_brain/data/app_defaults.json",
-            "persona/expressions.json", "persona/memory/README.md", "protocol/limits.json", "design/spec.json",
-            "firmware/README.md", "firmware/VERIFICATION.md"]
+            "brain/risha_brain/data/expression_map.json", "brain/scripts/gen_expressions.py",
+            "persona/expressions.json", "persona/memory/README.md", "persona/CHARACTER.md", "protocol/limits.json",
+            "design/spec.json", "firmware/README.md", "firmware/VERIFICATION.md"]
 
 
 @pytest.fixture
@@ -268,24 +269,80 @@ def _status(mod, check):
     return [s for s, c, _ in mod.RESULTS if c == check]
 
 
+def _cf(root):
+    return json.loads((root / "integration/collision_free.json").read_text())
+
+
 def test_cross_head_pitch_fails_on_a_planted_brain_frame(cc):
+    """Rewritten (revision C): the planted frame was H2 -25 deg, outside the revision B head's -20; at revision C
+    -25 is inside (-28..29), so the planted frame is 2 deg under the collision-free minimum read from the file."""
     mod, root = cc
     mod.check_head_pitch()
     assert "FAIL" not in _status(mod, "head_pitch")
     p = root / "brain/risha_brain/data/expressions.json"
     d = json.loads(p.read_text())
-    d["expressions"]["working"]["frames"][0]["abs"]["H2"] = -25
+    d["expressions"]["working"]["frames"][0]["abs"]["H2"] = _cf(root)["H2_min_cdeg"] / 100.0 - 2
     p.write_text(json.dumps(d))
     mod.RESULTS.clear()
     mod.check_head_pitch()
     assert "FAIL" in _status(mod, "head_pitch")
 
 
-def test_cross_head_pitch_warns_by_name_for_the_spine_poses(cc):
-    mod, _ = cc
+def test_cross_head_pitch_fails_by_name_for_a_spine_pose_outside_the_range(cc):
+    """Rewritten (revision C; was ..._warns_by_name_for_the_spine_poses: WARN Q23 'knock 32', Q19). Revision C took
+    in Q16, Q19 and Q23: the spine poses, the envelope and the persona frames must lie inside the collision-free
+    range, and one that leaves it is a FAIL that names it."""
+    mod, root = cc
     mod.check_head_pitch()
-    text = " ".join(t for s, c, t in mod.RESULTS if s == "WARN")
-    assert "Q23" in text and "knock 32" in text and "Q19" in text
+    assert "WARN" not in _status(mod, "head_pitch") and "FAIL" not in _status(mod, "head_pitch")
+    p = root / "protocol/limits.json"
+    L = json.loads(p.read_text())
+    L["safety"]["pose_knock_cdeg"][3] = _cf(root)["H2_max_cdeg"] + 300
+    p.write_text(json.dumps(L))
+    mod.RESULTS.clear()
+    mod.check_head_pitch()
+    text = " ".join(t for s, c, t in mod.RESULTS if s == "FAIL")
+    assert "knock" in text, mod.RESULTS
+    # the persona's authored frames (Q19): one frame past the maximum fails too
+    p = root / "persona/expressions.json"
+    d = json.loads(p.read_text())
+    group = d["states"]
+    states = list(group.values()) if isinstance(group, dict) else list(group)
+    fr = next(f for st in states for f in st.get("frames", []) if "H2" in (f.get("joints") or {}))
+    fr["joints"]["H2"] = _cf(root)["H2_max_cdeg"] / 100.0 + 1
+    p.write_text(json.dumps(d))
+    mod.RESULTS.clear()
+    mod.check_head_pitch()
+    assert any("persona/expressions.json" in t for s, c, t in mod.RESULTS if s == "FAIL"), mod.RESULTS
+
+
+def test_cross_head_pitch_refuses_a_collision_free_file_of_another_revision(cc):
+    """New (revision C): collision_free.json measured on the revision B head against a revision C spec is a FAIL
+    (was a WARN): every comparison would be against the wrong parts."""
+    mod, root = cc
+    p = root / "integration/collision_free.json"
+    d = _cf(root)
+    d["applies_while_spec_revision_starts_with"] = "B"
+    p.write_text(json.dumps(d))
+    mod.check_head_pitch()
+    assert any("is for revision B" in t for s, c, t in mod.RESULTS if s == "FAIL"), mod.RESULTS
+
+
+def test_cross_head_pitch_uses_the_brain_revision_b_range_only_at_revision_b(cc):
+    """New (revision C): the brain's own copy of the revision B range (tool_defaults head_pitch_rev_b) is compared
+    only while the spec is at revision B; at C the range the brain clamps to is the limits.json envelope."""
+    mod, root = cc
+    mod.check_head_pitch()
+    assert any("limits.json envelope" in t for s, c, t in mod.RESULTS if c == "head_pitch" and s == "PASS")
+    sp = root / "design/spec.json"
+    spec = json.loads(sp.read_text())
+    spec["revision"] = "B"
+    sp.write_text(json.dumps(spec))
+    (root / "integration/collision_free.json").write_text(json.dumps(
+        {"applies_while_spec_revision_starts_with": "B", "H2_min_cdeg": -2000, "H2_max_cdeg": 2250}))
+    mod.RESULTS.clear()
+    mod.check_head_pitch()
+    assert any("head_pitch_rev_b" in t for s, c, t in mod.RESULTS if c == "head_pitch" and s == "PASS"), mod.RESULTS
 
 
 def test_cross_guest_memory_fails_on_the_old_readme(cc):
@@ -385,18 +442,38 @@ def test_q2_entry_is_narrow():
     assert rd.classify("servo_bus_silent", ["reaction silent/seated_motor_off: py=790 ms cpp=900 ms"])[0].startswith("DIFFER")
 
 
-def test_i1_look_outside_check_refuses_h2_27_deg():
-    """The paid look_outside run of revision B reached H2 27 deg and passed: inside the 8.12 envelope,
-    outside the collision-free -20..+22.5 deg. The check now counts that point as outside."""
+def test_i1_look_outside_check_counts_a_pitch_outside_the_collision_free_range():
+    """Rewritten (revision C; was test_i1_look_outside_check_refuses_h2_27_deg). The paid look_outside run of
+    revision B reached H2 27 deg and passed: inside the 8.12 envelope, outside the collision-free -20..+22.5 deg
+    of the revision B head. The check still counts a pitch outside the collision-free range read from
+    collision_free.json (bit 31). At revision C the envelope itself lies inside the collision-free range, so no
+    point inside the envelope is outside it (checked over a grid)."""
     import importlib
     revb = importlib.import_module("e2e.run_e2e_revb")
     from risha_brain.paths import load_limits
     safety = load_limits()["safety"]
-    p27 = [-1330, 2530, 0, 2700, 0]
-    assert revb.codec.envelope_violation(safety, p27) == 0          # what the old check looked at
-    assert revb.outside_bits(safety, p27) != 0
-    assert revb.outside_bits(safety, [-1330, 2530, 0, 2200, 0]) == 0
-    assert revb.outside_bits(safety, [-1330, 2530, 0, -2100, 0]) != 0
+    lo, hi = revb.H2_FREE
+    rest = [-1330, 2530]
+    assert revb.outside_bits(safety, rest + [0, hi, 0]) == 0
+    assert revb.outside_bits(safety, rest + [0, lo, 0]) == 0
+    assert revb.outside_bits(safety, rest + [0, hi + 100, 0]) & (1 << 31)
+    assert revb.outside_bits(safety, rest + [0, lo - 100, 0]) & (1 << 31)
+    leaks = [(h1, h2) for h1 in range(-14800, 14801, 400) for h2 in range(-3000, 3501, 50)
+             if revb.codec.envelope_violation(safety, rest + [h1, h2, 0]) == 0 and not lo <= h2 <= hi]
+    assert leaks == []
+
+
+def test_e2e_uses_collision_free_only_for_the_spec_revision():
+    """New (revision C): run_e2e_revb.py takes the collision-free range only from a file measured on the spec's
+    own head revision; a file for another revision stops the run instead of being applied."""
+    import importlib
+    revb = importlib.import_module("e2e.run_e2e_revb")
+    cf = {"applies_while_spec_revision_starts_with": "C", "H2_min_cdeg": -2800, "H2_max_cdeg": 2900}
+    assert revb.collision_free_h2(cf, "C") == (-2800, 2900)
+    with pytest.raises(SystemExit):
+        revb.collision_free_h2(cf, "B")
+    with pytest.raises(SystemExit):
+        revb.collision_free_h2(dict(cf, applies_while_spec_revision_starts_with="B"), "C")
 
 
 def test_i11_stale_firmware_test_count_fails(cc):

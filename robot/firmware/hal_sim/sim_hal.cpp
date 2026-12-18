@@ -80,7 +80,8 @@ void SimHal::read(Inputs& in) {
   // plant: joints follow their targets while powered (ideal)
   for (unsigned j = 0; j < kJoints; ++j) {
     bool powered = j < 2 ? last_out.neck_rail : (j < 6 ? last_out.small_servo_rail : last_out.motor_enable);
-    if (powered && last_out.torque_on[j] && !inject_stall[j]) {
+    const bool stalled = inject_stall[j] || (sim_stalled & (1u << j));
+    if (powered && last_out.torque_on[j] && !stalled) {
       float tgt = last_out.target_cdeg[j];
       if (j == 0 && tgt > n1_block_cdeg) tgt = n1_block_cdeg;
       if (j >= 6 && hip_rate_cdps > 0) {  // a hip servo that cannot keep up
@@ -93,8 +94,28 @@ void SimHal::read(Inputs& in) {
   }
   bool won = glide && last_out.motor_enable && last_out.wheel_torque_on && !(sim_bits & (1u << sim_inputs::WHEEL_LOAD_GONE));
   for (int i = 0; i < 2; ++i) wheel_mm_s[i] = won ? last_out.wheel_mm_s[i] : 0.0f;
-  travelled_mm += 0.5f * fabsf(wheel_mm_s[0] + wheel_mm_s[1]) * dt;
-  forward_mm += 0.5f * (wheel_mm_s[0] + wheel_mm_s[1]) * dt;
+  // Revision C (spec posture.wheel_hold, audit A1): the drive wheels sit on the swing arms, so a hip move or a
+  // torso pitch change rolls the tyres along the floor unless the hub turns against it. Ground speed of the
+  // tyre contact = hub rim speed + r x (hip rate + torso pitch rate). The wheel hold sets the hub to minus that
+  // second term, so the contact stays put; with the hub at rest the tyres roll with the arm.
+  float arm_mm_s = 0;
+  {
+    const float hip_now = glide ? 0.5f * (pos_cdeg[6] + pos_cdeg[7]) : 0.0f;
+    const float pitch_now = glide ? (float)interp3(hip_now, lim::k_body_pitch_sit_cdeg, lim::k_body_pitch_stand_cdeg,
+                                                   lim::k_body_pitch_tall_cdeg) : 0.0f;
+    if (glide && arm_prev_ok_ && dt > 0)
+      arm_mm_s = (float)lim::k_wheel_radius_um / 1000.0f * ((hip_now - arm_hip_prev_) + (pitch_now - arm_pitch_prev_)) / dt *
+                 3.14159265f / 18000.0f;
+    arm_hip_prev_ = hip_now;
+    arm_pitch_prev_ = pitch_now;
+    arm_prev_ok_ = glide;
+  }
+  for (int i = 0; i < 2; ++i) ground_mm_s[i] = wheel_mm_s[i] + arm_mm_s;
+  hub_mm += 0.5f * fabsf(wheel_mm_s[0] + wheel_mm_s[1]) * dt;
+  travelled_mm += 0.5f * fabsf(ground_mm_s[0] + ground_mm_s[1]) * dt;
+  forward_mm += 0.5f * (ground_mm_s[0] + ground_mm_s[1]) * dt;
+  // inertial yaw (left turn positive): (right - left) / track, in centidegrees, plus any slip
+  yaw_cdeg += dt * ((wheel_mm_s[1] - wheel_mm_s[0]) * 1000.0f / (float)lim::k_track_um * 18000.0f / 3.14159265f + yaw_slip_cdps);
 
   const bool servo_bus_silent = sim_bits & (1u << sim_inputs::SERVO_BUS_SILENT);
   for (unsigned j = 0; j < kJoints; ++j) {
@@ -104,7 +125,7 @@ void SimHal::read(Inputs& in) {
     in.servo_pos_cdeg[j] = (int16_t)lroundf(pos_cdeg[j]);
     int t = inject_temp_C[j] > -999 ? inject_temp_C[j] : servo_temp_C;
     in.servo_temp_C[j] = (int8_t)t;
-    in.servo_load_pct[j] = inject_stall[j] ? 100 : 10;
+    in.servo_load_pct[j] = (inject_stall[j] || (sim_stalled & (1u << j))) ? 100 : 10;
   }
   const bool wheel_silent = sim_bits & (1u << sim_inputs::WHEEL_BUS_SILENT);
   for (int i = 0; i < 2; ++i) {
@@ -116,21 +137,28 @@ void SimHal::read(Inputs& in) {
   in.pitch_cdeg = (int16_t)(interp3(hip, lim::k_body_pitch_sit_cdeg, lim::k_body_pitch_stand_cdeg, lim::k_body_pitch_tall_cdeg) +
                             pitch_err_cdeg);
   in.roll_cdeg = roll_err_cdeg;
+  in.yaw_cdeg = (int32_t)lroundf(yaw_cdeg);
   in.accel_mg = (sim_bits & (1u << sim_inputs::LOW_ACCELERATION)) ? 0 : 1000;
-  // Cliff readings and depth frames arrive every cliff_sample_period_ms (PROTOCOL.md 18, 4a): in
-  // every tick whose time since start is a multiple of 10 ms. In between, the last reading stays.
-  // (Ticks longer than 5 ms, P-01: a reading is also taken once a sample period has passed.)
-  const uint32_t per = (uint32_t)lim::k_cliff_sample_period_ms;
-  const bool sample = (t_ms_ - t0_) % per == 0 || !sampled_ || t_ms_ - last_sample_ >= per;
-  if (sample) last_sample_ = t_ms_;
-  for (int s = 0; s < 4; ++s) {
-    int row = s < 2 ? 0 : 1;
+  // Six cliff sensors and the depth frames, read on the 10 ms time base (revision C, cliff_schedule.h):
+  // a reading on the first tick at or after each mark; the marks never move, so a late tick skips none.
+  // In between, the last reading stays.
+  const bool sample = cliff_sched_.due(t_ms_);
+  for (unsigned s = 0; s < kCliffSensors; ++s) {
     in.cliff_ok[s] = glide && !inject_cliff_silent[s];
-    if (sample && in.cliff_ok[s] && !inject_cliff_stale[s]) {
+    const bool stale = inject_cliff_stale[s] || (sim_cliff_stale & (1u << s));
+    if (sample && in.cliff_ok[s] && !stale) {
       if (cliff_mm[s] == 0) {
-        const int32_t* t = &lim::k_cliff_trigger_dmm[row * 3];
-        int32_t trig = interp3(hip, t[0], t[1], t[2]);
-        int32_t flat = (int32_t)lroundf((float)trig / 10.0f) - lim::k_cliff_drop_mm;
+        // the flat floor for the pose: the bow and stern rows from the trigger less the drop, the side
+        // row from its expected-floor row (rules.cliff_floor_side_dmm)
+        int32_t flat;
+        if (s >= 4) {
+          const int32_t* f = lim::rules::cliff_floor_side_dmm;
+          flat = (int32_t)lroundf((float)interp3(hip, f[0], f[1], f[2]) / 10.0f);
+        } else {
+          const int32_t* t = &lim::k_cliff_trigger_dmm[(s < 2 ? 0 : 1) * 3];
+          int32_t trig = interp3(hip, t[0], t[1], t[2]);
+          flat = (int32_t)lroundf((float)trig / 10.0f) - lim::k_cliff_drop_mm;
+        }
         cliff_reading_[s] = (uint8_t)(flat < 1 ? 1 : flat);
       } else {
         cliff_reading_[s] = cliff_mm[s];
@@ -214,7 +242,9 @@ void SimHal::read(Inputs& in) {
 
 void SimHal::sim_input(const SimInput& m) {
   sim_bits = m.inputs;
-  for (int i = 0; i < 4; ++i) cliff_mm[i] = m.cliff_mm[i];
+  for (unsigned i = 0; i < kCliffSensors; ++i) cliff_mm[i] = m.cliff_mm[i];
+  sim_stalled = m.stalled;
+  sim_cliff_stale = m.cliff_stale;
   depth_floor_mm = m.depth_floor_mm;
   battery_mV = m.battery_mV;
   battery_pct = m.battery_pct;

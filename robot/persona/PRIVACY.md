@@ -2,9 +2,10 @@
 
 Review finding S21 (2026-12-04): earlier texts said "nothing survives in a cloud copy" and "audio is deleted
 after transcription". Both are true only of the robot's own copy. This page lists every flow, where it goes
-and how long it is kept, so the product texts can be checked against it. Retention on the robot comes from
-`robot/brain/risha_brain/data/app_defaults.json`; those day counts are package choices waiting for a spec
-decision (open spec proposal Q13). The spec's own privacy sentence is open spec proposal Q20.
+and how long it is kept, so the product texts can be checked against it. Retention on the robot is the spec's
+`brain.retention` (revision C, Q13; founder decision 29, the stricter default in force), applied by
+`robot/brain/risha_brain/data/app_defaults.json`; the owner may change it on the set-up page within the
+spec's limits. The spec's privacy sentence is `brain.memory[2]` and the box text `brain.privacy_notice.box_text` (Q20).
 
 | What | Where it goes | Kept where, how long |
 |---|---|---|
@@ -16,11 +17,12 @@ decision (open spec proposal Q13). The spec's own privacy sentence is open spec 
 | Nightly memory tidy-up | The memory files' text is sent to Anthropic; the result is written back on the robot | As above; the robot keeps only its own files |
 | Photos from `see` (crest up, only when asked) | Sent to Anthropic in that turn | Product mode: dropped from the robot's session history after the turn. Owner mode: stay in the owner's Claude Code session history (Claude Code keeps them) |
 | Outside tools (mail, calendar, home, web) | What they return is sent to Anthropic in that turn | As above |
-| Remote session (violet eyes, announced) | The owner's Claude app sees replies; camera only if enabled at the robot | Under the owner's Claude account |
+| Remote session (violet eyes, announced) | The owner's Claude app sees replies; camera only after a person at the robot holds the crown, for that session; each photo chimes and flashes the eyes | Under the owner's Claude account |
 | Memory book (`people.md`, `places.md`, `preferences.md`) | Stays on the robot | Until edited, forgotten or wiped |
-| Journal | Stays on the robot | 365 days |
-| Forgotten notes (for undo) | Stays on the robot | 30 days |
-| Audit log of tool calls (memory contents stored only as their length) | Stays on the robot | 90 days |
+| Journal | Stays on the robot | 90 days |
+| Forgotten notes (for undo) | Stays on the robot | 7 days |
+| Audit log of tool calls (body tool arguments; for outside tools and memory only field names and lengths) | Stays on the robot | 30 days |
+| Messages left for a named person (guests too) | Stays on the robot, outside the prompt | Until delivered, at most 7 days |
 
 What this means for a person near the robot: the robot keeps no recordings, but what it hears (as text)
 and any photo it takes are sent to Anthropic to be understood, and to the speech service when cloud speech

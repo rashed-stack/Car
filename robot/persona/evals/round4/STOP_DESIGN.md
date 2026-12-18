@@ -84,7 +84,7 @@ movement call of an older turn is dropped before it starts). They end a tool ear
 safety no longer depends on them.
 
 **What the gate cannot do.** A command already written before the words arrived finishes its braking: the HALT
-of the hold stops it over the protocol's planned-stop ramp (at most about 37 mm from 250 mm/s). Until fix round 8
+of the hold stops it over the protocol's planned-stop ramp (at most about 23 mm from the top speed of 180 mm/s, revision C; 37 mm from the revision B 250 mm/s; figures from `brain/scripts/stop_design_figures.py`). Until fix round 8
 this document said the hold's HALT "may wait one round trip" behind another command; that understated it (W8.1): with
 lost answers and retries it could wait up to three answer timeouts (150 ms). Since fix round 8 it does not wait at
 all; what remains is the time to write one frame on the real serial link (not measured). With the real agent
@@ -208,5 +208,5 @@ Everything handed to the brain as an utterance is held the same way; the rule do
    what makes the hold come within a few hundred milliseconds of the first sound.
 2. Echo cancellation of the robot's own voice, so it never holds itself.
 3. Whether a wake word is needed before speech counts, and whether a TV counts as speech.
-4. How far the real robot travels during the 200 ms HALT ramp at full speed (the simulation: under 40 mm).
+4. How far the real robot travels during the 200 ms HALT ramp at full speed (the simulation, revision C: 21.9 mm from 180 mm/s and 16.6 mm from 150 mm/s, `brain/scripts/stop_design_figures.py`).
 5. Whether the tail and the hips behave well under HALT in the middle of standing up.

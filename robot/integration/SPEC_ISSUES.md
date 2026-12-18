@@ -65,3 +65,74 @@ it shows (run_all.sh output, `tools/cross_check.py`, `tools/brain_lost.py`, `dif
 Also named, not a spec question: **Q2** (firmware fix P-02 not copied by the virtual controller):
 servo_bus_silent motors off at 1090 ms on the C++ host against 790 ms on the virtual controller;
 the only known difference in the differential test besides I-11.
+
+## Revision C (integration install, 2026-12-16)
+
+Spec `design/spec.json` sha256 7c9fa276..., protocol 2.1. Each entry: what the text says, the reading taken,
+and what would close it.
+
+### SI-C1 The knock "on a surface 10 mm high" cannot be set over the link
+
+- **Text**: the Q24 differential scenarios ask for a knock on a surface 10 mm high
+  (`safety.knock_surface_tolerance_mm` 10: the knock goes ahead when the measured depth is within 10 mm of the
+  expected surface). The surface height enters the firmware as the reach error of the bill, which is not a
+  SIM_INPUT field in protocol 2.1 (SIM_INPUT carries the depth reading, the stalled bits and the stale bits).
+- **Reading taken**: `diff/scenarios_revc.py::c_q24_knock_on_a_surface` sets the depth reading at the minimum
+  surface distance (150 mm) and 1 mm under it (149 mm, refused ERR_NO_SURFACE on both controllers), and runs the
+  knock on the host build, where the knock is allowed (it is compiled off only in the chip build, bench gate).
+  The 10 mm reach tolerance itself is covered by the firmware ctest (`test_revc`), not by the differential test.
+- **Proposal**: add a host-build-only `reach_err_mm` to SIM_INPUT (protocol minor step) if the differential test
+  should cover it.
+
+### SI-C2 "Within one tick" is one STATE period (10 ms)
+
+- **Text**: APPLY step 10 asks both controllers to agree "within one tick". The control loop ticks every
+  `link.loop_period_ms` (5 ms) but the link reports state every `link.state_period_ms` (10 ms); the brain sees
+  nothing finer than one STATE frame.
+- **Reading taken**: in `diff/run_diff.py`, a value whose key ends in `_tick_ms` is compared within
+  `TICK_MS = limits.json link.state_period_ms` (10 ms). Both ends of each such time are taken from the controller's
+  own clock (`t_ms` of STATE and EVENT frames), never from the test's wall clock. Sequences (`_seq`) are compared
+  exactly.
+
+### SI-C3 Revision B scenarios that no longer tested what they name
+
+Six differential scenarios from revision B still ran and agreed, but at revision C the robot refused the move
+they were built around, so they no longer tested their rule. Rewritten (old and new in REPORT.md):
+`heartbeat_loss_mid_move` and `stop_mid_move` stood TALL to drive (refused ERR_POSTURE: wheels only standing);
+`reverse_speed_cap` and `no_floor_stern_while_reversing` reversed straight from the stand (refused
+ERR_REVERSE_NOT_RETRACE: a reverse is a retrace); `thermal_steps` asked for 200 mm/s (refused ERR_RANGE above
+180); `i3_posture_change_leaves_odometry` drove in TALL. Each now checks that its move is accepted.
+`cliff_bow_while_driving` asks for a reverse after the robot has sat (the stand intent of 250 ms has run out);
+it gets ERR_POSTURE at revision B and C alike, so its `reverse_with_cliff` value says nothing about the cliff.
+Left as is (both controllers agree, and the reverse after a cliff is covered by `c_q24_cliff_stop_with_backoff`).
+
+### SI-C4 The two controllers differ by about 20 ms in the brain-lost sit
+
+- **Measured** (10 ms polls, `intwork/hbloss_probe.py`): from STAND at 180 mm/s, seated with motors off
+  925 ms after the last heartbeat on the virtual controller and 944 ms on the C++ host; from TALL, 1262 to
+  1272 ms against 1289 ms. Inside the differential test's 30 ms tolerance for times, and both under the
+  1,400 ms budget (detection 100 + sit 1,300). The C++ host is the slower one, and `tools/brain_lost.py` times the
+  C++ host, so the budget check uses the slower of the two.
+
+### SI-C5 Fixes made in other packages, at their cause (integration lane)
+
+| Package | Entry | What |
+|---|---|---|
+| protocol | C-8 | two vectors did not fit revision C (envelope guard at H2 30 deg; stale-cliff window from 20 ms) |
+| firmware | C-10 | STATE reported the wheel hold's hub speed as the body speed |
+| firmware | C-11 | a timed light stayed on one tick (5 ms) past its duration |
+| firmware | C-12 | from an arc into a spin the turn jumped at the brake rate, past the arc cap while still moving |
+| brain | RC-6 | the stale-vector special case removed |
+| brain | RC-7 | the virtual controller let an arc-to-spin pass the arc cap while moving forward |
+| brain | RC-8 | the virtual controller's turn caps were exact; the firmware's are whole mm/s rim speeds rounded down |
+| brain | RC-9 | the virtual controller started slope mode on a level floor when the motors were cut while standing |
+
+Each has a test that fails when the fix is removed (REPORT.md, mutation table).
+
+### SI-C6 Carried, not used; not checked here
+
+- The generated firmware header carries `k_hip_spec_tall_cdeg`, which neither limits checksum covers. The
+  controller core does not use it today; `cross_check ext_crc_coverage` FAILs the day a core source uses a figure
+  that neither checksum covers (`test_revc_integration.py::test_ext_crc_coverage_fails_when_the_core_uses_a_figure_neither_checksum_covers`).
+- The paid `turn_edge` scenario (how close to the table edge a turn ends) was not re-run at revision C: it needs
+  the paid model run after landing (`design/rev-c/apply/LANDING-MIND.md`, paid checks).

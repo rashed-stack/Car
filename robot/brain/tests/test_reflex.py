@@ -138,7 +138,11 @@ async def test_no_behaviour_no_lease():
     s = await Stack.make(reflex=True, idle=False)
     await asyncio.sleep(30.0)
     assert s.body.lease_log == [] and s.mcu.lease_mask == 0 and s.reflex.idle_moves == 0
-    assert s.link.stats["tx_frames"] <= 620                             # hello, limits, heartbeats; nothing else
+    # hello, limits, heartbeats; nothing else. Revision C (Q22) adds one GET_LIMITS_EXT per limits_ext page
+    from risha_brain.link import codec
+    from risha_brain.paths import load_limits
+    pages = codec.limits_ext_page(load_limits(), 0)["pages"]
+    assert s.link.stats["tx_frames"] <= 620 + pages
     await s.close()
 
 
@@ -192,7 +196,7 @@ async def test_offline_timers_understand_number_words():
 
 @sim_test
 async def test_offline_mode_says_once_what_still_works_and_runs_the_fixed_intents():
-    s = await Stack.make(reflex=True, world=World(pad=(500.0, 0.0)), hour=9)
+    s = await Stack.make(reflex=True, policy=True, world=World(pad=(500.0, 0.0)), hour=9)
     dev = s.body.devices
     assert await s.reflex.set_online(False) == OFFLINE_NOTICE
     assert await s.reflex.set_online(False) is None                      # said once
@@ -204,6 +208,10 @@ async def test_offline_mode_says_once_what_still_works_and_runs_the_fixed_intent
     assert await say("What time is it?") == "It's 09:00."
     assert await say("Set a timer for 5 minutes") == "Timer set for 5 minutes."
     assert await say("set an alarm for 7:30 am") == "Alarm set for 07:30."
+    # revision C (Q31): a guest keeps no notes, offline too; the unlocked owner's note is queued as before
+    assert await say("Remember this: buy oat milk") == "Only the owner can have me remember things."
+    assert s.reflex.queued_notes == []
+    s.policy.unlock_owner()
     assert await say("Remember this: buy oat milk") == "Noted. I'll pass that to Claude when I'm back online."
     assert s.reflex.queued_notes == ["buy oat milk"]
     assert await say("write me a poem") == "I'm offline, so I can't help with that right now."

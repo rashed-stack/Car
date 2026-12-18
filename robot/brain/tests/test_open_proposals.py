@@ -40,4 +40,7 @@ def test_app_start_logs_each_open_proposal_by_name(tmp_path, caplog):
 
 
 def test_warn_open_returns_one_line_per_proposal():
-    assert len(warn_open(logging.getLogger("t"))) == len(OPEN) >= 6
+    # rewritten (revision C): was `== len(OPEN) >= 6`; Q13, Q14, Q15 and Q17 are answered and implemented,
+    # so they leave the list (the module's own rule) and are checked to be gone
+    assert len(warn_open(logging.getLogger("t"))) == len(OPEN) >= 1
+    assert not {"Q13", "Q14", "Q15", "Q17", "Q19"} & set(OPEN)

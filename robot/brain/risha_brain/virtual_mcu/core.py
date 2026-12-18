@@ -1,9 +1,10 @@
 """VirtualMCU: a Python model of the Risha safety controller ("the spine").
 
-It follows protocol/PROTOCOL.md (protocol 2.0, design revision B) and enforces protocol/limits.json
-by itself, whatever the brain sends. Where the protocol text leaves a choice, it does what the
-firmware host build does (firmware/core/src/controller.cpp, motion.cpp, safety.cpp), so the two answer
-the 21 scenario vectors alike (tests/test_protocol_scenarios.py). It is a pure stepped model: `feed(bytes)` handles frames from the brain, `tick()` advances
+It follows protocol/PROTOCOL.md (protocol 2.1, design revision C) and enforces protocol/limits.json
+(including its revision C 'rules') by itself, whatever the brain sends. Where the protocol text leaves a
+choice, it does what the firmware host build does (firmware/core/src/controller.cpp, motion.cpp,
+safety.cpp), so the two answer every scenario vector of protocol/vectors.json alike
+(tests/test_protocol_scenarios.py). It is a pure stepped model: `feed(bytes)` handles frames from the brain, `tick()` advances
 one control period (5 ms), `take_output()` returns the bytes to send. `server.py` puts it on a TCP
 port or an in-process pipe. Nothing here has been compared with real hardware.
 
@@ -36,6 +37,8 @@ INH = {k: 1 << v for k, v in BITFIELDS["inhibit"].items()}
 FLT = {k: 1 << v for k, v in BITFIELDS["faults"].items()}
 IO = {k: 1 << v for k, v in BITFIELDS["io"].items()}
 SIMB = {k: 1 << v for k, v in BITFIELDS["sim_inputs"].items()}
+SSF = {k: 1 << v for k, v in BITFIELDS["sim_status_flags"].items()}
+STOPK = ENUMS["stop_kind"]
 RESB = {k: 1 << v for k, v in BITFIELDS["resource_mask"].items()}
 MFLAG = {k: 1 << v for k, v in BITFIELDS["motion_flags"].items()}
 BUILD = {k: 1 << v for k, v in BITFIELDS["build_flags"].items()}
@@ -124,19 +127,21 @@ class World:
 class SimInputs:
     """The simulated inputs that SIM_INPUT replaces all at once (PROTOCOL.md section 18)."""
     bits: int = 0
-    cliff_mm: list = field(default_factory=lambda: [0, 0, 0, 0])
+    cliff_mm: list = field(default_factory=lambda: [0] * N_CLIFF)
     depth_floor_mm: int = codec.CONSTANTS["sim_default_depth_floor_mm"]
     battery_mV: int = codec.CONSTANTS["sim_default_battery_mV"]
     battery_pct: int = codec.CONSTANTS["sim_default_battery_pct"]
     servo_temp_C: int = codec.CONSTANTS["sim_default_servo_temp_C"]
     pitch_err_cdeg: int = 0
     roll_err_cdeg: int = 0
+    stalled: int = 0                 # protocol 2.1: bit per joint, the joint is held and its load at the cap
+    cliff_stale: int = 0             # protocol 2.1: bit per cliff sensor, it answers but gives no new reading
 
     def as_fields(self) -> dict:
         return {"inputs": self.bits, "cliff_mm": list(self.cliff_mm), "depth_floor_mm": self.depth_floor_mm,
                 "battery_mV": self.battery_mV, "battery_pct": self.battery_pct,
                 "servo_temp_C": self.servo_temp_C, "pitch_err_cdeg": self.pitch_err_cdeg,
-                "roll_err_cdeg": self.roll_err_cdeg}
+                "roll_err_cdeg": self.roll_err_cdeg, "stalled": self.stalled, "cliff_stale": self.cliff_stale}
 
 
 class Inject:
@@ -152,6 +157,8 @@ class Inject:
         self.drop_responses = 0                   # the next n responses are lost on the way out
         self.drop_commands = 0                    # the next n command frames are lost on the way in
         self.mute = False                         # nothing at all is sent (dead link)
+        self.hip_rate_cdps = 0.0                  # > 0: the hip servos follow their command at most this fast
+                                                  # (a slow servo, as the firmware test hal's hip_rate_cdps)
 
 
 class BatteryModel:
@@ -195,6 +202,12 @@ OWNED_POSES = (POSE["TUCK"], POSE["PREEN_LEFT"], POSE["PREEN_RIGHT"])
 # they answer but lag, SERVO_STALL is raised for the lagging hip and the hips stay powered. A
 # firmware-chosen figure, not in limits.json; tests/test_fix_leftovers.py reads it from the header.
 SIT_ARRIVE_MARGIN_MS = 300
+# Revision C (limits.json 'rules', firmware controller.h): the sit-done bound and the cliff staleness.
+SIT_PROGRESS_CDEG = 100            # "a hip moved under 1 deg" (spec posture.sit_done_rule; firmware kSitProgressCdeg)
+ROW_BOW, ROW_STERN, ROW_SIDE = 1, 2, 4
+N_CLIFF = 6                        # bow L, bow R, stern L, stern R, side L, side R (wire order)
+CLIFF_NAMES = ("cliff_bow_left", "cliff_bow_right", "cliff_stern_left", "cliff_stern_right",
+               "cliff_side_left", "cliff_side_right")
 PLANNED_REASONS = (RE["HALTED"], RE["INTENT_EXPIRED"], RE["LEASE_EXPIRED"])
 EMERGENCY, PLANNED, SLOWING = 0, 1, 2          # wheel stop kinds, hardest first (PROTOCOL.md 8.1)
 
@@ -269,9 +282,16 @@ class ReflexSit:
     """PROTOCOL.md 13.1, with the cliff back-off of 13.2 in front when asked for.
     phase: brake, backoff, hips, motor_off."""
 
-    def __init__(self, now: int, backoff_dir: int = 0):
+    def __init__(self, now: int, backoff_dir: int = 0, backoff_max: float = 0.0, lower: bool = False,
+                 lower_to: float = 0.0):
         self.phase = "brake"
         self.backoff_dir = backoff_dir     # +1 drive forward (stern row triggered), -1 back, 0 none
+        self.backoff_max = backoff_max     # revision C: by the posture and the retrace allowance (13.5)
+        self.lower = lower                 # revision C slope mode: TALL lowered to STAND, not a sit (13.3)
+        self.lower_to = lower_to
+        self.planned_at = now
+        self.prog_ref = (0.0, 0.0)         # Q2 (revision C): the hips' last measured progress
+        self.prog_t = now
         self.moved = 0.0
         self.planned = False
         self.t = now
@@ -299,6 +319,7 @@ class VirtualMCU:
         self.M = self.L["motion"]
         self.S = self.L["safety"]
         self.J = self.L["joints"]
+        self.R = self.L["rules"]                     # revision C rules
         self.spec = load_spec()
         self.tick_ms = self.L["link"]["loop_period_ms"]
         self.dt = self.tick_ms / 1000.0
@@ -322,8 +343,7 @@ class VirtualMCU:
         self.half_track = self.L["bodies"]["glide"]["track_um"] / 2000.0
         pos = {s["name"]: s["position_mm"] for s in self.spec["sensors"]}
         self.axle_x = pos["wheel_encoders"][0]
-        self.cliff_xy = [(pos[n][0] - self.axle_x, pos[n][1]) for n in
-                         ("cliff_bow_left", "cliff_bow_right", "cliff_stern_left", "cliff_stern_right")]
+        self.cliff_xy = [(pos[n][0] - self.axle_x, pos[n][1]) for n in CLIFF_NAMES]
         self.depth_x = pos["depth_8x8"][0] - self.axle_x
         self.bumper_x = pos["bumper_left"][0] - self.axle_x
         self.dock_x = self.spec["dock"]["dock_point_on_robot_mm"][0] - self.axle_x
@@ -338,6 +358,8 @@ class VirtualMCU:
         self.inject = Inject()
         self.battery = BatteryModel(self.spec, self.sim, battery_time_scale)
         self.limits_crc32 = codec.limits_crc32(self.L, self.body_type)
+        self.limits_ext_crc32 = codec.limits_ext_crc32(self.L, self.body_type)
+        self._sense_stale = 0
         self.reader = codec.FrameReader(codec.BRAIN_TO_SPINE)
         self.out = bytearray()
         self.event_log: list[dict] = []        # every event, sent or not, for tests
@@ -365,10 +387,23 @@ class VirtualMCU:
         self.battery_low = False
         self.battery_reported = BA["NORMAL"]
         self.hot_joint, self.hot_C = 0, 0.0
-        self.cliff_rows = 0                    # bit 0 bow, bit 1 stern
-        self.cliff_cls = [[0, 0] for _ in range(4)]      # latest, previous: 0 floor, 1 beyond, 2 none
-        self.cliff_n = [0] * 4
-        self.cliff_last = [0] * 4
+        self.cliff_rows = 0                    # bit 0 bow, bit 1 stern, bit 2 side
+        self.edge_dir_last = 0                 # observer: the edge reflex's last decision (CHECK-MIND M103)
+        self.cliff_cls = [[0, 0] for _ in range(N_CLIFF)]      # latest, previous: 0 floor, 1 beyond, 2 none
+        self.cliff_n = [0] * N_CLIFF
+        self.cliff_last = [0] * N_CLIFF
+        self.cliff_age_t = [None] * N_CLIFF    # Q8: time of each sensor's last new reading
+        self.cliff_stale_now = 0               # sensors with no new reading for cliff_stale_ms
+        # revision C state
+        self.slope_mode = False
+        self.slope_over_since = self.slope_under_since = None
+        self.settle_t0 = 0
+        self.settle_imu_ok = False
+        self.held_was = False
+        self.retrace_mm = 0.0
+        self.retrace_ref = None
+        self.keep_retrace = False              # the last reflex sit was a cliff sit (13.4)
+        self.hip_vel = 0.0
         self.inh_bumper = self.inh_tilt = self.inh_slope = self.inh_back = self.inh_hatch = False
         self.inh_held = False
         self.motor_enable = False
@@ -398,12 +433,12 @@ class VirtualMCU:
         self.takeover_mask = 0
         self.lights = {"pattern": 0, "colour": 0, "brightness_pct": 0, "param": 0, "until_ms": None}
         self.dup = None
-        self.counters = {"STATE": 0, "SENSORS": 0, "EVENT": 0, "LOG": 0}
+        self.counters = {"STATE": 0, "SENSORS": 0, "EVENT": 0, "LOG": 0, "SIM_STATUS": 0}
         self.link_up_tick = 0
         self.last_hw_ms = 0
         self.temp_rise = [0.0] * 8
         self.joint_moved = [False] * 8
-        self.cliff_read = [0, 0, 0, 0]
+        self.cliff_read = [0] * N_CLIFF
         self.depth_eff = self.sim.depth_floor_mm
         self.depth_frames: list[tuple[int, bool]] = []     # (time, flat floor out to 300 mm), newest first
         self.floor_ok = False
@@ -441,19 +476,87 @@ class VirtualMCU:
         return self.J[j]["speed_cap_dps"] * self.slow_factor()
 
     def yaw_cap_dps(self) -> float:
-        return self.M["yaw_rate_dps"] * self.slow_factor()
+        """Turning on the spot: yaw_rate_dps, rules.slope_mode_spin_dps in slope mode (13.3)."""
+        c = self.R["slope_mode_spin_dps"] if self.slope_mode else self.M["yaw_rate_dps"]
+        return c * self.slow_factor()
 
     def floor_confirmed(self) -> bool:
         return self.floor_ok
 
     def speed_cap(self, direction: float) -> float:
+        """The cap in force. Revision C: in slope mode rules.slope_mode_speed_mm_s and no floor boost."""
         if direction < 0:
             cap = self.M["wheel_speed_rev_mm_s"]
-        elif self.floor_ok:
-            cap = self.M["wheel_speed_fwd_confirmed_mm_s"]
         else:
-            cap = self.M["wheel_speed_fwd_mm_s"]
+            boost = self.floor_ok and not (self.slope_mode and not self.R["slope_mode_boost"])
+            cap = self.M["wheel_speed_fwd_confirmed_mm_s"] if boost else self.M["wheel_speed_fwd_mm_s"]
+            if self.slope_mode:
+                cap = min(cap, self.R["slope_mode_speed_mm_s"])
         return cap * self.slow_factor()
+
+    def brake_rate(self) -> float:
+        """Every brake, planned and emergency: rules.slope_mode_brake_mm_s2 in slope mode."""
+        return float(self.R["slope_mode_brake_mm_s2"] if self.slope_mode else self.M["wheel_brake_mm_s2"])
+
+    def arc_speed_cap(self) -> float:
+        """Arc rule (spec wheels.arc_rule): the faster wheel at most the forward cap without the boost."""
+        c = self.R["slope_mode_speed_mm_s"] if self.slope_mode else self.R["arc_wheel_speed_mm_s"]
+        return c * self.slow_factor()
+
+    def yaw_rim_cap(self, dps: float) -> float:
+        """A yaw cap as a rim speed in whole mm/s rounded down (firmware yaw_rim_cap)."""
+        return math.floor(math.radians(dps) * self.half_track)
+
+    def arc_limit(self, v: float, d: float) -> tuple[float, float]:
+        """Arc rule: |d| at most the rim speed of arc_yaw_dps and v at most the arc cap less |d| (v > 0)."""
+        dmax = self.yaw_rim_cap(self.R["arc_yaw_dps"])
+        d = _clamp(d, -dmax, dmax)
+        vmax = self.arc_speed_cap() - abs(d)
+        if v > vmax:
+            v = max(0.0, vmax)
+        return v, d
+
+    @property
+    def wheel_hold(self) -> bool:
+        """A hip move holds the wheels (spec posture.wheel_hold; SIM_STATUS flag WHEEL_HOLD)."""
+        if self.rsit is not None and self.rsit.phase == "hips":
+            return True
+        pm = self._owner(6)
+        return pm is not None and pm.kind == POSTURE_M and pm.phase in (PH_MOVE, PH_SIT_HIPS)
+
+    def settling(self) -> bool:
+        """Wheel start settle (spec slope_mode.entry_rule): the wheels wait wheel_start_settle_ms."""
+        return self.motor_enable and self.glide and \
+            (not self.settle_imu_ok or self.now - self.settle_t0 < self.R["wheel_start_settle_ms"])
+
+    def retrace_clear(self):
+        self.retrace_mm = 0.0
+        self.retrace_ref = None
+
+    def backoff_limit_mm(self, direction: int) -> float:
+        """13.5: the back-off by posture, in reverse only inside the retrace allowance."""
+        v = {PO["SIT"]: self.R["backoff_sit_mm"], PO["STAND"]: self.R["backoff_stand_mm"],
+             PO["TALL"]: self.R["backoff_tall_mm"]}.get(self.posture, 0)
+        if direction > 0:
+            return float(v)
+        allow = int(self.retrace_mm)
+        if allow > 0:
+            return float(min(v, allow))
+        return float(v if self.R["backoff_no_allowance_enabled"] else 0)
+
+    def edge_backoff_dir(self, moving: bool, rising: int, now_rows: int) -> int:
+        """13.5, layer 1 of "the wheels move by themselves only standing": which way a cliff trip backs off (0 none,
+        -1 reverse, +1 forward), decided only standing. Layer 2 is the posture's figure (backoff_limit_mm). Each
+        layer is tested on its own (CHECK-MIND M3), as in the firmware (Controller::edge_backoff_dir)."""
+        if self.posture != PO["STAND"]:
+            return 0
+        if moving:
+            return -1 if self.v_c > 0 and rising & (ROW_BOW | ROW_SIDE) and not now_rows & ROW_STERN else 0
+        if now_rows == ROW_STERN:
+            return 1
+        if now_rows == ROW_BOW and self.R["backoff_no_allowance_enabled"]:
+            return -1                            # cliff.stationary_trip: only with the bench-gated back-off
+        return 0
 
     def joint_present(self, j: int) -> bool:
         return j < 6 or self.glide
@@ -515,9 +618,10 @@ class VirtualMCU:
     seated = seated_posture
 
     def cliff_trigger_dmm(self, sensor: int) -> float:
-        """13.2: by the posture; interpolated on the mean hip angle in TRANSITION and UNKNOWN."""
+        """13.2: by the posture; interpolated on the mean hip angle in TRANSITION and UNKNOWN. The side
+        row (sensors 4, 5) has its own row, rules.cliff_trigger_side_dmm (revision C)."""
         t = self.M["cliff_trigger_dmm"]
-        row = t[0:3] if sensor < 2 else t[3:6]
+        row = t[0:3] if sensor < 2 else (t[3:6] if sensor < 4 else self.R["cliff_trigger_side_dmm"])
         if self.seated_posture:
             return float(row[0])
         if self.posture == PO["STAND"]:
@@ -565,9 +669,9 @@ class VirtualMCU:
             v |= INH["BATTERY_LOW"]
         if self.dock_power:
             v |= INH["ON_PAD"]
-        if self.cliff_rows & 1:
+        if self.cliff_rows & (ROW_BOW | ROW_SIDE):        # a side trip raises both (13.2, revision C)
             v |= INH["CLIFF_BOW"]
-        if self.cliff_rows & 2:
+        if self.cliff_rows & (ROW_STERN | ROW_SIDE):
             v |= INH["CLIFF_STERN"]
         if self.inh_bumper:
             v |= INH["BUMPER"]
@@ -591,11 +695,14 @@ class VirtualMCU:
             v |= INH["SLOPE"]
         if not self.boot_done:
             v |= INH["BOOTING"]
+        if self.slope_mode:
+            v |= INH["SLOPE_MODE"]                         # status only: blocks nothing (13.3)
         return v
 
     @property
     def inh_cliff(self) -> dict:
-        return {"bow": bool(self.cliff_rows & 1), "stern": bool(self.cliff_rows & 2)}
+        return {"bow": bool(self.cliff_rows & ROW_BOW), "stern": bool(self.cliff_rows & ROW_STERN),
+                "side": bool(self.cliff_rows & ROW_SIDE)}
 
     @property
     def io(self) -> int:
@@ -770,6 +877,7 @@ class VirtualMCU:
 
     def _step_joints(self):
         self.joint_moved = [False] * 8
+        hip_before = self.cmd[6]
         for j in range(8):
             if self.inh_held:
                 self.seg[j] = None                 # R14: no joint is driven anywhere
@@ -796,6 +904,7 @@ class VirtualMCU:
             if abs(new - self.cmd[j]) > 1e-9:
                 self.joint_moved[j] = True
             self.cmd[j] = new
+        self.hip_vel = (self.cmd[6] - hip_before) / self.dt
 
     def drive_joint(self, j: int, desired: float):
         """Kept for callers: a one-tick move of joint j toward `desired` at its cap in force."""
@@ -927,16 +1036,29 @@ class VirtualMCU:
         if change:
             self.start_reflex_sit()          # 8.4: abandon the change and sit (nothing when seated)
 
-    def start_reflex_sit(self, backoff_dir: int = 0):
-        """Ask for a reflex sit. A sit asked for twice runs once; while HELD it is remembered."""
+    def start_reflex_sit(self, backoff_dir: int = 0, lower_only: bool = False):
+        """Ask for a reflex sit. A sit asked for twice runs once; while HELD it is remembered.
+        Revision C: the back-off is limited by the posture and the retrace allowance (13.5); lower_only
+        is the slope-mode lowering of TALL to STAND (13.3), which a real sit takes over at once."""
+        if backoff_dir:
+            self.edge_dir_last = backoff_dir     # observer only, as the firmware's last_edge_backoff_dir() (M204)
         if not self.glide or not self.motor_enable:
             return
         if self.inh_held:
-            self.sit_pending = True
+            if not lower_only:
+                self.sit_pending = True
             return
         if self.rsit is not None:
+            if self.rsit.lower and not lower_only:
+                self.rsit.lower = False
+                if self.rsit.phase in ("hips", "motor_off"):
+                    self.rsit.phase, self.rsit.planned = "hips", False
             return
-        self.rsit = ReflexSit(self.now, backoff_dir)
+        bmax = self.backoff_limit_mm(backoff_dir) if backoff_dir else 0.0
+        self.rsit = ReflexSit(self.now, backoff_dir if bmax > 0 else 0, bmax, lower_only,
+                              float(self.L["poses"]["hips"]["stand_cdeg"]))
+        self.keep_retrace = False
+        backoff_dir = self.rsit.backoff_dir
         if self.wmode == "backoff":
             self.wmode = "brake"
         self.brake(EMERGENCY)                # 13.1 step 1: an emergency stop
@@ -1097,8 +1219,8 @@ class VirtualMCU:
             self.flush_events()                      # LINK_LOST goes out under the old numbering
             self.noted_reason = RE["NONE"]           # the restart is the command's doing (I-1)
         result = RES["OK"]
-        if f["proto_major"] != self.proto_major:
-            result = RES["ERR_VERSION"]
+        if f["proto_major"] != self.proto_major or f["proto_minor"] < codec.CONSTANTS["proto_minor_min"]:
+            result = RES["ERR_VERSION"]          # protocol 2.1: a brain older than proto_minor_min too
         elif self.alive_low() and not self.envelope_skipped():
             result = RES["ERR_NO_LINK"]
         if result == RES["OK"]:
@@ -1118,7 +1240,7 @@ class VirtualMCU:
             "build_flags": flags, "body_type": self.body_type, "identity_status": self.identity_status,
             "body_hw_rev": self.identity["body_hw_rev"], "body_serial": list(self.identity["body_serial"]),
             "limits_crc32": self.limits_crc32, "uptime_ms": self.now & 0xFFFFFFFF,
-            "reset_reason": self.reset_reason}
+            "reset_reason": self.reset_reason, "limits_ext_crc32": self.limits_ext_crc32}
 
     def status_fields(self) -> dict:
         j, temp = self.hottest()
@@ -1151,6 +1273,10 @@ class VirtualMCU:
     def _cmd_get_motion_limits(self, cid, seq, f):
         return "MOTION_LIMITS", dict(codec.motion_limits_fields(self.L), seq=seq)
 
+    def _cmd_get_limits_ext(self, cid, seq, f):
+        """Q22 (PROTOCOL.md 9.5): one page of the figures limits_ext_crc32 covers."""
+        return "LIMITS_EXT", dict(codec.limits_ext_page(self.L, f["page"]), seq=seq)
+
     def _cmd_get_safety_limits(self, cid, seq, f):
         return "SAFETY_LIMITS", dict(codec.safety_limits_fields(self.L), seq=seq)
 
@@ -1166,9 +1292,9 @@ class VirtualMCU:
         # wire SIM_INPUT one tick later (taken at the start of the next tick, applied at its end). Everything
         # else acts at once, as before (within one 5 ms tick of the firmware, inside every tolerance).
         # set_inputs() called directly (tests) still acts at once on the readings too.
-        cliff, depth = list(self._sense_cliff_mm), self._sense_depth_mm
+        cliff, depth, stale = list(self._sense_cliff_mm), self._sense_depth_mm, self._sense_stale
         self.set_inputs(f)
-        self._sense_cliff_mm, self._sense_depth_mm = cliff, depth
+        self._sense_cliff_mm, self._sense_depth_mm, self._sense_stale = cliff, depth, stale
         self._sense_pending = True
         return RES["OK"]
 
@@ -1177,6 +1303,7 @@ class VirtualMCU:
             self._sense_staged = False
             self._sense_cliff_mm = list(self.sim.cliff_mm)
             self._sense_depth_mm = self.sim.depth_floor_mm
+            self._sense_stale = self.sim.cliff_stale
 
     def set_inputs(self, f: dict | None = None, **kw):
         """What SIM_INPUT does. With keyword arguments only the named inputs change;
@@ -1190,9 +1317,13 @@ class VirtualMCU:
                     k = "inputs"
                 f[k] = v
         self.sim.bits = f["inputs"]
-        self.sim.cliff_mm = list(f["cliff_mm"])
+        cl = list(f["cliff_mm"])
+        self.sim.cliff_mm = cl + [0] * (N_CLIFF - len(cl))          # a 2.0-style list of four: no side override
         self.sim.depth_floor_mm = f["depth_floor_mm"]
+        self.sim.stalled = f.get("stalled", 0)
+        self.sim.cliff_stale = f.get("cliff_stale", 0)
         self._sense_cliff_mm, self._sense_depth_mm = list(self.sim.cliff_mm), self.sim.depth_floor_mm
+        self._sense_stale = self.sim.cliff_stale
         if (f["battery_mV"], f["battery_pct"]) != (self.sim.battery_mV, self.sim.battery_pct):
             self.battery.set(f["battery_mV"], f["battery_pct"])
         self.sim.battery_mV, self.sim.battery_pct = f["battery_mV"], f["battery_pct"]
@@ -1285,7 +1416,7 @@ class VirtualMCU:
 
     def _motion_checks(self, uses: int, leases: int, blocking: int, glide: bool = False,
                        posture_ok=None, flags: int = 0, neck_gesture: bool = False, knock: bool = False,
-                       envelope=None):
+                       envelope=None, after_c9=None):
         if glide and not self.glide:                                         # C5
             return RES["ERR_UNSUPPORTED_BODY"], self.body_type
         if self.faults:                                                      # C6
@@ -1299,6 +1430,10 @@ class VirtualMCU:
             return RES["ERR_INHIBIT"], inh & blocking
         if posture_ok is not None and self.posture not in posture_ok:        # C9
             return RES["ERR_POSTURE"], self.posture
+        if after_c9 is not None:                                             # C9 slope mode, C9a
+            refuse = after_c9()
+            if refuse:
+                return refuse
         missing = leases & ~self.lease_mask
         if missing:                                                          # C10
             return RES["ERR_NO_LEASE"], missing
@@ -1410,9 +1545,17 @@ class VirtualMCU:
             uses, leases, blocking, glide = HW | (NECK_HEAD if self.owned_path else 0), 0, INH["HELD"], False
         else:
             uses, leases, blocking, glide = HW | NECK_HEAD, NECK_HEAD, INH["HELD"], False
-        refuse = self._motion_checks(uses, leases, blocking, glide=glide, flags=f["flags"], neck_gesture=own)
+        def slope_pose():
+            # C9 in slope mode (13.3): a pose outside rules.slope_mode_posture_mask (TALL) is refused
+            if self.slope_mode and pose <= POSE["TALL"] and not (self.R["slope_mode_posture_mask"] >> pose) & 1:
+                return RES["ERR_POSTURE"], self.posture
+            return None
+        refuse = self._motion_checks(uses, leases, blocking, glide=glide, flags=f["flags"], neck_gesture=own,
+                                     after_c9=slope_pose)
         if refuse:
             return refuse
+        if pose != POSE["STAND"]:
+            self.retrace_clear()                 # 13.4: a commanded sit, tuck or preen, and TALL
         was_owned = self.owned_path != 0
         if pose == POSE["SIT"] and was_owned:
             uses |= NECK_HEAD
@@ -1478,18 +1621,30 @@ class VirtualMCU:
         p.active = False
         return True
 
-    def _wheel_checks(self, forward: bool, reverse_or_turn: bool, flags: int):
+    def travel_postures(self) -> tuple:
+        """C9 (revision C): the wheels move only in a posture of rules.travel_posture_mask (STAND)."""
+        return tuple(p for p in (PO["SIT"], PO["STAND"], PO["TALL"]) if (self.R["travel_posture_mask"] >> p) & 1)
+
+    def _wheel_checks(self, forward: bool, reverse_or_turn: bool, flags: int, reverse_refused=None):
         blocking = self.STANDING_BLOCKS
         if forward:
             blocking |= INH["CLIFF_BOW"] | INH["BUMPER"]
         if reverse_or_turn:
             blocking |= INH["CLIFF_STERN"]
-        return self._motion_checks(WHEELS, WHEELS, blocking, glide=True,
-                                   posture_ok=(PO["STAND"], PO["TALL"]), flags=flags)
+
+        def c9a():
+            # C9a (13.4): a reverse is a retrace or nothing; detail the allowance in mm
+            allow = int(self.retrace_mm)
+            if reverse_refused(allow):
+                return RES["ERR_REVERSE_NOT_RETRACE"], allow
+            return None
+        return self._motion_checks(WHEELS, WHEELS, blocking, glide=True, posture_ok=self.travel_postures(),
+                                   flags=flags, after_c9=c9a if reverse_refused else None)
 
     def _cmd_wheel_move(self, cid, seq, f):
         d, turn = f["distance_mm"], f["turn_cdeg"]
-        refuse = self._wheel_checks(d > 0, d < 0 or turn != 0, f["flags"])
+        refuse = self._wheel_checks(d > 0, d < 0 or turn != 0, f["flags"],
+                                    lambda allow: d < 0 and (turn != 0 or -d > allow))
         if refuse:
             return refuse
         detail = 0
@@ -1512,13 +1667,17 @@ class VirtualMCU:
 
     def _cmd_wheel_velocity(self, cid, seq, f):
         v, w = f["v_mm_s"], f["yaw_rate_cdps"] / 100.0
-        refuse = self._wheel_checks(v > 0, v < 0 or w != 0, f["flags"])
+        refuse = self._wheel_checks(v > 0, v < 0 or w != 0, f["flags"],
+                                    lambda allow: v < 0 and (w != 0 or allow <= 0))
         if refuse:
             return refuse
         detail = 0
-        if (v > 0 and v > self.speed_cap(1.0)) or (v < 0 and -v > self.speed_cap(-1.0)):
+        fcap, ycap = self.speed_cap(1.0), self.yaw_cap_dps()
+        if v > 0 and w != 0:                     # arc rule: the arc caps, no boost
+            fcap, ycap = min(fcap, self.arc_speed_cap()), min(ycap, self.R["arc_yaw_dps"])
+        if (v > 0 and v > fcap) or (v < 0 and -v > self.speed_cap(-1.0)):
             detail |= 1 << BITFIELDS["clamp_detail_wheels"]["SPEED"]
-        if abs(w) > self.yaw_cap_dps():
+        if abs(w) > ycap:
             detail |= 1 << BITFIELDS["clamp_detail_wheels"]["YAW_RATE"]
         run = self._owner(7)
         if run is not None and run.kind == WHEEL_VEL and run.ending is None:
@@ -1535,6 +1694,10 @@ class VirtualMCU:
         return (RES["OK_CLAMPED"], detail) if detail else RES["OK"]
 
     def _cmd_knock(self, cid, seq, f):
+        # bench gate (rules.knock_enabled 0): only the host build, or a development build with the jumper
+        # (the virtual spine is a development build only in its host build, so the host build decides)
+        if not (self.R["knock_enabled"] or self.host_build):
+            return RES["ERR_DEV_ONLY"]
         refuse = self._motion_checks(NECK_HEAD, NECK_HEAD, INH["HELD"], posture_ok=(PO["SIT"],),
                                      neck_gesture=True, knock=True)
         if refuse:
@@ -1612,13 +1775,21 @@ class VirtualMCU:
         w = self.world
         sample = self.now % self.S["cliff_sample_period_ms"] == 0
         self.cliff_sampled = sample
+        self.cliff_new = 0
         if sample:
             for i, (sx, sy) in enumerate(self.cliff_xy):
+                if self._sense_stale & (1 << i):
+                    continue                     # protocol 2.1 cliff_stale: it answers, no new reading
+                self.cliff_new |= 1 << i
+                self.cliff_age_t[i] = self.now
                 ov = self._sense_cliff_mm[i]
                 if ov:
                     self.cliff_read[i] = ov
                     continue
-                flat = (self.cliff_trigger_dmm(i) - self.M["cliff_drop_mm"] * 10) / 10.0
+                if i >= 4:                       # side row: its expected floor (rules.cliff_floor_side_dmm)
+                    flat = self._interp_pose(*self.R["cliff_floor_side_dmm"]) / 10.0
+                else:
+                    flat = (self.cliff_trigger_dmm(i) - self.M["cliff_drop_mm"] * 10) / 10.0
                 if not w.on_surface(*self._sensor_world(sx, sy)):
                     flat += w.drop_mm
                 self.cliff_read[i] = int(_clamp(round(flat), 1, 254))
@@ -1633,6 +1804,13 @@ class VirtualMCU:
         if w.pad is not None:
             dx, dy = self._sensor_world(self.dock_x, 0.0)
             near_pad = math.hypot(dx - w.pad[0], dy - w.pad[1]) <= self.dock_tol
+        # Q8 (revision C): a sensor with no new reading for cliff_stale_ms counts as no floor (R10) and as
+        # silent (R23)
+        self.cliff_stale_now = 0
+        if self.glide and not self.inject.cliff_sensor_silent:
+            for i in range(N_CLIFF):
+                if self.cliff_age_t[i] is not None and self.now - self.cliff_age_t[i] >= self.R["cliff_stale_ms"]:
+                    self.cliff_stale_now |= 1 << i
         self.dock_power = bool(self.sim.bits & SIMB["DOCK_POWER"]) or (near_pad and self.hips_down())
         self._read_attitude()
         self.at_wall = w.wall_x is not None and self._sensor_world(self.bumper_x, 0.0)[0] >= w.wall_x
@@ -1646,7 +1824,8 @@ class VirtualMCU:
 
     def _read_attitude(self):
         """Ideal plant: the pitch commanded for the pose plus the injected error."""
-        self.pitch_cdeg = int(round(self.pitch_ref_cdeg())) + self.sim.pitch_err_cdeg
+        self.pitch_read_ref_cdeg = int(round(self.pitch_ref_cdeg()))
+        self.pitch_cdeg = self.pitch_read_ref_cdeg + self.sim.pitch_err_cdeg
         self.roll_cdeg = self.sim.roll_err_cdeg
 
     # ---- reflexes, in the order of PROTOCOL.md 13.2
@@ -1668,11 +1847,15 @@ class VirtualMCU:
             self.raise_fault(FLT["WHEEL_BUS"])
         if self._p["imu"].update(self.inject.imu_silent, now, silent):
             self.raise_fault(FLT["IMU"])
-        if self._p["cliff_sens"].update(self.glide and self.inject.cliff_sensor_silent, now, silent):
+        if self._p["cliff_sens"].update(self.glide and (self.inject.cliff_sensor_silent or bool(self.cliff_stale_now)),
+                                        now, self.R["cliff_stale_fault_ms"] if self.cliff_stale_now else silent):
             self.raise_fault(FLT["CLIFF_SENSOR"])
         stall = []
         for j in range(8):
             stuck = j in self.inject.blocked_joints and abs(self.cmd[j] - self.meas[j]) > 50.0
+            if (self.sim.stalled >> j) & 1:
+                # protocol 2.1 SIM_INPUT stalled: the load is at the cap and the joint does not move (R4)
+                stuck = self.servo_ok(j) and not (self.limp >> j) & 1
             if self._p_stall[j].update(stuck, now, self.J[j]["stall_ms"]):
                 self._p_stall[j].since = None
                 stall.append(j)
@@ -1714,51 +1897,69 @@ class VirtualMCU:
     def _safety(self):
         now, b, R = self.now, self.sim.bits, self.L["reflex"]
         prev_thermal = self.thermal_step
-        # R10, R11 cliffs (GLIDE only): two consecutive readings 10 ms apart
+        # R10, R11 cliffs (GLIDE only), six sensors in three rows: bow (0, 1), stern (2, 3), side (4, 5).
+        # Each sensor is judged on its own readings, two in a row 10 ms apart; a reading is used once, in
+        # the tick it arrives. Q8: a stale sensor counts as no floor at once. A side-row trip raises both
+        # CLIFF_BOW and CLIFF_STERN (inhibit).
         if self.glide:
             meets = nofloor = 0
-            for s in range(4):
-                if self.cliff_sampled:
+            stale = self.cliff_stale_now
+            for s in range(N_CLIFF):
+                if self.inject.cliff_sensor_silent:
+                    self.cliff_n[s] = 0
+                    continue
+                if (self.cliff_new >> s) & 1:
                     r = self.cliff_read[s]
                     cls = 2 if r == 255 else (1 if r * 10 > self.cliff_trigger_dmm(s) else 0)
                     self.cliff_cls[s] = [cls, self.cliff_cls[s][0]]
                     self.cliff_n[s] = min(2, self.cliff_n[s] + 1)
                     self.cliff_last[s] = r
+                if (stale >> s) & 1:
+                    meets |= 1 << s
+                    nofloor |= 1 << s
+                    continue
                 c0, c1 = self.cliff_cls[s]
                 if self.cliff_n[s] >= self.S["cliff_confirm_readings"] and c0 and c1:
                     meets |= 1 << s
                     if c0 == 2 and c1 == 2:
                         nofloor |= 1 << s
-            rows = (1 if meets & 0x3 else 0) | (2 if meets & 0xC else 0)
-            under = lambda s: self.cliff_n[s] >= 1 and self.cliff_cls[s][0] == 0     # noqa: E731
+            rows = (ROW_BOW if meets & 0x03 else 0) | (ROW_STERN if meets & 0x0C else 0) | \
+                (ROW_SIDE if meets & 0x30 else 0)
+            under = lambda s: self.cliff_n[s] >= 1 and self.cliff_cls[s][0] == 0 and not (stale >> s) & 1  # noqa: E731
             keep = 0
-            if self.cliff_rows & 1 and not (under(0) and under(1)):
-                keep |= 1
-            if self.cliff_rows & 2 and not (under(2) and under(3)):
-                keep |= 2
+            for row, (s0, s1) in ((ROW_BOW, (0, 1)), (ROW_STERN, (2, 3)), (ROW_SIDE, (4, 5))):
+                if self.cliff_rows & row and not (under(s0) and under(s1)):
+                    keep |= row
             now_rows = rows | keep
             rising = now_rows & ~self.cliff_rows
             self.cliff_rows = now_rows
             if rising:
-                sens = meets & ((0x3 if rising & 1 else 0) | (0xC if rising & 2 else 0))
+                in_rising = (0x03 if rising & ROW_BOW else 0) | (0x0C if rising & ROW_STERN else 0) | \
+                    (0x30 if rising & ROW_SIDE else 0)
+                sens = meets & in_rising
                 s_cliff, s_nofloor = sens & ~nofloor, sens & nofloor
-                first = RE["CLIFF"] if s_cliff else RE["NO_FLOOR"]
+                # reason: CLIFF_SIDE when a side sensor trips on a real reading, else CLIFF, else NO_FLOOR
+                first = RE["CLIFF_SIDE"] if s_cliff & 0x30 else (RE["CLIFF"] if s_cliff else RE["NO_FLOOR"])
                 stopped = 0
                 if not self.seated_posture:
-                    d = 0
-                    if now_rows != 3:
-                        if rising & 1 and self.v_c > 0:
-                            d = -1
-                        if rising & 2 and self.v_c < 0:
-                            d = 1
+                    # Edge reflex by pose (13.5): the wheels move by themselves only standing. Moving
+                    # forward and stopped on the bow or side row: back off inside the retrace allowance;
+                    # on the stern row while moving: none. Parked: a stern trip alone drives forward; a bow
+                    # trip backs off only with the bench-gated no-allowance back-off; a side trip is held.
+                    d = self.edge_backoff_dir(self.v_c != 0.0 or self.d_c != 0.0, rising, now_rows)
+                    self.edge_dir_last = 0       # a new trip; start_reflex_sit records what it is given (M204)
                     stopped = self.abort(HW, first)
                     self.start_reflex_sit(d)
                     if self.rsit is not None:
                         stopped |= HW
-                for k, (sset, why) in enumerate(((s_cliff, RE["CLIFF"]), (s_nofloor, RE["NO_FLOOR"]))):
+                        self.keep_retrace = True     # 13.4: kept while seated and nothing moves
+                # One REFLEX per reason (I-5): a = every sensor meeting it, b = the largest reading
+                for sset, why in ((s_cliff & 0x30, RE["CLIFF_SIDE"]), (s_cliff & 0x0F, RE["CLIFF"]),
+                                  (s_nofloor, RE["NO_FLOOR"])):
                     if not sset:
                         continue
-                    largest = max(self.cliff_last[s] for s in range(4) if (sset >> s) & 1)
+                    largest = max(255 if (stale >> s) & 1 else self.cliff_last[s]
+                                  for s in range(N_CLIFF) if (sset >> s) & 1)
                     self._event("REFLEX", why, stopped if why == first else 0, a=sset, b=largest)
         else:
             self.cliff_rows = 0
@@ -1774,7 +1975,10 @@ class VirtualMCU:
         self.inh_bumper = bool(pressed)
         # R13 tilt and R24 slope (neither while held)
         if not self.inh_held and not self.inject.imu_silent:
-            pe = int(round(self.pitch_cdeg - self.pitch_ref_cdeg()))
+            # the error against the pose the reading was taken in (SPEC_ISSUES RC-9): when the motors cut, the
+            # hips of this ideal plant fold at once, and the pose read later in the tick gave a 7 deg "error" that
+            # started slope mode on a level floor (the C++ build does not; integration differential test)
+            pe = int(round(self.pitch_cdeg - getattr(self, "pitch_read_ref_cdeg", self.pitch_ref_cdeg())))
             re_ = self.roll_cdeg
             lim = self.M["tilt_limit_cdeg"]
             off = abs(pe) > lim or abs(re_) > lim
@@ -1800,8 +2004,22 @@ class VirtualMCU:
                 self._reflex("SLOPE", stopped, a=pe, b=re_)
             if self._p["slope_clear"].update(e2 < clear2, now, persist) and self.inh_slope:
                 self.inh_slope = False
+            self._slope_mode_step(pe, re_)
         else:
             self._p["slope"].since = self._p["slope_clear"].since = None
+            self.slope_over_since = self.slope_under_since = None
+        # Wheel start settle (spec slope_mode.entry_rule): the wait restarts on power-up, a set-down, a
+        # body change and every hip move, and while the slope figure is not valid.
+        hip_move = self.seg[6] is not None or self.seg[7] is not None or self.rsit is not None
+        imu_ok = not self.inject.imu_silent
+        if not imu_ok or self.inh_held or hip_move or not self.motor_enable or \
+                (self.held_was and not self.inh_held) or self.faults & FLT["BODY_CHANGED"]:
+            self.settle_t0 = now
+            self.settle_imu_ok = imu_ok and not self.inh_held
+        else:
+            self.settle_imu_ok = True
+        self.held_was = self.inh_held
+        self._retrace_step()
         # R15 back touch, R16 hatch
         for bit, attr, reason in ((SIMB["TOUCH_BACK"], "inh_back", "BACK_TOUCH"),
                                   (SIMB["HATCH_OPEN"], "inh_hatch", "HATCH")):
@@ -1875,6 +2093,83 @@ class VirtualMCU:
             if gone:
                 self._expire(mo, gone, RE["LEASE_EXPIRED"])
 
+    def _slope_mode_step(self, pe: int, re_: int):
+        """Slope mode (revision C, 13.3): on from the first reading at or over slope_mode_on_cdeg, off once
+        under slope_mode_off_cdeg for slope_mode_off_persist_ms. Entering it, a robot in TALL (or rising to
+        it) is lowered to STAND."""
+        e2 = pe * pe + re_ * re_
+        if not self.slope_mode:
+            over = e2 >= self.R["slope_mode_on_cdeg"] ** 2
+            if over and self.slope_over_since is None:
+                self.slope_over_since = self.now
+            if not over:
+                self.slope_over_since = None
+            if over and self.now - self.slope_over_since >= self.R["slope_mode_on_persist_ms"]:
+                self.slope_mode = True
+                self.slope_under_since = None
+                stopped = 0
+                pm = self._owner(6)
+                rising_tall = pm is not None and pm.kind == POSTURE_M and pm.pose == POSE["TALL"]
+                if self.rsit is None and self.glide and self.motor_enable and \
+                        (self.posture == PO["TALL"] or rising_tall):
+                    stopped = self.abort(HW, RE["SLOPE_MODE"])
+                    self.start_reflex_sit(0, lower_only=True)
+                    if self.rsit is not None:
+                        stopped |= HW
+                self._reflex("SLOPE_MODE", stopped, a=pe, b=re_)
+        else:
+            under = e2 < self.R["slope_mode_off_cdeg"] ** 2
+            if under and self.slope_under_since is None:
+                self.slope_under_since = self.now
+            if not under:
+                self.slope_under_since = None
+            if under and self.now - self.slope_under_since >= self.R["slope_mode_off_persist_ms"]:
+                self.slope_mode = False
+                self.slope_over_since = None
+
+    def _retrace_step(self):
+        """Retrace allowance (revision C, 13.4): straight forward driving builds it (at most
+        retrace_allowance_max_mm) while the heading stays within retrace_heading_tol_cdeg of the heading
+        when the run began; reversing uses it up. Cleared by a turn or arc, TALL, a sit (except a cliff
+        reflex sit while nothing moves), HELD, MOTOR_ENABLE low, power-up and a body change. The wheel
+        speeds are those of the last tick, as the firmware reads its encoders."""
+        if not self.glide or self.faults & FLT["BODY_CHANGED"] or self.inh_held:
+            self.retrace_clear()
+            return
+        v, w = self.v_c, 2.0 * self.d_c
+        if not self.motor_enable:
+            if not self.keep_retrace or v != 0.0 or w != 0.0:
+                self.retrace_clear()
+            return
+        if self.posture == PO["TALL"]:
+            self.retrace_clear()
+            return
+        if self.rsit is not None and not self.keep_retrace and not self.rsit.lower:
+            self.retrace_clear()
+            return
+        pm = self._owner(6)
+        if pm is not None and pm.kind == POSTURE_M and pm.pose != POSE["STAND"]:
+            self.retrace_clear()
+            return
+        if self.d_c != 0.0 or (abs(w) > 1.0 and not self.wheel_hold):
+            self.retrace_clear()                 # a turn or an arc
+            return
+        if self.inject.imu_silent:
+            self.retrace_clear()
+            return
+        if self.retrace_ref is None:
+            self.retrace_ref = self.heading
+        dh = (self.heading - self.retrace_ref + 180.0) % 360.0 - 180.0
+        if abs(dh * 100.0) > self.R["retrace_heading_tol_cdeg"]:
+            self.retrace_clear()
+            return
+        if self.wmode not in ("move", "vel", "backoff", "brake"):
+            return                               # a wheel hold during a hip move is not travel
+        if v > 0:
+            self.retrace_mm = min(self.retrace_mm + v * self.dt, float(self.R["retrace_allowance_max_mm"]))
+        elif v < 0:
+            self.retrace_mm = max(0.0, self.retrace_mm + v * self.dt)
+
     def _emit_steps(self):
         """THERMAL_STEP and BATTERY_STEP: one each per tick with the step finally reached, after the
         MOTION_END / REFLEX / FAULT_RAISED events and before STATE_CHANGE (PROTOCOL.md 10.3)."""
@@ -1900,7 +2195,7 @@ class VirtualMCU:
     # ---- motions and reflex sequences
 
     def _step_motion(self, mo: Motion):
-        accel, brake_r = float(self.M["wheel_accel_mm_s2"]), float(self.M["wheel_brake_mm_s2"])
+        accel, brake_r = float(self.M["wheel_accel_mm_s2"]), self.brake_rate()
         hips = self.L["poses"]["hips"]
         if mo.kind == JOINT:
             if mo.phase == 0 and self.now >= mo.t_end and self.joints_at(j for j in range(6) if (mo.mask >> j) & 1):
@@ -1962,7 +2257,7 @@ class VirtualMCU:
                     rate = self.S["hip_pose_rate_cdps"] * self.slow_factor()
                     sit = float(hips["sit_cdeg"])
                     T = self.plan_joints({6: sit, 7: sit}, 0, rate)
-                    mo.t_end = self.now + T + SIT_ARRIVE_MARGIN_MS      # Q2, firmware kPhSitHips
+                    mo.t_end = self.now + T + self.R["sit_arrive_margin_ms"]     # Q2, firmware kPhSitHips
             elif mo.phase == PH_SIT_HIPS:
                 if self.hips_at(float(hips["sit_cdeg"])):
                     arrived = self._sit_arrived(float(hips["sit_cdeg"]), mo.t_end)
@@ -1988,6 +2283,11 @@ class VirtualMCU:
         elif mo.kind == WHEEL_MOVE:
             if mo.ending is not None:
                 return
+            if not getattr(mo, "started", False) or (self.v_c == 0.0 and self.d_c == 0.0):
+                if self.settling():              # wheel start settle (revision C)
+                    self.ramp_wheels(0.0, 0.0, brake_r)
+                    return
+                mo.started = True
             if mo.phase == 0:                    # turn in place
                 if self.v_c != 0.0:              # take over from a wheel motion still running
                     self.ramp_wheels(0.0, self.d_c, brake_r)
@@ -1995,7 +2295,7 @@ class VirtualMCU:
                 if self.d_c * mo.turn_sign < 0:  # turning the other way: stop the turn first, never
                     self.ramp_wheels(0.0, 0.0, brake_r)      # faster than wheel_brake_mm_s2 (8.1)
                     return                       # (FIRMWARE_FINDINGS.md F-1: the C++ flips at once)
-                ycap = math.radians(min(mo.yaw_req, self.yaw_cap_dps())) * self.half_track
+                ycap = self.yaw_rim_cap(min(mo.yaw_req, self.yaw_cap_dps()))   # whole mm/s down, as the firmware (SPEC_ISSUES RC-8)
                 nx = _trap_next(abs(self.d_c), ycap, accel, brake_r, mo.turn_total - mo.s_done, self.dt)
                 self.d_c, self.v_c = mo.turn_sign * nx, 0.0
                 mo.s_done += nx * self.dt
@@ -2021,23 +2321,39 @@ class VirtualMCU:
         elif mo.kind == WHEEL_VEL:
             if mo.ending is not None:
                 return
+            if not getattr(mo, "started", False) or (self.v_c == 0.0 and self.d_c == 0.0):
+                if self.settling():              # wheel start settle (revision C)
+                    self.ramp_wheels(0.0, 0.0, brake_r)
+                    return
+                mo.started = True
             cap_mm = float(self.M["travel_per_command_mm"])
             if not mo.capping:
                 # I-4: start slowing when the path plus the distance needed to stop at wheel_accel
                 # reaches the cap (two ticks of margin for the discrete steps)
                 v = abs(self.v_c)
-                if mo.path + v * v / (2.0 * accel) + 2.0 * v * self.dt >= cap_mm:
-                    mo.capping = True
+                stop_mm = v * v / (2.0 * accel) + 2.0 * v * self.dt
+                if mo.path + stop_mm >= cap_mm:
+                    mo.capping, mo.cap_reason = True, RE["TRAVEL_CAP"]
+                # 13.4: a reverse run ends, slowing, where the retrace allowance runs out
+                if not mo.capping and mo.v_set < 0 and self.v_c < 0 and self.retrace_mm <= stop_mm:
+                    mo.capping, mo.cap_reason = True, RE["RETRACE_LIMIT"]
             if mo.capping:
                 self.ramp_wheels(0.0, 0.0, accel)
                 if self.v_c == 0.0 and self.d_c == 0.0:
                     self.wmode = "idle"
-                    self.end(mo, mo.mask, RE["TRAVEL_CAP"])        # R7 at rest; leases stay
+                    self.end(mo, mo.mask, getattr(mo, "cap_reason", RE["TRAVEL_CAP"]))   # R7 at rest; leases stay
                 return
             vmax, vmin = self.speed_cap(1.0), -self.speed_cap(-1.0)
-            dmax = math.radians(self.yaw_cap_dps()) * self.half_track
+            dmax = self.yaw_rim_cap(self.yaw_cap_dps())   # whole mm/s down, as the firmware (SPEC_ISSUES RC-8)
             tv = _clamp(mo.v_set, vmin, vmax)
             td = _clamp(math.radians(mo.w_set) * self.half_track, -dmax, dmax)
+            if tv < 0:
+                td = 0.0                         # no reversing arcs (C9a; rules.reverse_yaw_dps 0)
+            # arc rule: also while the body still moves forward under a spin frame (v 0), so the turn stays at the
+            # arc cap until the forward speed is gone (firmware C-12, SPEC_ISSUES RC-7; integration lane 2026-12-16)
+            if (tv > 0 or self.v_c > 0) and td != 0:
+                tv, td = self.arc_limit(tv, td)
+                vmax, dmax = self.arc_speed_cap(), self.yaw_rim_cap(self.R["arc_yaw_dps"])
             over = self.v_c > vmax + 0.01 or self.v_c < vmin - 0.01 or abs(self.d_c) > dmax + 0.01
             self.ramp_wheels(tv, td, brake_r if over else accel)
         elif mo.kind == KNOCK:
@@ -2104,7 +2420,7 @@ class VirtualMCU:
             return
         if self.inh_held:
             return                                   # hips hold; the sit waits
-        accel, brake_r = float(self.M["wheel_accel_mm_s2"]), float(self.M["wheel_brake_mm_s2"])
+        accel, brake_r = float(self.M["wheel_accel_mm_s2"]), self.brake_rate()
         if rs.phase == "brake":
             if self.wmode not in ("brake", "idle"):
                 self.brake(EMERGENCY)
@@ -2112,8 +2428,10 @@ class VirtualMCU:
                 rs.phase = "backoff" if rs.backoff_dir else "hips"
         if rs.phase == "backoff":
             self.wmode = "backoff"
-            rem = self.M["cliff_backoff_mm"] - rs.moved
-            trig, other = (1, 2) if rs.backoff_dir < 0 else (2, 1)
+            rem = rs.backoff_max - rs.moved
+            # reversing: the bow or side row triggered; forward: the stern row. Stop as soon as the triggered
+            # rows read floor or another row triggers (13.5).
+            trig, other = (ROW_BOW | ROW_SIDE, ROW_STERN) if rs.backoff_dir < 0 else (ROW_STERN, ROW_BOW | ROW_SIDE)
             if not self.cliff_rows & trig or self.cliff_rows & other:
                 rem = 0.0
             # firmware P-17: the reverse cap in force (halved at thermal SLOW), as the output guard
@@ -2128,21 +2446,45 @@ class VirtualMCU:
                 return
         if rs.phase == "hips":
             sit = float(self.L["poses"]["hips"]["sit_cdeg"])
+            target = rs.lower_to if rs.lower else sit
             if not rs.planned:
                 self.wmode = "idle" if self.wmode == "backoff" else self.wmode
-                T = self.plan_joints({6: sit, 7: sit}, 0, self.S["hip_reflex_sit_dps"] * 100.0)
-                rs.deadline, rs.late = self.now + T + SIT_ARRIVE_MARGIN_MS, False      # Q2
+                if rs.lower:                         # slope mode: to STAND at the posture rate (13.3)
+                    T = self.plan_joints({6: target, 7: target}, 0,
+                                         self.S["hip_pose_rate_cdps"] * self.slow_factor())
+                else:
+                    T = self.plan_joints({6: sit, 7: sit}, 0, self.S["hip_reflex_sit_dps"] * 100.0)
+                rs.planned_at = self.now + T
+                rs.deadline, rs.late = rs.planned_at + self.R["sit_arrive_margin_ms"], False      # Q2
+                rs.prog_ref, rs.prog_t = (self.meas[6], self.meas[7]), self.now
                 rs.planned = True
-            elif self.hips_at(sit):
+                return
+            if rs.lower:
+                if self.hips_at(target) and (self.hips_measured_at(target) or self.now >= rs.deadline):
+                    self.rsit = None                 # lowered to STAND: the robot stands
+                return
+            # Q2 (spec posture.sit_done_rule): MOTOR_ENABLE goes low at the latest, never before the deadline,
+            # when a hip moved under 1 deg in sit_no_progress_ms, a hip went limp, or sit_give_up_ms after the
+            # planned arrival.
+            if any(abs(self.meas[6 + k] - rs.prog_ref[k]) >= SIT_PROGRESS_CDEG for k in (0, 1)):
+                rs.prog_ref, rs.prog_t = (self.meas[6], self.meas[7]), self.now
+            past = self.now >= rs.deadline
+            give_up = past and (self.now - rs.prog_t >= self.R["sit_no_progress_ms"] or self.limp & HIPS or
+                                self.now >= rs.planned_at + self.R["sit_give_up_ms"])
+            if self.hips_at(sit):
                 # Q2 (firmware P-02): seated only when the hips are measured at the sit angle; past the
                 # deadline SERVO_STALL for the lagging hip (once) and the hips stay powered; if a hip servo
                 # does not answer, past the deadline the command is all there is to go by
                 arrived = self._sit_arrived(sit, rs.deadline)
                 if arrived == "seated":
                     rs.phase, rs.t = "motor_off", self.now
+                    return
                 elif arrived == "late" and not rs.late:
                     rs.late = True
                     self.raise_fault(FLT["SERVO_STALL"], self.hip_lagging(), limp=False)
+            if give_up and self.rsit is not None:
+                self.set_motor_enable(False)         # rests unpowered where the hips stopped
+                self.rsit = None
         elif rs.phase == "motor_off":
             if self.now - rs.t >= self.L["reflex"]["motor_enable_off_after_sit_ms"]:
                 # step 3 is part of the sit: HIPS and WHEELS stay busy, posture TRANSITION, until here (I-2)
@@ -2198,7 +2540,7 @@ class VirtualMCU:
                 self.end(mo, mo.mask, RE["OUT_OF_ENVELOPE"])
 
     def _step_wheels(self):
-        brake_r = float(self.M["wheel_brake_mm_s2"])
+        brake_r = self.brake_rate()
         if self.inh_held or not self.motor_enable or not self.glide:
             self.v_c = self.d_c = 0.0
             if self.wmode not in ("move", "vel"):
@@ -2252,8 +2594,12 @@ class VirtualMCU:
         self.odom_x += v * math.cos(math.radians(self.heading)) * dt
         self.odom_y += v * math.sin(math.radians(self.heading)) * dt
         for j in range(8):
-            if j not in self.inject.blocked_joints:
-                self.meas[j] = self.cmd[j]
+            if j not in self.inject.blocked_joints and not (self.sim.stalled >> j) & 1:
+                if j >= 6 and self.inject.hip_rate_cdps > 0:
+                    step = self.inject.hip_rate_cdps * dt
+                    self.meas[j] += _clamp(self.cmd[j] - self.meas[j], -step, step)
+                else:
+                    self.meas[j] = self.cmd[j]
         self._finish_planned_stops()
         self._update_thermal(dt)
         load = 600.0 + (300.0 if self.motor_enable else 0.0) + abs(v) * 4.0 + 150.0 * sum(self.joint_moved)
@@ -2317,7 +2663,7 @@ class VirtualMCU:
                 "servo_temp_C": [int(_clamp(round(t[j]), -127, 127)) if present[j] else -128 for j in range(8)],
                 "servo_load_pct": [(30 if self.joint_moved[j] else 10 if j < 6 or self.motor_enable else 0)
                                    if present[j] else -128 for j in range(8)],
-                "cliff_mm": list(self.cliff_read) if self.glide else [255] * 4,
+                "cliff_mm": list(self.cliff_read) if self.glide else [255] * N_CLIFF,
                 "depth_floor_mm": self.depth_eff, "io": self.io, "thermal_step": self.thermal_step}
 
     def _telemetry(self):
@@ -2330,3 +2676,55 @@ class VirtualMCU:
             self._unsolicited("STATE", self.state_fields())
         if k % max(1, self.L["link"]["sensors_period_ms"] // self.tick_ms) == 0:
             self._unsolicited("SENSORS", self.sensors_fields())
+        if self.host_build and k % max(1, 10 // self.tick_ms) == 0:
+            self._unsolicited("SIM_STATUS", self.sim_status_fields())     # Q24: host build, every 10 ms
+
+    def torque_caps(self) -> list[int]:
+        """The torque cap each servo is given now (firmware output_guard)."""
+        out = []
+        for j in range(8):
+            tc = self.J[j]["torque_cap_permille"]
+            if j >= 6 and self.hip_vel < -0.5:
+                tc = self.J[j]["torque_cap_retract_permille"]          # hips retracting
+            if self.inh_held and j < 2:
+                tc = self.L["reflex"]["neck_soft_torque_permille"]               # R14: neck soft
+            if self.knock_soft and j == 0 and tc > self.S["knock_n1_torque_permille"]:
+                tc = self.S["knock_n1_torque_permille"]                # 8.7: final approach and press
+            out.append(min(1000, tc))
+        return out
+
+    def sim_status_fields(self) -> dict:
+        """SIM_STATUS (protocol 2.1, host build): what the simulated hardware cannot read back."""
+        left = 0
+        if self.lights["until_ms"] is not None:
+            left = int(_clamp(self.lights["until_ms"] - self.now, 0, 60000))
+        k = STOPK["NONE"]
+        if self.faults & FLT["STOP_BUTTON"]:
+            k = STOPK["POWER_CUT"]
+        elif self.wmode in ("brake", "backoff") or self.estop_wheels:
+            k = {EMERGENCY: STOPK["EMERGENCY"], PLANNED: STOPK["PLANNED"], SLOWING: STOPK["SLOWING"]}[self.stop_kind]
+        brake = 0
+        if k == STOPK["EMERGENCY"]:
+            brake = int(self.brake_rate())
+        elif k == STOPK["PLANNED"]:
+            el = (self.now - self.stop_t0 + self.tick_ms) / self.S["planned_stop_ramp_ms"]
+            brake = int(self.brake_rate() * min(1.0, el))
+        elif k == STOPK["SLOWING"]:
+            brake = int(self.M["wheel_accel_mm_s2"])
+        flags = 0
+        if self.slope_mode:
+            flags |= SSF["SLOPE_MODE"]
+        if self.retrace_mm >= 1.0:
+            flags |= SSF["RETRACE_ACTIVE"]
+        if self.wmode == "backoff":
+            flags |= SSF["BACKOFF"]
+        if self.wheel_hold:
+            flags |= SSF["WHEEL_HOLD"]
+        if self.settling():
+            flags |= SSF["SETTLE"]
+        return {"t_ms": self.now & 0xFFFFFFFF, "torque_cap_permille": self.torque_caps(),
+                "current_cap_mA": [self.J[j]["current_cap_mA"] for j in range(8)],
+                "light_pattern": self.lights["pattern"], "light_colour": self.lights["colour"],
+                "light_brightness_pct": self.lights["brightness_pct"], "light_param": self.lights["param"],
+                "light_ms_left": left, "stop_kind": k, "brake_mm_s2": brake, "flags": flags,
+                "retrace_allowance_mm": int(_clamp(int(self.retrace_mm), 0, 200))}

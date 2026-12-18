@@ -72,8 +72,7 @@ def test_i9_spine_owned_state_must_end_at_the_spine_pose(tmp_path):
     """The old full_privacy frames (N1 -48, N2 -43, H2 0) were not the tuck pose the spine runs."""
     doc = expressions()
     s = state(doc, "full_privacy")
-    s["frames"][1]["joints"] = {"N1": -48, "N2": -43}
-    s["frames"][2]["joints"] = {"N1": -48, "N2": -43, "H1": 148}
+    s["frames"][-1]["joints"] = {"N1": -48, "N2": -43, "H1": 148}   # revision C: one frame, the spine's straight move
     r = run(["validate_expressions.py", str(write(tmp_path, doc)), "--quiet"])
     assert r.returncode == 1 and "spine-owned pose" in r.stdout, r.stdout
     tuck = json.loads((ROBOT / "protocol" / "limits.json").read_text())["safety"]["pose_tuck_cdeg"]
@@ -84,15 +83,20 @@ def test_i9_spine_owned_state_must_end_at_the_spine_pose(tmp_path):
 
 def test_i9_head_pitch_beyond_the_collision_free_range_is_warned_by_name(tmp_path):
     """Expressions beyond the revision B H2 range wait for revision C: a warning naming Q19, not an error."""
+    revision_b = str(json.loads((ROBOT / "design" / "spec.json").read_text()).get("revision", "")).startswith("B")
     r = run(["validate_expressions.py", "--quiet"])
     assert r.returncode == 0, r.stdout
     q19 = [ln for ln in r.stdout.splitlines() if "open spec proposal Q19" in ln]
-    assert q19 and all(ln.startswith("WARNING: state working") for ln in q19), q19
+    if revision_b:
+        assert q19 and all(ln.startswith("WARNING: state working") for ln in q19), q19
+    else:                                   # revision C head: the band is the envelope's, no separate warning
+        assert not q19, q19
     doc = expressions()
     state(doc, "idle_awake")["frames"][0]["joints"]["H2"] = -24     # planted: inside soft range and envelope
     r = run(["validate_expressions.py", str(write(tmp_path, doc)), "--quiet"])
     assert r.returncode == 0
-    assert "state idle_awake: frame 0 H2=-24 deg is outside the revision B collision-free" in r.stdout
+    warned = "state idle_awake: frame 0 H2=-24 deg is outside the revision B collision-free" in r.stdout
+    assert warned == revision_b, r.stdout
 
 
 def test_i9_skill_clip_outside_the_envelope_fails(tmp_path):

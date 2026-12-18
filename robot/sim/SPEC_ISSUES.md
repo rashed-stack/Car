@@ -2,7 +2,9 @@
 
 Each item gives the evidence, what the model uses instead, and whether it changes a result.
 Nothing here was changed in spec.json or MASTER_SPEC.md. Items 1 to 9 were written against revision A;
-each now says what revision B did about it.
+each now says what revision B did about it. Every item now also says what revision C did about it, with its row in
+`design/rev-c/CHANGES.md` (APPLY step 11). The figures of the revision C run are in SIM_REPORT.md and VERIFICATION.md;
+the figures quoted under each item below are from the revision B run and are kept as the record.
 
 ## 1. H2 head pitch: axis sign contradicts "positive looks up"
 
@@ -45,6 +47,8 @@ each now says what revision B did about it.
 - Model: right-leg yaw and roll ranges mirrored. Range widths are unchanged (tested in tests/test_gen.py).
 
 ## 5. Wheel motor figures: spec placeholder vs listing (research/06)
+
+**Revision C:** unchanged; the assumed hub-motor figures stay until bench gate G0 (no CHANGES.md row).
 
 **Partly resolved in revision B** (CHANGES.md row D6): mass now 260 g each from the listing; torque and speed stay the conservative assumed figures (0.25 / 0.2 N-m, 210 rpm) until bench gate G0. The model uses them.
 
@@ -91,6 +95,8 @@ each now says what revision B did about it.
 
 ## 9. Missing figures the simulation had to assume
 
+**Revision C:** the cliff timing gains a stated worst case (55 ms edge-to-brake, CHANGES.md C-122 and C-123; the model change is C-124) and the cliff beam a stated assumption (C-20). The model keeps its 45 ms even-loop sampling and also runs 60 ms, which covers the 55 ms worst case (C-135). The other estimates stay in `gen_mjcf.ASSUMED`.
+
 **Partly resolved in revision B** (CHANGES.md rows D1a and D3f): the cliff-sensor timing and posture rates are now in the spec. The servo gains, rotor inertia, contact figures, yaw acceleration and floor friction are still estimates in `gen_mjcf.ASSUMED`.
 
 All in `gen_mjcf.ASSUMED` and marked as estimates: servo position gains and damping, reflected rotor
@@ -107,6 +113,8 @@ was changed. Where the spec could be read two ways, the model uses the safer rea
 
 ## B1. The low-friction slope figures in the spec come from this same model
 
+**Resolved in revision C, C-27:** the spec now quotes the held-slope figures (14.0 / 12.0 / 9.25 deg).
+
 **Superseded by R3 below (finding D3):** the figures came from a ramped tilt table that reports late; held slopes fail about 1 degree lower.
 
 - Evidence: `safety_limits.slope.first_failure_by_friction_deg` (14.0 / 12.0 / 10.0 deg at friction
@@ -118,6 +126,8 @@ was changed. Where the spec could be read two ways, the model uses the safer rea
 
 ## B2. Spinning beside a desk edge was only stated for friction 0.5 and 1.0
 
+**Resolved in revision C, C-24 and C-29:** turning on the spot is capped at 50 deg/s (30 in slope mode), standing only, and the spec quotes the simulated spin figures.
+
 **Updated:** `edge_turn` now turns on the spot at every approach angle, standing and tall, at friction 0.3 / 0.5 / 0.8 (R1). The figures below were resting margins; the closest approach is lower (R9).
 
 - Evidence: `stability.tail_swing_simulated_mm` (17.2 mm at 65 deg/s) covers friction 0.5 and 1.0.
@@ -126,6 +136,8 @@ was changed. Where the spec could be read two ways, the model uses the safer rea
   worst 16.6 mm, rule 10 mm, nothing fell. No spec change needed; the spec could quote this figure.
 
 ## B3. Reversing margin has no room for error at any friction
+
+**Resolved in revision C, C-22:** the wheels reverse only back along the path just driven (retrace).
 
 **Superseded by R1, R2 and R9 below:** the 10.1 mm was a resting figure for the standing pose only. The closest approach is 9.3 mm standing and 5.3 mm tall square-on, and below zero at glancing angles.
 
@@ -144,6 +156,8 @@ tolerance was changed to make a row pass. Figures are from the run in VERIFICATI
 
 ## R1 (D1). The worst-case edge search missed glancing approaches
 
+**Resolved in revision C, C-17, C-21 and C-29 (P11):** two side cliff sensors, forward caps 0.15 / 0.18 m/s, and the spec quotes closest-approach figures. Known-conflict list: no longer listed.
+
 - Evidence: `edge_sweep` (48 approach angles, 0 to 88.75 deg, 1.25 deg steps from 60 deg; standing and tall; design and
   hard-cap mass; tyre friction 0.3 / 0.5 / 0.8; three sensor sampling phases; 45 and 60 ms edge-to-brake; 10,368 runs).
   Closest approach of a wheel centre, 45 ms: forward 12.5 mm standing and 12.7 mm tall at 88.75 deg (rule 15 mm; under it
@@ -157,6 +171,8 @@ tolerance was changed to make a row pass. Figures are from the run in VERIFICATI
 
 ## R2 (D2, F1). Reversing in the tall pose
 
+**Resolved in revision C, C-22 and C-25 (P12):** the wheels move only in the standing pose, and reversing only retraces the path just driven.
+
 - Evidence: stern sensor spot behind the tail-wheel centre, settled model: 18.0 mm seated, 15.2 standing, 13.1 tall
   (spec: 18 for every pose). Reversing square-on at 0.05 m/s: closest 9.3 mm standing, **5.3 mm tall** (`cliff`). A lower
   reverse cap does not restore 10 mm in tall: 0.04 / 0.03 / 0.02 m/s give 6.1 / 6.8 / 7.5 mm (`checks/slowrev.py`).
@@ -164,6 +180,8 @@ tolerance was changed to make a row pass. Figures are from the run in VERIFICATI
   `edge_slope` and `lowmu_cliff`. Sitting does not travel (pads down, motors off), so it is not an edge case. Proposal P12.
 
 ## R3 (D3). Slope first-failure figures
+
+**Resolved in revision C, C-27 (P13):** held-slope first failure 14.0 / 12.0 / 9.25 deg; TALL is refused on a slope (slope mode).
 
 - Evidence: `lowmu_tilt` now bisects on slopes held 15 s (0.25 deg resolution, every pose, side slope at each friction,
   nose-up and nose-down too at 0.3). First slide at friction 0.5 / 0.4 / 0.3: **13.0 / 11.25 / 9.0 deg** (holds at 12.75 /
@@ -175,6 +193,8 @@ tolerance was changed to make a row pass. Figures are from the run in VERIFICATI
 
 ## R4 (D4). The cliff sensor's beam width
 
+**Resolved in revision C, C-20 (P14):** the spec states a 25 degree cone beam; the revision C experiments (`exp_revc.py`) run the ray and the cone and quote the worse.
+
 - Evidence: `edge_cone` repeats the worst cases with a cone (15 and 25 deg full angle) that reads the desk while any part
   of its spot is on it. Closest approach, ray / 15 deg / 25 deg: forward square 23.0 / 17.1 / 12.5 mm; forward 70 deg 19.3 /
   12.8 / 8.4; forward 85 deg 14.0 / 7.6 / 3.3; depth-sensor fault 15.4 / 8.9 / 4.7; reversing standing 9.3 / 8.8 / 6.8;
@@ -183,6 +203,8 @@ tolerance was changed to make a row pass. Figures are from the run in VERIFICATI
 - Model: the thin ray stays the default; the cone is reported beside it. Proposal P14.
 
 ## R5 (D5). The knock on a surface higher than estimated
+
+**Resolved in revision C, C-28, C-96 and C-117 (P15):** slow final approach from 25 mm, N1 capped at 0.40 N-m for the whole descent, press from measured contact, knock pose H2 28 deg; the 10 mm surface tolerance is in the spec.
 
 - Evidence: `knock` now runs the revision B profile with the surface 10 mm lower and 0 to 12 mm higher than estimated,
   force recorded in every phase. Impact -10 / 0 / +2.5 / +5 / +8 / +10 / +12 mm: 0.0 / 6.5 / 8.5 / 8.6 / 22.2 / **26.3** /
@@ -193,6 +215,8 @@ tolerance was changed to make a row pass. Figures are from the run in VERIFICATI
 
 ## R6 (D6). A slippery desk sloping down towards an edge
 
+**Resolved in revision C, C-26 and C-29 (P16):** slope mode from 2 degrees (0.12 m/s, 30 deg/s, brake 1.8 m/s2) and the spec quotes the slope edge figures.
+
 - Evidence: `edge_slope`, square-on, friction 0.3, slope 0 / 3 / 5 / 7 / 9 deg, closest approach: depth-sensor fault
   standing 15.3 / 12.4 / 10.0 / **4.7** / fell (rule 10); reversing standing 9.3 / 9.2 / 8.9 / 8.2 / 3.6; reversing tall
   5.3 / 5.1 / 4.8 / 3.7 / fell; forward standing 23.0 / 21.8 / 20.3 / 16.9 / 9.5 (rule 15). At 7 deg with friction 0.5 and
@@ -201,6 +225,8 @@ tolerance was changed to make a row pass. Figures are from the run in VERIFICATI
 
 ## R7 (D7). Report text written by hand
 
+**Revision C:** kept; the revision C rows come from `revc_claims.py` and every result carries a spec stamp (checks K-9 and K-12: `make_report.py` refuses a stale result).
+
 - Fixed in the package: `report_text.py` now builds every sentence from `results/*.json`; `make_report.py` exits 1 when a
   safety row disagrees and is not listed in `known_conflicts.py` with a proposal, or when a listed entry no longer
   disagrees; `run_all.sh` stops on that exit code; `tests/test_claims.py` checks the same and covers the knock limits.
@@ -208,11 +234,15 @@ tolerance was changed to make a row pass. Figures are from the run in VERIFICATI
 
 ## R8 (D8). The brake margin on a slope
 
+**Resolved in revision C, C-26 (P17):** brake 1.8 m/s2 in slope mode; margin 2.48 level, at least 2.14 up to 7 degrees.
+
 - Evidence: `brake`, step brake, first tail lift (tail unloaded 30 ms or more), worst of tall and hard-cap mass: level
   4.75 m/s2, 5 deg down 4.00, 7 deg down 3.75. Margin over 2.0 m/s2: 2.38 level, **2.00** at 5 deg (exactly the rule, at the
   sweep's 0.25 m/s2 resolution), **1.88** at 7 deg (rule at least 2.0). Proposal P17.
 
 ## R9 (D9). Edge margins measured after the robot settles
+
+**Resolved in revision C, C-29 (P18):** the spec quotes closest-approach figures.
 
 - Fixed in the package: every edge figure is now the closest a wheel centre comes to the edge at any time during the stop;
   the resting figure is kept alongside. Closest / at rest: forward worst 19.2 / 20.1 mm; depth-sensor fault 14.8 / 17.5;
@@ -220,6 +250,8 @@ tolerance was changed to make a row pass. Figures are from the run in VERIFICATI
   The spec states resting figures. Proposal P18.
 
 ## R10 (D10). Rows that were "not comparable"
+
+**Revision C:** kept as written (no spec change needed).
 
 - Fixed in the package: the reflex sit from tall (0.963 s) is compared with the spec's 0.958 s term (model row, agrees),
   and a new safety row checks the brain-lost sequence against the 1,500 ms deadline (1,288 ms, agrees). The 90 deg/s spin

@@ -1,10 +1,79 @@
-# Verification (drawing set, revision B)
+# Verification (drawing set, revision C)
 
-Everything below was run in this container (Linux x86-64, no display) on 2026-12-03, against `design/spec.json` revision B and the CAD builder's revision B outputs in `cad/out/`. **Nothing here runs on hardware.** Nothing on the sheets has been built, printed or tested. The drawings show design intent only.
+Everything in the first section was run on 2026-12-16 in a private copy of the repository, against `design/spec.json` revision C (sha256 `7c9fa276...`) and the CAD builder's revision C outputs in `cad/out/` (`cad/VERIFICATION.md`, section "Revision C run"). Linux x86-64, 4 cores shared, no display; every heavy step under `nice -n 19`, one at a time. **Nothing here runs on hardware.** Nothing on the sheets has been built, printed or tested. The drawings show design intent only. The revision B record follows the first section, for history; its numbers are revision B numbers.
 
-## Run after the engineering review fixes (M5, M9, M10), 2026-12-03
+## Revision C run, 2026-12-16
 
-This section supersedes the revision B run below for every number it gives.
+Install guide `design/rev-c/APPLY.md` step 3, exactly as written, from `robot/` (after step 2: the CAD built and `cad/views.py` run on the revision C spec):
+
+```
+$ sed -i 's/"revision": "B"/"revision": "C"/' drawings/layout.json      exit 0
+  layout.json line 9: "revision": "B"  ->  "revision": "C"
+$ cd drawings && python make_all.py && python check.py -v && cd ..
+gen_views: 67 parts, 12 s, .../drawings/views/partviews.json.gz 0.17 MB
+sheets: 15 written (14.6 s)
+png ... (15 PNG, 3000 px wide)
+pdf .../drawings/risha-drawing-set.pdf 15 pages
+index.html: 15 sheets
+check.py: 155 passed, 0 failed, 0 warnings          make_all.py exit 0, 21 s
+check.py -v                                          exit 0, under 1 s: 155 passed, 0 failed, 0 warnings
+```
+
+The expected result in the guide (155 passed, 0 failed, 0 warnings; "overall width: spec 204, CAD 204.4"; revision "C" in every title block) is met. Selected lines of `check.py -v`:
+
+```
+  PASS 01: title block revision ['C'] matches the spec revision C      (one line per sheet, 15 sheets)
+  PASS layout.json revision C = spec revision C
+  PASS spec value texts: 407 checked, 0 differ
+  PASS parts list holds all 62 spec parts (missing: none)
+  PASS geometry overall height: spec 309, CAD 308.76
+  PASS geometry overall depth: spec 262, CAD 262
+  PASS geometry overall width: spec 204, CAD 204.4
+  PASS geometry keel plate core 96 long: spec 96, CAD 96
+  PASS geometry keel plate core width: spec 64, CAD 64
+  PASS geometry keel plane z: spec 44, CAD 44
+  PASS geometry hub wheel centre x: spec 60.9, CAD 60.9
+  PASS geometry hub wheel diameter: spec 72, CAD 72
+  PASS geometry tail wheel centre x: spec -100, CAD -100
+  PASS geometry tail wheel diameter: spec 48, CAD 48
+  PASS geometry track (wheel centres): spec 144, CAD 144.6
+  PASS geometry Wade height with duck: spec 465, CAD 464.76
+  PASS geometry standing height: spec 316, CAD 315.63
+  PASS geometry tall height: spec 318.2, CAD 318.06
+  PASS CAD feature 01 '114.7 eyes': shown 114.72, CAD 114.72 (within 0.5 mm)
+  PASS CAD feature 01 '118.6 turrets': shown 118.56, CAD 118.56 (within 0.5 mm)
+  PASS CAD feature 06 '80': shown 80, CAD 80 (within 0.5 mm)
+  PASS CAD feature 06 '50': shown 50, CAD 50 (within 0.5 mm)
+  PASS CAD feature 06 '16': shown 16, CAD 16 (within 0.5 mm)
+  PASS CAD feature 06 '30': shown 30, CAD 30 (within 0.5 mm)
+  PASS CAD feature 06 '30': shown 30, CAD 30 (within 0.5 mm)
+  PASS keel plates: every hole and slot drawn on sheet 06 is cut in the CAD with its web (24 features; problems: none)
+  PASS PDF exists
+  PASS PDF pages 15 = sheets 15
+  PASS PDF size 2.57 MB under 5 MB
+  PASS no file over 5 MB (none)
+```
+
+Before and after (both run on 2026-12-16):
+- Before, on a copy of the untouched revision B tree (no rebuild): `check.py -v` 154 passed, 0 failed, 1 warning (the head width across the eye turrets, CAD 118.56 against the spec's about 114).
+- After: 155 passed, 0 failed, 0 warnings. The extra pass is the new sheet 06 dimension "16" (the front screw pair, revision C C-1), checked against the CAD. The warning is gone because the spec now gives 118.6 (C-16); the check itself was not changed.
+
+No check was loosened, skipped or removed. The drawing scripts changed by revision C are `risha_draw/s02_exploded.py`, `s05_glide.py`, `s06_keel.py` and `s09_sensors.py` (from `design/rev-c/proposals/mech_cad.diff`, applied in APPLY step 2); `layout.json` changed its revision letter only.
+
+PDF: `pdfinfo` reports 15 pages, A3 (1191.12 x 841.92 pt); the file is 2,574,693 bytes. `pdffonts` lists Liberation Sans and Liberation Sans Bold, embedded. Size: `png/` 14 MB, `svg/` 1.6 MB, `views/` 176 KB; no file over 5 MB.
+
+Looked at (as 2000 px wide reductions of the 3000 px PNG):
+- Sheet 01, general arrangement: the top (plan) view shows the two side outriggers outboard of the wheels; the front view and the plan view are dimensioned 204 overall; the title block reads REV C; the mass table reads roll-up 2379 g, design mass 2522 g.
+- Sheet 06, keel interface: the front screw pair is drawn 16 apart and the rear pair 50 apart, both dimensioned; the dowel hole and closed slot at x +30 and -30; no text runs off the sheet. A dimension line of the "16" runs close to the left screw circles; legible.
+- Sheets 02, 03, 04 and 08 were not looked at by eye in this run; `check.py` found no overlapping text boxes and no text outside the border on any sheet (0 warnings).
+
+What changed on the sheets (every `<text>` of each revision C sheet compared with the revision B sheet; the dates differ on every sheet because the spec date changed): 01 width 204, masses and centre of mass; 02b fenders 21.5 g and roll-up 2379 g; 03 joint origins (H2 (34, 0, 240), T1 z 109.5) and the neck envelope (N1 -46 to +73); 04 CAD check results (speaker chamber 64.1 cc net); 05 six cliff sensors and the side sensor; 06 the front screw spacing 16; 07 and 08 six cliff sensors, the eye-board radio note and the normally closed stop button; 09 microphone and depth-sensor positions and the six-sensor cliff rule; 11 the dock contacts; 13 and 13b printed sizes. On 02, 10 and 12 only the title-block date changed.
+
+Not re-done in this run: the 67-value hand spot check below (its figures are revision B), the negative test, and a print on paper.
+
+## Revision B record: run after the engineering review fixes (M5, M9, M10), 2026-12-03
+
+This section (revision B) supersedes the revision B run below for every number it gives. Both are kept for history; the revision C run above supersedes them.
 - The CAD package was rebuilt from clean first, with the fixes (`cad/VERIFICATION.md`).
 - The drawings were then rebuilt from scratch, part views included.
 - What changed: `../review/body/FIXES-engineering.md`.

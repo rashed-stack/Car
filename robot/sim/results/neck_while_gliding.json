@@ -1,29 +1,57 @@
 {
  "baseline": {
-  "pitch_range_deg": 0.003411100436383485,
-  "tail_min_N": 7.3299158169212975,
-  "tail_max_N": 9.708182573437202,
-  "speed_range_m_s": 0.00474403160333306,
-  "yaw_drift_deg": -0.009012852495863503
+  "pitch_range_deg": 0.002665815257760329,
+  "tail_min_N": 7.435554016168939,
+  "tail_max_N": 9.710102271979725,
+  "speed_range_m_s": 0.00431403657637805,
+  "yaw_drift_deg": -0.0069693080074501555
  },
  "fast_nod": {
-  "pitch_range_deg": 0.08561970916706407,
-  "tail_min_N": 1.0251360844238302,
-  "tail_max_N": 13.827782594227443,
-  "speed_range_m_s": 0.04681440265185213,
-  "yaw_drift_deg": -0.00651801939344576
+  "pitch_range_deg": 0.08124009133365107,
+  "tail_min_N": 1.3401923040330659,
+  "tail_max_N": 13.85373464606525,
+  "speed_range_m_s": 0.042583780466403556,
+  "yaw_drift_deg": 0.016639109368588305
  },
  "gesture": "N1 -10/+25 deg and H2 +25/-30 deg about the cruise pose, flipped every 0.3 s, at the spec speed caps, while gliding at 0.20 m/s",
  "claims": [
   {
    "claim": "Fast nod while gliding: body pitch disturbance (deg)",
    "spec": null,
-   "sim": 0.08561970916706407,
+   "sim": 0.08124009133365107,
    "unit": "",
    "safety": false,
    "diff": null,
    "verdict": "not comparable",
-   "reason": "spec states the gesture is allowed but gives no figure; tail load min 1.0 N (never lifts if > 0)"
+   "reason": "spec states the gesture is allowed but gives no figure; tail load min 1.3 N (never lifts if > 0)"
   }
- ]
+ ],
+ "spec_stamp": {
+  "sha256": "c6f54c9fdf54d9327c97ee8bfafe5ca254b30828634419318b0e7bf5d0d7ec6f",
+  "revision": "C",
+  "inputs": {
+   "safety_limits.wheels.speed_m_s": 0.15,
+   "safety_limits.wheels.speed_floor_confirmed_m_s": 0.18,
+   "safety_limits.wheels.reverse_m_s": 0.05,
+   "safety_limits.wheels.yaw_rate_deg_s": 50.0,
+   "safety_limits.wheels.brake_m_s2": 2.0,
+   "safety_limits.wheels.arc_rule.yaw_rate_deg_s": 30.0,
+   "safety_limits.wheels.slope_mode.speed_m_s": 0.12,
+   "safety_limits.wheels.slope_mode.brake_m_s2": 1.8,
+   "safety_limits.wheels.slope_mode.poses_allowed": [
+    "sit",
+    "stand"
+   ],
+   "safety_limits.wheels.travel_poses.poses": [
+    "stand"
+   ],
+   "safety_limits.knock.n1_cap_Nm": 0.4,
+   "safety_limits.knock.final_approach_mm": 25,
+   "safety_limits.cliff.beam.field_of_view_deg": 25,
+   "mass_rollup_g.design_mass": 2522,
+   "stability.brake_decel_m_s2": 2.0,
+   "torque_checks.wheels.assumed_tyre_friction": 0.7,
+   "safety_limits.battery.rails_off_V": 9.6
+  }
+ }
 }

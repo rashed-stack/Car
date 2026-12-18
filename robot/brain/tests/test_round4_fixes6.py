@@ -30,6 +30,7 @@ from fake_client import FakeClient  # noqa: E402
 
 from risha_brain.app.stack import make_stack  # noqa: E402
 from risha_brain.link import Link  # noqa: E402
+from risha_brain.paths import load_limits  # noqa: E402
 from risha_brain.simtime import run_sim  # noqa: E402
 from risha_brain.virtual_mcu import VirtualMCUServer, World  # noqa: E402
 from risha_brain.voice.base import ConsoleTTS  # noqa: E402
@@ -134,12 +135,18 @@ class Frames:
 
 
 def brake_mm(v):
-    """PROTOCOL.md 8.1, planned stop (HALT): the deceleration rises from 0 to 2000 mm/s2 over 200 ms."""
-    j, v = 2000.0 / 0.2, abs(v)
-    if v <= 200.0:
+    """PROTOCOL.md 8.1, planned stop (HALT): the deceleration rises from 0 to the brake rate over the planned stop
+    ramp. Both figures are read from limits.json (motion.wheel_brake_mm_s2, safety.planned_stop_ramp_ms), as in
+    test_round4_fixes8 (CHECK-MIND M7, M101); revision C keeps both at their revision B values (2000, 200 ms)."""
+    lim = load_limits()
+    brake = float(lim["motion"]["wheel_brake_mm_s2"])
+    ramp = lim["safety"]["planned_stop_ramp_ms"] / 1000.0
+    j, v = brake / ramp, abs(v)
+    v_ramp = 0.5 * j * ramp ** 2                      # the speed shed during the ramp
+    if v <= v_ramp:
         t = math.sqrt(2 * v / j)
         return v * t - j * t ** 3 / 6
-    return v * 0.2 - j * 0.008 / 6 + (v - 200.0) ** 2 / 4000.0
+    return v * ramp - j * ramp ** 3 / 6 + (v - v_ramp) ** 2 / (2 * brake)
 
 
 async def settle(*tasks, t=40):

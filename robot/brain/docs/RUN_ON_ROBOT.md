@@ -120,8 +120,8 @@ Notes:
 
 Enable: `sudo systemctl daemon-reload && sudo systemctl enable --now risha-mind`.
 Logs: `journalctl -u risha-mind -f`. State kept in `RISHA_STATE_DIR` (mode 0600 files, review B04/B05/S6):
-`audit.jsonl` (policy decisions, rotated at 1 MB, 3 kept, lines older than 90 days dropped at start;
-memory tool contents are logged only as their length), `spend.json` (the month's spend, survives restarts),
+`audit.jsonl` (policy decisions, rotated at 1 MB, 3 kept, lines older than 30 days dropped at start, revision C
+Q13; the input and result of every tool that is not a body tool are logged only as their length), `spend.json` (the month's spend, survives restarts),
 `skills_approved.json`, `connectors.json` (optional per-connector table) and `owner_notices.jsonl`
 (the spend warning; there is no phone push yet).
 
@@ -143,3 +143,16 @@ memory tool contents are logged only as their length), `spend.json` (the month's
 11. `python3 -m pytest tests -q` on the Pi (expect the same pass count as in `VERIFICATION.md`; the link
     tests use real time and may need longer timeouts on a busy Pi).
 12. Record each result in this file's "Tested on hardware" section, which does not exist yet.
+
+## Revision C (2026-12-16)
+
+- The owner's connector and house table is read only from `/var/lib/risha/policy/connectors.json`
+  (`policy_dir` in `app_defaults.json`, or `RISHA_POLICY_DIR`). Install it owned by root (or a setup user)
+  and not writable by group or others: `sudo install -d -m 0755 /var/lib/risha/policy` then
+  `sudo install -m 0644 -o root -g root connectors.json /var/lib/risha/policy/`. A file that the `risha`
+  user owns, or that others may write, is refused and the defaults apply (guests get no house controls).
+- Retention (Q13): journal 90 days, undo copies 7 days, audit log 30 days, messages 7 days.
+- The spine must report protocol 2.1 and the same `limits_ext_crc32` as this brain's `limits.json`
+  (Q22); otherwise the robot speaks but does not move. Check with `examples/quickstart.py tcp://...`.
+- First-boot checklist addition: hold the crown 1 s to answer a confirmation; a spoken yes does nothing
+  except for "forget".

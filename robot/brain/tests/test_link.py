@@ -34,7 +34,11 @@ async def test_tcp_hello_limits_telemetry_and_heartbeat():
         hello = await link.connect()
         assert hello["result"] == 0 and hello["body_type"] == 1 and link.is_up
         assert link.limits_ok is True and len(link.limits["joints"]) == 8
-        assert link.limits["motion"]["wheel_speed_fwd_mm_s"] == 200 and link.limits["joints"][2]["max_cdeg"] == 14800
+        from risha_brain.paths import load_limits                 # revision C figures are read, not quoted
+        lim = load_limits()
+        assert link.limits["motion"]["wheel_speed_fwd_mm_s"] == lim["motion"]["wheel_speed_fwd_mm_s"]
+        assert link.limits["joints"][2]["max_cdeg"] == lim["joints"][2]["max_cdeg"]
+        assert link.limits_ext_ok is True                         # Q22: the second checksum agrees too
         ack = await link.command("LEASE", mask=0x1C, lease_ms=2000)
         assert ack == Ack("LEASE", "OK", 0, ack.seq) and ack.ok
         await asyncio.sleep(0.5)                               # five heartbeat-loss periods

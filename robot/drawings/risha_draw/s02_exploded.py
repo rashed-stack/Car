@@ -5,6 +5,12 @@ from .partview import PARTS, EXPLODE, PV, draw_parts, centre
 
 
 def qty(name):
+    # revision C (prove-cad lane): the part keeps its name cliff_sensors_x4 (CHANGES.md R-18) but holds every cliff_*
+    # sensor in the sensor table (six), so its quantity is counted from the table, not read from the name
+    if name.startswith("cliff_sensors"):
+        n = sum(1 for q in S["sensors"] if q["name"].startswith("cliff_"))
+        if n:
+            return n
     m = re.search(r"_x(\d+)$", name)
     return int(m.group(1)) if m else 1
 

@@ -102,6 +102,12 @@ def build_glide(ctx) -> list[Part]:
     bodies = [Body(box_c(q["position_mm"], sz), "pcb_dark", q["name"]) for q in SPEC["sensors"] if q["name"].startswith("cliff_")]
     parts.append(Part("cliff_sensors_x4", bodies, "purchased", "chassis", "glide", spec_part="cliff_sensors_x4", material="PCB breakouts", fidelity="envelope",
                       notes=["four boards at the positions in the sensor table"]))
+    _ct = GP.get("cliff_trial_pair")
+    if _ct:
+        cxp, cyp, czp = _ct["position_mm"]
+        tb = [Body(box_c((cxp, sgn * cyp, czp + sz[2] / 2), sz), "pcb_dark", "cliff_trial_" + lab) for lab, sgn in (("left", 1), ("right", -1))]
+        parts.append(Part("cliff_trial_pair", tb, "purchased", "chassis", "glide", spec_part=None, material="PCB breakouts", fidelity="envelope",
+                          notes=["revision C trial fit (params glide.cliff_trial_pair): two more cliff sensors in pods on the fender noses, not in the spec"]))
     sz = spec_part("bumper_switches_x2")["bbox_mm"]
     bodies = [Body(box_c(q["position_mm"], sz), "servo", q["name"]) for q in SPEC["sensors"] if q["name"].startswith("bumper_")]
     parts.append(Part("bumper_switches_x2", bodies, "purchased", "chassis", "glide", spec_part="bumper_switches_x2", material="Microswitches", fidelity="envelope",

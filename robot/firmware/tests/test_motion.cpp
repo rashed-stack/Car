@@ -128,11 +128,15 @@ TEST(wheel_move_bounded_relative_distance) {
   float s0 = r.hal.travelled_mm;
   WheelMove wm;
   wm.distance_mm = 300;
-  wm.speed_mm_s = 200;
+  wm.speed_mm_s = (uint16_t)lim::k_wheel_speed_fwd_mm_s;  // the cap without floor confirmation (revision B: 200)
   wm.yaw_rate_dps = (uint8_t)lim::k_yaw_rate_dps;  // revision A asked 90; the wire now stops at the table value
   wm.ttl_ms = 250;
   CHECK_EQ(r.cmd(wm), result::OK);
-  for (int i = 0; i < 800 && r.motion_end_count(0x80) == 0; ++i) renew_ticks(r, 1);
+  // revision C: at 150 mm/s the move outlasts the 2 s lease, so the lease is renewed as a brain would
+  for (int i = 0; i < 800 && r.motion_end_count(0x80) == 0; ++i) {
+    if (i % 200 == 100) r.lease(0xC0);
+    else renew_ticks(r, 1);
+  }
   auto ev = r.events(event::MOTION_END);
   REQUIRE(!ev.empty());
   CHECK_EQ(ev.back().f("reason"), reason::DONE);
@@ -152,7 +156,7 @@ TEST(wheel_move_turn_in_place) {
   WheelMove wm;
   wm.turn_cdeg = -9000;
   wm.speed_mm_s = 100;
-  wm.yaw_rate_dps = 60;
+  wm.yaw_rate_dps = (uint8_t)lim::k_yaw_rate_dps;  // the turn-on-the-spot cap (revision B asked 60 of 65)
   wm.ttl_ms = 250;
   r.cmd(wm);
   for (int i = 0; i < 800 && r.motion_end_count(0x80) == 0; ++i) renew_ticks(r, 1);

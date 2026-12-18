@@ -64,7 +64,7 @@ evals/config.json       models, turn limits, concurrency
 evals/failures_appendix.py
 evals/prompt_history/   the prompt text used in each round
 evals/results/<round>/  one JSON per scenario + summary.json + summary.md
-tests/                  offline tests (no model): 86 passed, 1 failed (2026-12-15, round 4, after bundle B was installed; see VERIFICATION.md)
+tests/                  offline tests (no model): 99 passed, 0 failed (2026-12-16, revision C install copy; see VERIFICATION.md)
 EVAL_REPORT.md          rounds, pass rates, every failure, changes, what still fails
 TRAINING.md             one page for the founder: how to change Risha and measure it
 SPEC_ISSUES.md          problems found in the spec and in robot/brain
@@ -184,3 +184,20 @@ sets on different software, so that comparison is indicative only.
 - My own grading of 26 transcripts agreed with the judge on 23.
 - Spend USD 8.67 of 10.00.
 - Report: `evals/heldout_r9/REPORT.md`. Results: `evals/results/r9/`.
+
+## Revision C (prepared 2026-12-16; in force only when the founder adopts revision C)
+
+What changes for the character, in short: the robot drives only standing, backs up only along the path it
+just drove, turns at most 50 deg/s, never rises to tall on a slope, and its knock takes about 0.7 s longer
+per tap (the two-tap knock state lasts 5.4 s instead of 4.0 s). A send, share or delete is allowed by a
+one-second hold on the crown or the owner's phone, not by a spoken yes (that still counts for `forget`).
+Guests use lights and heating only after the owner says yes at set-up; a guest may leave a message for a
+named person and say "forget me". The robot keeps its journal 90 days, forgotten notes 7 days and its audit
+log 30 days. Owner mode has no console exemption; the camera needs a crown hold at the robot, and each
+photo chimes. The judge knows the box's privacy text.
+
+Checks added: `validate_expressions.py` (wheel rules for sequences and posture requests, the knock state's
+timing and figures from `protocol/limits.json`), `check_skills.py` (wheel rules in skill text),
+`tests/test_revc_persona.py` (12 tests). The evaluation lays the household's house rows with the brain's own
+loader (`evals/owner_connectors.json` `house`; no guest switch, the product default). Line by line with the
+reasons: `design/rev-c/apply/persona/REPORT.md`.

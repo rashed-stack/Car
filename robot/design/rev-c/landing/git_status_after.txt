@@ -1,0 +1,507 @@
+ M robot/brain/API.md
+ M robot/brain/README.md
+ M robot/brain/SPEC_ISSUES.md
+ M robot/brain/VERIFICATION.md
+ M robot/brain/docs/RUN_ON_ROBOT.md
+ M robot/brain/examples/quickstart.py
+ M robot/brain/owner_mode/OWNER_MODE.md
+ M robot/brain/risha_brain/app/memory.py
+ M robot/brain/risha_brain/app/persona.py
+ M robot/brain/risha_brain/app/session.py
+ M robot/brain/risha_brain/app/skills.py
+ M robot/brain/risha_brain/body/body.py
+ M robot/brain/risha_brain/body/devices.py
+ M robot/brain/risha_brain/data/app_defaults.json
+ M robot/brain/risha_brain/data/expressions.json
+ M robot/brain/risha_brain/data/policy_defaults.json
+ M robot/brain/risha_brain/data/tool_motion.json
+ M robot/brain/risha_brain/link/codec.py
+ M robot/brain/risha_brain/link/hb_helper.py
+ M robot/brain/risha_brain/link/link.py
+ M robot/brain/risha_brain/mcp_stdio.py
+ M robot/brain/risha_brain/open_proposals.py
+ M robot/brain/risha_brain/policy.py
+ M robot/brain/risha_brain/reflex.py
+ M robot/brain/risha_brain/tools/toolbox.py
+ M robot/brain/risha_brain/virtual_mcu/core.py
+ M robot/brain/tests/harness.py
+ M robot/brain/tests/test_app_mcp_stdio.py
+ M robot/brain/tests/test_app_session.py
+ M robot/brain/tests/test_body.py
+ M robot/brain/tests/test_codec_vectors.py
+ M robot/brain/tests/test_fix_firmware_alignment.py
+ M robot/brain/tests/test_fix_leftovers.py
+ M robot/brain/tests/test_fix_review_app.py
+ M robot/brain/tests/test_link.py
+ M robot/brain/tests/test_open_proposals.py
+ M robot/brain/tests/test_policy.py
+ M robot/brain/tests/test_protocol_scenarios.py
+ M robot/brain/tests/test_reflex.py
+ M robot/brain/tests/test_round4_fixes.py
+ M robot/brain/tests/test_round4_fixes6.py
+ M robot/brain/tests/test_round4_fixes8.py
+ M robot/brain/tests/test_round4_software.py
+ M robot/brain/tests/test_tools.py
+ M robot/brain/tests/test_virtual_mcu.py
+ M robot/cad/CHECK_REPORT.md
+ M robot/cad/PRINT_GUIDE.md
+ M robot/cad/README.md
+ M robot/cad/SPEC_ISSUES.md
+ M robot/cad/VERIFICATION.md
+ M robot/cad/check.py
+ M robot/cad/keepout.py
+ M robot/cad/out/check-report.json
+ M robot/cad/out/expressive-poses.json
+ M robot/cad/out/keepout-check-0.json
+ M robot/cad/out/keepout-check-1.json
+ M robot/cad/out/keepout-check-2.json
+ M robot/cad/out/parts.json
+ M robot/cad/out/renders/cutaway_left.png
+ M robot/cad/out/renders/cutaway_three_quarter.png
+ M robot/cad/out/renders/exploded.png
+ M robot/cad/out/renders/front.png
+ M robot/cad/out/renders/hero_three_quarter_front.png
+ M robot/cad/out/renders/rear_three_quarter.png
+ M robot/cad/out/renders/side_left.png
+ M robot/cad/out/renders/standing_side_left.png
+ M robot/cad/out/renders/standing_three_quarter_front.png
+ M robot/cad/out/renders/tall_side_left.png
+ M robot/cad/out/renders/tall_three_quarter_front.png
+ M robot/cad/out/renders/top.png
+ M robot/cad/out/renders/wade_ready_three_quarter_front.png
+ M robot/cad/out/risha_glide.glb
+ M robot/cad/out/risha_glide_sit.step
+ M robot/cad/out/risha_glide_stand_tall.step
+ M robot/cad/out/risha_wade_ready.step
+ M robot/cad/out/step/amplifier.step
+ M robot/cad/out/step/battery_L.step
+ M robot/cad/out/step/battery_S.step
+ M robot/cad/out/step/battery_bay_liner.step
+ M robot/cad/out/step/battery_hatch.step
+ M robot/cad/out/step/belly_contact_board.step
+ M robot/cad/out/step/bill_core.step
+ M robot/cad/out/step/bill_tip.step
+ M robot/cad/out/step/boost_18v_and_motor_switch.step
+ M robot/cad/out/step/bow_skirt_bumper.step
+ M robot/cad/out/step/bumper_switches_x2.step
+ M robot/cad/out/step/camera_bridge_board.step
+ M robot/cad/out/step/camera_module.step
+ M robot/cad/out/step/chin_gaiter.step
+ M robot/cad/out/step/cliff_sensors_x4.step
+ M robot/cad/out/step/compute_pi5.step
+ M robot/cad/out/step/crest_blade.step
+ M robot/cad/out/step/crest_lever_assembly.step
+ M robot/cad/out/step/depth_sensor.step
+ M robot/cad/out/step/eye_dome_left.step
+ M robot/cad/out/step/eye_dome_right.step
+ M robot/cad/out/step/eye_module_left.step
+ M robot/cad/out/step/eye_module_right.step
+ M robot/cad/out/step/fan_and_duct.step
+ M robot/cad/out/step/fender_left.step
+ M robot/cad/out/step/fender_right.step
+ M robot/cad/out/step/foot_left.step
+ M robot/cad/out/step/foot_right.step
+ M robot/cad/out/step/front_pad_left.step
+ M robot/cad/out/step/front_pad_right.step
+ M robot/cad/out/step/gait_controller.step
+ M robot/cad/out/step/glide_board.step
+ M robot/cad/out/step/glide_tub.step
+ M robot/cad/out/step/head_cradle.step
+ M robot/cad/out/step/head_frame_speaker_chamber.step
+ M robot/cad/out/step/head_shell_lower.step
+ M robot/cad/out/step/head_shell_upper.step
+ M robot/cad/out/step/hip_yoke_left.step
+ M robot/cad/out/step/hip_yoke_right.step
+ M robot/cad/out/step/hub_motor_left.step
+ M robot/cad/out/step/hub_motor_right.step
+ M robot/cad/out/step/keel_connector_core.step
+ M robot/cad/out/step/keel_plate_core.step
+ M robot/cad/out/step/keel_plate_glide.step
+ M robot/cad/out/step/keel_plate_wade.step
+ M robot/cad/out/step/mic_array.step
+ M robot/cad/out/step/neck_gaiter.step
+ M robot/cad/out/step/neck_lower_link.step
+ M robot/cad/out/step/neck_sleeve_lower.step
+ M robot/cad/out/step/neck_sleeve_upper.step
+ M robot/cad/out/step/neck_upper_link.step
+ M robot/cad/out/step/pelvis_frame.step
+ M robot/cad/out/step/pelvis_shroud.step
+ M robot/cad/out/step/power_board.step
+ M robot/cad/out/step/rump_rest_with_contacts.step
+ M robot/cad/out/step/servo_H1_head_yaw.step
+ M robot/cad/out/step/servo_H2_head_pitch.step
+ M robot/cad/out/step/servo_H3_head_roll.step
+ M robot/cad/out/step/servo_HL_hip_left.step
+ M robot/cad/out/step/servo_HR_hip_right.step
+ M robot/cad/out/step/servo_N1_neck_base.step
+ M robot/cad/out/step/servo_N2_neck_elbow.step
+ M robot/cad/out/step/servo_T1_tail.step
+ M robot/cad/out/step/servo_ankle_left.step
+ M robot/cad/out/step/servo_ankle_right.step
+ M robot/cad/out/step/servo_hip_pitch_left.step
+ M robot/cad/out/step/servo_hip_pitch_right.step
+ M robot/cad/out/step/servo_hip_roll_left.step
+ M robot/cad/out/step/servo_hip_roll_right.step
+ M robot/cad/out/step/servo_hip_yaw_left.step
+ M robot/cad/out/step/servo_hip_yaw_right.step
+ M robot/cad/out/step/servo_knee_left.step
+ M robot/cad/out/step/servo_knee_right.step
+ M robot/cad/out/step/shank_left.step
+ M robot/cad/out/step/shank_right.step
+ M robot/cad/out/step/speaker_driver.step
+ M robot/cad/out/step/speculum_window_left.step
+ M robot/cad/out/step/speculum_window_right.step
+ M robot/cad/out/step/spine_controller_imu.step
+ M robot/cad/out/step/stern_skeg.step
+ M robot/cad/out/step/stop_button_power_usbc.step
+ M robot/cad/out/step/swing_arm_left.step
+ M robot/cad/out/step/swing_arm_right.step
+ M robot/cad/out/step/tail.step
+ M robot/cad/out/step/tail_wheel.step
+ M robot/cad/out/step/thigh_left.step
+ M robot/cad/out/step/thigh_right.step
+ M robot/cad/out/step/torso_frame.step
+ M robot/cad/out/step/torso_shell.step
+ M robot/cad/out/step/usb_hub_head.step
+ M robot/cad/out/step/wrist_bracket.step
+ M robot/cad/out/stl/battery_hatch.stl
+ M robot/cad/out/stl/bow_skirt_bumper.stl
+ M robot/cad/out/stl/fender_left.stl
+ M robot/cad/out/stl/fender_right.stl
+ M robot/cad/out/stl/glide_tub.stl
+ M robot/cad/out/stl/head_cradle.stl
+ M robot/cad/out/stl/head_frame_speaker_chamber.stl
+ M robot/cad/out/stl/head_shell_lower.stl
+ M robot/cad/out/stl/head_shell_upper.stl
+ M robot/cad/out/stl/neck_upper_link.stl
+ M robot/cad/out/stl/stern_skeg.stl
+ M robot/cad/out/stl/torso_frame.stl
+ M robot/cad/out/stl/wrist_bracket.stl
+ M robot/cad/out/views/risha_glide_exploded_iso.svg
+ M robot/cad/out/views/risha_glide_sit_front.svg
+ M robot/cad/out/views/risha_glide_sit_iso.svg
+ M robot/cad/out/views/risha_glide_sit_rear.svg
+ M robot/cad/out/views/risha_glide_sit_side_left.svg
+ M robot/cad/out/views/risha_glide_sit_top.svg
+ M robot/cad/out/views/risha_glide_stand_side_left.svg
+ M robot/cad/out/views/risha_glide_tall_side_left.svg
+ M robot/cad/out/views/risha_wade_ready_side_left.svg
+ M robot/cad/out/views/views.json
+ M robot/cad/params.json
+ M robot/cad/render.py
+ M robot/cad/risha_cad/body.py
+ M robot/cad/risha_cad/core.py
+ M robot/cad/risha_cad/duck.py
+ M robot/cad/risha_cad/glide.py
+ M robot/cad/risha_cad/model.py
+ M robot/cad/risha_cad/wade.py
+ M robot/design/MASTER_SPEC.md
+ M robot/design/budgets-report.txt
+ M robot/design/budgets.py
+ M robot/design/rev-c/MASTER_SPEC.md
+ M robot/design/rev-c/spec.json
+ M robot/design/spec.json
+ M robot/docs/ANTHROPIC_QUESTIONS.md
+ M robot/docs/BOM.csv
+ M robot/docs/BOM.md
+ M robot/docs/BUILD_GUIDE.md
+ M robot/docs/BUSINESS.md
+ M robot/docs/COMPETITIVE.md
+ M robot/docs/FOUNDER_DECISIONS.md
+ M robot/docs/GLOSSARY.md
+ M robot/docs/NAME.md
+ M robot/docs/PRD.md
+ M robot/docs/PROGRESS.md
+ M robot/docs/README.md
+ M robot/docs/RISKS.md
+ M robot/docs/SAFETY_AND_COMPLIANCE.md
+ M robot/docs/SPEC_ISSUES.md
+ M robot/docs/STATUS.md
+ M robot/docs/VERIFICATION.md
+ M robot/docs/WEEK_12_FILM.md
+ M robot/docs/WIRING.md
+ M robot/docs/bom.py
+ M robot/docs/check_docs.py
+ M robot/docs/gen_risks.py
+ M robot/docs/test_check_docs.py
+ M robot/drawings/README.md
+ M robot/drawings/SPEC_ISSUES.md
+ M robot/drawings/VERIFICATION.md
+ M robot/drawings/check-report.json
+ M robot/drawings/layout.json
+ M robot/drawings/png/sheet-01-general-arrangement-risha-on-glide.png
+ M robot/drawings/png/sheet-02-exploded-view-and-parts-list-1-of-2.png
+ M robot/drawings/png/sheet-02b-exploded-view-and-parts-list-2-of-2.png
+ M robot/drawings/png/sheet-03-joint-and-motion-layout.png
+ M robot/drawings/png/sheet-04-core-internal-layout.png
+ M robot/drawings/png/sheet-05-glide-undercarriage.png
+ M robot/drawings/png/sheet-06-keel-interface.png
+ M robot/drawings/png/sheet-07-electronics-block-diagram.png
+ M robot/drawings/png/sheet-08-power-tree-and-safety-chain.png
+ M robot/drawings/png/sheet-09-sensor-placement-and-fields-of-view.png
+ M robot/drawings/png/sheet-10-privacy-crest.png
+ M robot/drawings/png/sheet-11-charging-pad-dock.png
+ M robot/drawings/png/sheet-12-wade-leg-kit-specified-not-built.png
+ M robot/drawings/png/sheet-13-printed-parts-1-of-2.png
+ M robot/drawings/png/sheet-13b-printed-parts-2-of-2.png
+ M robot/drawings/png/thumbs/sheet-01-general-arrangement-risha-on-glide.png
+ M robot/drawings/png/thumbs/sheet-02-exploded-view-and-parts-list-1-of-2.png
+ M robot/drawings/png/thumbs/sheet-02b-exploded-view-and-parts-list-2-of-2.png
+ M robot/drawings/png/thumbs/sheet-03-joint-and-motion-layout.png
+ M robot/drawings/png/thumbs/sheet-04-core-internal-layout.png
+ M robot/drawings/png/thumbs/sheet-05-glide-undercarriage.png
+ M robot/drawings/png/thumbs/sheet-06-keel-interface.png
+ M robot/drawings/png/thumbs/sheet-07-electronics-block-diagram.png
+ M robot/drawings/png/thumbs/sheet-08-power-tree-and-safety-chain.png
+ M robot/drawings/png/thumbs/sheet-09-sensor-placement-and-fields-of-view.png
+ M robot/drawings/png/thumbs/sheet-10-privacy-crest.png
+ M robot/drawings/png/thumbs/sheet-11-charging-pad-dock.png
+ M robot/drawings/png/thumbs/sheet-12-wade-leg-kit-specified-not-built.png
+ M robot/drawings/png/thumbs/sheet-13-printed-parts-1-of-2.png
+ M robot/drawings/png/thumbs/sheet-13b-printed-parts-2-of-2.png
+ M robot/drawings/risha-drawing-set.pdf
+ M robot/drawings/risha_draw/s02_exploded.py
+ M robot/drawings/risha_draw/s05_glide.py
+ M robot/drawings/risha_draw/s06_keel.py
+ M robot/drawings/risha_draw/s09_sensors.py
+ M robot/drawings/sheets.json
+ M robot/drawings/svg/sheet-01-general-arrangement-risha-on-glide.svg
+ M robot/drawings/svg/sheet-02-exploded-view-and-parts-list-1-of-2.svg
+ M robot/drawings/svg/sheet-02b-exploded-view-and-parts-list-2-of-2.svg
+ M robot/drawings/svg/sheet-03-joint-and-motion-layout.svg
+ M robot/drawings/svg/sheet-04-core-internal-layout.svg
+ M robot/drawings/svg/sheet-05-glide-undercarriage.svg
+ M robot/drawings/svg/sheet-06-keel-interface.svg
+ M robot/drawings/svg/sheet-07-electronics-block-diagram.svg
+ M robot/drawings/svg/sheet-08-power-tree-and-safety-chain.svg
+ M robot/drawings/svg/sheet-09-sensor-placement-and-fields-of-view.svg
+ M robot/drawings/svg/sheet-10-privacy-crest.svg
+ M robot/drawings/svg/sheet-11-charging-pad-dock.svg
+ M robot/drawings/svg/sheet-12-wade-leg-kit-specified-not-built.svg
+ M robot/drawings/svg/sheet-13-printed-parts-1-of-2.svg
+ M robot/drawings/svg/sheet-13b-printed-parts-2-of-2.svg
+ M robot/drawings/views/partviews.json.gz
+ M robot/firmware/CMakeLists.txt
+ M robot/firmware/README.md
+ M robot/firmware/SPEC_ISSUES.md
+ M robot/firmware/VERIFICATION.md
+ M robot/firmware/core/include/risha/controller.h
+ M robot/firmware/core/include/risha/hal.h
+ M robot/firmware/core/src/controller.cpp
+ M robot/firmware/core/src/motion.cpp
+ M robot/firmware/core/src/safety.cpp
+ M robot/firmware/hal_sim/sim_hal.cpp
+ M robot/firmware/hal_sim/sim_hal.h
+ M robot/firmware/targets/rp2350/CMakeLists.txt
+ M robot/firmware/targets/rp2350/check_image.cmake
+ M robot/firmware/targets/rp2350/drivers/i2c_devices.cpp
+ M robot/firmware/targets/rp2350/drivers/i2c_devices.h
+ M robot/firmware/targets/rp2350/pin_map.h
+ M robot/firmware/targets/rp2350/rp2350_hal.cpp
+ M robot/firmware/targets/rp2350/rp2350_hal.h
+ M robot/firmware/tests/CMakeLists.txt
+ M robot/firmware/tests/harness.cpp
+ M robot/firmware/tests/harness.h
+ M robot/firmware/tests/test_fixes.cpp
+ M robot/firmware/tests/test_integration.cpp
+ M robot/firmware/tests/test_link.cpp
+ M robot/firmware/tests/test_motion.cpp
+ M robot/firmware/tests/test_revb.cpp
+ M robot/firmware/tests/test_safety.cpp
+ M robot/firmware/tests/test_soak.cpp
+ M robot/firmware/tests/test_vectors.cpp
+ M robot/firmware/tools/gen_headers.py
+ M robot/firmware/tools/host_smoke.py
+ M robot/firmware/tools/run_scenarios.py
+ M robot/integration/README.md
+ M robot/integration/SPEC_ISSUES.md
+ M robot/integration/VERIFICATION.md
+ M robot/integration/collision_free.json
+ M robot/integration/diff/run_diff.py
+ M robot/integration/diff/scenarios.py
+ M robot/integration/diff/scenarios_revb.py
+ M robot/integration/e2e/run_e2e_revb.py
+ M robot/integration/harness/rig.py
+ M robot/integration/harness/scen.py
+ M robot/integration/run_all.sh
+ M robot/integration/tests/test_brain_on_cpp.py
+ M robot/integration/tests/test_review_fixes.py
+ M robot/integration/tools/brain_lost.py
+ M robot/integration/tools/cross_check.py
+ M robot/persona/CHARACTER.md
+ M robot/persona/PRIVACY.md
+ M robot/persona/README.md
+ M robot/persona/SPEC_ISSUES.md
+ M robot/persona/VERIFICATION.md
+ M robot/persona/check_skills.py
+ M robot/persona/evals/heldout_r7b/MANIFEST.sha256
+ M robot/persona/evals/owner_connectors.json
+ M robot/persona/evals/round4/STOP_DESIGN.md
+ M robot/persona/evals/run.py
+ M robot/persona/expressions.json
+ M robot/persona/memory/README.md
+ M robot/persona/owner_mode.md
+ M robot/persona/skills/agent-concierge/SKILL.md
+ M robot/persona/skills/home-control/SKILL.md
+ M robot/persona/skills/house-messenger/SKILL.md
+ M robot/persona/tests/test_review_fixes.py
+ M robot/persona/tests/test_round4_harness.py
+ M robot/persona/validate_expressions.py
+ M robot/protocol/MESSAGES.md
+ M robot/protocol/PROTOCOL.md
+ M robot/protocol/README.md
+ M robot/protocol/SPEC_ISSUES.md
+ M robot/protocol/VERIFICATION.md
+ M robot/protocol/gen_limits.py
+ M robot/protocol/gen_messages.py
+ M robot/protocol/gen_vectors.py
+ M robot/protocol/limits.json
+ M robot/protocol/messages.json
+ M robot/protocol/ref_codec.py
+ M robot/protocol/tests/test_codec.py
+ M robot/protocol/tests/test_docs.py
+ M robot/protocol/tests/test_generators.py
+ M robot/protocol/tests/test_revb.py
+ M robot/protocol/vectors.json
+ M robot/sim/README.md
+ M robot/sim/SIM_REPORT.md
+ M robot/sim/SPEC_ISSUES.md
+ M robot/sim/VERIFICATION.md
+ M robot/sim/exp_glide.py
+ M robot/sim/known_conflicts.py
+ M robot/sim/make_report.py
+ M robot/sim/media.py
+ M robot/sim/media/desk_edge_stop.jpg
+ M robot/sim/media/desk_edge_stop.mp4
+ M robot/sim/media/glide_sit_three_quarter.png
+ M robot/sim/media/glide_stand_front.png
+ M robot/sim/media/glide_stand_side.png
+ M robot/sim/media/glide_stand_three_quarter.png
+ M robot/sim/media/glide_tall_three_quarter.png
+ M robot/sim/media/knock_half_speed.jpg
+ M robot/sim/media/knock_half_speed.mp4
+ M robot/sim/media/reverse_glancing_edge.jpg
+ M robot/sim/media/reverse_glancing_edge.mp4
+ M robot/sim/media/spin_at_desk_edge.jpg
+ M robot/sim/media/spin_at_desk_edge.mp4
+ M robot/sim/media/stand_and_glide.jpg
+ M robot/sim/media/stand_and_glide.mp4
+ M robot/sim/media/threshold_6mm_square.jpg
+ M robot/sim/media/threshold_6mm_square.mp4
+ M robot/sim/media/turn_on_the_spot.jpg
+ M robot/sim/media/turn_on_the_spot.mp4
+ M robot/sim/media/wade_ready_three_quarter.png
+ M robot/sim/models/risha_glide.xml
+ M robot/sim/models/risha_glide_rollup.xml
+ M robot/sim/models/risha_wade.xml
+ M robot/sim/report_text.py
+ M robot/sim/results/brake.json
+ M robot/sim/results/brake.png
+ M robot/sim/results/cliff.json
+ M robot/sim/results/cliff.png
+ M robot/sim/results/edge_cone.json
+ M robot/sim/results/edge_slope.json
+ M robot/sim/results/edge_sweep.json
+ M robot/sim/results/edge_sweep.png
+ M robot/sim/results/edge_turn.json
+ M robot/sim/results/glide_020.json
+ M robot/sim/results/glide_020.png
+ D robot/sim/results/glide_025.json
+ D robot/sim/results/glide_025.png
+ M robot/sim/results/knock.json
+ M robot/sim/results/lowmu_cliff.json
+ M robot/sim/results/lowmu_tilt.json
+ M robot/sim/results/lowmu_tilt.png
+ M robot/sim/results/models.json
+ M robot/sim/results/neck_while_gliding.json
+ M robot/sim/results/neck_while_gliding.png
+ M robot/sim/results/sit_stand.json
+ M robot/sim/results/sit_stand.png
+ M robot/sim/results/spin_edge.json
+ M robot/sim/results/static_torques.json
+ M robot/sim/results/thresholds.json
+ M robot/sim/results/thresholds.png
+ M robot/sim/results/tilt.json
+ M robot/sim/results/tilt.png
+ M robot/sim/results/turn.json
+ M robot/sim/results/turn.png
+ M robot/sim/results/wade_ready.json
+ M robot/sim/results/wade_squat_double.json
+ M robot/sim/results/wade_squat_double.png
+ M robot/sim/results/wade_squat_rig.json
+ M robot/sim/results/wade_tilt.json
+ M robot/sim/run_all.sh
+ M robot/sim/simlib.py
+ M robot/sim/tests/test_claims.py
+ M robot/sim/tests/test_lowmu.py
+ M robot/sim/wade_rl/smoke_test_result.json
+?? robot/brain/risha_brain/data/expression_map.json
+?? robot/brain/scripts/gen_expressions.py
+?? robot/brain/scripts/stop_design_figures.py
+?? robot/brain/tests/test_revc_body.py
+?? robot/brain/tests/test_revc_expressions.py
+?? robot/brain/tests/test_revc_motion.py
+?? robot/brain/tests/test_revc_privacy.py
+?? robot/cad/cliff.py
+?? robot/cad/margin.py
+?? robot/cad/out/cliff-study.json
+?? robot/cad/out/keepout-margin-0.json
+?? robot/cad/out/margin-check.json
+?? robot/cad/out/renders/underside.png
+?? robot/cad/out/tip.json
+?? robot/cad/out/wade-keel.json
+?? robot/cad/tip.py
+?? robot/cad/wade_keel.py
+?? robot/design/rev-c/landing/
+?? robot/firmware/core/include/risha/cliff_schedule.h
+?? robot/firmware/core/include/risha/stop_sense.h
+?? robot/firmware/tests/test_revc.cpp
+?? robot/firmware/tools/gen_headers_negative.py
+?? robot/integration/diff/scenarios_revc.py
+?? robot/integration/gapmap.json
+?? robot/integration/tests/test_revc_integration.py
+?? robot/integration/tools/gapmap.py
+?? robot/integration/tools/make_collision_free.py
+?? robot/persona/tests/test_revc_persona.py
+?? robot/protocol/tests/test_revc.py
+?? robot/sim/derive_dyn.py
+?? robot/sim/exp_revc.py
+?? robot/sim/plot_revc.py
+?? robot/sim/results/derived_dyn.json
+?? robot/sim/results/edge_margins.png
+?? robot/sim/results/glide_018.json
+?? robot/sim/results/glide_018.png
+?? robot/sim/results/revc_arcs.json
+?? robot/sim/results/revc_arcs_slope_1.99_dir0.json
+?? robot/sim/results/revc_arcs_slope_1.99_dir180.json
+?? robot/sim/results/revc_arcs_slope_1.99_dir90.json
+?? robot/sim/results/revc_arcs_slope_7_dir0.json
+?? robot/sim/results/revc_arcs_slope_7_dir180.json
+?? robot/sim/results/revc_arcs_slope_7_dir90.json
+?? robot/sim/results/revc_backoff.json
+?? robot/sim/results/revc_brake.json
+?? robot/sim/results/revc_claims.json
+?? robot/sim/results/revc_forward_fine.json
+?? robot/sim/results/revc_hold.json
+?? robot/sim/results/revc_knock.json
+?? robot/sim/results/revc_placed_forward.json
+?? robot/sim/results/revc_pose_change.json
+?? robot/sim/results/revc_pose_change_slope.json
+?? robot/sim/results/revc_retrace.json
+?? robot/sim/results/revc_slope_entry.json
+?? robot/sim/results/revc_slope_turns.json
+?? robot/sim/results/revc_slopes.json
+?? robot/sim/results/revc_spin.json
+?? robot/sim/results/revc_spin_slope_1.99_dir0.json
+?? robot/sim/results/revc_spin_slope_1.99_dir180.json
+?? robot/sim/results/revc_spin_slope_1.99_dir270.json
+?? robot/sim/results/revc_spin_slope_1.99_dir90.json
+?? robot/sim/results/revc_spin_slope_7_dir0.json
+?? robot/sim/results/revc_spin_slope_7_dir180.json
+?? robot/sim/results/revc_spin_slope_7_dir270.json
+?? robot/sim/results/revc_spin_slope_7_dir90.json
+?? robot/sim/results/revc_straight.json
+?? robot/sim/results/spin.png
+?? robot/sim/revc_claims.py
+?? robot/sim/tests/test_report_explanations.py
+?? robot/sim/tests/test_stamp.py

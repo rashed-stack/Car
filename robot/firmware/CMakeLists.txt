@@ -44,6 +44,9 @@ add_dependencies(risha_core risha_gen)
 target_include_directories(risha_core PUBLIC core/include ${GEN_DIR})
 target_compile_options(risha_core PRIVATE ${CORE_FLAGS})
 # P-15: the host build carries the test-only handlers (SIM_INPUT, DEV_HIP_MOVE); the chip build does not.
+# Revision C: the host build also carries the bench-gated knock (founder decision 35), so its tests run here;
+# the chip build compiles it only into development images (targets/rp2350).
+target_compile_definitions(risha_core PUBLIC RISHA_WITH_KNOCK=1)
 target_compile_definitions(risha_core PRIVATE RISHA_WITH_SIM_INPUT=1 RISHA_WITH_DEV_HIP=1)
 
 add_library(risha_sim STATIC hal_sim/sim_hal.cpp)
@@ -58,3 +61,11 @@ target_compile_options(risha_mcu_host PRIVATE -Wall -Wextra -Werror)
 
 enable_testing()
 add_subdirectory(tests)
+
+# Revision C (re-check G4): gen_headers.py must stop the build when limits.json disagrees with design/spec.json.
+# Each case changes one figure in a scratch copy of the protocol package (never the real one).
+foreach(case unchanged h2_3300 edge_to_brake_70 single_gap_15)
+  add_test(NAME gen_headers_negative.${case}
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/gen_headers_negative.py
+                   --protocol ${RISHA_PROTOCOL_DIR} --work ${CMAKE_CURRENT_BINARY_DIR} --case ${case})
+endforeach()

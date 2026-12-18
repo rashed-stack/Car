@@ -3,6 +3,10 @@
 
     python media.py             # everything
     python media.py stills glide turn threshold cliff spin_edge reverse_glancing knock wade
+    python media.py reverse_glancing_revb   # the revision B free-reversing fault, for the record (not part of "everything")
+
+Speeds, the yaw cap, the cliff-sensor beam and the knock pose are read from design/spec.json, so the clips follow the spec
+the model is built from.
 """
 from __future__ import annotations
 
@@ -20,6 +24,13 @@ import simlib as S  # noqa: E402
 from simlib import Camera, Sim, Video  # noqa: E402
 
 MEDIA = S.MEDIA
+SL = S.SPEC["safety_limits"]
+
+
+def _beam_half_deg():
+    """Cliff-sensor beam half angle from the spec (revision C: cliff.beam, 25 deg cone); 0 = single ray (revision B)."""
+    b = SL["cliff"].get("beam") or {}
+    return b.get("field_of_view_deg", 0.0) / 2.0
 FPS = 30
 MAX_CLIP_BYTES = 3_000_000       # every clip kept in the repository stays under 3 MB
 
@@ -100,7 +111,7 @@ def clip_glide():
     s.hooks.append(rec)
     s.run(0.6)
     s.pose_target("stand"); s.run(0.8)
-    s.drive(E.SL["wheels"]["speed_floor_confirmed_m_s"]); s.run(3.0)      # revision B top speed (floor confirmed), 0.25 m/s
+    s.drive(E.SL["wheels"]["speed_floor_confirmed_m_s"]); s.run(3.0)      # the floor-confirmed top speed from the spec (revision C 0.18 m/s, standing only)
     s.drive(0.0); s.run(0.6)
     s.pose_target("sit"); s.run(1.0)
     rec.close()
@@ -114,7 +125,7 @@ def clip_turn():
 
 def clip_threshold():
     rec = Recorder(MEDIA / "threshold_6mm_square.mp4", distance=0.6, azimuth=90, elevation=-6, lookat=[0.0, 0, 0.1])
-    E.threshold_run("square", 6, 0.20, record=rec, tmax=4.0)
+    E.threshold_run("square", 6, SL["wheels"]["speed_floor_confirmed_m_s"], record=rec, tmax=4.0)   # the spec's top speed (rev B clip: 0.20 m/s)
     s = rec.cam.sim
     for _ in range(int(0.6 / s.dt)):
         s.step(); rec(s)
@@ -123,7 +134,9 @@ def clip_threshold():
 
 def clip_cliff():
     rec = Recorder(MEDIA / "desk_edge_stop.mp4", distance=0.85, azimuth=35, elevation=-18, lookat=[0.24, 0, 0.06], track=False)
-    E.cliff_run(0.20, "stand", 0, False, record=rec)
+    # the cliff-only cap from the spec (revision C 0.15 m/s; near an edge the depth sensor does not confirm floor), standing,
+    # with the spec's cliff-sensor beam
+    E.cliff_run(SL["wheels"]["speed_m_s"], "stand", 0, False, record=rec, beam_half_deg=_beam_half_deg())
     s = rec.cam.sim
     for _ in range(int(0.8 / s.dt)):
         s.step(); rec(s)
@@ -145,7 +158,7 @@ def clip_spin_edge():
     d_mm, th = 115.0, 90.0
     rec = Recorder(MEDIA / "spin_at_desk_edge.mp4", slow=0.5, poster_frac=0.85, distance=0.62, azimuth=180, elevation=-62,
                    lookat=[0.0, 0.0, 0.03], track=False)
-    r = E.spin_edge_run(cap, d_mm, th, record=rec)
+    r = E.spin_edge_run(cap, d_mm, th, record=rec, beam_half_deg=_beam_half_deg())
     s = rec.cam.sim
     for _ in range(int(1.0 / s.dt)):
         s.step(); rec(s)
@@ -154,12 +167,12 @@ def clip_spin_edge():
           % (cap, d_mm, th, r["min_contact_to_edge_mm"], r["triggered"], r["trigger_sensor"], r["fell"]))
 
 
-def clip_reverse_glancing():
-    """Reversing in the standing pose almost alongside a desk edge (77.5 deg between the direction of travel and the edge
+def clip_reverse_glancing_revb():
+    """Revision B only (free reversing; revision C refuses it, wheels.reverse_rule = retrace).  Reversing in the standing pose almost alongside a desk edge (77.5 deg between the direction of travel and the edge
     normal), seen from above, half speed: the stern sensors never see the drop first; a bow sensor does, after the drive
     wheel has reached the edge (edge_sweep).  Hard-cap mass, tyre friction 0.5, sampling phase 6.7 ms (a worst case)."""
     v, ang = E.SL["wheels"]["reverse_m_s"], 77.5
-    rec = Recorder(MEDIA / "reverse_glancing_edge.mp4", slow=0.5, poster_frac=0.97, distance=0.85, azimuth=180, elevation=-88,
+    rec = Recorder(MEDIA / "reverse_glancing_edge_revB.mp4", slow=0.5, poster_frac=0.97, distance=0.85, azimuth=180, elevation=-88,
                    lookat=[0.0, 0.0, 0.0], track=True)
     r = E.cliff_run(v, "stand", ang, True, mass="cap", mu=0.5, phase_ms=6.7, start_mm=E.start_for(v, ang), record=rec)
     s = rec.cam.sim
@@ -170,6 +183,22 @@ def clip_reverse_glancing():
                                                                                           r["trigger_sensor"], r["fell"]))
 
 
+def clip_reverse_glancing_revc():
+    """Revision C, the same glancing case seen from above at half speed: the robot has driven forward almost alongside a desk edge
+    (heading 102.5 deg to the edge normal, i.e. 77.5 deg from the edge on the way out), stops, and reverses back along that path
+    (the revision C reverse rule), with the side cliff sensor pair and the 25 deg beam.  Hard-cap mass, tyre friction 0.5."""
+    import exp_revc as RC
+    path = MEDIA / "reverse_glancing_edge.mp4"      # the founder page's clip name; revision C has no free reversing
+    rec = Recorder(path, slow=0.5, poster_frac=0.97, distance=0.85, azimuth=180, elevation=-88, lookat=[0.0, 0.0, 0.0], track=True)
+    r = RC.retrace_run(102.5, leg_mm=120.0, mass="cap", mu=0.5, phase_ms=6.7, delay_ms=60, start_mm=5.0, record=rec)
+    s = rec.cam.sim
+    for _ in range(int(0.6 / s.dt)):
+        s.step(); rec(s)
+    rec.close()
+    print("  rev C retrace 102.5 deg: start %.1f mm, forward leg closest %.1f, reverse leg closest %.1f, moved %.0f / %.0f mm, fell %s" % (
+        r["start_margin_mm"], r["closest_leg1_mm"], r["closest_leg2_mm"], r["leg1_mm"] or 0, r["leg2_mm"], r["fell"]))
+
+
 def clip_wade():
     import exp_wade as W
     rec = Recorder(MEDIA / "wade_squat_sim.mp4", distance=0.7, azimuth=125, elevation=-8, lookat=[0, 0, 0.19], track=False)
@@ -177,11 +206,13 @@ def clip_wade():
     rec.close()
 
 
-JOBS = dict(stills=stills, glide=clip_glide, turn=clip_turn, threshold=clip_threshold, cliff=clip_cliff, spin_edge=clip_spin_edge, reverse_glancing=clip_reverse_glancing, knock=clip_knock, wade=clip_wade)
+JOBS = dict(stills=stills, glide=clip_glide, turn=clip_turn, threshold=clip_threshold, cliff=clip_cliff, spin_edge=clip_spin_edge,
+            reverse_glancing=clip_reverse_glancing_revc, knock=clip_knock, wade=clip_wade)
+EXTRA_JOBS = dict(reverse_glancing_revb=clip_reverse_glancing_revb, reverse_glancing_revc=clip_reverse_glancing_revc)
 
 if __name__ == "__main__":
     for n in sys.argv[1:] or list(JOBS):
         t = time.time()
         print("==", n)
-        JOBS[n]()
+        dict(JOBS, **EXTRA_JOBS)[n]()
         print("   %.1f s" % (time.time() - t))

@@ -60,7 +60,9 @@
       "mcp__homeassistant__*",
       "mcp__home_assistant__*",
       "mcp__home__*",
-      "WebSearch"
+      "WebSearch",
+      "mcp__memory__leave_message",
+      "mcp__memory__forget_me"
     ],
     "memory_patterns": [
       "mcp__memory__*"
@@ -198,15 +200,6 @@
       "update_permissions",
       "delete_event"
     ],
-    "developer_confirm": [
-      "Bash",
-      "Write",
-      "Edit",
-      "MultiEdit",
-      "NotebookEdit",
-      "KillShell"
-    ],
-    "developer_confirm_about": "review B17/S12: with the developer switch on, each shell command and each file change is spoken and needs the owner's yes",
     "secret_markers": [
       "anthropic.key",
       "ANTHROPIC_API_KEY",
@@ -219,12 +212,14 @@
     ]
   },
   "connectors": {
-    "about": "Per-connector table (spec brain.policy_defaults sensitive_tools; review B06/S3/S10). Exact tool names per MCP server: allow, confirm or never. A tool with no entry is 'unknown_tool' (confirm for the owner; guests only through guest_patterns and never for a sensitive name). Built-in tools with no entry are 'unknown_builtin' (never). The owner's own table, filled when a server is added, is <state_dir>/connectors.json and is laid over this one. The money words stay an extra deny in front of the table.",
+    "about": "Per-connector table (spec brain.policy_defaults sensitive_tools; review B06/S3/S10). Exact tool names per MCP server: allow, confirm or never. A tool with no entry is 'unknown_tool' (confirm for the owner; guests only through guest_patterns and never for a sensitive name). Built-in tools with no entry are 'unknown_builtin' (never). The owner's own table, filled by setupd when a server is added, is /var/lib/risha/policy/connectors.json (revision C, Q17: readable, not writable, by risha; a file the brain's own user owns is refused) and is laid over this one. Q31: a guest may call memory leave_message and forget_me, nothing else in memory. Q17: a money field or money-looking value in a call's input is refused whatever this table says. The money words stay an extra deny in front of the table.",
     "servers": {
       "memory": {
         "remember": "allow",
         "recall": "allow",
-        "forget": "confirm"
+        "forget": "confirm",
+        "leave_message": "allow",
+        "forget_me": "allow"
       },
       "mind": {
         "skill": "allow",
@@ -244,7 +239,7 @@
     "about": "The product voice (replies spoken by the app, offline notice, stuck). Quiet hours lower it to quiet_hours.say_style at say_volume (review B10)."
   },
   "house_controls": {
-    "about": "Review B07/S4, proposal Q25 (option a): house controls are classed by Home Assistant domain and by the words of the tool name and its arguments, not by server name. A guest may use only the comfort class (lights, scenes, media players, climate). Security devices (locks, alarms, garage and other covers, cameras, sirens, notifications, automations, scripts, the generic call_service) are owner-only and asked every time. A house tool that cannot be classed takes the stricter class: owner-only and asked (the owner's connector table may mark such a tool 'allow'; it cannot do that for a security tool).",
+    "about": "Revision C, Q25 (SEC.md): house calls are classed per device from the owner's table (setupd, /var/lib/risha/policy/connectors.json key 'house', one row per Home Assistant entity). Comfort: lights, scenes (only when every device in them is comfort), climate, fans, media players, covers of class blind, shade, curtain or awning, and any device the owner classed comfort outside the security domains. Security: everything that opens the home or switches off protection; a device of a security domain or class stays security whatever its row says. A call that names no single device, or a device with no row, is unclassed and treated like security. Guests use comfort only when the owner's guest switch is on (off until answered). The security words stay an extra refusal in front of the table; the cover words count only when the call names a cover that is not a comfort class.",
     "patterns": [
       "mcp__homeassistant__*",
       "mcp__home_assistant__*",
@@ -256,7 +251,8 @@
       "light",
       "scene",
       "media_player",
-      "climate"
+      "climate",
+      "fan"
     ],
     "comfort_words": [
       "light",
@@ -328,10 +324,6 @@
       "valve",
       "window",
       "windows",
-      "shutter",
-      "shutters",
-      "blind",
-      "blinds",
       "service",
       "services",
       "intercom",
@@ -346,6 +338,25 @@
       "alarm_control_panel",
       "open_cover",
       "turn_on_alarm"
+    ],
+    "cover_words": [
+      "cover",
+      "covers",
+      "open_cover",
+      "close_cover"
+    ],
+    "security_device_classes": [
+      "door",
+      "garage_door",
+      "garage",
+      "gate",
+      "window",
+      "lock",
+      "safety",
+      "tamper",
+      "smoke",
+      "gas",
+      "carbon_monoxide"
     ]
   }
 }

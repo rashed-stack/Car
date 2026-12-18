@@ -27,19 +27,20 @@ out = ["# Risk register", "",
        f"- The design carries {len(risks)} named risks. Each has a cheap early test and a fallback, so no single failure stops the project.",
        "- The four to watch first: the unmeasured wheel motor (week 1-2), conversation spoiled by servo noise (weeks 3-4), Anthropic's answer on owner mode (letter in week 1), and the price (real basket in week 1).",
        "- Two risks are about the legs: that customers want walking now, and that the leg servos are weaker than listed. The wheeled robot is complete without legs.",
-       "- The simulation added evidence to three risks (desk fall, knock force, braking); see the notes after the table. Two spec risk texts still quote revision A figures; the revision B figure is added in brackets.", "",
+       f"- The simulation added evidence to three risks (desk fall, knock force, braking); see the notes after the table. They are revision {spec['revision']} results. One spec risk text still quotes a revision B figure; the revision {spec['revision']} figure is added in brackets.",
+       "- Revision C makes the robot slower and more careful near a desk edge: top speed 0.18 m/s only where the floor ahead is confirmed (0.15 m/s otherwise), no driving in the tall pose, and reversing only back along the path just driven. The knock stays switched off until the week-7 bench measures the bill tip.", "",
        "| # | Risk | Why it matters | Early test | Week tested | Fallback |",
        "|---|---|---|---|---|---|"]
 for i, (r, w) in enumerate(zip(risks, WEEK), 1):
     cells = [r["risk"], r["why"], r["early_test"], w, r["fallback"]]
     cells = [c.replace("|", "/") for c in cells]
     out.append(f"| {i} | " + " | ".join(cells) + " |")
-# Spec risk texts that still quote a revision A figure. The table keeps the spec's words and adds the
-# revision B figure in brackets. The script fails if a phrase is no longer in the spec, so the note
-# cannot outlive the fix. See SPEC_ISSUES.md, "Revision B".
+# Spec risk texts that still quote an older figure. The table keeps the spec's words and adds the current
+# figure in brackets. The script fails if a phrase is no longer in the spec, so the note cannot outlive the fix.
+# Revision B had two (18.7 J and 2.66 kg, both revision A figures); revision C's spec no longer says either, so they
+# are gone. Revision C's risk 13 still quotes the revision B design mass (reported to the spec owner, SPEC_ISSUES.md).
 CORRECTIONS = {
-    "18.7 J from 0.75 m": "[revision B: 18.4 J, spec stability.fall_energy_from_0.75m_desk_J]",
-    "the kit is 2.66 kg": "[revision B: 2.64 kg, spec undercarriages.wade.mass_g.design_mass_with_duck]",
+    "2.505 kg design": "[revision C: {:.3f} kg, spec mass_g_target]".format(spec["mass_g_target"] / 1000),
 }
 rows = out[:]
 joined = "\n".join(rows)
@@ -47,9 +48,7 @@ for phrase, note in CORRECTIONS.items():
     assert phrase in joined, f"spec no longer says {phrase!r}: remove the correction"
     joined = joined.replace(phrase, f"{phrase} {note}")
 out = joined.split("\n")
-fe = spec["stability"]["fall_energy_from_0.75m_desk_J"]
-wd = spec["undercarriages"]["wade"]["mass_g"]["design_mass_with_duck"]
-assert fe == 18.4 and wd == 2640, "spec figures changed: re-read the corrections above"
+assert spec["mass_g_target"] != 2505, "spec design mass is 2505 g again: remove the correction above"
 # Simulation figures are read from the simulation's own result files (sim/results), so they cannot go stale here.
 SIMR = HERE.parent / "sim" / "results"
 _claims = {}
@@ -64,45 +63,58 @@ def simv(prefix):
     return hits[0]
 
 
-_cl = json.loads((SIMR / "cliff.json").read_text())["summary_mm"]
+def sp(path):
+    o = spec
+    for k in path.split("."):
+        o = o[k]
+    return o
+
+
+W = spec["safety_limits"]["wheels"]
+v_cap, v_conf, yaw, arc_yaw = W["speed_m_s"], W["speed_floor_confirmed_m_s"], W["yaw_rate_deg_s"], W["arc_rule"]["yaw_rate_deg_s"]
+CL = spec["safety_limits"]["cliff"]
+fwd = simv(f"Revision C: forward at the {v_cap:g} m/s cliff-only cap, every approach angle")
+dfault = simv(f"Revision C: depth sensor wrongly confirming floor at {v_conf:g} m/s")
+retr = simv("Revision C: reverse by retracing")
+spin = simv(f"Revision C: turn on the spot at {yaw:g} deg/s, every approach angle")
+arcs = simv(f"Revision C: arc at {arc_yaw:g} deg/s")
+spin_sl = simv("Revision C: turn on the spot on a 7 deg slope")
+unres = simv("Revision C (information only, refused by the rules): reverse unrestricted")
+shelf = simv("Revision C: back-off with no retrace allowance on a shelf")
+k_held, k_imp = simv("Revision C: knock held force"), simv("Revision C: knock impact, surface within")
+k_sens = simv("Knock (rev C profile): impact peak, worst of tip 3x stiffer")
+br7 = simv("Revision C: brake margin (step), standing, facing downhill")
 _ff = json.loads((SIMR / "lowmu_tilt.json").read_text())["first_failure"]
-fwd_sq, fwd_par = _cl["cliff_only_worst"], min(
-    simv("Edge margin, every approach angle, stand pose, forward at the 0.20 m/s cliff-only cap, 45 ms"),
-    simv("Edge margin, every approach angle, tall pose, forward at the 0.20 m/s cliff-only cap, 45 ms"))
-rev_st, rev_tall = _cl["reversing_worst_by_pose"]["stand"], _cl["reversing_worst_by_pose"]["tall"]
-gl_st = simv("Edge margin, every approach angle, stand pose, reversing at the 0.05 m/s cap, 45 ms")
-gl_tall = simv("Edge margin, every approach angle, tall pose, reversing at the 0.05 m/s cap, 45 ms")
-spin_st = simv("Turn on the spot at the 65 deg/s yaw cap, stand pose")
-spin_tall = simv("Turn on the spot at the 65 deg/s yaw cap, tall pose")
-k_held, k_imp = simv("Knock (rev B): held force"), simv("Knock (rev B): impact peak at the final-approach speed")
-k_sens = simv("Knock (rev B): impact peak, worst of tip 3x stiffer")
-k_high = simv("Knock (rev B profile as written): impact peak in any phase")
-br7 = simv("Brake margin (step) facing down the 7 deg")
 out += ["",
-        "## Notes from the simulation (revision B; [SIM_REPORT.md](../sim/SIM_REPORT.md); not tested on hardware)", "",
-        "Figures below are read by `gen_risks.py` from `sim/results`. They are the closest a wheel centre came to the edge "
-        "during the stop. Revision B breaks some of its own rules in the model; revision C of the spec is being designed "
-        "to fix them (proposals in `review/body/SPEC_CHANGES_PROPOSED.md`).", "",
-        f"- **Risk 6, desk fall.** Nothing fell in the model, but the edge-gap rules are broken (P11, P12). Going forward at "
-        f"0.20 m/s the gap is {fwd_sq:.1f} mm for square, 45 and 70 degree approaches, but driving forward almost parallel "
-        f"to the edge leaves {fwd_par:.1f} mm (rule: at least 15 mm). Reversing square-on in the standing pose leaves "
-        f"{rev_st:.1f} mm and reversing square-on in the tall pose leaves {rev_tall:.1f} mm; reversing at a glancing angle, "
-        f"closest {gl_st:.1f} mm standing and {gl_tall:.1f} mm tall, so a wheel centre goes past the edge (rule: at least "
-        f"10 mm). Turning on the spot at 65 deg/s, every approach angle: closest {spin_st:.1f} mm standing and "
-        f"{spin_tall:.1f} mm tall. These rest on an assumed sensor timing (45 ms from edge to brake) and a thin sensor "
-        "beam that the week-7 bench must measure.",
-        f"- **Knock force (not a separate risk in the spec).** Revision B separates the held press (limit 8 N) from the "
-        f"impact (limit 12 N), slows the last 10 mm and adds a soft silicone cap to the bill tip. Simulated: {k_held:.1f} N "
-        f"held and {k_imp:.1f} N at impact in the model when the surface is where the depth sensor says; worst sensitivity "
-        f"case {k_sens:.1f} N in the model; but {k_high:.1f} N on impact if the surface is 10 mm higher than estimated (P15). "
-        "The force plate in the week-9 safety week decides.",
-        f"- **Braking.** Revision B states the brake margin for a brake applied all at once on level ground: 2.38 against "
-        f"the 2.0 m/s2 brake (rule: at least 2.0; lower on a slope, P17). Facing downhill the margin falls to {br7:.2f} facing down a 7 degree "
-        "slope (P17). The 2.0 m/s2 cap applies on every path, and planned stops ramp the brake over 0.2 s.",
-        "- **Risk 2, wheel motor.** The spec now uses the listed 260 g. Brief 06 listings give 0.25 N-m rated and 0.85 N-m "
+        f"## Notes from the simulation (revision {spec['revision']}; [SIM_REPORT.md](../sim/SIM_REPORT.md); not tested on hardware)", "",
+        "Figures below are read by `gen_risks.py` from `sim/results` and the spec. Edge figures are the closest a wheel centre "
+        "came to the desk edge during the stop. The edge runs assume a sensor timing the week-7 bench must measure: the spine "
+        f"brakes at most {CL['worst_case_edge_to_brake_ms']} ms after a sensor sees the edge, and the runs used 60 ms.", "",
+        f"- **Risk 6, desk fall.** Revision C keeps every allowed move inside the edge-gap rules in the model. Forward at the "
+        f"cliff-only cap ({v_cap:g} m/s), every approach angle: closest {fwd:.1f} mm (rule: at least {CL['min_axle_to_edge_mm_worst_case']} mm). "
+        f"If the depth sensor wrongly confirms floor at {v_conf:g} m/s: {dfault:.1f} mm (rule {CL['min_axle_to_edge_mm_single_fault']} mm). "
+        f"Reversing is allowed only as a retrace of the path just driven: closest {retr:.1f} mm (rule {CL['min_axle_to_edge_mm_reversing']} mm). "
+        f"Turning on the spot at {yaw:g} deg/s: closest {spin:.1f} mm ({spin_sl:.1f} mm on a 7 degree slope, where the turn is slower). "
+        f"Arcs at {arc_yaw:g} deg/s: closest {arcs:.1f} mm. Six edge sensors, two of them on side brackets, see an edge met side-on. "
+        f"What revision C refuses would break the rules: unrestricted reversing comes to {unres:.1f} mm. One bench-gated case still "
+        f"breaks its rule: the shelf back-off with no retrace allowance, {shelf:.1f} mm against 10 (C-22; it stays off until the week-7 bench). "
+        "The robot is rated only for square desk edges and tops it grips (founder decision 34).",
+        f"- **Knock force (not a separate risk in the spec).** Revision C slows the last part of the approach, caps the neck "
+        f"motor through the whole descent and puts a soft silicone cap on the bill tip. Simulated: {k_held:.2f} N held and "
+        f"{k_imp:.2f} N at impact in the model with the surface up to 10 mm from where the depth sensor says (limits 8 N held, 12 N impact); "
+        f"worst sensitivity case {k_sens:.1f} N in the model. The held force leaves little to spare, and a much stiffer tip "
+        "would exceed the impact limit, so the knock stays switched off until the week-7 bench measures the bill tip (founder decision 35).",
+        f"- **Braking.** The brake margin is {sp('stability.brake_margin')} on level ground against the 2.0 m/s2 brake (rule: at least "
+        f"{sp('stability.brake_margin_min_rule')}). On a slope it falls to {br7:.2f} facing down a 7 degree slope, still above the rule. "
+        "The 2.0 m/s2 cap (1.8 in slope mode) applies on every braked path; planned stops ramp the brake over 0.2 s. "
+        "The stop button is not a braked stop: it cuts the wheel motors' power and the wheels coast (founder decision 38; the "
+        "week-2 motor bench measures how far).",
+        f"- **Slopes.** A held robot first slides at {_ff['0.5']['deg']:g} / {_ff['0.4']['deg']:g} / {_ff['0.3']['deg']:g} degrees "
+        "at floor friction 0.5 / 0.4 / 0.3; the stop-and-sit rule is 7 degrees.",
+        "- **Risk 2, wheel motor.** The spec uses the listed 260 g. Brief 06 listings give 0.25 N-m rated and 0.85 N-m "
         "locked-rotor (better than the spec's assumed figures, which are kept) and up to 48 dB(A) (worse than the 35 dB(A) "
-        "gate). Gate G0 adds a run without the 18 V boost at 9.0, 10.8 and 12.6 V and a noise test at 0.20 m/s. Noise is "
-        "the likeliest reason to fail gate G0.",
+        "gate). Gate G0 adds a run without the 18 V boost at 9.0, 10.8 and 12.6 V, a noise test at the top speed and the "
+        "stop-button coast-down. Noise is the likeliest reason to fail gate G0.",
         "- **Risk 14, leg servos.** Brief 06 listings agree with the spec's STS3250 torque and mass. The supply range is "
         "still listed as 6-12 V against a full pack at 12.6 V.",
         ""]

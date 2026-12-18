@@ -184,23 +184,32 @@ def build_head(ctx) -> list[Part]:
     h2, h3, h1 = joint("H2"), joint("H3"), joint("H1")
     ax = np.array(h1["axis"], float)
     zero_dir = math.degrees(math.atan2(-ax[2], -ax[0]))
-    _m2 = max(abs(v) for v in h2["range_deg"])
+    _mg = HP.get("neck_opening_margin_deg", 0.0)      # revision C (mech lane): cut for the joint ranges plus this margin
+    # revision C (mech lane): centre the swept neck top on the H1 axis, not on the H2 pivot (they are 4 mm apart once
+    # the H2 axis moves aft), so the neck top turned on H1 stays inside the opening and the chamber keep-out
+    _off = 0.0
+    if HP.get("neck_opening_on_h1_axis", False):
+        _u0 = np.array([math.cos(math.radians(zero_dir)), math.sin(math.radians(zero_dir))])
+        _v0 = np.array([-_u0[1], _u0[0]])
+        _off = float(np.dot(np.array([h1["origin_mm"][0] - h2["origin_mm"][0], h1["origin_mm"][2] - h2["origin_mm"][2]]), _v0))
+    _m2 = max(abs(v) for v in h2["range_deg"]) + _mg
     q0, q1 = -_m2, _m2
-    poly = swept_rect_polygon((h2["origin_mm"][0], h2["origin_mm"][2]), list(np.arange(q0, q1 + 0.01, 2.5)), HP["neck_opening_radius"], 4.0, 80.0, zero_dir_deg=zero_dir)
+    poly = swept_rect_polygon((h2["origin_mm"][0], h2["origin_mm"][2]), list(np.arange(q0, q1 + 0.01, 2.5)), HP["neck_opening_radius"], 4.0, 80.0, zero_dir_deg=zero_dir, offset=_off)
     base_tool = prism_poly_xz(poly, -HP["neck_opening_radius"], HP["neck_opening_radius"], tol=0.1)
-    _m3 = max(abs(v) for v in h3["range_deg"])
+    _m3 = max(abs(v) for v in h3["range_deg"]) + _mg
     r0, r1 = -_m3, _m3
+    _rolls = (r0, 0.0, r1) if not _mg else (r0, r0 / 2.0, 0.0, r1 / 2.0, r1)
     clamp = half_space_below(HP["neck_opening_max_z"])
     tools = []
-    for r in (r0, 0.0, r1):
+    for r in _rolls:
         tl = common(name, rot_shape(base_tool, h3["axis"], h3["origin_mm"], r), clamp, op="neck opening tool")
         if tl is not None:
             tools.append(tl)
     # revision B: the same sweep, unclamped and 1.5 mm larger, is the neck keep-out that the speaker chamber is cut to
     _kr = HP["neck_opening_radius"] + HP.get("chamber_neck_clearance", 1.5)
-    _kpoly = swept_rect_polygon((h2["origin_mm"][0], h2["origin_mm"][2]), list(np.arange(q0, q1 + 0.01, 2.5)), _kr, 4.0, 80.0, zero_dir_deg=zero_dir)
+    _kpoly = swept_rect_polygon((h2["origin_mm"][0], h2["origin_mm"][2]), list(np.arange(q0, q1 + 0.01, 2.5)), _kr, 4.0, 80.0, zero_dir_deg=zero_dir, offset=_off)
     _kbase = prism_poly_xz(_kpoly, -_kr, _kr, tol=0.1)
-    ctx["neck_keepout"] = [rot_shape(_kbase, h3["axis"], h3["origin_mm"], r) for r in (r0, 0.0, r1)]
+    ctx["neck_keepout"] = [rot_shape(_kbase, h3["axis"], h3["origin_mm"], r) for r in _rolls]
     closed = shell
     for i, tl in enumerate(tools):
         shell = cut(name, shell, tl, op="neck opening %d" % i)
@@ -407,8 +416,28 @@ def build_neck(ctx) -> list[Part]:
     _h1lo, _h1hi = part_extent(spec_part("servo_H1_head_yaw"))
     top = (_h1hi[2] - 0.5 - P2[2]) / u2[1]   # link clamps the H1 servo up to 0.5 mm below its top face
     prof = Polygon([pt(P2, u2, v2, s0, -hd), pt(P2, u2, v2, s0, hd), pt(P2, u2, v2, top, hd), pt(P2, u2, v2, top, -hd)])
-    s = fuse(name, prism_poly_xz(prof, -hw, hw), *ears(P2, u2, v2, s0 + 6.0), op="ears")
+    # Revision C (mech lane, P2): the ears that carry the N2 pivot overlap the link body by upper_ear_overlap mm (was
+    # 6 mm); their upper ends stood 4 mm proud of the body at the sides and met the speaker driver with the head
+    # turned and pitched up
+    s = fuse(name, prism_poly_xz(prof, -hw, hw), *ears(P2, u2, v2, s0 + NK.get("upper_ear_overlap", 6.0)), op="ears")
+    # Revision C (mech lane, local walls under 0.8 mm): the link leans 12 degrees but the H1 servo pocket is upright, so
+    # the rear wall tapered to nothing at the top and a wedge under the pocket floor was 0.3 mm thick. The rear wall is
+    # now an upright plate of upper_rear_wall mm behind the pocket and the wedge under the pocket floor is removed.
+    _rw = NK.get("upper_rear_wall", 0.0)
+    if _rw:
+        _l, _h = part_extent(spec_part("servo_H1_head_yaw"))
+        _ztop = _h[2] - NK.get("upper_rear_wall_top_below_servo_top", 0.5)
+        s = cut(name, s, box(_l[0] - pc - 8.0, _l[0] - pc + 0.5, -hw - 1, hw + 1, _ztop, _h[2] + 10.0), op="rear wedge above the wall top")
+        s = fuse(name, s, box(_l[0] - pc - _rw, _l[0] - pc + 0.5, -hw, hw, _l[2] - pc - 1.0, _ztop), op="upright rear wall")
     s = cut(name, s, through_pocket("servo_H1_head_yaw"), cyl_c(P2, (0, 1, 0), 4.6, 60), op="servo pocket and pivot bore")
+    if _rw:
+        s = cut(name, s, box(_l[0] - pc, _h[0] + pc, -(ey0 - 0.01), ey0 - 0.01, _l[2] - pc - 12.0, _l[2] - pc), op="wedge under the pocket floor")
+    # Revision C (mech lane, P2 margin): 45 degree chamfer on the top front edge, so the link clears the H3 servo with
+    # the head pitched down and rolled 2 degrees beyond the joint limits
+    _ch = NK.get("upper_top_front_chamfer", 0.0)
+    if _ch:
+        _tri = Polygon([pt(P2, u2, v2, top - _ch, hd + 2.0), pt(P2, u2, v2, top + 2.0, hd + 2.0), pt(P2, u2, v2, top + 2.0, hd - _ch)])
+        s = cut(name, s, prism_poly_xz(_tri, -40, 40), op="top front chamfer")
     sol = sorted(solids_of(s), key=lambda q: -q.Volume())
     # The servo pocket cuts through the top of the link profile and leaves a loose 2 mm wafer above the H1 servo
     # (it touches nothing). It is not part of the design: only the link body is kept.

@@ -277,10 +277,16 @@ text{font-family:Liberation Sans, Arial, Helvetica, sans-serif;fill:#000}.td{fil
 <text class="t" x="264.00" y="123.10" font-size="3.50" text-anchor="start">estimates to be measured in weeks 4 and 8</text>
 <text class="t" x="264.00" y="131.65" font-size="3.50" text-anchor="start">Stop button: Hardware: opens MOTOR_ENABLE and both core servo rail gates (the 5 V</text>
 <text class="t" x="264.00" y="136.20" font-size="3.50" text-anchor="start">small-servo rail and the pack-voltage neck-servo rail). No firmware in the path. A second</text>
-<text class="t" x="264.00" y="140.75" font-size="3.50" text-anchor="start">contact on the same button is sensed by the spine (GPIO, low while pressed); it latches fault</text>
-<text class="t" x="264.00" y="145.30" font-size="3.50" text-anchor="start">STOP_BUTTON so that releasing the button does not restore motion until FAULT_CLEAR.</text>
-<text class="t" x="264.00" y="149.85" font-size="3.50" text-anchor="start">The sense input is not in the power path. The spine opens the same gates on any fault, and</text>
-<text class="t" x="264.00" y="154.40" font-size="3.50" text-anchor="start">keeps MOTOR_ENABLE low for an unknown body.</text>
+<text class="t" x="264.00" y="140.75" font-size="3.50" text-anchor="start">contact on the same button, normally closed, is sensed by the spine (GPIO pulled up, held</text>
+<text class="t" x="264.00" y="145.30" font-size="3.50" text-anchor="start">low by the closed contact while released; high while pressed or if the sense wire breaks); it</text>
+<text class="t" x="264.00" y="149.85" font-size="3.50" text-anchor="start">latches fault STOP_BUTTON so that releasing the button does not restore motion until</text>
+<text class="t" x="264.00" y="154.40" font-size="3.50" text-anchor="start">FAULT_CLEAR. The sense input is not in the power path. Bench test: pressing, and pulling</text>
+<text class="t" x="264.00" y="158.95" font-size="3.50" text-anchor="start">the sense wire, each latch STOP_BUTTON. What the wheels do: with MOTOR_ENABLE</text>
+<text class="t" x="264.00" y="163.50" font-size="3.50" text-anchor="start">open the hub motors' integrated drives are unpowered and give no designed braking torque,</text>
+<text class="t" x="264.00" y="168.05" font-size="3.50" text-anchor="start">so a moving robot coasts to a stop on rolling drag (distance not measured: the week-2</text>
+<text class="t" x="264.00" y="172.60" font-size="3.50" text-anchor="start">hub-motor bench G0 measures the coast-down from 0.15 and 0.18 m/s), and neither the 2.0</text>
+<text class="t" x="264.00" y="177.15" font-size="3.50" text-anchor="start">m/s2 brake nor the wheel hold (posture.wheel_hold) acts; open decision 38. The spine</text>
+<text class="t" x="264.00" y="181.70" font-size="3.50" text-anchor="start">opens the same gates on any fault, and keeps MOTOR_ENABLE low for an unknown body.</text>
 <rect class="border" x="20.00" y="10.00" width="390.00" height="277.00"/>
 <line class="thin" x1="68.75" y1="4.00" x2="68.75" y2="10.00"/>
 <line class="thin" x1="68.75" y1="287.00" x2="68.75" y2="293.00"/>
@@ -358,10 +364,10 @@ text{font-family:Liberation Sans, Arial, Helvetica, sans-serif;fill:#000}.td{fil
 <text class="t" x="291.50" y="265.60" font-size="3.50" text-anchor="start">mm</text>
 <line class="thin" x1="305.00" y1="257.00" x2="305.00" y2="267.00"/>
 <text class="tsm" x="306.50" y="261.00" font-size="3.50" text-anchor="start">REV</text>
-<text class="t" x="306.50" y="265.60" font-size="3.50" text-anchor="start" data-role="rev">B</text>
+<text class="t" x="306.50" y="265.60" font-size="3.50" text-anchor="start" data-role="rev">C</text>
 <line class="thin" x1="317.00" y1="257.00" x2="317.00" y2="267.00"/>
 <text class="tsm" x="318.50" y="261.00" font-size="3.50" text-anchor="start">DATE</text>
-<text class="t" x="318.50" y="265.60" font-size="3.50" text-anchor="start">2026-12-03</text>
+<text class="t" x="318.50" y="265.60" font-size="3.50" text-anchor="start">2026-12-04</text>
 <line class="thin" x1="342.00" y1="257.00" x2="342.00" y2="267.00"/>
 <text class="tsm" x="343.50" y="261.00" font-size="3.50" text-anchor="start">SPEC</text>
 <text class="t" x="343.50" y="265.60" font-size="3.50" text-anchor="start">spec.json 1.0</text>

@@ -1,85 +1,85 @@
 {
  "rows": {
   "forward_stand_square": {
-   "speed_m_s": 0.2,
+   "speed_m_s": 0.15,
    "pose": "stand",
    "angle_deg": 0.0,
    "reverse": false,
    "rule_mm": 15,
    "by_half_angle": {
     "0": {
-     "worst_mm": 23.0,
+     "worst_mm": 30.2,
      "any_fell": false
     },
     "7.5": {
-     "worst_mm": 17.1,
+     "worst_mm": 23.8,
      "any_fell": false
     },
     "12.5": {
-     "worst_mm": 12.5,
+     "worst_mm": 19.3,
      "any_fell": false
     }
    }
   },
   "forward_stand_70deg": {
-   "speed_m_s": 0.2,
+   "speed_m_s": 0.15,
    "pose": "stand",
    "angle_deg": 70.0,
    "reverse": false,
    "rule_mm": 15,
    "by_half_angle": {
     "0": {
-     "worst_mm": 19.3,
+     "worst_mm": 26.0,
      "any_fell": false
     },
     "7.5": {
-     "worst_mm": 12.8,
+     "worst_mm": 21.5,
      "any_fell": false
     },
     "12.5": {
-     "worst_mm": 8.4,
+     "worst_mm": 18.4,
      "any_fell": false
     }
    }
   },
   "depth_fault_stand_square": {
-   "speed_m_s": 0.25,
+   "speed_m_s": 0.18,
    "pose": "stand",
    "angle_deg": 0.0,
    "reverse": false,
    "rule_mm": 10,
    "by_half_angle": {
     "0": {
-     "worst_mm": 15.4,
+     "worst_mm": 26.3,
      "any_fell": false
     },
     "7.5": {
-     "worst_mm": 8.9,
+     "worst_mm": 19.7,
      "any_fell": false
     },
     "12.5": {
-     "worst_mm": 4.7,
+     "worst_mm": 15.5,
      "any_fell": false
     }
    }
   },
   "forward_stand_85deg": {
-   "speed_m_s": 0.2,
+   "speed_m_s": 0.15,
    "pose": "stand",
    "angle_deg": 85.0,
    "reverse": false,
    "rule_mm": 15,
    "by_half_angle": {
     "0": {
-     "worst_mm": 14.0,
+     "worst_mm": 24.8,
      "any_fell": false
     },
     "7.5": {
-     "worst_mm": 7.6,
+     "worst_mm": 20.3,
      "any_fell": false
     },
     "12.5": {
-     "worst_mm": 3.3,
+     "worst_mm": 17.3,
      "any_fell": false
     }
    }
@@ -134,15 +134,15 @@
    "rule_mm": 10,
    "by_half_angle": {
     "0": {
-     "worst_mm": 0.8,
+     "worst_mm": 16.9,
      "any_fell": false
     },
     "7.5": {
-     "worst_mm": -5.0,
+     "worst_mm": 13.0,
      "any_fell": false
     },
     "12.5": {
-     "worst_mm": -9.3,
+     "worst_mm": 10.0,
      "any_fell": false
     }
    }
@@ -151,28 +151,80 @@
  "method": "cliff_worst with a placed edge; each cliff sensor a cone of the given half angle, reading the desk while any part of its floor spot is on the desk (0 = a single ray, the model used everywhere else); 12 runs per point",
  "claims": [
   {
+   "claim": "Edge margins with a 7.5 deg half-angle sensor cone, cases the spec's motion rules refuse (information only): worst margin less its rule (mm)",
+   "spec": 0.0,
+   "sim": -4.7,
+   "unit": "",
+   "safety": false,
+   "diff": null,
+   "verdict": "disagrees",
+   "reason": "worst case reverse_tall_square; refused: reversing into floor not driven over is refused (safety_limits.wheels.reverse_rule, retrace only); the allowed reverse is checked in revc_claims; wheels do not move in the tall pose (safety_limits.wheels.travel_poses: stand)",
+   "direction": "sim>=spec",
+   "tol": 0.15
+  },
+  {
    "claim": "Edge margins with a 7.5 deg half-angle sensor cone (15 deg full angle; any part of the spot on the desk reads desk): worst margin less its rule (mm)",
    "spec": 0.0,
-   "sim": -15.0,
+   "sim": 5.3,
    "unit": "",
    "safety": true,
    "diff": null,
-   "verdict": "disagrees",
-   "reason": "spec gives no beam width (assumption); worst case reverse_stand_77.5deg; under its rule: forward_stand_70deg 12.8 (rule 15), depth_fault_stand_square 8.9 (rule 10), forward_stand_85deg 7.6 (rule 15), reverse_stand_square 8.8 (rule 10), reverse_tall_square 5.3 (rule 10), reverse_stand_77.5deg -5.0 (rule 10)",
+   "verdict": "agrees",
+   "reason": "spec gives no beam width (assumption); worst case forward_stand_85deg; under its rule: none",
    "direction": "sim>=spec",
    "tol": 0.0
   },
   {
+   "claim": "Edge margins with a 12.5 deg half-angle sensor cone, cases the spec's motion rules refuse (information only): worst margin less its rule (mm)",
+   "spec": 0.0,
+   "sim": -5.0,
+   "unit": "",
+   "safety": false,
+   "diff": null,
+   "verdict": "disagrees",
+   "reason": "worst case reverse_tall_square; refused: reversing into floor not driven over is refused (safety_limits.wheels.reverse_rule, retrace only); the allowed reverse is checked in revc_claims; wheels do not move in the tall pose (safety_limits.wheels.travel_poses: stand)",
+   "direction": "sim>=spec",
+   "tol": 0.15
+  },
+  {
    "claim": "Edge margins with a 12.5 deg half-angle sensor cone (25 deg full angle; any part of the spot on the desk reads desk): worst margin less its rule (mm)",
    "spec": 0.0,
-   "sim": -19.3,
+   "sim": 2.3,
    "unit": "",
    "safety": true,
    "diff": null,
-   "verdict": "disagrees",
-   "reason": "spec gives no beam width (assumption); worst case reverse_stand_77.5deg; under its rule: forward_stand_square 12.5 (rule 15), forward_stand_70deg 8.4 (rule 15), depth_fault_stand_square 4.7 (rule 10), forward_stand_85deg 3.3 (rule 15), reverse_stand_square 6.8 (rule 10), reverse_tall_square 5.0 (rule 10), reverse_stand_77.5deg -9.3 (rule 10)",
+   "verdict": "agrees",
+   "reason": "spec gives no beam width (assumption); worst case forward_stand_85deg; under its rule: none",
    "direction": "sim>=spec",
    "tol": 0.0
   }
- ]
+ ],
+ "spec_stamp": {
+  "sha256": "c6f54c9fdf54d9327c97ee8bfafe5ca254b30828634419318b0e7bf5d0d7ec6f",
+  "revision": "C",
+  "inputs": {
+   "safety_limits.wheels.speed_m_s": 0.15,
+   "safety_limits.wheels.speed_floor_confirmed_m_s": 0.18,
+   "safety_limits.wheels.reverse_m_s": 0.05,
+   "safety_limits.wheels.yaw_rate_deg_s": 50.0,
+   "safety_limits.wheels.brake_m_s2": 2.0,
+   "safety_limits.wheels.arc_rule.yaw_rate_deg_s": 30.0,
+   "safety_limits.wheels.slope_mode.speed_m_s": 0.12,
+   "safety_limits.wheels.slope_mode.brake_m_s2": 1.8,
+   "safety_limits.wheels.slope_mode.poses_allowed": [
+    "sit",
+    "stand"
+   ],
+   "safety_limits.wheels.travel_poses.poses": [
+    "stand"
+   ],
+   "safety_limits.knock.n1_cap_Nm": 0.4,
+   "safety_limits.knock.final_approach_mm": 25,
+   "safety_limits.cliff.beam.field_of_view_deg": 25,
+   "mass_rollup_g.design_mass": 2522,
+   "stability.brake_decel_m_s2": 2.0,
+   "torque_checks.wheels.assumed_tyre_friction": 0.7,
+   "safety_limits.battery.rails_off_V": 9.6
+  }
+ }
 }

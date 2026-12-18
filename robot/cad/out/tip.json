@@ -1,0 +1,119 @@
+{
+ "generated_by": "cad/tip.py",
+ "basis": "Revision C (mech lane, P8): centre of mass and static tip-over angles in the sitting, standing and tall poses, from",
+ "poses": {
+  "sit": {
+   "centre_of_mass_mm": [
+    13.2,
+    -0.2,
+    79.7
+   ],
+   "mass_g": 2379.0,
+   "tail_contact": {
+    "x": -100.0,
+    "rows_y": [
+     6.5,
+     -6.5
+    ],
+    "z": 0.0
+   },
+   "front_contacts": [
+    [
+     48.0,
+     46.0,
+     0.0
+    ],
+    [
+     48.0,
+     -46.0,
+     0.0
+    ]
+   ],
+   "side_tip_worst_row_deg": {
+    "left": 21.84,
+    "right": 21.59
+   },
+   "side_tip_worst_deg": 21.59,
+   "side_tip_centreline_deg": 22.75,
+   "forward_tip_deg": 23.58,
+   "min_over_all_edges_deg": 21.59,
+   "com_height_mm": 79.7
+  },
+  "stand": {
+   "centre_of_mass_mm": [
+    6.0,
+    -0.2,
+    88.6
+   ],
+   "mass_g": 2379.0,
+   "tail_contact": {
+    "x": -98.8,
+    "rows_y": [
+     6.5,
+     -6.5
+    ],
+    "z": 0.07
+   },
+   "front_contacts": [
+    [
+     60.3,
+     72.0,
+     -0.0
+    ],
+    [
+     60.3,
+     -72.0,
+     -0.0
+    ]
+   ],
+   "side_tip_worst_row_deg": {
+    "left": 24.69,
+    "right": 24.48
+   },
+   "side_tip_worst_deg": 24.48,
+   "side_tip_centreline_deg": 25.89,
+   "forward_tip_deg": 31.5,
+   "min_over_all_edges_deg": 24.48,
+   "com_height_mm": 88.6
+  },
+  "tall": {
+   "centre_of_mass_mm": [
+    -1.7,
+    -0.2,
+    95.3
+   ],
+   "mass_g": 2379.0,
+   "tail_contact": {
+    "x": -100.4,
+    "rows_y": [
+     6.5,
+     -6.5
+    ],
+    "z": 0.14
+   },
+   "front_contacts": [
+    [
+     55.3,
+     72.0,
+     -0.0
+    ],
+    [
+     55.3,
+     -72.0,
+     -0.0
+    ]
+   ],
+   "side_tip_worst_row_deg": {
+    "left": 22.17,
+    "right": 21.98
+   },
+   "side_tip_worst_deg": 21.98,
+   "side_tip_centreline_deg": 23.41,
+   "forward_tip_deg": 30.86,
+   "min_over_all_edges_deg": 21.98,
+   "com_height_mm": 95.3
+  }
+ },
+ "rule_deg": 20.0,
+ "pass": true
+}

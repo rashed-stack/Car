@@ -35,6 +35,7 @@ V = json.load(open(os.path.join(args.protocol, "vectors.json")))
 SCENARIOS = [v for v in V["vectors"] if v["kind"] == "scenario"]
 DEFAULTS = [v for v in V["vectors"] if v["name"] == "sim_input_defaults"][0]["fields"]
 DEFAULTS = {k: v for k, v in DEFAULTS.items() if k != "seq"}
+PROTO = json.load(open(os.path.join(args.protocol, "messages.json")))["protocol"]  # HELLO with the catalogue's version
 TICK_S = 0.005   # the host build's tick (PROTOCOL.md section 18: one tick every 5 ms of wall-clock time)
 
 
@@ -152,7 +153,7 @@ def setup(c, kind):
     t_end = time.monotonic() + 3.0
     ok = False
     while time.monotonic() < t_end:  # I-8: repeat HELLO every hello_retry_ms while ERR_STATE
-        r = c.cmd("HELLO", {"proto_major": 2, "proto_minor": 0}, 0.25)
+        r = c.cmd("HELLO", {"proto_major": PROTO["major"], "proto_minor": PROTO["minor"]}, 0.25)
         if r and r[1] == "HELLO_ACK" and r[2]["result"] == 0:
             ok = True
             break
@@ -186,7 +187,12 @@ def setup(c, kind):
     r = c.cmd("HALT", {"mask": 0xFF})
     if not r or r[2]["result"] != 0:
         return why("HALT", r)
-    return r[0]
+    # protocol 2.1 scenario_setups "standing": then wait 250 ms (longer than wheel_start_settle_ms); at_ms 0 is
+    # the end of that wait
+    t0 = r[0] + 0.25
+    while time.monotonic() < t0:
+        time.sleep(min(0.01, max(0.0, t0 - time.monotonic())))
+    return t0
 
 
 def expand_steps(steps):

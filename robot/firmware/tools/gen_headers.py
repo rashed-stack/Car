@@ -208,6 +208,11 @@ JL_FIELDS = ["min_cdeg", "max_cdeg", "speed_cap_dps", "torque_cap_permille", "to
 
 def limits_crc32(cat, lim, glide):
     """CRC-32 over JOINT_LIMITS x 8, MOTION_LIMITS and SAFETY_LIMITS (PROTOCOL.md 9.3, 308 bytes)."""
+    crc, n, _ = limits_crc32_blob(cat, lim, glide)
+    return crc, n
+
+
+def limits_crc32_blob(cat, lim, glide):
     msgs = {m["name"]: m for m in cat["messages"]}
     blob = b""
     for j in lim["joints"]:
@@ -227,7 +232,7 @@ def limits_crc32(cat, lim, glide):
             assert len(vals) == f.get("count", 1), "%s.%s: %d values" % (blk, f["name"], len(vals))
             for x in vals:
                 blob += struct.pack(FMT[f["type"]], x)
-    return zlib.crc32(blob) & 0xFFFFFFFF, len(blob)
+    return zlib.crc32(blob) & 0xFFFFFFFF, len(blob), blob
 
 
 def spec_checks(lim, spec):
@@ -237,6 +242,7 @@ def spec_checks(lim, spec):
     w = sl["wheels"]
     m = lim["motion"]
     s = lim["safety"]
+    env = sl["neck_head_keepout"]["envelope_deg"]
     pairs = [
         ("wheel_speed_fwd_mm_s", m["wheel_speed_fwd_mm_s"], round(w["speed_m_s"] * 1000)),
         ("wheel_speed_fwd_confirmed_mm_s", m["wheel_speed_fwd_confirmed_mm_s"], round(w["speed_floor_confirmed_m_s"] * 1000)),
@@ -251,6 +257,8 @@ def spec_checks(lim, spec):
         ("floor_tolerance_permille", s["floor_tolerance_permille"], round(w["floor_confirmation"]["tolerance_fraction"] * 1000)),
         ("cliff_confirm_readings", s["cliff_confirm_readings"], sl["cliff"]["confirm_readings"]),
         ("cliff_sample_period_ms", s["cliff_sample_period_ms"], sl["cliff"]["sensor_sample_period_ms"]),
+        # final audit F12: the edge-to-brake figure is compared with the spec too (a limits.json with 70 was accepted)
+        ("cliff_edge_to_brake_ms", s["cliff_edge_to_brake_ms"], sl["cliff"]["worst_case_edge_to_brake_ms"]),
         ("slope_stop_cdeg", s["slope_stop_cdeg"], round(sl["slope"]["stop_and_sit_deg"] * 100)),
         ("slope_persist_ms", s["slope_persist_ms"], sl["slope"]["persistence_ms"]),
         ("hip_reflex_sit_dps", s["hip_reflex_sit_dps"], sl["posture"]["reflex_sit_rate_deg_s"]),
@@ -263,11 +271,201 @@ def spec_checks(lim, spec):
         ("env_n2_min_cdeg", s["env_n2_min_cdeg"], round(sl["neck_head_keepout"]["envelope_deg"]["N2"][0] * 100)),
         ("env_n2_max_cdeg", s["env_n2_max_cdeg"], round(sl["neck_head_keepout"]["envelope_deg"]["N2"][1] * 100)),
         ("env_n1_n2_sum_max_cdeg", s["env_n1_n2_sum_max_cdeg"], round(sl["neck_head_keepout"]["envelope_deg"]["N1_plus_N2_max"] * 100)),
+        # Revision C (Q23): every envelope figure and every spine-owned pose, not only N1/N2 (review P-10)
+        ("env_n1_min_cdeg", s["env_n1_min_cdeg"], round(env["N1"][0] * 100)),
+        ("env_h1_min_cdeg", s["env_h1_min_cdeg"], round(env["H1"][0] * 100)),
+        ("env_h1_max_cdeg", s["env_h1_max_cdeg"], round(env["H1"][1] * 100)),
+        ("env_h2_min_cdeg", s["env_h2_min_cdeg"], round(env["H2"][0] * 100)),
+        ("env_h2_max_base_cdeg", s["env_h2_max_base_cdeg"], round(env["H2_max_base"] * 100)),
+        ("env_h2_per_abs_h1_permille", s["env_h2_per_abs_h1_permille"], round(env["H2_per_abs_H1"] * 1000)),
+        ("env_h2_per_abs_h3_permille", s["env_h2_per_abs_h3_permille"], round(env["H2_per_abs_H3"] * 1000)),
+        ("env_h3_min_cdeg", s["env_h3_min_cdeg"], round(env["H3"][0] * 100)),
+        ("env_h3_max_cdeg", s["env_h3_max_cdeg"], round(env["H3"][1] * 100)),
     ]
+    for pname in ("tuck", "preen_left", "preen_right", "knock"):
+        p = spec["expressive_poses_deg"][pname]
+        nt = spec["expressive_poses_deg"]["neutral"]
+        want = [round(p.get(j, nt.get(j, 0.0)) * 100) for j in ("N1", "N2", "H1", "H2", "H3")]
+        pairs.append(("pose_%s_cdeg" % pname, list(s["pose_%s_cdeg" % pname]), want))
+        # the head pitch band holds for spine-owned poses too (safety_limits.neck_head_keepout.head_clearance)
+        assert env["H2"][0] * 100 <= want[3] <= env["H2_max_base"] * 100, "pose %s H2 %d cdeg outside the head clearance band" % (pname, want[3])
+    if "approach_n1_deg" in sl["knock"]:
+        pairs.append(("knock_approach_cdeg", s["knock_approach_cdeg"], round(sl["knock"]["approach_n1_deg"] * 100)))
+    pairs += rules_spec_pairs(lim, spec)
     out = []
+    # Revision C (final audit F1, re-check G4): the edge-to-brake figure is two read periods plus the largest loop
+    # gap the loop rule allows plus the sensor latency and the reaction time; the firmware's tick-search test
+    # (test_revc.cpp revc_cliff_edge_to_brake_tick_search) measures the first part and adds the other two from here.
+    cl = sl["cliff"]
+    lt = spec["realtime_controller"]["loop_timing"]
+    e2b = 2 * cl["sensor_sample_period_ms"] + lt["max_single_gap_ms"] + cl["sensor_latency_ms"] + cl["reaction_ms"]
+    assert e2b == cl["worst_case_edge_to_brake_ms"], \
+        "design/spec.json cliff.worst_case_edge_to_brake_ms %r is not 2 x period + max gap + latency + reaction (%r)" % (
+            cl["worst_case_edge_to_brake_ms"], e2b)
+    out.append("constexpr int32_t kSpec_cliff_sensor_latency_ms = %d;  // read from design/spec.json" % cl["sensor_latency_ms"])
+    out.append("constexpr int32_t kSpec_cliff_reaction_ms = %d;  // read from design/spec.json" % cl["reaction_ms"])
     for name, have, want in pairs:
         assert have == want, "limits.json %s = %r but design/spec.json says %r" % (name, have, want)
-        out.append("constexpr int32_t kSpec_%s = %d;  // read from design/spec.json" % (name, want))
+        if isinstance(want, list):
+            out.append("constexpr int32_t kSpec_%s[%d] = {%s};  // read from design/spec.json" % (name, len(want), ", ".join(str(x) for x in want)))
+        else:
+            out.append("constexpr int32_t kSpec_%s = %d;  // read from design/spec.json" % (name, want))
+    return out
+
+
+def rules_spec_pairs(lim, spec):
+    """Revision C: the loop figures (re-check G4) and the wheel, cliff, sit and link rules the firmware enforces, each
+    compared with design/spec.json itself. A limits.json whose rules block disagrees with the spec stops the build."""
+    r = lim["rules"]
+    sl = spec["safety_limits"]
+    rc = spec["realtime_controller"]
+    lt = rc["loop_timing"]
+    w = sl["wheels"]
+    sm, rv = w["slope_mode"], w["reverse_rule"]
+    c = sl["cliff"]
+    post = sl["posture"]
+    bp = c["backoff_by_pose_mm"]
+    pairs = [
+        # loop rule (spec realtime_controller.loop_timing): the single-gap fault limit, the window rule, the cliff time base
+        ("loop_period_ms", lim["link"]["loop_period_ms"], lt["nominal_period_ms"]),
+        ("max_single_gap_ms", r["max_single_gap_ms"], lt["max_single_gap_ms"]),
+        ("loop_design_limit_ms", r["loop_design_limit_ms"], lt["design_limit_period_ms"]),
+        ("loop_late_window_ticks", r["loop_late_window_ticks"], lt["late_window_ticks"]),
+        ("loop_late_window_sum_ms", r["loop_late_window_sum_ms"], lt["late_window_ticks"] * lt["design_limit_period_ms"]),
+        ("cliff_read_period_ms", r["cliff_read_period_ms"], c["sensor_sample_period_ms"]),
+        # wheels: arc rule, slope mode, retrace, travel poses, back-off by pose
+        ("arc_yaw_dps", r["arc_yaw_dps"], round(w["arc_rule"]["yaw_rate_deg_s"])),
+        ("arc_wheel_speed_mm_s", r["arc_wheel_speed_mm_s"], round(w["speed_m_s"] * 1000)),
+        ("slope_mode_on_cdeg", r["slope_mode_on_cdeg"], round(sm["threshold_deg"] * 100)),
+        ("slope_mode_on_persist_ms", r["slope_mode_on_persist_ms"], sm["persistence_ms"]),
+        ("slope_mode_off_cdeg", r["slope_mode_off_cdeg"], round(sm["release_deg"] * 100)),
+        ("slope_mode_off_persist_ms", r["slope_mode_off_persist_ms"], sm["release_persistence_ms"]),
+        ("slope_mode_speed_mm_s", r["slope_mode_speed_mm_s"], round(sm["speed_m_s"] * 1000)),
+        ("slope_mode_spin_dps", r["slope_mode_spin_dps"], round(sm["turn_on_the_spot_yaw_deg_s"])),
+        ("slope_mode_brake_mm_s2", r["slope_mode_brake_mm_s2"], round(sm["brake_m_s2"] * 1000)),
+        ("slope_mode_boost", r["slope_mode_boost"], 1 if sm["floor_confirmed_boost"] else 0),
+        ("wheel_start_settle_ms", r["wheel_start_settle_ms"], sm["start_settle_ms"]),
+        ("retrace_allowance_max_mm", r["retrace_allowance_max_mm"], rv["allowance_max_mm"]),
+        ("retrace_heading_tol_cdeg", r["retrace_heading_tol_cdeg"], round(rv["heading_tolerance_deg"] * 100)),
+        ("backoff_no_allowance_mm_s", r["backoff_no_allowance_mm_s"], round(rv["reflex_backoff_speed_m_s"] * 1000)),
+        ("backoff_sit_mm", r["backoff_sit_mm"], bp["seated"]),
+        ("backoff_stand_mm", r["backoff_stand_mm"], bp["standing"]),
+        ("backoff_tall_mm", r["backoff_tall_mm"], bp["tall"]),
+        ("travel_posture_mask", r["travel_posture_mask"],
+         sum(1 << {"sit": 0, "stand": 1, "tall": 2}[p] for p in w["travel_poses"]["poses"])),
+        # cliff: side row, stale readings
+        ("cliff_floor_side_dmm", list(r["cliff_floor_side_dmm"]),
+         [round(c["expected_floor_distance_mm"]["side"][k] * 10) for k in ("seated", "standing", "tall")]),
+        ("cliff_trigger_side_dmm", list(r["cliff_trigger_side_dmm"]),
+         [round((c["expected_floor_distance_mm"]["side"][k] + c["drop_beyond_expected_mm"]) * 10) for k in ("seated", "standing", "tall")]),
+        ("cliff_stale_readings", r["cliff_stale_readings"], c["stale_reading"]["stale_after_readings"]),
+        ("cliff_stale_ms", r["cliff_stale_ms"], c["stale_reading"]["stale_after_ms"]),
+        # sit-done bound, wheel plausibility, transmit, power-up grace
+        ("sit_arrive_margin_ms", r["sit_arrive_margin_ms"], post["sit_arrive_margin_ms"]),
+        ("sit_no_progress_ms", r["sit_no_progress_ms"], post["sit_no_progress_ms"]),
+        ("sit_give_up_ms", r["sit_give_up_ms"], post["sit_give_up_ms"]),
+        ("wheel_mismatch_mm_s", r["wheel_mismatch_mm_s"], w["speed_plausibility"]["mismatch_mm_s"]),
+        ("wheel_mismatch_ms", r["wheel_mismatch_ms"], w["speed_plausibility"]["persist_ms"]),
+        ("transmit_blocked_ms", r["transmit_blocked_ms"], sl["brain_heartbeat"]["transmit_blocked_ms"]),
+        ("power_up_grace_ms", r["power_up_grace_ms"], rc["power_up_grace"]["grace_ms"]),
+    ]
+    # Bench gates: the knock and the no-allowance back-off stay off while the spec says so (founder decisions 35, 23).
+    assert r["knock_enabled"] in (0, 1), "rules.knock_enabled must be 0 or 1"
+    if "stays disabled" in sl["knock"]["bench_gate"]:
+        pairs.append(("knock_enabled", r["knock_enabled"], 0))
+    if rv["reflex_backoff_without_allowance"] == "disabled until bench gate":
+        pairs.append(("backoff_no_allowance_enabled", r["backoff_no_allowance_enabled"], 0))
+    # The single-gap limit is two ticks of the nominal loop, and the edge-to-brake figure covers one such gap.
+    assert lt["max_single_gap_ms"] == 2 * lt["nominal_period_ms"], "spec max_single_gap_ms is not two nominal ticks"
+    return [("rules_" + n, have, want) for n, have, want in pairs]
+
+
+def limits_ext_expr(path):
+    """The C++ expression, in namespace risha::lim, of the generated constant that holds the limits.json figure at a
+    LIMITS_EXT path. The firmware computes limits_ext_crc32 from these constants (the ones it enforces), not from a copy."""
+    import re
+    m = re.match(r"^joints\[(\d)\]\.(hard_min_cdeg|hard_max_cdeg|rest_cdeg)$", path)
+    if m:
+        return "kJoints[%s].%s" % m.groups()
+    m = re.match(r"^poses\.hips\.(\w+)$", path)
+    if m:
+        return "k_hip_%s" % m.group(1)
+    m = re.match(r"^poses\.body_pitch_cdeg\.(\w+)$", path)
+    if m:
+        return "k_body_pitch_%s_cdeg" % m.group(1)
+    m = re.match(r"^poses\.(\w+)\[(\d)\]$", path)
+    if m:
+        return "k_%s[%s]" % m.groups()
+    m = re.match(r"^bodies\.glide\.(wheel_radius_um|track_um)$", path)
+    if m:
+        return "k_%s" % m.group(1)
+    m = re.match(r"^(reflex|link|safety)\.(\w+)$", path)
+    if m:
+        return "k_%s" % m.group(2)
+    m = re.match(r"^motion\.(\w+)\[(\d)\]$", path)
+    if m:
+        return "k_%s[%s]" % m.groups()
+    m = re.match(r"^rules\.(\w+)\[(\d)\]$", path)
+    if m:
+        return "rules::%s[%s]" % m.groups()
+    m = re.match(r"^rules\.(\w+)$", path)
+    if m:
+        return "rules::%s" % m.group(1)
+    raise AssertionError("LIMITS_EXT path %s has no generated constant" % path)
+
+
+def path_get(lim, path):
+    node = lim
+    for part in path.split("."):
+        node = node[part.split("[")[0]]
+        for idx in part.split("[")[1:]:
+            node = node[int(idx.rstrip("]"))]
+    return node
+
+
+def limits_ext(cat, lim):
+    """LIMITS_EXT table (protocol 2.1, PROTOCOL.md 9.5) and the expected limits_ext_crc32 per body (computed here with
+    zlib, independently of the firmware's CRC code)."""
+    ext = lim["limits_ext"]
+    fields = ext["fields"]
+    assert len(fields) == ext["count"] <= ext["pages"] * ext["page_values"], "limits_ext count and pages disagree"
+    assert ext["pages"] == cat["constants"]["limits_ext_pages"] and ext["page_values"] == cat["constants"]["limits_ext_page_values"]
+    assert ext["count"] == cat["constants"]["limits_ext_count"], "limits_ext count differs from messages.json"
+    vals = []
+    exprs = []
+    for path, stored in fields:
+        v = path_get(lim, path)
+        assert v == stored, "limits_ext %s: value at the path %r differs from the stored copy %r" % (path, v, stored)
+        vals.append(v)
+        exprs.append(limits_ext_expr(path))
+    tail = struct.pack("<%di" % len(vals), *vals)
+    out = ["// LIMITS_EXT (PROTOCOL.md 9.5): every figure limits_ext_crc32 covers, in wire order, as the generated",
+           "// constants the firmware enforces (not a copy of the numbers): the CRC is computed at boot from these.",
+           "constexpr unsigned kLimitsExtCount = %d, kLimitsExtPages = %d, kLimitsExtPageValues = %d;"
+           % (ext["count"], ext["pages"], ext["page_values"]),
+           "constexpr int32_t kLimitsExt[kLimitsExtCount] = {"]
+    for (path, _), e in zip(fields, exprs):
+        out.append("  (int32_t)%s,  // %s" % (e, path))
+    out.append("};")
+    for glide, nm in ((True, "Glide"), (False, "NoHips")):
+        _, _, blob = limits_crc32_blob(cat, lim, glide)
+        out.append("constexpr uint32_t kExpectedExtCrc%s = 0x%08X;  // zlib over %d + %d bytes"
+                   % (nm, zlib.crc32(blob + tail) & 0xFFFFFFFF, len(blob), len(tail)))
+    return out
+
+
+def gen_rules(lim):
+    """Revision C rules block of limits.json (protocol 2.1): risha::lim::rules::<name>."""
+    out = ["// Revision C rules (limits.json 'rules', read from design/spec.json by protocol/gen_limits.py).",
+           "namespace rules {"]
+    for k, v in lim["rules"].items():
+        if isinstance(v, list):
+            out.append("constexpr int32_t %s[%d] = {%s};" % (k, len(v), ", ".join(str(x) for x in v)))
+        else:
+            out.append("constexpr int32_t %s = %d;" % (k, v))
+    out.append("}  // namespace rules")
+    out.append("// The knock is compiled off for the chip build while the bench gate holds (rules.knock_enabled 0).")
+    out.append("#define RISHA_KNOCK_ENABLED_BY_LIMITS %d" % (1 if lim["rules"]["knock_enabled"] else 0))
     return out
 
 
@@ -331,6 +529,8 @@ def gen_limits(cat, lim, spec):
     h.append("constexpr uint32_t kExpectedCrcGlide = 0x%08X;" % cg)
     h.append("constexpr uint32_t kExpectedCrcNoHips = 0x%08X;" % cn)
     h.append("constexpr unsigned kLimitsCrcBytes = %d;" % ng)
+    h += gen_rules(lim)
+    h += limits_ext(cat, lim)
     h += spec_checks(lim, spec)
     h.append("}}  // namespace risha::lim")
     return "\n".join(h) + "\n"
@@ -361,6 +561,13 @@ def gen_vectors(cat, vec):
     ec = vec["error_codes"]
     out = ["// GENERATED by firmware/tools/gen_headers.py from protocol/vectors.json. Do not edit.",
            "// Error code numbering follows vectors.json error_codes: %s" % ", ".join(ec)]
+    # Revision C: the tests read the vector counts (vectors.json counts) and the catalogue size by direction
+    # (messages.json) from here instead of typing a protocol version's figures.
+    for k, n in sorted(vec["counts"].items()):
+        out.append("static const int kVecCount_%s = %d;  // vectors.json counts.%s" % (k, n, k))
+    out.append("static const int kCatMessages = %d, kCatBrainToSpine = %d, kCatSpineToBrain = %d;  // messages.json" % (
+        len(cat["messages"]), sum(1 for m in cat["messages"] if m["direction"] == "brain_to_spine"),
+        sum(1 for m in cat["messages"] if m["direction"] == "spine_to_brain")))
     rows = []
     for i, v in enumerate(vec["vectors"]):
         k = v["kind"]
@@ -461,6 +668,8 @@ def gen_vectors(cat, vec):
 
 
 def main():
+    if not __debug__:  # every check below is an assert: running with -O would compile a stale table in
+        raise SystemExit("gen_headers.py: run without -O (its spec checks are asserts)")
     ap = argparse.ArgumentParser()
     ap.add_argument("--protocol", required=True)
     ap.add_argument("--out", required=True)

@@ -55,8 +55,8 @@ WHEEL_CMDS = (0x14, 0x15)
 HB_PERIOD = CONSTANTS["heartbeat_period_ms"]
 _LIM = json.load(open(os.path.join(HERE, "..", "..", "protocol", "limits.json")))["motion"]
 BRAKE_MM_S2 = _LIM["wheel_brake_mm_s2"]                 # 2000
-TOP_MM_S = _LIM["wheel_speed_fwd_confirmed_mm_s"]       # 250
-YAW_DPS = _LIM["yaw_rate_dps"]                          # 65
+TOP_MM_S = _LIM["wheel_speed_fwd_confirmed_mm_s"]       # 180 (revision C)
+YAW_DPS = _LIM["yaw_rate_dps"]                          # 50 (revision C)
 ACCEL_MM_S2 = _LIM["wheel_accel_mm_s2"]                 # 600
 _JOINTS = json.load(open(os.path.join(HERE, "..", "..", "protocol", "limits.json")))["joints"]
 JOINT_CAP_DPS = dict(zip(("N1", "N2", "H1", "H2", "H3", "T1", "HL", "HR"), (j["speed_cap_dps"] for j in _JOINTS)))
@@ -96,7 +96,12 @@ async def run_one(kind: str, name: str) -> dict:
     return s
 
 
+TICK_MS = STATE_PERIOD_MS          # "within one tick" (spec host_build_telemetry): the finest step either side reports
+
+
 def _num_close(a, b, key=""):
+    if key.endswith("_tick_ms"):
+        return abs(a - b) <= TICK_MS   # both ends on the controller's own clock (scenarios_revc.py)
     if key.endswith("_ms"):
         return abs(a - b) <= 30
     return abs(a - b) <= max(5, 0.03 * max(abs(a), abs(b)))

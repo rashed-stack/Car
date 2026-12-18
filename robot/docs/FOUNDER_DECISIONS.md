@@ -1,44 +1,311 @@
 # Founder decisions
 
 **What this means for you.**
-- Twelve questions were already open in the design (spec `open_decisions`, MASTER_SPEC section 17). Revision B of the design gives each one a decide-by date and names you as the owner. It also adds six new questions that only you can answer, and the independent review of the body packages added two more: how the self-docking prototype charges during the home soak (19), and whether to adopt revision C of the spec, which fixes the safety rules revision B breaks in the model (20). That makes twenty.
-- Four are due in week 1: the name (2), owner mode and the letter to Anthropic (6), renting computer time for the legs (9), and approving the slower, safer duck (13).
-- The biggest change revision B asks you to accept: the duck is slower than first promised. Top speed is 0.25 m/s (was 0.35), reversing 0.05 m/s (was 0.10), and a full turn on the spot takes about 5.5 s (was about 4 s). The physics model showed the faster figures could let a wheel go over a desk edge. A fuller re-run after the review found that even the slower revision B reversing is not enough near an edge in the tall pose or at a slant (decision 20).
-- The old conflict about showing legs in public is settled the strict way: legs are not mentioned in public until the legs pass gate GL5 (robust walking, estimated months 6-9). Only you can loosen that (decision 1).
-- For each decision below: the question, the options with money and weeks, a recommendation, and what happens if nobody decides by the date.
+- The design is now **revision C**. Adopting it was the big decision, and it is made: these documents describe it.
+- **38 decisions are open.** Each has a safe answer, and **every safe answer is already built into the design**. If you decide nothing, the robot is still safe; the safe answer simply stays.
+- The earliest dates: week 1 (the name, the counsel budget, owner mode, leg-track computing), week 2 (how far up the head may look, neck moves in normal use), week 3 (keel screws, speaker, keel connector).
+- The driving limits (decision 20) are already in force: top speed 0.18 m/s only where the floor ahead is confirmed, 0.15 m/s otherwise, no driving in the tall pose, and reversing only back along the path just driven. Turning on the spot at 50 deg/s, arcs at 30 deg/s.
+- Two decisions are about the stop button (25 and 38). Today the button cuts the wheel motors' power and the wheels coast; they are not braked. Decide before the spine carrier board is made.
+- The knock (the bill tapping the desk) stays switched off until the week-7 bench measures the bill tip (decision 35).
+- Cost of revision C: prototype parts USD 1,376.84, budget USD 1,580 for the first robot; design mass 2,522 g.
 
-Sources: [spec.json](../design/spec.json) `open_decisions`, `safety_limits`, `keel_interface`, `brain.skills`; [MASTER_SPEC.md](../design/MASTER_SPEC.md) sections 8, 9, 10, 13, 14, 17; the revision B change record [CHANGES.md](../design/rev-b/CHANGES.md) and audit [AUDIT.md](../design/rev-b/AUDIT.md); research briefs [01](../research/01-market-and-competitors.md), [04](../research/04-claude-integration.md), [05](../research/05-regulatory-and-manufacturing.md), [06](../research/06-actuator-and-price-spot-check.md); the simulation report [SIM_REPORT.md](../sim/SIM_REPORT.md). Decisions 1-12 use the spec's own numbering and its decide-by dates. Decisions 13-18 are new in revision B; their dates are our reading of the twelve-week plan and are marked so. Money figures are estimates unless a source says otherwise. Where the sources give no figure, this document says so instead of guessing. Nothing here has been tested on hardware.
+Sources: the decisions, their safe answers and decide-by dates are those of [design/rev-c/FOUNDER_DECISIONS.md](../design/rev-c/FOUNDER_DECISIONS.md), which is written from [spec.json](../design/spec.json) `open_decisions`; `check_docs.py` checks this page against both, decision by decision. The detail kept for decisions 1-12 comes from the earlier version of this page, with research briefs [01](../research/01-market-and-competitors.md), [02](../research/02-duck-bipeds-and-locomotion.md), [04](../research/04-claude-integration.md), [05](../research/05-regulatory-and-manufacturing.md), [06](../research/06-actuator-and-price-spot-check.md). The numbers are the spec's: earlier versions of this page used their own numbers for decisions 13 to 20, and the last section maps them. Money figures are estimates unless a source says otherwise. Nothing here has been tested on hardware.
 
-## Summary, by decide-by date
+## Revision C is adopted
 
-| # | Decision | Decide by | Recommendation |
+Revision C fixed what revision B broke in the model: reversing near a desk edge, edges met side-on, a knock on a higher surface, braking facing down a slope, the head pitch range, the front keel screws and the microphone board. It added the brain team's safety and privacy rules. Its cost: USD 1,376.84 for the prototype parts (budget USD 1,580 for the first robot), design mass 2,522 g (hard cap 2,750 g), a slower robot (decision 20) and a wider one, 204 mm wide over the side sensor brackets (decision 21). The automatic checks pass with 5 warnings. One rule is still broken in the model, by a move that stays switched off until the week-7 bench: the back-off on a shelf with no room to retrace (C-22, [SAFETY_AND_COMPLIANCE.md](SAFETY_AND_COMPLIANCE.md) A6b).
+
+
+## At a glance
+
+| # | Question | Safe answer (already built) | Decide by |
 |---|---|---|---|
-| 2 | Name: confirm Risha and commission the trademark search, with a small counsel budget for it | Week 1 (spec) | Confirm Risha, search all five names; you own the counsel budget from week 1 |
-| 6 | Owner mode at launch, and who sends the written question to Anthropic | Week 1 (spec) | Accept typed/SSH-only owner mode; you send the letter in week 1 |
-| 9 | Leg-track computing: rent GPU time or buy a workstation | Week 1 (spec) | Rent |
-| 13 | Accept the slower duck, or fund faster edge sensing (revision B) | Week 1 (ours: the mule is built in week 2) | Accept now; re-derive the limits after the week-7 edge bench |
-| 15 | Allow neck and head moves in normal use inside the checked safe range (revision B) | Week 2 (ours: the neck rig) | Accept, on condition that the week-2 neck rig confirms the range |
-| 14 | Approve the keel connector pin layout after checking a real housing (revision B) | Week 3 (ours: before the keel plates are cut in week 4) | Buy one housing and header now; approve if it fits |
-| 20 | Adopt revision C: the spec changes P1 to P20 that fix what revision B breaks (review) | Week 3 (ours: the keel plates are cut in week 4 and the head is printed in weeks 3-5) | Adopt each change once the model and simulation re-runs confirm it; until then use the interim bench rules in section 20 |
-| 1 | Is the week-12 film (duck glides, docks, talks; legs in simulation and on a rig) the first public proof? | Week 4 (spec) | Yes for the wheeled duck; keep the leg segment internal |
-| 5 | Wade mass: accept 2.64 kg with six STS3250, or fund a lighter walking duck | Week 6 (spec) | Accept 2.64 kg for the prototype, gated by the leg rig |
-| 17 | Identity-chip checksum: keep CRC-32 and change the firmware (revision B) | Week 6 (ours: the identity chip is fitted in week 6) | Keep CRC-32, as the spec says |
-| 19 | Home-soak charging: certified catalogue pack, or attended charging of the hand-built pack (review) | Week 9 (ours: the robot moves into your home in week 10) | Buy a certified catalogue 3S pack for the soak; until it arrives, charge only while someone is present, on a fire-safe tray |
-| 16 | Six skills at launch, or twelve (revision B) | Week 10 (ours: before the robot lives in your home) | Six at launch; the other six after the alpha |
-| 18 | Default monthly spend cap for Claude use: USD 30 (revision B) | Week 5 (ours: owner mode and spoken confirmations, M2) | Keep USD 30 with a warning at 80% |
-| 3 | Price (USD 1,499, 1,399, or wait for USD 500 materials) and founders' batch size (200-300) | Month 4 (spec) | USD 1,499, 200 units |
-| 4 | Production battery: own cartridge or catalogue certified pack | Month 4 (spec) | Get both quotes; lean to the catalogue pack |
-| 7 | Run a gateway at launch? | Month 4 (spec) | Yes, small and capped, once week 11 has measured the cost per day |
-| 8 | Reachy Mini brain-adapter experiment in month 4 | Month 4 (spec) | Yes, if the team has slack after demo day |
-| 10 | First markets and counsel budget | Month 4 (spec); a lawyer is needed by week 10, and the counsel budget starts in week 1 (decision 2) | EU first, as brief 05 advises |
-| 11 | Navigation: fund the month-4 navigation plan, or sell a one-surface robot | Month 4 (spec) | Sell one-surface first; fund the plan |
-| 12 | Head revision: fixed bill for good, or plan a moving bill | Month 6 (spec) | Keep the fixed bill for the founders' batch |
+| 19 | Keel screw pattern (a hard limit) | Yes, in the candidate | week 3 |
+| 26 | How far up may the head look? (M-3) | 29 degrees | week 2 |
+| 14 | Neck and head moves in normal use | Allowed inside the envelope, which the spine enforces (head pitch from -28 up to 29). | week 2 |
+| 22 | Smaller speaker | 36 mm, with a listening test on head v1 in week 3. | week 3 |
+| 13 | Keel connector pin layout | Approve after the check. | week 3 |
+| 20 | Driving limits | These limits. The robot then stops 15.4 mm from a desk edge in the worst forward case (rule 15 mm) and 11.9 mm if the depth sensor fails (rule 10 mm). | week 6 |
+| 21 | Side edge sensors on small brackets | The brackets. | week 6 |
+| 34 | The desk the robot is rated for | Yes | week 7 |
+| 35 | Knock switched off until the bill tip is measured | Off until then. | week 7 |
+| 36 | Pose change from tall right at an edge | Accept | week 7 |
+| 37 | A parked robot at an edge | Accept | week 7 |
+| 23 | The week-12 desk-edge film | Yes | week 7 |
+| 25 | Stop button that fails safe (M-2) | Yes (normally closed). | before the spine carrier board |
+| 38 | What the stop button does to moving wheels | Keep the plain power cut for now | before the spine carrier board |
+| 24 | Who may load software on the safety chip (M-1) | Only our signed software, for the spine only | before the production board |
+| 27 | May a spoken yes approve a send? (M-4) | No | week 8 |
+| 28 | Guests and the house controls (M-5) | Off until you answer the set-up question | week 8 |
+| 29 | How long Risha keeps things (M-6) | 90 / 7 / 30 days | week 8 |
+| 32 | The camera when nobody is home (M-9) | No | week 10 |
+| 31 | Guest memory (M-8) | No | week 10 |
+| 30 | The developer switch (M-7) | No switch | week 10 |
+| 33 | The set-up page's certificate (M-10) | The robot's own certificate | month 4 |
+| 18 | Counsel and trademark budget for weeks 1 to 10 | Not set yet (the earlier page recommended a small fixed budget now). | week 1 |
+| 2 | Name | Risha (the name the spec uses), pending the search. | week 1 |
+| 9 | Leg-track computing | Not chosen yet. | week 1 |
+| 6 | Owner mode at launch | SSH only until the written answer. | week 1 |
+| 1 | First public proof | Legs are not mentioned in public until gate GL5 is passed | week 4 |
+| 5 | Wade (legs) mass | Not chosen yet | week 6 |
+| 16 | Identity memory layout | The proposed layout, not yet approved. | week 6 |
+| 15 | Skills at launch | Six (the spec lists six in brain.skills). | week 10 |
+| 17 | Security-update reserve | USD 90, as in the spec today (the earlier page recommended USD 180 if pricing allows). | month 4 |
+| 3 | Price and founders' batch | USD 1,499, as in the spec today | month 4 |
+| 4 | Production battery | Not chosen | month 4 |
+| 7 | A gateway at launch | Not chosen. | month 4 |
+| 8 | Reachy Mini brain-adapter experiment | Not chosen. | month 4 |
+| 10 | First markets and counsel | Not chosen yet (brief 05 advises EU first). | month 4 |
+| 11 | Navigation | Not chosen yet. | month 4 |
+| 12 | Head revision later | The fixed bill (as built). | month 6 |
 
----
+## A. Safety, and parts that are hard to change later
 
-## Due in week 1
+### 19. Keel screw pattern (a hard limit)
 
-### 2. Name: confirm Risha and commission the trademark search
+*Decide by week 3 (before the keel plates are cut in week 4). Owner: founder, with the lead.*
+
+- **Question:** May the two front keel screws move inboard to (+40, +/-8) so that all four screws can be driven from below?
+- **Safe answer (already built):** Yes, in the candidate; the budget check keeps a warning until you and the lead approve.
+- **Cost:** Approve: the Wade base parts are drilled on the new pattern; the joint relies more on the rear screws and two dowels (stiffness not analysed).
+- **Cost:** Refuse: the front screws cannot be reached with a driver; assembly needs a different tool or order.
+- **If nobody decides by then:** the safe answer above stays in force.
+
+### 26. How far up may the head look? (M-3)
+
+*Decide by week 2 (neck rig). Owner: founder, with the mechanical owner.*
+
+- **Question:** Keep head look-up at 29 degrees, or go back to 33 degrees where two motors inside the head are only 0.09 mm apart?
+- **Safe answer (already built):** 29 degrees; the knock holds the head at 28 degrees. The motors keep at least 0.61 mm apart.
+- **Cost:** 29 degrees: about 4 degrees less look-up; no expression uses more than 15 degrees, so none changes. The look tool's range becomes -28..29.
+- **Cost:** 33 degrees: a 0.09 mm gap, likely to rub on the week-2 neck rig. A third way: the mechanical owner moves a motor about 1 mm and the limit can rise again.
+- **Cost:** Note: decision 22's smaller speaker alone does not give the full upward range any more; this decision sets it.
+- **Cost:** Also for the mechanical owner: the pitch motor's own hard stop at +35 degrees touches the roll motor in the 3D model (0.00 mm gap; 0.44 mm at -30). The robot never commands it, but a push on the head could reach it. Choice: narrow the joint to -30 to 31 degrees, or move a part.
+- **If nobody decides by then:** the safe answer above stays in force.
+
+### 14. Neck and head moves in normal use
+
+*Decide by week 2 (the neck rig). Owner: founder.*
+
+- **Question:** Allow neck, head and tail targets in every build inside the envelope the 3D model checked, or keep revision A's development-only rule?
+- **Safe answer (already built):** Allowed inside the envelope, which the spine enforces (head pitch from -28 up to 29).
+- **Cost:** Allow: a declared loosening of revision A's rule; the week-2 neck rig confirms the envelope, and on a fail the envelope shrinks.
+- **Cost:** Keep revision A's rule: expressions and skills cannot move the neck and head in normal use.
+- **If nobody decides by then:** the safe answer above stays in force.
+
+### 22. Smaller speaker
+
+*Decide by week 3 (head v1). Owner: founder, with the audio owner.*
+
+- **Question:** Accept a 36 mm speaker (was 40 mm) so the head has room to nod?
+- **Safe answer (already built):** 36 mm, with a listening test on head v1 in week 3.
+- **Cost:** 36 mm: somewhat quieter, less bass (not measured).
+- **Cost:** 40 mm: head pitch narrowed to about -20/+22 degrees; seven expressions change.
+- **If nobody decides by then:** the safe answer above stays in force.
+
+### 13. Keel connector pin layout
+
+*Decide by week 3 (before the keel plates are cut in week 4). Owner: founder.*
+
+- **Question:** Approve the keel connector's pin layout after a real Micro-Fit 3.0 housing and header are checked against the 3.0 mm pitch?
+- **Safe answer (already built):** Approve after the check.
+- **Cost:** One connector sample. Without approval the keel plates cannot be cut in week 4.
+- **If nobody decides by then:** the safe answer above stays in force.
+
+### 20. Driving limits
+
+*Decide by week 6 (first glide). Owner: founder.*
+
+- **Question:** Accept 0.15 m/s forward (0.18 with the floor confirmed by the depth camera), 50 degrees a second turning on the spot, arcs at 30, reverse only along the path just driven, and no driving in the tall pose?
+- **Safe answer (already built):** These limits. The robot then stops 15.4 mm from a desk edge in the worst forward case (rule 15 mm) and 11.9 mm if the depth sensor fails (rule 10 mm).
+- **Cost:** Accept: a calmer, slower robot. The forward margin is thin: 15.4 mm against 15 mm. A wider sensor beam or a slower sensor breaks the rule (the robot still does not fall).
+- **Cost:** Faster: not safe with the assumed sensor beam. The week-7 edge bench may allow faster figures; they are set in the spec and easy to raise.
+- **If nobody decides by then:** the safe answer above stays in force.
+
+### 21. Side edge sensors on small brackets
+
+*Decide by week 6 (fenders and sensors are fitted). Owner: founder.*
+
+- **Question:** Accept a robot 204 mm wide over two side-sensor brackets (shell 176 mm), or keep it narrow and miss edges met nearly side-on?
+- **Safe answer (already built):** The brackets.
+- **Cost:** Brackets: USD 16 more in the prototype, about 9 g, and they could catch on things.
+- **Cost:** No brackets: the simulation shows the robot going over an edge met nearly parallel.
+- **If nobody decides by then:** the safe answer above stays in force.
+
+### 34. The desk the robot is rated for
+
+*Decide by week 7 (edge bench). Owner: founder.*
+
+- **Question:** Rate the robot only for desks with a square edge and a top it grips (tyre friction 0.3 or more)?
+- **Safe answer (already built):** Yes; it goes in the user guide.
+- **Cost:** Accept: on a 2 mm bevel the forward stop ends 14.26 mm from where the flat top ends (rule 15), and slower driving does not cure it; a very slippery top lets a steady 5 N sideways push slide a parked robot off.
+- **Cost:** Widen the rating: a design change (sensor spacing or slower speeds) after the week-7 bench, which adds a 3 mm bevelled or rounded edge.
+- **If nobody decides by then:** the safe answer above stays in force.
+
+### 35. Knock switched off until the bill tip is measured
+
+*Decide by week 7 (tip bench). Owner: founder.*
+
+- **Question:** Keep the knock switched off until the week-7 bench measures the bill tip and shows at most 12 N impact and 8 N held force?
+- **Safe answer (already built):** Off until then.
+- **Cost:** Keep the gate: the knock may arrive a few weeks after the other moves. In simulation the estimated tip gives 7.74 N held and 8.39 N impact; a tip 3 times stiffer 9.16 N, 10 times stiffer 14.81 N (over the limit). The held force leaves only 0.26 N to spare.
+- **Cost:** Ship without the knock: the agent-permission demonstration loses its tap.
+- **If nobody decides by then:** the safe answer above stays in force.
+
+### 36. Pose change from tall right at an edge
+
+*Decide by week 7 (edge bench). Owner: founder, with the lead.*
+
+- **Question:** Accept that going from tall to sitting still moves the tail wheel up to 6.04 mm toward an edge behind, even with the wheels held?
+- **Safe answer (already built):** Accept: a robot parked 15 mm from an edge ends 8.94 mm from it on a level desk and 7.84 mm on a desk sloping 6.9 degrees toward the edge, still on the desk; its rear sensors then see the edge.
+- **Cost:** Accept: nothing to pay.
+- **Cost:** Refuse: the spine must refuse the tall pose near an edge (a new rule and a bench test).
+- **If nobody decides by then:** the safe answer above stays in force.
+
+### 37. A parked robot at an edge
+
+*Decide by week 7 (edge bench). Owner: founder, with the lead.*
+
+- **Question:** Accept how a robot that is standing still reacts when an edge sensor trips: it holds its wheels, refuses to drive toward the edge, and moves away by itself only when standing?
+- **Safe answer (already built):** Accept; tested on the week-7 bench (not simulated).
+- **Cost:** Accept: sitting or tall it waits for the brain to stand it first; the wheels cannot resist a sideways push (about 5 N for a second on a slippery desk slides it off).
+- **Cost:** More: a hardware brake or an escape while seated: new parts or new simulation.
+- **If nobody decides by then:** the safe answer above stays in force.
+
+### 23. The week-12 desk-edge film
+
+*Decide by week 7. Owner: founder.*
+
+- **Question:** Film the robot driving up to the edge and stopping, rather than being set down with its nose over the edge?
+- **Safe answer (already built):** Yes: backing off after being set down over an edge stays off until the week-7 bench passes.
+- **Cost:** Accept: the film shows the edge stop only.
+- **Cost:** Insist on the set-down shot: only after the bench passes.
+- **If nobody decides by then:** the safe answer above stays in force.
+
+### 25. Stop button that fails safe (M-2)
+
+*Decide by before the spine carrier board. Owner: founder.*
+
+- **Question:** Move the stop button's sense wire to the normally-closed contact, so a broken wire reads as pressed?
+- **Safe answer (already built):** Yes (normally closed).
+- **Cost:** Yes: USD 0 to 2 a robot and up to about 2 g, not yet quoted; the parts list changes only once quoted.
+- **Cost:** No: pressing still cuts motor power by wire; only the spine's memory of the press is lost if the wire breaks.
+- **If nobody decides by then:** the safe answer above stays in force.
+
+### 38. What the stop button does to moving wheels
+
+*Decide by before the spine carrier board. Owner: founder, with the lead.*
+
+- **Question:** The stop button cuts the wheel motors' power by wire, so the wheels coast and the robot cannot brake. Keep that, or make the button brake first and cut the power a moment later?
+- **Safe answer (already built):** Keep the plain power cut for now; the week-2 motor bench measures how far the robot rolls.
+- **Cost:** Keep: the simplest and most trusted kind of stop, but a robot pressed while driving toward a desk edge at 0.18 m/s may roll further than the 18 mm a braked stop needs (not measured, not simulated).
+- **Cost:** Brake first: the safety chip brakes at 2 m/s2 and a small timer part cuts the power about 0.2 s later (one part, price not quoted; a bench test).
+- **Cost:** Or choose wheel motors whose drives brake by themselves when unpowered (checked on the same bench).
+- **If nobody decides by then:** the safe answer above stays in force.
+
+### 24. Who may load software on the safety chip (M-1)
+
+*Decide by before the production board. Owner: founder.*
+
+- **Question:** In the product, may only our signed software run on the spine, or may owners enrol their own key?
+- **Safe answer (already built):** Only our signed software, for the spine only; the owner's promise for the main computer stays as written.
+- **Cost:** Our key only: a button inside the shell (about USD 0.10), a signing step, a key burnt into each chip; a lost key means those spines can never be updated; some tinkerers will dislike it.
+- **Cost:** Owner keys too: a hacked computer or a careless owner could remove the limits, unless enrolling needs a physical action.
+- **If nobody decides by then:** the safe answer above stays in force.
+
+## B. Privacy and security in the home
+
+### 27. May a spoken yes approve a send? (M-4)
+
+*Decide by week 8 (before household trials). Owner: founder.*
+
+- **Question:** When Risha is about to send, share or delete something in your accounts, may a spoken yes approve it?
+- **Safe answer (already built):** No: a 1-second crown hold or the paired phone; unlocking a door or disarming the alarm needs the phone.
+- **Cost:** No: no hands-free sending. A spoken yes still counts for things on the robot that can be undone.
+- **Cost:** Yes: a television or a visitor could approve an email (in a software test, 'yeah sure' from an unknown voice did).
+- **If nobody decides by then:** the safe answer above stays in force.
+
+### 28. Guests and the house controls (M-5)
+
+*Decide by week 8. Owner: founder.*
+
+- **Question:** May guests use lights, heating, music and blinds from the start, or only after you say yes at set-up?
+- **Safe answer (already built):** Off until you answer the set-up question; locks, alarms, garage, gates and cameras are never for guests.
+- **Cost:** Off: one more set-up question; demonstration 3 needs it on unless the presenter is the unlocked owner.
+- **Cost:** On: any visitor can switch comfort devices from the start.
+- **If nobody decides by then:** the safe answer above stays in force.
+
+### 29. How long Risha keeps things (M-6)
+
+*Decide by week 8. Owner: founder.*
+
+- **Question:** Accept journal 90 days, a forgotten note restorable 7 days, audit log 30 days?
+- **Safe answer (already built):** 90 / 7 / 30 days; you can change them on the set-up page, but the undo never goes under 7 days.
+- **Cost:** Shorter: Risha cannot recall more than three months back unless you lengthen it; a problem older than a month leaves no audit trail.
+- **Cost:** Longer (today's brain keeps 365 / 30 / 90): more of your life stored on the robot.
+- **If nobody decides by then:** the safe answer above stays in force.
+
+### 32. The camera when nobody is home (M-9)
+
+*Decide by week 10. Owner: founder.*
+
+- **Question:** In a remote session from your phone, may you use the camera without someone at the robot allowing it?
+- **Safe answer (already built):** No: a person at the robot holds the crown, once per session.
+- **Cost:** No: you cannot look in on an empty house; demonstration 4 needs someone at the robot.
+- **Cost:** Yes: anyone who got into your Claude account could look into your home.
+- **If nobody decides by then:** the safe answer above stays in force.
+
+### 31. Guest memory (M-8)
+
+*Decide by week 10. Owner: founder.*
+
+- **Question:** Should guests keep notes that Risha remembers and reads back to them?
+- **Safe answer (already built):** No: a guest may leave a message for a named person and say 'forget me', nothing else.
+- **Cost:** No: Risha does not remember a visitor's preferences unless you tell it while unlocked.
+- **Cost:** Yes: names are not checked, so anyone saying 'I'm Omar' could hear Omar's notes.
+- **If nobody decides by then:** the safe answer above stays in force.
+
+### 30. The developer switch (M-7)
+
+*Decide by week 10. Owner: founder.*
+
+- **Question:** Should everyday mode keep a developer switch that gives Claude a shell on the robot?
+- **Safe answer (already built):** No switch; developers use owner mode under their own login.
+- **Cost:** No: an owner with only an API key gets no shell through Risha (SSH still works).
+- **Cost:** Bring it back: about a week of work as a separate user without the API key; with the old switch one approved command could print the key.
+- **If nobody decides by then:** the safe answer above stays in force.
+
+### 33. The set-up page's certificate (M-10)
+
+*Decide by month 4. Owner: founder.*
+
+- **Question:** How does a phone know it talks to your Risha: a certificate the robot makes itself, or one under our own internet domain?
+- **Safe answer (already built):** The robot's own certificate; you compare a short code on the phone with the one on Risha's eye.
+- **Cost:** Robot's own: a browser warning at pairing on each phone (later browser behaviour not tried).
+- **Cost:** Our domain: no warning, but the robot needs our server, against 'works if we disappear'.
+- **If nobody decides by then:** the safe answer above stays in force.
+
+## C. Product and business
+
+### 18. Counsel and trademark budget for weeks 1 to 10
+
+*Decide by week 1. Owner: founder.*
+
+- **Question:** Set the legal budget for the name check (week 1) and the design-rights review (week 10)?
+- **Safe answer (already built):** Not set yet (the earlier page recommended a small fixed budget now).
+- **Cost:** Money for counsel; without it the name check cannot start.
+- **If nobody decides by then:** the safe answer above stays in force.
+
+### 2. Name
+
+*Decide by week 1 (before anything is printed). Owner: founder.*
+
+- **Question:** Confirm Risha (or Wanis, Sila, Taj, Labib) and commission the trademark search?
+- **Safe answer (already built):** Risha (the name the spec uses), pending the search.
+- **Cost:** A search fee; a late change reprints everything.
+- **If nobody decides by then:** the safe answer above stays in force.
+
+**More detail (from the earlier page; still true).**
 
 **The question.** Keep "Risha" (Arabic for "feather; also a quill")? Alternates: Wanis, Sila, Taj, Labib. See [NAME.md](NAME.md).
 
@@ -53,20 +320,17 @@ Sources: [spec.json](../design/spec.json) `open_decisions`, `safety_limits`, `ke
 
 **If not decided by week 1.** The spec's date is week 1, "before anything is printed". Later, the week-10 looks-like shell, any printed matter and the week-12 film carry an unchecked name. The risk register calls an injunction "fatal".
 
-### 6. Owner mode at launch, and who sends the written question
+### 9. Leg-track computing
 
-**The question.** "Owner mode" lets an owner run their own Claude account on the robot (see [PRD.md](PRD.md)). Anthropic has not confirmed in writing that the sign-in flow or a voice front end driving the owner's session is allowed (brief 04, unverified). Do we accept that owner mode ships only for developers, signed in through a terminal over SSH and driven by typing or the Claude app, until Anthropic answers? And who sends the question?
+*Decide by week 1 (simulation starts in week 2). Owner: founder.*
 
-| Option | Money | Weeks | Effect |
-|---|---|---|---|
-| A. Accept SSH-only owner mode; send the letter in week 1 | None beyond your time | Letter drafted in [ANTHROPIC_QUESTIONS.md](ANTHROPIC_QUESTIONS.md); the reply time is not known | Product mode (our API-key agent) ships regardless; owner mode is typed and app-driven for developers; marketing waits |
-| B. Wait for the answer before building owner mode | None | Owner mode slips by however long the reply takes | Loses the week-5 milestone M2, which requires both modes |
+- **Question:** Rent GPU time or buy one workstation?
+- **Safe answer (already built):** Not chosen yet.
+- **Cost:** Rent: about USD 150 (estimate).
+- **Cost:** Buy: one workstation, more up front.
+- **If nobody decides by then:** the safe answer above stays in force.
 
-**Recommendation.** Option A, and you send the letter: it is a commercial relationship, not an engineering ticket. Never build a "Sign in with Claude" screen, and never say "sign in with your Claude account" in marketing until the answer is in writing (spec `brain.mode_notes`).
-
-**If not decided by week 1.** The week-1 plan includes the written question. Without it the answer arrives later than the alpha decision (weeks 13-16), and owner mode stays developer-only into the first sale.
-
-### 9. Leg-track computing: rent or buy
+**More detail (from the earlier page; still true).**
 
 **The question.** The Wade legs learn to walk in simulation. Training needs a GPU. Rent time, or buy one workstation?
 
@@ -79,84 +343,39 @@ Sources: [spec.json](../design/spec.json) `open_decisions`, `safety_limits`, `ke
 
 **If not decided by week 1.** The spec says "simulation starts in week 2". The week-1 leg task (reproduce an open duck gait in simulation) cannot start, and gate L2 at week 12 is at risk. The simulation builder's learning scaffold runs on a CPU but no walking policy has been trained ([sim/wade_rl/](../sim/wade_rl/)).
 
-### 13. Accept the slower duck, or fund faster edge sensing (new in revision B)
+### 6. Owner mode at launch
 
-**The question.** The physics model of revision A found that at its top speeds a wheel could end up over a desk edge. Revision B fixed it by slowing the duck down, not by changing the sensors. Do you accept the slower duck?
+*Decide by week 1. Owner: founder.*
 
-| | Revision A | Revision B (now in the spec) |
-|---|---|---|
-| Normal speed | 0.20 m/s | 0.20 m/s (unchanged) |
-| Top speed, only where the depth sensor confirms 300 mm of flat floor ahead | 0.35 m/s | 0.25 m/s |
-| Reversing | 0.10 m/s | 0.05 m/s |
-| Turning on the spot | 90 deg/s, a full turn in about 4 s | 65 deg/s, a full turn in about 5.5 s |
+- **Question:** Accept SSH-only sign-in for developers until Anthropic answers in writing, and who sends the written question?
+- **Safe answer (already built):** SSH only until the written answer.
+- **Cost:** No sign-in screen of our own; developers need SSH.
+- **If nobody decides by then:** the safe answer above stays in force.
 
-Why, in the model (simulation only): at the old top speed, if the depth sensor wrongly reported floor, the wheel stopped 1.6 mm past the edge. At 0.25 m/s the same fault leaves 14.8 mm at its closest (17.5 mm at rest). Reversing at the old speed left 6.3 mm; at 0.05 m/s the spec says 10.1 mm, the resting gap standing square-on (rule: at least 10 mm). Turning beside an edge at the old rate left 9.5 mm; turning on the spot at 65 deg/s, every approach angle: closest 15.9 mm standing and 13.1 mm tall. All of these assume the cliff sensors react within 45 ms of the edge, which nobody has measured.
+**More detail (from the earlier page; still true).**
 
-**What the fuller re-run found (after the review).** The slower speeds are not enough when reversing. Reversing square-on in the tall pose leaves 5.3 mm, and reversing at a glancing angle the stern sensors see the edge too late: closest -0.3 mm standing and -3.3 mm tall, so a wheel centre goes past the edge. Nothing fell in the model, but the 10 mm rule is broken (P11, P12). Slowing down further does not fix the tall pose. This is now part of decision 20.
-
-| Option | Money | Weeks | What you get |
-|---|---|---|---|
-| A. Accept the slower duck | None | None | Forward edge cases in the model keep their gap at most angles; reversing does not (decision 20). The duck feels calmer; demos take a little longer |
-| B. Fund faster edge sensing (cliff sensors further ahead of the wheels, or faster sensors) | Not costed in the sources. It means new bow and stern sensor positions in the CAD, a new edge simulation and new bench tests | Adds design time before the week-6 undercarriage | Possibly the old speeds back, if the bench and the model both agree |
-
-**Recommendation.** Option A. The duck is a desk companion; 0.20 m/s is its normal speed either way. The week-7 edge programme measures the real time from edge to brake. If it is shorter than 45 ms, the speed limits can be re-derived upward with evidence; if it is longer, every margin shrinks further. Accepting the slower duck does not settle reversing near an edge: that needs the revision C rules in decision 20.
-
-**If not decided by week 1.** Our date: the mule (week 2) and the undercarriage (week 6) fix the sensor positions. The spec already carries option A, so the team builds the slower duck by default.
-
----
-
-## Due in weeks 2-6
-
-### 15. Neck and head moves in normal use, inside the checked safe range (new in revision B)
-
-**The question.** Revision A allowed direct neck, head and tail moves only on a development robot with a jumper fitted. Revision B lets Claude's `look` and `play` tools send neck, head and tail positions on every robot, because the character needs them. That is a loosening of a safety rule. Revision B makes up for it: the safety controller (the spine) refuses any neck or head position outside a "safe range" that the 3D model shows free of collisions, and the poses outside it (tuck, preen, knock) run only as fixed sequences the spine owns. Do you accept this?
-
-The safe range, in plain words: the neck base leans between -48 and 73 degrees, the neck elbow folds between 10 and 60 degrees, the two together at most 110; the head turns up to 148 degrees each way and rolls up to 18; the head pitches between -28 degrees and an upper limit that falls as the head turns or rolls. **The tightened CAD check after the review finds this range is not free:** 3,770 of 9,135 positions blocked, all where the head pitch servos meet; head pitch is free only from -20 to +22.5 degrees, and 6 of the 15 named poses collide. Proposal P2 narrows the range (decision 20). Even then the check is a sample, not a proof: a thin collision between two sampled positions cannot be ruled out.
+**The question.** "Owner mode" lets an owner run their own Claude account on the robot (see [PRD.md](PRD.md)). Anthropic has not confirmed in writing that the sign-in flow or a voice front end driving the owner's session is allowed (brief 04, unverified). Do we accept that owner mode ships only for developers, signed in through a terminal over SSH and driven by typing or the Claude app, until Anthropic answers? And who sends the question?
 
 | Option | Money | Weeks | Effect |
 |---|---|---|---|
-| A. Accept, conditional on the week-2 neck rig | Firmware work for the safe-range check (estimate: a few days of the electronics and firmware engineer; not costed in the spec). The neck rig is already in the plan | Week 2 rig; the firmware check before the first gesture library (week 4) | Gestures and gaze work on every robot; every one is checked by the spine first |
-| B. Keep revision A's rule | None | None | Neck and head move only through fixed postures in normal use; the 12-gesture library, expressions and skills that move the head lose most of their range |
+| A. Accept SSH-only owner mode; send the letter in week 1 | None beyond your time | Letter drafted in [ANTHROPIC_QUESTIONS.md](ANTHROPIC_QUESTIONS.md); the reply time is not known | Product mode (our API-key agent) ships regardless; owner mode is typed and app-driven for developers; marketing waits |
+| B. Wait for the answer before building owner mode | None | Owner mode slips by however long the reply takes | Loses the week-5 milestone M2, which requires both modes |
 
-**Recommendation.** Option A, on two conditions: the range is first narrowed as proposal P2 says (decision 20), and the week-2 neck rig drives the real neck through the edges of the narrowed range and finds no contact. If the rig finds a collision, the range shrinks; it is never widened without a new CAD check.
+**Recommendation.** Option A, and you send the letter: it is a commercial relationship, not an engineering ticket. Never build a "Sign in with Claude" screen, and never say "sign in with your Claude account" in marketing until the answer is in writing (spec `brain.mode_notes`).
 
-**If not decided by week 2.** The brain and character packages are written to option A. Without a decision the neck rig runs without a pass rule, and the week-4 gesture library is built on an unconfirmed range.
+**If not decided by week 1.** The week-1 plan includes the written question. Without it the answer arrives later than the alpha decision (weeks 13-16), and owner mode stays developer-only into the first sale.
 
-### 14. Keel connector pin layout (new in revision B)
+### 1. First public proof
 
-**The question.** The keel is the one joint between the duck and any body it rides on. Revision A named the 14 connector pins but not where they sit. Revision B writes the positions down: 3.0 mm between pins, two rows of seven, pin 1 at (9.0, 24.5) mm seen from below. The 3.0 mm figure is from memory (Micro-Fit 3.0 class), and the keel interface is meant to be fixed and published. Do you approve the layout after it is checked against a real connector?
+*Decide by week 4 (before the film is planned). Owner: founder.*
 
-| Option | Money | Weeks | Effect |
-|---|---|---|---|
-| A. Buy one real housing and header, check the pitch and the 24 x 12 mm window, then approve | A few dollars of samples (not priced in the spec) | Order in week 0; check by week 3 | The keel plates are cut once |
-| B. Approve from the drawing now | None | None | If the pitch is wrong, both aluminium keel plates are cut again and the published interface changes |
+- **Question:** Is a week-12 film of the duck gliding, docking and talking, with legs shown walking only in simulation and on the rig, acceptable as the first public proof?
+- **Safe answer (already built):** Legs are not mentioned in public until gate GL5 is passed; the leg segment stays internal.
+- **Cost:** Accept: the film is mostly the wheeled duck.
+- **Cost:** Physical walking first: the base changes, and the chance of a walking demo at week 12 is about one in three.
+- **If nobody decides by then:** the safe answer above stays in force.
 
-**Recommendation.** Option A. It is cheap, and the keel interface is the one thing every future body must match.
-
-**If not decided by week 3.** The keel plates are cut and drilled in week 4 with an unchecked window.
-
-### 20. Adopt revision C of the spec (new: body review)
-
-**The question.** An independent review of the 3D model, the drawings, the simulation and these documents, and a fuller re-run of the model afterwards, found places where the revision B design breaks its own rules. Each has a written change, P1 to P20 in `review/body/SPEC_CHANGES_PROPOSED.md`, and revision C of the spec is being designed from them. Only you, as the spec owner, can adopt them. Do you adopt revision C?
-
-What it fixes, in plain words ([SAFETY_AND_COMPLIANCE.md](SAFETY_AND_COMPLIANCE.md) section A6b has the figures):
-- Reversing near a desk edge, in the tall pose or at a slant (P11, P12, P18): new reversing rules in the safety controller, and perhaps another sensor.
-- A knock on a surface higher than the sensor thinks (P15): a gentler knock profile.
-- A slippery desk sloping towards an edge, and braking facing downhill (P16, P17).
-- The slope and side-tip figures (P8, P13), the sensor beam width (P14).
-- The head pitch range (P2), the front keel screws (P1), the microphone board (P3), and part positions that overlap in the 3D model (P4 to P7, P9, P10).
-- Wording and money: revision A leftovers (P19) and the running-cost reserve (P20, see [BUSINESS.md](BUSINESS.md) section 5).
-
-| Option | Money | Weeks | Effect |
-|---|---|---|---|
-| A. Adopt revision C once each change is re-run in the 3D model and the simulation | No parts so far. Design and firmware time: the 3D model, the simulation and the safety controller each need a re-run and new rules (not costed) | Before the keel plates are cut (week 4) and the head is printed (weeks 3-5) | The design meets its own rules in the model again before anything is built |
-| B. Build revision B and fix it after the bench | None now | None now | The keel plates and the head shell would likely be cut or printed twice; the bench would run without the reversing, knock and slope rules it needs |
-
-**Recommendation.** Option A. Until revision C is adopted, use these interim bench rules: no reversing within reach of a desk edge in the tall pose or at a slant; no knock on a real desk until the force plate shows the impact stays under 12 N with the surface set 10 mm high; head pitch clamped to -20 to +22 degrees on the neck rig; charge as decision 19 says.
-
-**If not decided by week 3.** The keel plates are cut in week 4 to revision B, with two screws nobody can reach, and the head is printed with a microphone board that does not fit. The week-7 edge programme runs against rules the model already breaks.
-
-### 1. Is the week-12 film an acceptable first public proof?
+**More detail (from the earlier page; still true).**
 
 **The question.** The week-12 film shows the real duck sitting, standing, gliding on wheels, docking and talking, plus the legs walking in simulation and one physical leg on a test rig. It does not show the physical robot walking. Is that enough as the first public proof?
 
@@ -164,7 +383,7 @@ What it fixes, in plain words ([SAFETY_AND_COMPLIANCE.md](SAFETY_AND_COMPLIANCE.
 
 | Option | Money | Weeks | What you get |
 |---|---|---|---|
-| A. Accept the film as planned, leg segment internal | Inside the first-robot budget of about USD 1,565 plus the leg-track parts (Wade prototype parts about USD 1,337, estimate, STS3250 price unverified) | Demo at week 12 | A finished wheeled duck shown publicly; the leg progress shown only to investors and the team. First free steps on hardware are estimated for weeks 18-22 (gate L3) |
+| A. Accept the film as planned, leg segment internal | Inside the first-robot budget of about USD 1,580 plus the leg-track parts (Wade prototype parts about USD 1,337, estimate, STS3250 price unverified) | Demo at week 12 | A finished wheeled duck shown publicly; the leg progress shown only to investors and the team. First free steps on hardware are estimated for weeks 18-22 (gate L3) |
 | A2. As A, and release the leg segment publicly | Same | Same | More "wow", against the strict rule. A public leg clip promises walking before gate GL5 (estimated months 6-9) |
 | B. Physical walking must come first | The base design changes; no costed plan exists in the sources | Unknown. The engineering judge put the chance of a walking demo at week 12 at about one in three | Possibly a walking duck; very likely no finished wheeled product at week 12 |
 
@@ -172,9 +391,19 @@ What it fixes, in plain words ([SAFETY_AND_COMPLIANCE.md](SAFETY_AND_COMPLIANCE.
 
 **If not decided by week 4.** Option A with the leg segment internal is the default. Changing to "walking first" later wastes the mule and chassis work.
 
-### 5. Wade mass: accept 2.64 kg, or fund a lighter walking duck
+### 5. Wade (legs) mass
 
-**The question.** With the duck on top, the Wade leg kit makes a 2,640 g robot (spec `undercarriages.wade.mass_g`; hard cap 2,800 g). That is above the 2.1 kg at which hobby-servo walking has been shown (brief 02). Six STS3250 servos carry it. (The spec's decision text still says 2.66 kg, the revision A figure; see [SPEC_ISSUES.md](SPEC_ISSUES.md), "Revision B".)
+*Decide by week 6 (before leg hardware is built). Owner: founder.*
+
+- **Question:** Accept a 2.64 kg walking duck with six STS3250 servos, or fund a lighter design?
+- **Safe answer (already built):** Not chosen yet; the spec carries 2.64 kg.
+- **Cost:** Accept: about USD 660-880 of servos in the prototype; 140 g over the brief's guidance.
+- **Cost:** Lighter: audio in the chest and a Compute Module, before leg hardware is built.
+- **If nobody decides by then:** the safe answer above stays in force.
+
+**More detail (from the earlier page; still true).**
+
+**The question.** With the duck on top, the Wade leg kit makes a 2,640 g robot (spec `undercarriages.wade.mass_g`; hard cap 2,800 g). That is above the 2.1 kg at which hobby-servo walking has been shown (brief 02). Six STS3250 servos carry it.
 
 | Option | Money | Weeks |
 |---|---|---|
@@ -187,69 +416,46 @@ The listing check (brief 06) agrees with the spec's STS3250 torque and mass; the
 
 **If not decided by week 6.** One leg and the rig are printed in week 6 around the STS3250. Changing after that re-does the leg CAD.
 
-### 17. Identity-chip checksum: keep CRC-32 (new in revision B)
+### 16. Identity memory layout
 
-**The question.** Each body (wheels or legs) carries a small memory chip that tells the duck which body it is on. A checksum proves the contents are intact; if it fails, the motors stay off. The spec says the checksum is CRC-32. The first firmware used a different one (CRC-16). An early draft of revision B changed the spec to match the firmware; the audit pointed out that this changed the keel interface, which is meant to stay fixed. Revision B now keeps CRC-32, and the firmware must change.
+*Decide by week 6 (the identity chip is fitted). Owner: founder.*
 
-| Option | Money | Weeks | Effect |
-|---|---|---|---|
-| A. Keep CRC-32; change the firmware | Firmware and test changes (estimate: about a day of the electronics and firmware engineer; not costed in the spec) | Before the identity chip is programmed in week 6 | The published keel interface stays exactly as revision A wrote it |
-| B. Change the keel interface to CRC-16 | None in firmware | Needs a formal interface change | Every future body, and anyone building one from the published interface, must follow the change |
+- **Question:** Approve the byte layout of the identity chip in the keel interface and fix the pack and calibration record format from byte 20?
+- **Safe answer (already built):** The proposed layout, not yet approved.
+- **Cost:** Approve: layout fixed for every duck and base.
+- **If nobody decides by then:** the safe answer above stays in force.
 
-**Recommendation.** Option A. It is cheaper to change one firmware routine than a published interface.
+### 15. Skills at launch
 
-**If not decided by week 6.** The spec already says CRC-32. A body programmed with the other checksum fails the check, and its motors stay off (the safe failure).
+*Decide by week 10 (before the robot lives in the founder's home). Owner: founder.*
 
-### 18. Default monthly spend cap: USD 30 (new in revision B)
+- **Question:** Launch with the six skills in the spec, or twelve with the persona set?
+- **Safe answer (already built):** Six (the spec lists six in brain.skills).
+- **Cost:** Six: fewer things to make reliable.
+- **Cost:** Twelve: more to test before week 10.
+- **If nobody decides by then:** the safe answer above stays in force.
 
-**The question.** The owner sets a monthly cap on Claude usage, with a spoken warning at 80%. Revision B puts the default in the spec as USD 30 a month (`brain.policy_defaults`). The brain package had used USD 20. Which default ships?
+### 17. Security-update reserve
 
-| Option | Effect |
-|---|---|
-| A. USD 30 (spec) | Covers the typical owner (about USD 6 a month) and a family of four (about USD 13-31), so the cap rarely interrupts a household |
-| B. USD 20 | Safer for the owner's wallet; a family with cold caches (about USD 31) would hit it |
+*Decide by month 4 (before launch pricing). Owner: founder.*
 
-**Recommendation.** Option A, USD 30, with the 80% warning. The owner can lower it.
+- **Question:** Keep USD 90 a unit for security updates, or raise it to USD 180?
+- **Safe answer (already built):** USD 90, as in the spec today (the earlier page recommended USD 180 if pricing allows).
+- **Cost:** USD 90: the low end of the brief.
+- **Cost:** USD 180: each robot keeps USD 90 less (lower contribution).
+- **If nobody decides by then:** the safe answer above stays in force.
 
-**If not decided by week 5.** The spec's USD 30 applies.
+### 3. Price and founders' batch
 
----
+*Decide by month 4 (before founders' batch pre-orders). Owner: founder.*
 
-## Due in weeks 7-12
+- **Question:** USD 1,499, USD 1,399, or wait until materials are about USD 500; batch of 200-300?
+- **Safe answer (already built):** USD 1,499, as in the spec today; not yet decided.
+- **Cost:** USD 1,499: 2.61 times materials.
+- **Cost:** USD 1,399: 2.43 times, under the 2.5 floor.
+- **If nobody decides by then:** the safe answer above stays in force.
 
-### 16. Six skills at launch, or twelve (new in revision B)
-
-**The question.** A skill is a folder of instructions that teaches Risha a task. The spec says six ship: morning brief, focus keeper, agent concierge (the knock), home control, house messenger, wind-down. The character package has written six more as small built-in skills: low-battery pad, show-and-tell, guest welcome, quiet hours, read message, teach a place. Revision B says the founder decides.
-
-| Option | Money | Weeks | Effect |
-|---|---|---|---|
-| A. Six at launch | None | None | Less to test before the alpha |
-| B. Twelve at launch | Testing time for six more skills (not costed in the sources). Every move in a skill is checked three times before a motor moves: schema, dry run, then the spine's limits and safe range | Weeks 9-11 | A richer first week for owners |
-
-**Recommendation.** Option A for the alpha in your home; add the other six one at a time after each has been run for a week without a fault.
-
-**If not decided by week 10.** Six ship, as the spec says.
-
-### 19. Home-soak charging (new: document review, 2026-12-03)
-
-**The question.** The robot docks and charges itself. The only packs bought for the twelve weeks are hand-built 3S packs, and the spec says a hand-built pack is never left charging unattended. Gate G1 asks for 50 "unattended" docking cycles, and in weeks 10-11 the robot lives in your home. How does it charge there?
-
-| Option | Money | Weeks | Effect |
-|---|---|---|---|
-| A. Buy a certified catalogue 3S pack (UN 38.3, IEC 62133-2) for the soak and fit it before week 10 | The pack price is not in our sources; get a quote with the production-pack quotes (decision 4) | Order by week 8 so it is fitted in week 9 | The robot can charge itself unattended at home, as a customer's would; the hand-built pack stays on the bench |
-| B. Keep the hand-built pack and charge only while someone is in the room, with the pad on a fire-safe tray | A fire-safe tray (not priced) | None | No new part, but the soak does not test unattended charging and someone must be home whenever it docks |
-
-In both options, "unattended" in gate G1 means that nobody touches or helps the robot during the 50 cycles; a person stays in the room, because the pack is hand-built.
-
-**Recommendation.** Option A, and option B until the certified pack arrives. The certified pack is also the first real test of the production battery path (decision 4).
-
-**If not decided by week 9.** Option B applies: the hand-built pack charges only while someone is present.
-
----
-
-## Due in month 4 or later
-
-### 3. Price and founders' batch size
+**More detail (from the earlier page; still true).**
 
 **The question.** USD 1,499, USD 1,399, or hold the launch until materials reach about USD 500? And 200 or 300 units in the founders' batch?
 
@@ -267,6 +473,16 @@ Cash tied up in the founders' batch at landed cost (spec `price.founders_batch_i
 
 ### 4. Production battery
 
+*Decide by month 4. Owner: founder.*
+
+- **Question:** Our own 3S cartridge from a pack maker, or a certified catalogue smart pack?
+- **Safe answer (already built):** Not chosen; both stay open.
+- **Cost:** Own cartridge: about USD 11,000-17,000 of pack testing (unverified).
+- **Cost:** Catalogue pack: the battery bay is redesigned around it.
+- **If nobody decides by then:** the safe answer above stays in force.
+
+**More detail (from the earlier page; still true).**
+
 **The question.** Our own 3S cartridge built by a pack maker, or a catalogue certified 3S smart pack with the battery bay redesigned around it?
 
 | Option | Money | Weeks |
@@ -278,7 +494,17 @@ Cash tied up in the founders' batch at landed cost (spec `price.founders_batch_i
 
 **If not decided by month 4.** Battery testing becomes the longest item before certification and holds up the founders' batch.
 
-### 7. Do we run a gateway at launch?
+### 7. A gateway at launch
+
+*Decide by month 4 (before launch pricing). Owner: founder.*
+
+- **Question:** Run a gateway at all? It is needed for the USD 5 starter allowance and the USD 19 optional plan.
+- **Safe answer (already built):** Not chosen.
+- **Cost:** Yes: the only recurring cost we would carry (not yet quoted).
+- **Cost:** No: no starter allowance and no optional plan.
+- **If nobody decides by then:** the safe answer above stays in force.
+
+**More detail (from the earlier page; still true).**
 
 **The question.** A gateway is our own server that holds our Anthropic API key and meters use. It is needed for the USD 5 starter allowance (so the robot talks in its first five minutes) and the optional USD 19-a-month plan. It is the only recurring cost we would carry.
 
@@ -293,6 +519,15 @@ Cash tied up in the founders' batch at landed cost (spec `price.founders_batch_i
 
 ### 8. Reachy Mini brain-adapter experiment
 
+*Decide by month 4. Owner: founder.*
+
+- **Question:** Run it in month 4 to measure retention before tooling?
+- **Safe answer (already built):** Not chosen.
+- **Cost:** An experiment's time in month 4.
+- **If nobody decides by then:** the safe answer above stays in force.
+
+**More detail (from the earlier page; still true).**
+
 **The question.** In month 4, build a body adapter so Risha's brain runs on Reachy Mini Wireless (4 GB, public API only), to measure whether owners keep using it after six months, before paying for tooling?
 
 | Option | Money | Weeks |
@@ -304,7 +539,16 @@ Cash tied up in the founders' batch at landed cost (spec `price.founders_batch_i
 
 **If not decided by month 4.** Tooling decisions are made without retention data.
 
-### 10. First markets and the counsel budget
+### 10. First markets and counsel
+
+*Decide by month 4. Owner: founder.*
+
+- **Question:** EU first, as brief 05 advises, or a US developer batch first?
+- **Safe answer (already built):** Not chosen yet (brief 05 advises EU first).
+- **Cost:** Counsel budget for the chosen market.
+- **If nobody decides by then:** the safe answer above stays in force.
+
+**More detail (from the earlier page; still true).**
 
 **The question.** Certify the EU first, as brief 05 advises (the Gulf and UK then follow largely on the same reports), or sell a US developer batch first?
 
@@ -322,6 +566,16 @@ Counsel fees are not priced in the sources. Brief 05 says to book a product-comp
 
 ### 11. Navigation
 
+*Decide by month 4. Owner: founder.*
+
+- **Question:** Fund room-to-room navigation, or sell the first batch as a one-surface robot?
+- **Safe answer (already built):** Not chosen yet.
+- **Cost:** Navigation: a costed plan in month 4.
+- **Cost:** One surface: the first batch is sold for one desk or table.
+- **If nobody decides by then:** the safe answer above stays in force.
+
+**More detail (from the earlier page; still true).**
+
 **The question.** Fund the month-4 costed plan for room-to-room navigation, or sell the first batch as a one-surface robot (one desk or one floor, line of sight to its pad)?
 
 | Option | Money | Weeks |
@@ -333,7 +587,16 @@ Counsel fees are not priced in the sources. Brief 05 says to book a product-comp
 
 **If not decided by month 4.** The founders' batch is one-surface by default.
 
-### 12. Head revision
+### 12. Head revision later
+
+*Decide by month 6 (after barge-in is proven). Owner: founder.*
+
+- **Question:** Keep the fixed bill for good, or plan a moving bill?
+- **Safe answer (already built):** The fixed bill (as built).
+- **Cost:** Moving bill: a later head revision.
+- **If nobody decides by then:** the safe answer above stays in force.
+
+**More detail (from the earlier page; still true).**
 
 **The question.** Keep the fixed bill for good, or plan a moving bill once barge-in (talking over the robot while its servos move) is proven?
 
@@ -347,3 +610,50 @@ Revision B already changed the bill: its tip now carries a soft silicone cap so 
 **Recommendation.** Keep the fixed bill for the founders' batch; reopen after real-home use.
 
 **If not decided by month 6.** The head shell is tooled as it is.
+
+## Questions this page used to list that are not among the spec's 38
+
+Earlier versions of this page numbered decisions 13 to 20 their own way. Where each went:
+
+| Earlier number | Question | Now |
+|---|---|---|
+| 13 | Accept the slower duck | Decision 20 (driving limits), slower still in revision C |
+| 14 | Keel connector pin layout | Decision 13 |
+| 15 | Neck and head moves in normal use | Decision 14 |
+| 16 | Six skills at launch, or twelve | Decision 15 |
+| 17 | Identity-chip checksum CRC-32 | Settled: the spec says CRC-32 and the firmware reads it; the rest of the chip's layout is decision 16 |
+| 18 | Default monthly spend cap USD 30 | Settled: the spec's default is USD 30 a month with a spoken warning at 80% (`brain.policy_defaults`); the owner can lower it |
+| 19 | Home-soak charging | Not in the spec's list; kept below |
+| 20 | Adopt revision C | Done |
+
+### Home-soak charging (not in the spec's list)
+
+
+**The question.** The robot docks and charges itself. The only packs bought for the twelve weeks are hand-built 3S packs, and the spec says a hand-built pack is never left charging unattended. Gate G1 asks for 50 "unattended" docking cycles, and in weeks 10-11 the robot lives in your home. How does it charge there?
+
+| Option | Money | Weeks | Effect |
+|---|---|---|---|
+| A. Buy a certified catalogue 3S pack (UN 38.3, IEC 62133-2) for the soak and fit it before week 10 | The pack price is not in our sources; get a quote with the production-pack quotes (decision 4) | Order by week 8 so it is fitted in week 9 | The robot can charge itself unattended at home, as a customer's would; the hand-built pack stays on the bench |
+| B. Keep the hand-built pack and charge only while someone is in the room, with the pad on a fire-safe tray | A fire-safe tray (not priced) | None | No new part, but the soak does not test unattended charging and someone must be home whenever it docks |
+
+In both options, "unattended" in gate G1 means that nobody touches or helps the robot during the 50 cycles; a person stays in the room, because the pack is hand-built.
+
+**Recommendation.** Option A, and option B until the certified pack arrives. The certified pack is also the first real test of the production battery path (decision 4).
+
+**If not decided by week 9.** Option B applies: the hand-built pack charges only while someone is present.
+
+This question is not one of the spec's open decisions; [SPEC_ISSUES.md](SPEC_ISSUES.md) asks the spec owner to add it.
+
+## Engineering approvals (for the lead, not the founder)
+
+- **E-1. Depth-sensor check basis.** The budget check measures the depth sensor's front face against the chest window (before: its centre against the widest point). Measured the old way it would fail, so it can be read as a loosening. The lead looks at the CAD cross-section and signs it.
+- **E-2. Bow sensors keep their place.** The front edge sensors stay where every simulation put them; the fender gets a small window. Moving them would mean running the edge simulations again.
+
+## Good to know (no decision needed)
+
+- **Brain lost.** If the main computer stops answering, the robot stops and sits with motors off within 1400 ms of the last message (promise: 1500 ms); if the safety chip's own ticks run uneven, as its timing rule allows, up to 1418 ms (arithmetic). The worst case revision C allows took 1288 ms in simulation. It relies on the safety chip refusing to drive in the tall pose, which the firmware does not do yet.
+- **Seeing an edge to braking** takes at most 55 ms, the worst the safety chip's timing rule allows (one slow tick of at most 10 ms); the edge margins were simulated with 60 ms.
+- **Slow pace** is now fixed: slow = half the level forward cap, 0.075 m/s, fixed for the whole move and never raised by floor confirmation.
+- **Slope mode** starts on the first tilt reading of 2 degrees or more: 0.12 m/s, gentler braking (1.8 m/s2).
+- **A hip that sticks** while sitting: the motors switch off at the latest about 0.8 s after the hip should have arrived.
+- **Pairing a phone:** after the first phone, a new phone must be approved on a phone already paired; clearing all pairings at the robot is a factory reset that erases all data first.

@@ -179,21 +179,59 @@ def test_barge_in_interrupts_then_runs_the_new_turn(tmp_path):
     assert r2.spoken == ["New answer."]
 
 
-def test_confirm_question_answered_by_a_spoken_yes(tmp_path):
+def test_confirm_question_answered_by_a_crown_hold_not_a_spoken_yes(tmp_path):
+    """Revision C (Q26, founder decision 27): a spoken yes does not send anything. The send is allowed by a crown
+    hold of at least 1.0 s after the question (a tap does not count) or by the paired phone. Rewritten from the
+    revision B test, in which "yes, go ahead" allowed the send."""
     async def main():
         s = await stack(tmp_path, [])
         s.policy.unlock_owner("local_page")
         decision = asyncio.create_task(s.policy.authorize("mcp__mail__send_email", {"to": "x"}))
         while not any(e["kind"] == "confirm_asked" for e in s.app.events):
             await asyncio.sleep(0.01)
+        await s.app.speech_done()
         r = await s.app.hear("yes, go ahead")
+        pending = not decision.done()
+        await s.app.speech_done()                       # how to answer is said once; the hold comes after it
+        tap = s.app.crown_hold(0.5)
+        hold = s.app.crown_hold(1.2)
         d = await decision
         await s.app.speech_done()
-        out = (r.local, d.behavior, list(s.said))
+        out = (r.local, pending, tap, hold, d.behavior, list(s.said))
         await s.close()
         return out
-    local, behavior, said = run(main())
-    assert local == "confirm" and behavior == "allow" and any("Allow?" in x for x in said)
+    local, pending, tap, hold, behavior, said = run(main())
+    assert local == "confirm_ignored" and pending and tap == "too_short" and hold == "allowed"
+    assert behavior == "allow" and any("Hold my crown to allow it" in x for x in said)
+    assert "spoken yes doesn't send anything" in " ".join(said).replace("\u2019", "'")
+
+
+def test_confirm_by_phone_and_a_spoken_yes_only_for_forget(tmp_path):
+    """Revision C (Q26): the paired phone answers any question; a spoken yes answers a forget (it stays on the
+    robot and can be undone for 7 days); unlocking a door needs the phone, a crown hold is not enough."""
+    async def main():
+        s = await stack(tmp_path, [])
+        s.policy.unlock_owner("local_page")
+        out = []
+        for tool, args, answer in (("mcp__mail__send_email", {"to": "y"}, "phone"),
+                                   ("mcp__memory__forget", {"text": "the cake"}, "voice"),
+                                   ("mcp__homeassistant__lock_unlock", {"entity_id": "lock.front"}, "crown")):
+            n = sum(e["kind"] == "confirm_asked" for e in s.app.events)
+            decision = asyncio.create_task(s.policy.authorize(tool, args))
+            while sum(e["kind"] == "confirm_asked" for e in s.app.events) == n:
+                await asyncio.sleep(0.01)
+            await s.app.speech_done()
+            if answer == "phone":
+                s.app.phone_answer(True)
+            elif answer == "voice":
+                await s.app.hear("yes, forget it")          # a bare "yes" is in the question: taken as its echo
+            else:
+                out.append(s.app.crown_hold(1.5))
+                s.app.phone_answer(False)
+            out.append((await decision).behavior)
+        await s.close()
+        return out
+    assert run(main()) == ["allow", "allow", "phone_only", "deny"]
 
 
 def test_say_is_hidden_and_tools_load_up_front(tmp_path):
@@ -267,7 +305,8 @@ def test_api_key_file_goes_only_to_the_child_environment(tmp_path, monkeypatch):
     assert "dummy-value-for-test" not in logged
 
 
-def test_think_hard_needs_owner_and_a_spoken_yes(tmp_path):
+def test_think_hard_needs_owner_and_a_crown_hold(tmp_path):
+    """Revision C (Q26): the deep model costs more; the owner allows it with a crown hold (B: a spoken yes)."""
     async def main():
         s = await stack(tmp_path, [[("text", "Guest answer.")], [("text", "Deep answer.")]])
         r1 = await s.app.hear("think hard about my week")              # guest: stays on the voice model
@@ -275,7 +314,8 @@ def test_think_hard_needs_owner_and_a_spoken_yes(tmp_path):
         t = s.app.submit("think hard about my week")
         while not any(e["kind"] == "confirm_asked" for e in s.app.events):
             await asyncio.sleep(0.01)
-        await s.app.hear("yes")
+        await s.app.speech_done()
+        assert s.app.crown_hold(1.2) == "allowed"
         r2 = await t
         out = (r1, r2, getattr(FakeClient.instances[0], "models", []), s.app.config)
         await s.close()
@@ -311,3 +351,21 @@ def test_hooks_fail_closed_and_connection_loss_follows_the_spec(tmp_path):
     assert hook["hookSpecificOutput"]["permissionDecision"] == "deny"
     assert hook2["hookSpecificOutput"]["permissionDecision"] == "deny"
     assert getattr(perm, "behavior", None) == "deny"
+
+
+def test_m201_app_start_survives_a_tidy_that_raises_value_error(tmp_path, monkeypatch):
+    """CHECK-MIND M201: a bad file that makes the retention tidy raise ValueError (UnicodeDecodeError is one) never
+    stops start(): the app starts, the lag watch runs, and a turn is spoken."""
+    def bad(*a, **k):
+        raise ValueError("bad file")
+    monkeypatch.setattr(MemoryBook, "tidy", bad)
+
+    async def main():
+        s = await stack(tmp_path, [[("text", "Still here.")]])
+        alive = s.app._lag_task is not None and not s.app._lag_task.done()
+        r = await s.app.hear("hi")
+        await s.app.speech_done()
+        await s.close()
+        return alive, r
+    alive, r = run(main())
+    assert alive and r.spoken == ["Still here."]

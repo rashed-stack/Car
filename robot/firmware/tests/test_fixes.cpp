@@ -72,7 +72,11 @@ bool stand(t::Rig& r, Brain& b, uint8_t pose_ = pose::STAND, uint8_t flags = 0) 
   p.flags = flags;
   p.ttl_ms = 250;
   if (r.cmd(p) != result::OK) return false;
-  return b.until([&] { return r.c.posture() == pose_; }, 3000) >= 0;
+  if (b.until([&] { return r.c.posture() == pose_; }, 3000) < 0) return false;
+  // Revision C (spec slope_mode.entry_rule): the wheels start wheel_start_settle_ms after a hip move; wait it out
+  // so that a test's drive starts when it is sent (the settle itself is tested in test_revc.cpp).
+  b.until([&] { return !r.c.settling(); }, 1000);
+  return true;
 }
 
 int cmd_wv(t::Rig& r, int v, int yaw_cdps = 0, uint8_t flags = 0, int* det = nullptr) {
@@ -91,15 +95,22 @@ int cmd_posture(t::Rig& r, uint8_t p_, uint8_t flags = 0, int* det = nullptr) {
   return r.cmd(p, det);
 }
 
-// Brain lost while driving tall at top speed. Returns ms from the last heartbeat to seated with
-// MOTOR_ENABLE low (-1 if not within 30 s); *hip: measured hips (cdeg) when MOTOR_ENABLE went low.
-int brain_lost_tall(t::Rig& r, uint32_t tick_after, int* hip, bool* internal) {
+// Revision C: the top forward speed on the wire (confirmed-floor cap) and the brain-lost budget the brain side
+// claims (heartbeat_lost_ms + worst_case_reflex_sit_ms, 1,400 ms), both from the generated limits.
+constexpr int kTop = lim::k_wheel_speed_fwd_confirmed_mm_s;
+constexpr int kBrainLostBudgetMs = (int)lim::k_heartbeat_lost_ms + (int)lim::k_worst_case_reflex_sit_ms;
+
+// Brain lost. Revision B drove tall at top speed; in revision C the wheels move only standing (WHEEL_* in TALL is
+// refused), so the two worst allowed cases are: tall and parked (tall = true; the longest hip travel) and
+// standing at the top speed (tall = false). Returns ms from the last heartbeat to seated with MOTOR_ENABLE low
+// (-1 if not within 30 s); *hip: measured hips (cdeg) when MOTOR_ENABLE went low.
+int brain_lost_tall(t::Rig& r, uint32_t tick_after, int* hip, bool* internal, bool tall = true) {
   Brain b(r);
   up(r);
-  if (!stand(r, b, pose::TALL)) return -2;
-  b.velocity(lim::k_wheel_speed_fwd_confirmed_mm_s);
+  if (!stand(r, b, tall ? pose::TALL : pose::STAND)) return -2;
+  if (!tall) b.velocity(kTop);
   b.ms(1000);
-  if (body_speed(r) < lim::k_wheel_speed_fwd_confirmed_mm_s - 2) return -3;
+  if (!tall && body_speed(r) < kTop - 2) return -3;
   r.tick_ms = tick_after;
   const uint32_t t_last = r.last_hb;
   r.stop_heartbeat();
@@ -126,60 +137,100 @@ TEST(fix_p01_brain_lost_sit_finishes_at_every_tick_period) {
   for (uint32_t P : {5u, 6u, 7u, 10u, 15u}) {
     t::Rig* r = late_off();
     r->tick_ms = P;  // the whole run at this period, with the late-tick fault off
-    int hip = 99999;
-    bool internal = false;
-    int done = brain_lost_tall(*r, P, &hip, &internal);
-    fprintf(stderr, "  tick %2u ms: brain lost from tall at 250 mm/s, seated with motors off %d ms after the last "
-            "heartbeat; measured hips %.1f deg at motors off (sit %.1f)\n", P, done, hip / 100.0, lim::k_hip_sit_cdeg / 100.0);
-    CHECK(done > 0);
-    if (P <= 10) CHECK(done > 0 && done <= (int)lim::k_brain_lost_sit_ms);
-    CHECK(abs(hip - lim::k_hip_sit_cdeg) <= lim::k_hip_pose_tolerance_cdeg);
-    CHECK_EQ(r->inv.violations, 0);
-    if (r->inv.violations) fprintf(stderr, "  first violation: %s\n", r->inv.first.c_str());
+    if (P > 2u * kTickMs) {
+      // final audit F1: one gap above two ticks (10 ms) now latches INTERNAL, so a whole run at 15 ms
+      // never stands tall; the earlier three-tick rule let this case run. It is checked here, not skipped.
+      // (Revision C: also generated, rules.max_single_gap_ms; the loop below runs only P <= 10.)
+      Brain k(*r);
+      up(*r);
+      k.ms(100);
+      fprintf(stderr, "  tick %2u ms: INTERNAL %s (one gap above 10 ms)\n", P, fault(*r, faults::INTERNAL) ? "latched" : "not raised");
+      CHECK(fault(*r, faults::INTERNAL));
+      delete r;
+      continue;
+    }
     delete r;
+    for (int tall = 1; tall >= 0; --tall) {
+      r = late_off();
+      r->tick_ms = P;
+      int hip = 99999;
+      bool internal = false;
+      int done = brain_lost_tall(*r, P, &hip, &internal, tall != 0);
+      fprintf(stderr, "  tick %2u ms: brain lost %s, seated with motors off %d ms after the last "
+              "heartbeat; measured hips %.1f deg at motors off (sit %.1f)\n", P, tall ? "tall and parked" : "standing at the top speed",
+              done, hip / 100.0, lim::k_hip_sit_cdeg / 100.0);
+      CHECK(done > 0);
+      if (P <= 10) CHECK(done > 0 && done <= (int)lim::k_brain_lost_sit_ms);
+      if (P <= lim::rules::loop_design_limit_ms) CHECK(done <= kBrainLostBudgetMs);  // Q21: 5, 6 and 7 ms
+      CHECK(abs(hip - lim::k_hip_sit_cdeg) <= lim::k_hip_pose_tolerance_cdeg);
+      CHECK_EQ(r->inv.violations, 0);
+      if (r->inv.violations) fprintf(stderr, "  first violation: %s\n", r->inv.first.c_str());
+      delete r;
+    }
   }
 }
 
 // The real case: the loop slows down when the brain is lost, with the late-tick rule on (Q1).
+// Revision C (Q1 window rule, spec loop_timing.late_rule): INTERNAL latches when the mean of the last 20 gaps is
+// above the 7 ms design limit, so 6 and 7 ms loops no longer latch it (revision B: any late tick, 20 in a row);
+// 10 ms still does. Both brain-lost cases sit within the spec's figure, and at 5 to 7 ms within the budget.
 TEST(fix_p01_slow_loop_latches_internal_and_still_sits) {
   for (uint32_t P : {5u, 6u, 7u, 10u}) {
-    t::Rig r;
-    int hip = 99999;
-    bool internal = false;
-    int done = brain_lost_tall(r, P, &hip, &internal);
-    fprintf(stderr, "  ticks of %2u ms from the moment of loss: seated %d ms after the last heartbeat, INTERNAL %s\n", P,
-            done, internal ? "latched" : "not raised");
-    CHECK(done > 0 && done <= (int)lim::k_brain_lost_sit_ms);
-    CHECK_EQ(internal, P > kTickMs);
-    CHECK(abs(hip - lim::k_hip_sit_cdeg) <= lim::k_hip_pose_tolerance_cdeg);
-    CHECK_EQ(r.inv.violations, 0);
+    for (int tall = 1; tall >= 0; --tall) {
+      t::Rig r;
+      int hip = 99999;
+      bool internal = false;
+      int done = brain_lost_tall(r, P, &hip, &internal, tall != 0);
+      fprintf(stderr, "  %s, ticks of %2u ms from the moment of loss: seated %d ms after the last heartbeat, INTERNAL %s\n",
+              tall ? "tall and parked" : "standing at the top speed", P, done, internal ? "latched" : "not raised");
+      CHECK(done > 0 && done <= (int)lim::k_brain_lost_sit_ms);
+      if (P <= kLoopDesignLimitMs) CHECK(done <= kBrainLostBudgetMs);
+      CHECK_EQ(internal, P > kLoopDesignLimitMs);
+      CHECK(abs(hip - lim::k_hip_sit_cdeg) <= lim::k_hip_pose_tolerance_cdeg);
+      CHECK_EQ(r.inv.violations, 0);
+    }
   }
 }
 
+// Revision C (Q1, spec loop_timing.late_rule, proposals-mind q1_window_rule): INTERNAL when the sum of the last
+// loop_late_window_ticks gaps is above loop_late_window_sum_ms (a mean above the 7 ms design limit). Revision B
+// latched on 20 late ticks in a row, so a 6 ms loop faulted after 120 ms; now it never does.
 TEST(fix_p01_late_ticks_latch_internal) {
   // 5 ms ticks: never.
   t::Rig a;
   up(a);
   a.tick(400);
   CHECK(!fault(a, faults::INTERNAL));
-  // 6 ms ticks (one millisecond late each): latched on the 20th late tick in a row.
+  // 6 ms ticks (one millisecond late each): never (mean 6 ms, under the 7 ms limit; revision B: after 20 ticks).
   t::Rig b;
   up(b);
+  b.tick(100);
   b.tick_ms = 6;
-  int n = 0;
-  while (!fault(b, faults::INTERNAL) && n < 100) { b.tick(); ++n; }
-  CHECK_EQ(n, (int)kLateTicksToFault);
-  // 19 late ticks, then one on time: the count starts again.
+  b.tick(2000);
+  CHECK(!fault(b, faults::INTERNAL));
+  // 7 ms ticks: the mean is at the limit, not above it: never.
   t::Rig c;
   up(c);
-  for (int k = 0; k < 5; ++k) {
-    c.tick_ms = 7;
-    c.tick((int)kLateTicksToFault - 1);
-    c.tick_ms = 5;
-    c.tick();
-  }
+  c.tick(100);
+  c.tick_ms = 7;
+  c.tick(2000);
   CHECK(!fault(c, faults::INTERNAL));
-  fprintf(stderr, "  6 ms ticks: INTERNAL after %d late ticks in a row (%d ms)\n", n, n * 6);
+  // 8 ms ticks after a full window of 5 ms ticks: latched on the first tick that takes the window's sum above
+  // the limit, k = floor((sum - ticks x 5) / (8 - 5)) + 1 from the generated figures (14 ticks).
+  t::Rig d;
+  up(d);
+  d.tick(100);
+  d.tick_ms = 8;
+  int n = 0;
+  while (!fault(d, faults::INTERNAL) && n < 200) { d.tick(); ++n; }
+  const int want = (int)((kLateWindowSumMs - kLateWindowTicks * kTickMs) / (8 - kTickMs)) + 1;
+  CHECK_EQ(n, want);
+  // 9 ms ticks one at a time between 5 ms ticks (mean 7 ms): never.
+  t::Rig e;
+  up(e);
+  for (int k = 0; k < 1000; ++k) { e.tick_ms = (k & 1) ? 9 : 5; e.tick(); }
+  CHECK(!fault(e, faults::INTERNAL));
+  fprintf(stderr, "  6 and 7 ms ticks: no fault in 2000 ticks; 8 ms ticks: INTERNAL after %d ticks (%d ms)\n", n, n * 8);
 }
 
 TEST(fix_p01_joint_move_stop_and_wheel_move_by_tick_period) {
@@ -187,6 +238,15 @@ TEST(fix_p01_joint_move_stop_and_wheel_move_by_tick_period) {
     // H1 0 -> 90 deg at its cap (300 deg/s): arrives, in about 300 ms
     t::Rig* r = late_off();
     r->tick_ms = P;
+    if (P > 2u * kTickMs) {
+      // final audit F1: one gap above two ticks (10 ms) now latches INTERNAL; a run at 15 ms is a fault, checked here
+      Brain k(*r);
+      up(*r);
+      k.ms(100);
+      CHECK(fault(*r, faults::INTERNAL));
+      delete r;
+      continue;
+    }
     Brain b(*r);
     up(*r);
     b.mask = 0x3F;
@@ -204,24 +264,25 @@ TEST(fix_p01_joint_move_stop_and_wheel_move_by_tick_period) {
     CHECK_EQ(h1, 9000);
     CHECK_EQ(r->inv.violations, 0);
     delete r;
-    // STOP from 200 mm/s: distance on the plant, from the STOP to rest
+    // STOP from the top speed (revision B: 200 mm/s): distance on the plant, from the STOP to rest
     r = late_off();
     r->tick_ms = P;
     Brain s(*r);
     up(*r);
     REQUIRE(stand(*r, s));
-    s.velocity(200);
+    s.velocity(kTop);
     s.ms(1000);
-    REQUIRE(body_speed(*r) >= 198);
+    REQUIRE(body_speed(*r) >= kTop - 2);
     s.stop_frames();
     const float x0 = r->hal.forward_mm;
     Stop st;
     r->cmd(st);
     int ts = s.until([&] { return r->hal.wheel_mm_s[0] == 0 && r->hal.wheel_mm_s[1] == 0; }, 1000);
     const float stop_mm = r->hal.forward_mm - x0;
-    // v^2 / (2 x 2000 mm/s2) = 10 mm, plus at most one tick at 200 mm/s before the first output
+    // v^2 / (2 x brake) (revision B: 10 mm from 200 mm/s), plus at most one tick at v before the first output
     CHECK(ts >= 0);
-    CHECK(stop_mm <= 10.0f + 0.2f * (float)P + 1.5f);
+    const float brake_mm = (float)kTop * (float)kTop / (2.0f * (float)lim::k_wheel_brake_mm_s2);
+    CHECK(stop_mm <= brake_mm + (float)kTop / 1000.0f * (float)P + 1.5f);
     CHECK_EQ(r->inv.violations, 0);
     delete r;
     // WHEEL_MOVE 300 mm
@@ -235,7 +296,7 @@ TEST(fix_p01_joint_move_stop_and_wheel_move_by_tick_period) {
     r->clear();
     WheelMove wm;
     wm.distance_mm = 300;
-    wm.speed_mm_s = 200;
+    wm.speed_mm_s = (uint16_t)lim::k_wheel_speed_fwd_mm_s;  // revision B: 200
     wm.yaw_rate_dps = 30;
     wm.ttl_ms = 250;
     CHECK_EQ(r->cmd(wm), result::OK);
@@ -243,7 +304,7 @@ TEST(fix_p01_joint_move_stop_and_wheel_move_by_tick_period) {
     const float moved = r->hal.forward_mm - m0;
     CHECK(moved >= 295.0f && moved <= 306.0f);
     CHECK_EQ(r->inv.violations, 0);
-    fprintf(stderr, "  tick %2u ms: H1 asked 90 deg reached %.1f deg in %d ms; STOP from 200 mm/s %.1f mm in %d ms; "
+    fprintf(stderr, "  tick %2u ms: H1 asked 90 deg reached %.1f deg in %d ms; STOP from the top speed %.1f mm in %d ms; "
             "WHEEL_MOVE 300 mm moved %.1f mm\n", P, h1 / 100.0, t, stop_mm, ts, moved);
     delete r;
   }
@@ -276,9 +337,20 @@ TEST(fix_p02_slow_hip_servo_not_powered_off_raised) {
     fprintf(stderr, "  hip servo %s: motors off after %d ms with the measured hips at %.1f deg (sit %.1f); "
             "SERVO_STALL %s\n", rate ? (std::to_string(rate / 100) + " deg/s").c_str() : "ideal", took, hip_off / 100.0,
             lim::k_hip_sit_cdeg / 100.0, stall_at < 0 ? "not raised" : ("at " + std::to_string(stall_at) + " ms").c_str());
-    CHECK(abs(hip_off - lim::k_hip_sit_cdeg) <= lim::k_hip_pose_tolerance_cdeg);
+    // Revision C (Q2, spec posture.sit_done_rule): past the planned arrival + margin, a hip that moved under 1 deg
+    // in sit_no_progress_ms ends the sit unpowered where it stopped. Hips at 2 deg/s or faster still arrive
+    // (1 deg in 500 ms); at 1 deg/s the bound ends it: motors off at most planned + margin + no-progress time
+    // (+ two ticks), not 60 s later. Revision B waited for the measured hips whatever the rate.
+    const bool progressing = rate == 0 || rate * (int)kSitNoProgressMs / 1000 >= kSitProgressCdeg;
+    if (progressing) {
+      CHECK(abs(hip_off - lim::k_hip_sit_cdeg) <= lim::k_hip_pose_tolerance_cdeg);
+      CHECK_EQ(r.c.posture(), posture::SIT);
+    } else {
+      const int planned = (lim::k_hip_tall_cdeg - lim::k_hip_sit_cdeg) * 10 / (int)lim::k_hip_reflex_sit_dps;
+      CHECK(abs(hip_off - lim::k_hip_sit_cdeg) > lim::k_hip_pose_tolerance_cdeg);  // rests where the hips stopped
+      CHECK(took <= planned + (int)kSitArriveMarginMs + (int)kSitNoProgressMs + 2 * (int)kTickMs);
+    }
     CHECK(!reported_sit_powered);
-    CHECK_EQ(r.c.posture(), posture::SIT);
     // reflex sit 45 deg/s plans 960 ms from tall; 300 ms margin. Slower hips: a fault, but no drop.
     CHECK_EQ(stall_at >= 0, rate != 0 && rate < 3500);
     CHECK_EQ(r.inv.violations, 0);
@@ -307,12 +379,12 @@ TEST(fix_p04_stuck_encoders_raise_wheel_bus) {
   REQUIRE(stand(r, b));
   r.hal.wheel_meas_scale = 0;  // encoders read 0 while the wheels turn
   const float x0 = r.hal.forward_mm;
-  b.velocity(200);
+  b.velocity(kTop);  // revision B: 200 mm/s
   int t = b.until([&] { return fault(r, faults::WHEEL_BUS); }, 10000);
   b.stop_frames();
   b.ms(2000);
   const float moved = r.hal.forward_mm - x0;
-  fprintf(stderr, "  encoders stuck at 0, WHEEL_VELOCITY 200 mm/s: WHEEL_BUS after %d ms, plant moved %.0f mm\n", t, moved);
+  fprintf(stderr, "  encoders stuck at 0, WHEEL_VELOCITY %d mm/s: WHEEL_BUS after %d ms, plant moved %.0f mm\n", kTop, t, moved);
   CHECK(t > 0 && t <= 400);
   CHECK(moved < 150.0f);
   CHECK(seated(r));
@@ -323,11 +395,11 @@ TEST(fix_p04_travel_cap_counts_commanded_travel) {
   Brain b(r);
   up(r);
   REQUIRE(stand(r, b));
-  r.hal.wheel_meas_scale = 0.8f;  // reads 20 % low: 40 mm/s off at 200 mm/s, under the plausibility limit
+  r.hal.wheel_meas_scale = 0.8f;  // reads 20 % low: 36 mm/s off at 180 mm/s, under the plausibility limit
   b.mask = 0xC0;
   const float x0 = r.hal.forward_mm;
   r.clear();
-  CHECK_EQ(cmd_wv(r, 200), result::OK);  // one run, kept alive by RENEW only
+  CHECK_EQ(cmd_wv(r, kTop), result::OK);  // one run, kept alive by RENEW only (revision B: 200 mm/s)
   int t = b.until([&] { return r.motion_end_count(0x80) > 0; }, 15000);
   b.ms(500);
   const float moved = r.hal.forward_mm - x0;
@@ -452,12 +524,22 @@ TEST(fix_p06_bumper_blocks_forward) {
   Brain b(r);
   up(r);
   REQUIRE(stand(r, b));
+  // Revision C (PROTOCOL.md 13.4): a reverse is a retrace, so drive forward first to have one to retrace.
+  b.mask = 0xC0;
+  r.clear();
+  WheelMove fw;
+  fw.distance_mm = 100;
+  fw.speed_mm_s = 100;
+  fw.yaw_rate_dps = 30;
+  fw.ttl_ms = 250;
+  REQUIRE(r.cmd(fw) == result::OK);
+  REQUIRE(b.until([&] { return r.motion_end_count(0x80) > 0 && body_speed(r) == 0; }, 3000) >= 0);
   r.sim(1u << sim_inputs::BUMPER_RIGHT);
   b.ms(20);
   int d = 0;
   CHECK_EQ(cmd_wv(r, 100, 0, 0, &d), result::ERR_INHIBIT);
   CHECK((d >> inhibit::BUMPER) & 1);
-  CHECK_EQ(cmd_wv(r, -30), result::OK);
+  CHECK_EQ(cmd_wv(r, -30), result::OK);  // backing away from what the bumper touched: a retrace
 }
 
 TEST(fix_p06_cliff_stern_blocks_reverse_and_turns) {
@@ -632,7 +714,11 @@ TEST(fix_p08_c8_battery_low_and_on_pad_block_wheels_without_their_flags) {
   REQUIRE(stand(p, q, pose::STAND, 2));  // ON_PAD_OK
   CHECK_EQ(cmd_wv(p, -30, 0, 0, &d), result::ERR_INHIBIT);
   CHECK((d >> inhibit::ON_PAD) & 1);
-  CHECK_EQ(cmd_wv(p, -30, 0, 2), result::OK);
+  // Revision C: with ON_PAD_OK the inhibit lifts; a reverse with no retrace allowance (the robot has not driven
+  // forward since it stood) is then refused by the retrace rule, detail the allowance (0); forward is allowed.
+  CHECK_EQ(cmd_wv(p, -30, 0, 2, &d), result::ERR_REVERSE_NOT_RETRACE);
+  CHECK_EQ(d, 0);
+  CHECK_EQ(cmd_wv(p, 30, 0, 2), result::OK);
 }
 
 TEST(fix_p08_c8_held_blocks_joint_move_and_dev_hip_blocks) {
@@ -727,16 +813,16 @@ TEST(fix_p08_r6_velocity_run_acceleration) {
   Brain b(r);
   up(r);
   REQUIRE(stand(r, b));
-  b.velocity(200);
+  b.velocity(kTop);  // revision B: 200 mm/s, 333 ms at wheel_accel (checked >= 330)
   int prev = 0, maxstep = 0;
   int t = b.until([&] {
     int v = body_speed(r);
     maxstep = std::max(maxstep, v - prev);
     prev = v;
-    return v >= 200;
+    return v >= kTop;
   }, 2000);
-  fprintf(stderr, "  WHEEL_VELOCITY 0 -> 200 mm/s took %d ms, largest step %d mm/s per tick\n", t, maxstep);
-  CHECK(t >= 330);
+  fprintf(stderr, "  WHEEL_VELOCITY 0 -> %d mm/s took %d ms, largest step %d mm/s per tick\n", kTop, t, maxstep);
+  CHECK(t >= kTop * 1000 / lim::k_wheel_accel_mm_s2 - 3);
   CHECK(maxstep <= lim::k_wheel_accel_mm_s2 * (int)kTickMs / 1000 + 1);
 }
 
@@ -801,8 +887,9 @@ TEST(fix_p08_r23_hub_silent_and_hip_grace) {
   r.hal.inject_wheel_silent[1] = true;
   int t = b.until([&] { return fault(r, faults::WHEEL_BUS); }, 1000);
   CHECK(t >= (int)lim::k_servo_silent_fault_ms && t <= (int)lim::k_servo_silent_fault_ms + 10);
-  // The hips and hub motors have 500 ms after MOTOR_ENABLE goes high to answer (SPEC_ISSUES B-16): a
-  // hip servo silent from 300 ms after power-up raises SERVO_BUS 50 ms after the grace ends.
+  // Revision C (Q12, spec power_up_grace): the hips and hub motors have 500 ms after MOTOR_ENABLE goes high for
+  // their first answer; once a device has answered the 50 ms rule applies at once. A hip servo that answered and
+  // goes silent 300 ms after power-up raises SERVO_BUS 50 ms later (revision B: 50 ms after the grace ended).
   t::Rig g;
   Brain h(g);
   up(g);
@@ -819,7 +906,22 @@ TEST(fix_p08_r23_hub_silent_and_hip_grace) {
   fprintf(stderr, "  hub motor silent: WHEEL_BUS after %d ms; hip silent 300 ms after power-up: SERVO_BUS %d ms after "
           "MOTOR_ENABLE\n", t, after_me);
   CHECK(f >= 0);
-  CHECK(after_me >= 500 + (int)lim::k_servo_silent_fault_ms && after_me <= 500 + (int)lim::k_servo_silent_fault_ms + 10);
+  CHECK(after_me >= 300 + (int)lim::k_servo_silent_fault_ms && after_me <= 300 + (int)lim::k_servo_silent_fault_ms + 10);
+  // A hub motor that never answers raises WHEEL_BUS when its grace ends (power_up_grace_ms), not 50 ms later.
+  t::Rig w;
+  Brain hw(w);
+  up(w);
+  hw.mask = 0xC0;
+  w.lease(0xC0);
+  w.hal.inject_wheel_silent[1] = true;
+  CHECK_EQ(cmd_posture(w, pose::STAND), result::OK);
+  REQUIRE(hw.until([&] { return w.out().motor_enable; }, 100) >= 0);
+  const uint32_t t_me2 = w.hal.now_ms();
+  CHECK(hw.until([&] { return fault(w, faults::WHEEL_BUS); }, 2000) >= 0);
+  const int never = (int)(w.hal.now_ms() - t_me2);
+  fprintf(stderr, "  hub motor silent from power-up: WHEEL_BUS %d ms after MOTOR_ENABLE\n", never);
+  CHECK(never >= (int)kPowerUpGraceMs && never <= (int)kPowerUpGraceMs + 10);
+  CHECK(w.c.posture() != posture::STAND);  // no hip move started without all four answering
 }
 
 TEST(fix_p08_reflex_sit_hips_wait_for_the_wheels) {
@@ -827,9 +929,12 @@ TEST(fix_p08_reflex_sit_hips_wait_for_the_wheels) {
   int t_rest = -1, t_hip = -1;
   Brain b(r);
   up(r);
-  REQUIRE(stand(r, b, pose::TALL));
-  b.velocity(lim::k_wheel_speed_fwd_confirmed_mm_s);
+  // Revision C: driving only standing (revision B drove tall here; in revision C that frame is refused and the
+  // test would pass without any wheels to wait for)
+  REQUIRE(stand(r, b, pose::STAND));
+  b.velocity(kTop);
   b.ms(1000);
+  REQUIRE(body_speed(r) >= kTop - 2);
   r.stop_heartbeat();
   const uint32_t t0 = r.hal.now_ms();
   b.mask = 0;
@@ -840,7 +945,7 @@ TEST(fix_p08_reflex_sit_hips_wait_for_the_wheels) {
     if (t_rest < 0 && !r.c.link_up() && body_speed(r) == 0) t_rest = el;
     if (t_hip < 0 && r.out().target_cdeg[6] != h0) t_hip = el;
   }
-  fprintf(stderr, "  brain lost at 250 mm/s: wheels at rest %d ms, hips start %d ms\n", t_rest, t_hip);
+  fprintf(stderr, "  brain lost at %d mm/s: wheels at rest %d ms, hips start %d ms\n", kTop, t_rest, t_hip);
   CHECK(t_rest > 0 && t_hip > 0);
   CHECK(t_hip >= t_rest);
 }
@@ -848,7 +953,8 @@ TEST(fix_p08_reflex_sit_hips_wait_for_the_wheels) {
 TEST(fix_p08_knock_press_at_most_3_deg_past_contact) {
   // The chip's contact rule (lag), with N1 meeting a surface at 60 deg: contact is seen at the start of
   // the final approach; the press may then go 3 deg past the command at contact, no further.
-  t::Rig r("glide", false, true, false);
+  // Revision C bench gate: outside the host build the knock needs a development build with the jumper.
+  t::Rig r("glide", true, true, false);
   up(r);
   r.lease(0x1F);
   r.hal.n1_block_cdeg = 6000;

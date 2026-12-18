@@ -2,6 +2,8 @@
 
 Each item: what the sources say, the evidence, and what these documents did instead. Nothing in `design/` was edited.
 
+**What this means for you.** Revision C closed the issues the body review raised (items 25 to 29 below). Three small new ones were found while bringing these documents to revision C (items 30 to 32): none changes a safety figure, and the documents say what they used. Only the spec owner can change the spec.
+
 ## Revision A entries and what revision B did with them
 
 Status refers to the rows of [design/rev-b/CHANGES.md](../design/rev-b/CHANGES.md).
@@ -16,7 +18,7 @@ Status refers to the rows of [design/rev-b/CHANGES.md](../design/rev-b/CHANGES.m
 
 5. **Knock force.** **Resolved in revision B, rows D2a, D2b and D2c:** separate limits, 8 N held and 12 N at impact; slow last 10 mm; silicone cap on the bill tip; a numeric surface rule. *Revision A text:* one 8 N figure; the simulation found 9.1 N steady and an 18-31 N peak on contact.
 
-6. **Brake margin.** **Resolved in revision B, rows D3a and D3b:** the spec now states the step-brake margin (2.38, rule at least 2.0), keeps the quasi-static figure separately, caps braking at 2.0 m/s2 on every path and ramps planned stops over 0.2 s. *Revision A text:* spec 2.99 quasi-static only; simulation 2.5 for a step.
+6. **Brake margin.** **Resolved in revision B, rows D3a and D3b:** the spec now states the step-brake figure (2.38 in revision B; revision C restates it, see item 25; rule at least 2.0), keeps the quasi-static figure separately, caps braking at 2.0 m/s2 on every path and ramps planned stops over 0.2 s. *Revision A text:* spec 2.99 quasi-static only; simulation 2.5 for a step.
 
 7. **Gateway running cost is missing.** **Not resolved; deferred in revision B, row AF13c:** no source gives a figure; the founder must get quotes. FOUNDER_DECISIONS.md (decision 7) and BUSINESS.md still say "not given in the sources".
 
@@ -48,7 +50,7 @@ New issues found while bringing the documents up to revision B. In each case the
 
 19. **Dock ramp in MASTER_SPEC prose.** MASTER_SPEC section 10 still says the pad rim has "a 12 degree ramp"; `dock.size_mm.rim_ramp_deg` is 16 (row M26). These documents do not quote the ramp; if quoted, use 16.
 
-20. **The new revision B decisions have no decide-by dates in the spec.** Revision B asks the founder to approve the keel connector layout (`keel_interface.connector_layout.status`), to accept neck and head moves in normal use (row AF2), to choose six or twelve skills (`brain.skills[3]`, row AF13b) and to confirm CRC-32 (row AF3), but these are not in `open_decisions`, so they carry no date. Used: dates read from the twelve-week plan, marked "ours" in FOUNDER_DECISIONS.md (decisions 13-18).
+20. **The new revision B decisions have no decide-by dates in the spec.** Revision B asks the founder to approve the keel connector layout (`keel_interface.connector_layout.status`), to accept neck and head moves in normal use (row AF2), to choose six or twelve skills (`brain.skills[3]`, row AF13b) and to confirm CRC-32 (row AF3), but these are not in `open_decisions`, so they carry no date. Used: dates read from the twelve-week plan, marked "ours" in FOUNDER_DECISIONS.md (then numbered 13-18; revision C renumbers them to follow the spec's 38, see the table at the end of that page).
 
 21. **The week-2 neck rig has no pass rule in the spec.** `safety_limits.neck_head_keepout` says the envelope is to be confirmed "on the week-2 neck rig", and `plan.weeks[1]` names the rig, but no pass rule or method is given. Used: BUILD_GUIDE.md section 6.1 proposes one (drive the real neck slowly along the edges of the range with contact paint or a feeler; no contact allowed; shrink the range, never widen it, on a fail). It is our proposal, not a spec figure.
 
@@ -60,10 +62,27 @@ New issues found while bringing the documents up to revision B. In each case the
 
 ## After the body review (findings F1 to F11, and the regenerated model and simulation)
 
-These are recorded as spec-change proposals in `review/body/SPEC_CHANGES_PROPOSED.md`; only the spec owner can adopt them (decision 20 in [FOUNDER_DECISIONS.md](FOUNDER_DECISIONS.md), revision C). The documents state the measured figures and name the proposal wherever the spec's figure no longer holds.
+These are recorded as spec-change proposals in `review/body/SPEC_CHANGES_PROPOSED.md`; revision C of the spec has now adopted them (the earlier "adopt revision C" question is closed, see the table at the end of [FOUNDER_DECISIONS.md](FOUNDER_DECISIONS.md)). The documents state the measured figures and name the proposal wherever the spec's figure no longer holds.
 
 25. **Items 6 and 22 reopened.** Item 6, the brake margin, holds on level ground but not facing down a 7 degree slope (proposal P17). The tall pose (item 22) also loses the reversing edge margin (P12).
 26. **Edge, knock and slope figures the model contradicts.** `stability.edge_stop_margin_mm` (reversing, and the resting basis), `slope.first_failure_by_friction_deg`, the knock surface tolerance and the sitting side-tip figure: proposals P8, P11 to P18.
 27. **Head pitch range, keel screws, microphone board and part positions in the 3D model.** Proposals P1 to P7, P9 and P10.
 28. **Input e-fuse and camera "blade" wording (finding F10).** MASTER_SPEC and `parts` still say "input e-fuse" where revision B has a Pi-branch e-fuse, and the camera landmark still says "shutter blade". Proposal P19, which also covers items 15 and 18 above.
 29. **Running-cost reserve (finding F6).** `price.per_unit_usd.security_update_reserve_5_years` (USD 90) covers USD 1.50 a month, not brief 05's USD 1-3. BUSINESS.md section 5 states this; proposal P20 raises it to USD 180 or states the assumption.
+
+## Revision C (the install of revision C into these documents)
+
+Items 25 to 29 were closed by revision C ([design/rev-c/CHANGES.md](../design/rev-c/CHANGES.md)):
+
+- **25 closed.** Brake margin: revision C restates it as 2.48 on level ground (rule at least 2.0) and per slope (`stability.brake_margin_by_slope`); facing down the 7 degree slope the simulation gives 2.14 (C-26). The tall pose no longer drives at all (`safety_limits.wheels.travel_poses`, C-25), so it has no reversing edge margin to lose.
+- **26 closed.** Edge, knock and slope figures restated from the revision C runs (C-20 to C-29, C-62 to C-80); reversing is a retrace only (C-22). The one rule still broken in the model is the bench-gated shelf back-off (8.6 mm against 10, C-22), which stays off until the week-7 bench.
+- **27 closed.** Head pitch free over its whole joint range in the 3D model, front keel screws reachable, microphone board inside the crown (C-1 to C-16); the commanded head pitch is held to -28 to +29 degrees (decision 26).
+- **28 closed.** "Pi-branch e-fuse" and "shutter slide" (C-32).
+- **29 closed as a decision.** The reserve text now says USD 1.50 a month; raising it is open decision 17 (C-42).
+
+New, found while writing revision C into these documents:
+
+30. **Risk 13 still quotes the revision B design mass.** `risks[12].risk` says "Mass creep: 2.505 kg design against a 2.75 kg cap", while `mass_g_target` is 2522 g. Used: RISKS.md keeps the spec's words and adds "[revision C: 2.522 kg, spec mass_g_target]"; `gen_risks.py` fails once the spec text changes, so the note cannot outlive the fix. For the spec owner: change the risk text.
+31. **Decide-by wording.** Open decisions 24, 25 and 38 end "[Decide before ...]" where the others end "[Decide by ...]". Not wrong, but a reader or a script looking for "Decide by" misses three. Used: `check_docs.py` reads both forms.
+32. **Home-soak charging is not an open decision.** The earlier docs page asked how the self-docking prototype charges during the home soak (a hand-built pack is never left charging unattended, risk 15 fallback in `risks`; gate G1 asks for 50 unattended docking cycles). Revision C's 38 decisions do not include it. Used: FOUNDER_DECISIONS.md keeps it in a section of its own. For the spec owner: add it as decision 39, or state the rule for the soak in the plan.
+

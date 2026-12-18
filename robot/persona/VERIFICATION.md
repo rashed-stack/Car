@@ -502,3 +502,23 @@ Method note: the robot ran with `--no-judge`. The same 3-vote judge was then cal
 checks all passed (`evals/results/r9/analysis/judge_pending.py`). The pass rule is unchanged, because a trial that
 fails a program check cannot pass. Proofs for the 8 broken scenarios and the product findings are in
 `evals/heldout_r9/REPORT.md`.
+
+## Revision C install copy (2026-12-16, not installed)
+
+Run in a private copy of the repository with revision C's design, protocol, firmware and brain bundles applied
+(`design/rev-c/apply/`), then this package's changes. No model was called (USD 0.00); nothing ran on hardware.
+
+```
+validate_expressions.py                spec states 18; frames 67; speed segments 112; highest speed 0.92 of its cap; RESULT: PASS
+check_skills.py                        skills/ PASS, skills_pending/ PASS
+python3 -m pytest -q tests             99 passed, 0 failed, 0 skipped (124 s)
+  before this package's work           87 tests: 4 failed, 83 passed (r7b manifest; test_v11 pinned to bundle A, fixed by
+                                       round 4 in the official tree; two harness tests on revision B confirmation words
+                                       and the guest light)
+mutations (24, one rule removed each)  24 caught
+brain tests that read persona files    735 passed
+```
+
+The knock: a two-tap knock takes 3,977 ms on revision C's limits (2,577 ms on revision B's), so the knock state
+lasts 5,400 ms (4,000 before), the same 1.4 s after the last tap as before. Details, every changed line and the
+reasons: `design/rev-c/apply/persona/REPORT.md`.

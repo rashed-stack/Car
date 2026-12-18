@@ -54,6 +54,9 @@ def head_pitch_safe_range() -> tuple[float, float] | None:
 
 
 H2_SAFE = head_pitch_safe_range()
+# Q22: the one sentence for the owner when the body's safety settings do not match this brain's
+LIMITS_MISMATCH_TEXT = ("my body's safety settings do not match mine, so I will not move until the robot's "
+                        "software is updated")
 DRIVER_PRIORITY = {"owner": 3, "agent": 2, "reflex": 2, "idle": 1}
 
 REASON_TEXT = {
@@ -65,6 +68,10 @@ REASON_TEXT = {
     "FAULT": "fault", "BATTERY": "battery low", "THERMAL": "motors too warm", "ESTOP": "stop button pressed",
     "IDLE": "sat down after standing idle", "BRAIN_ALIVE_LINE": "link to the body lost",
     "SLOPE": "the floor slopes too much", "OUT_OF_ENVELOPE": "outside the neck and head envelope",
+    # revision C
+    "CLIFF_SIDE": "edge of the surface beside me",
+    "RETRACE_LIMIT": "backed up as far as the path I had just driven",
+    "SLOPE_MODE": "the floor slopes, so I lowered myself to standing and slowed down",
 }
 INHIBIT_TEXT = {
     "NO_LINK": "no link to the body", "BODY_UNKNOWN": "undercarriage not recognised", "BATTERY_LOW": "battery low",
@@ -72,8 +79,10 @@ INHIBIT_TEXT = {
     "BUMPER": "bumper pressed", "TILT": "tilted", "BACK_TOUCH": "hand on my back", "HATCH_OPEN": "battery hatch open",
     "THERMAL_SLOW": "motors warm", "THERMAL_SIT": "motors too warm", "HELD": "being held",
     "FAULT": "fault latched", "ESTOP": "stop button latched", "BOOTING": "controller starting",
-    "SLOPE": "the floor slopes too much",
+    "SLOPE": "the floor slopes too much", "SLOPE_MODE": "on a slope (slow mode)",
 }
+# Revision C: the side row of cliff sensors has a spoken name (bitfield cliff_sensors SIDE_LEFT, SIDE_RIGHT)
+ROW_WORDS = {"BOW": "ahead", "STERN": "behind", "SIDE": "beside me"}
 
 
 def one_request(label: str):
@@ -412,7 +421,10 @@ class Body:
         d = ack.detail
         text = {
             "ERR_INHIBIT": lambda: ", ".join(INHIBIT_TEXT.get(n, n.lower()) for n in bit_names("inhibit", d)),
-            "ERR_POSTURE": lambda: "wrong posture for that (" + enum_name("posture", d).lower() + ")",
+            "ERR_POSTURE": lambda: self._posture_refusal_text(ack.command, d),
+            "ERR_REVERSE_NOT_RETRACE": lambda: (
+                "I only back up straight along the path I just drove, and "
+                + ("there is none to retrace now" if d <= 0 else f"only {d / 10:.0f} cm of it is left")),
             "ERR_FAULT_ACTIVE": lambda: "fault latched: " + ", ".join(bit_names("faults", d)).lower(),
             "ERR_UNSUPPORTED_BODY": lambda: "this undercarriage cannot do that (" + enum_name("body_type", d).lower() + ")",
             "ERR_BUSY": lambda: "the body is finishing a safety move",
@@ -427,10 +439,35 @@ class Body:
         }.get(ack.result, lambda: ack.result.lower())()
         return self._refused(ack.result, text)
 
+    @staticmethod
+    def _posture_refusal_text(command: str, posture_number: int) -> str:
+        """ERR_POSTURE in plain words (revision C: the wheels move only standing; no TALL in slope mode)."""
+        now = enum_name("posture", posture_number).lower()
+        if command in ("WHEEL_MOVE", "WHEEL_VELOCITY"):
+            if now == "tall":
+                return "I drive only when standing, not tall; I have to lower myself to standing first"
+            return f"I have to be standing to move (now: {now})"
+        if command == "POSTURE":
+            return "I cannot stand tall on a slope; standing is as high as I go here"
+        return f"wrong posture for that ({now})"
+
+    @property
+    def rules(self) -> dict:
+        """The revision C rules of this build's limits.json (Q22 checks that the spine's are the same)."""
+        return self._own_limits["rules"]
+
+    @property
+    def limits_mismatch(self) -> bool:
+        """Q22: the spine's limits_ext_crc32 differs from this brain's (link.limits_ext_ok False)."""
+        return getattr(self.link, "limits_ext_ok", True) is False
+
     def _precheck(self, uses: int, driver: str) -> MotionResult | None:
         """Layer 2 refusals from what the body already knows."""
         if not self.link.is_up:
             return self._refused("NO_LINK", "no link to the body")
+        if self.limits_mismatch:
+            # Q22: no lease on wheels, hips or neck and no motion; eyes, lights and voice keep working
+            return self._refused("LIMITS_MISMATCH", LIMITS_MISMATCH_TEXT)
         s = self.state
         if s.stop_latched:
             return self._refused("ESTOP", "the stop button is latched")
@@ -634,21 +671,28 @@ class Body:
         """Plain words for a stop reason. For CLIFF and NO_FLOOR the REFLEX event names the sensors,
         so the words say which edge: a stop while reversing at a back edge is the edge behind, not ahead."""
         text = REASON_TEXT.get(code, code.lower())
-        if code not in ("CLIFF", "NO_FLOOR"):
+        if code not in ("CLIFF", "NO_FLOOR", "CLIFF_SIDE"):
             return text
         ev = next((e for e in reversed(self._events) if e["n"] >= since and e["event"] == "REFLEX"
                    and e["reason"] == code), None)
         if ev is None:
             return text
         rows = {n.split("_")[0] for n in bit_names("cliff_sensors", ev["a"])}
+        where = self._rows_words(rows)
+        if code == "CLIFF_SIDE":
+            sides = {n.split("_")[1].lower() for n in bit_names("cliff_sensors", ev["a"]) if n.startswith("SIDE")}
+            return "edge of the surface beside me" + (f" on my {sides.pop()}" if len(sides) == 1 else "")
         if code == "CLIFF":
-            if rows == {"STERN"}:
-                return "edge of the surface behind"
-            if rows == {"BOW", "STERN"}:
-                return "edges of the surface ahead and behind"
-            return text
-        where = "behind" if rows == {"STERN"} else "ahead and behind" if rows == {"BOW", "STERN"} else "ahead"
+            if rows == {"BOW"} or not rows:
+                return text
+            return ("edge of the surface " if len(rows) == 1 else "edges of the surface ") + where
         return f"no floor reading {where} (glass or glossy black surface)"
+
+    @staticmethod
+    def _rows_words(rows: set) -> str:
+        """'ahead', 'behind', 'beside me', or two or three of them joined with 'and'."""
+        words = [ROW_WORDS[r] for r in ("BOW", "STERN", "SIDE") if r in rows] or ["ahead"]
+        return words[0] if len(words) == 1 else ", ".join(words[:-1]) + " and " + words[-1]
 
     # ------------------------------------------------------------- motions
 
@@ -843,6 +887,11 @@ class Body:
             low = self.limits["motion"]["battery_dock_only_pct"]
             if s.battery_pct is not None and s.battery_pct < low and not dock_approach:
                 return self._refused("BATTERY", f"battery under {low} %")
+        if pose == "tall" and "SLOPE_MODE" in s.inhibits:
+            # revision C slope mode: TALL is refused (the spine refuses it too, ERR_POSTURE)
+            return self._refused("ERR_POSTURE", self._posture_refusal_text("POSTURE", ENUMS["posture"][s.posture.upper()]
+                                                                           if s.posture.upper() in ENUMS["posture"]
+                                                                           else 0))
         if s.posture == pose and not s.active:
             return MotionResult(True, "already there", "DONE", posture=pose)
         flags = (mask_of("motion_flags", ["LEAVE_DOCK"]) if up and owner_asked else 0) | \
@@ -858,46 +907,62 @@ class Body:
         return res
 
     def _cap_in_force(self, distance_mm: float) -> int:
-        """The wheel speed cap the spine applies now: reverse 50 mm/s; forward 250 mm/s while the floor
-        ahead is confirmed, otherwise 200 mm/s (revision B, spec body_tools go)."""
+        """The wheel speed cap the spine applies now: reverse 50 mm/s; forward 180 mm/s while the floor
+        ahead is confirmed, otherwise 150 mm/s; 120 mm/s in slope mode (revision C, spec body_tools go)."""
         m = self.limits["motion"]
         if distance_mm < 0:
             return m["wheel_speed_rev_mm_s"]
+        if "SLOPE_MODE" in self.state.inhibits:
+            return min(m["wheel_speed_fwd_mm_s"], self.rules["slope_mode_speed_mm_s"])
         return m["wheel_speed_fwd_confirmed_mm_s"] if self.state.floor_confirmed else m["wheel_speed_fwd_mm_s"]
+
+    # Q14 (revision C): the slow pace is a fixed fraction of the LEVEL caps, never raised by floor confirmation.
+    SLOW_DIVISOR = 2
 
     def _speed_for(self, pace: str, distance_mm: float) -> int:
         """normal = the cap in force (forward asks for the confirmed-floor top speed and the spine grants
-        what is in force); slow = half the cap in force (spec body_tools go, revision B)."""
+        what is in force); slow = half the level forward cap, 75 mm/s, fixed for the whole move; 25 mm/s in
+        reverse (Q14, spec body_tools go, revision C)."""
         m = self.limits["motion"]
         if pace == "slow":
-            return max(1, self._cap_in_force(distance_mm) // 2)
+            cap = m["wheel_speed_rev_mm_s"] if distance_mm < 0 else m["wheel_speed_fwd_mm_s"]
+            return max(1, cap // self.SLOW_DIVISOR)
         return m["wheel_speed_rev_mm_s"] if distance_mm < 0 else m["wheel_speed_fwd_confirmed_mm_s"]
 
-    def _yaw_for(self, pace: str) -> int:
-        """normal = the yaw cap (65 deg/s); slow = half of it, 32.5 deg/s, sent as 32 because WHEEL_MOVE
-        carries whole deg/s and the lower whole number is the safe side (SPEC_ISSUES.md, Revision B)."""
-        yaw = self.limits["motion"]["yaw_rate_dps"]
-        return max(1, math.floor(yaw / 2.0)) if pace == "slow" else yaw
+    def _yaw_for(self, pace: str, arc: bool = False) -> int:
+        """normal = the yaw cap on the spot (50 deg/s), arc_yaw_dps (30 deg/s) in an arc; slow = half of it,
+        25 deg/s on the spot and 15 deg/s in an arc, rounded down (Q14, revision C)."""
+        yaw = self.rules["arc_yaw_dps"] if arc else self.limits["motion"]["yaw_rate_dps"]
+        return max(1, math.floor(yaw / self.SLOW_DIVISOR)) if pace == "slow" else yaw
 
     @one_request("go")
     async def go(self, distance_mm: float, turn_deg: float = 0.0, *, pace: str = "normal",
                  dock_approach: bool = False, driver: str = "agent", stuck_s: float = 3.0) -> MotionResult:
         """Turn in place by turn_deg (positive left), then drive straight by distance_mm.
 
-        pace: 'normal' asks for the top speed and the controller grants what is in force (200 mm/s,
-        250 mm/s only while the floor ahead is confirmed, 50 mm/s in reverse; turns at 65 deg/s);
-        'slow' is half the cap in force and half the yaw rate (spec body_tools go, revision B).
-        Refused while seated ("posture stand first").
+        pace: 'normal' asks for the top speed and the controller grants what is in force (150 mm/s,
+        180 mm/s only while the floor ahead is confirmed, 120 mm/s in slope mode, 50 mm/s in reverse; turns
+        at 50 deg/s); 'slow' is 75 mm/s forward and 25 mm/s back, fixed, and half the yaw rate (Q14).
+        Revision C: refused unless standing (seated or tall: "posture stand first"); a negative distance only
+        backs straight along the path just driven, at most retrace_allowance_max_mm (the spine refuses
+        anything else, REVERSE_NOT_RETRACE).
         The result carries the distance and turn actually covered, from odometry, and why it stopped."""
         m = self.limits["motion"]
         cap = m["travel_per_command_mm"]
-        distance_mm = max(-cap, min(cap, float(distance_mm)))
+        back = self.rules["retrace_allowance_max_mm"]
+        distance_mm = max(-back, min(cap, float(distance_mm)))
         turn_deg = max(-180.0, min(180.0, float(turn_deg)))
         if round(distance_mm) == 0 and round(turn_deg * 100) == 0:
             return MotionResult(True, "nothing to do", "DONE", distance_mm=0.0, turn_deg=0.0)
         s0 = self.state
-        if s0.posture not in ("stand", "tall"):
-            return self._refused("ERR_POSTURE", f"I have to be standing to move (now: {s0.posture})")
+        if self.limits_mismatch:                 # Q22 first: the posture words would hide the real reason
+            return self._refused("LIMITS_MISMATCH", LIMITS_MISMATCH_TEXT)
+        if s0.posture != "stand":
+            return self._refused("ERR_POSTURE", self._posture_refusal_text(
+                "WHEEL_MOVE", ENUMS["posture"].get(s0.posture.upper(), ENUMS["posture"]["UNKNOWN"])))
+        if distance_mm < 0 and round(turn_deg * 100) != 0:
+            return self._refused("ERR_REVERSE_NOT_RETRACE",
+                                 "I only back up straight along the path I just drove; I cannot turn while reversing")
         speed = self._speed_for(pace, distance_mm)
         yaw = self._yaw_for(pace)
         flags = mask_of("motion_flags", ["DOCK_APPROACH"]) if dock_approach else 0
@@ -968,14 +1033,15 @@ class Body:
     @one_request("drive_to")
     async def drive_to(self, x_mm: float, y_mm: float, *, stop_short_mm: float = 0.0, max_path_mm: float = 3000.0,
                        dock_approach: bool = False, driver: str = "agent", stuck_s: float = 3.0,
-                       tolerance_mm: float = 6.0) -> MotionResult:
+                       tolerance_mm: float = 6.0, pace: str = "normal") -> MotionResult:
         """Local navigation to a point in the odometry frame with a WHEEL_VELOCITY stream.
 
         Line of sight only: no path planning. Stops `stop_short_mm` before the point, after
         `max_path_mm` of path, when a reflex stops the wheels, or when stuck for `stuck_s`."""
         s0 = self.state
-        if s0.posture not in ("stand", "tall"):
-            return self._refused("ERR_POSTURE", f"I have to be standing to move (now: {s0.posture})")
+        if s0.posture != "stand":
+            return self._refused("ERR_POSTURE", self._posture_refusal_text(
+                "WHEEL_VELOCITY", ENUMS["posture"].get(s0.posture.upper(), ENUMS["posture"]["UNKNOWN"])))
         refuse = self._precheck(WHEELS, driver)
         if refuse is not None:
             return refuse
@@ -1014,10 +1080,10 @@ class Body:
                     result = MotionResult(False, f"gave up after {max_path_mm / 1000:.0f} m of path", "PATH_LIMIT")
                     break
                 if abs(bearing) > 15.0:
-                    v, w = 0.0, math.copysign(min(m["yaw_rate_dps"], max(12.0, abs(bearing) * 2.0)), bearing)
+                    v, w = 0.0, math.copysign(min(self._yaw_for(pace), max(12.0, abs(bearing) * 2.0)), bearing)
                 else:
-                    v = min(m["wheel_speed_fwd_mm_s"], max(25.0, remaining * 1.5))
-                    w = max(-45.0, min(45.0, bearing * 3.0))
+                    v, w = self._arc(min(self._speed_for(pace, 1.0) if pace == "slow" else m["wheel_speed_fwd_mm_s"],
+                                         max(25.0, remaining * 1.5)), bearing * 3.0, pace)
                 if beh.cancelled:                         # fix round 4 (R1): halted during the lease above;
                     result = MotionResult(False, "halted", "HALTED")   # no await between check and send
                     break
@@ -1054,14 +1120,27 @@ class Body:
         result.turn_deg = round((s1.heading_deg - s0.heading_deg + 180.0) % 360.0 - 180.0, 1)
         return result
 
+    def _arc(self, v: float, w_dps: float, pace: str = "normal") -> tuple[float, float]:
+        """Revision C arc rule (spec wheels.arc_rule) before sending: the yaw rate at most arc_yaw_dps (half of it
+        at the slow pace) and the outer wheel at most the arc wheel speed, so the spine never has to clamp."""
+        wmax = self._yaw_for(pace, arc=True)
+        w = max(-wmax, min(wmax, w_dps))
+        rim = math.radians(abs(w)) * self._own_limits["bodies"]["glide"]["track_um"] / 2000.0
+        vmax = max(0.0, self.rules["arc_wheel_speed_mm_s"] - math.ceil(rim))
+        return min(v, vmax), w
+
     def knock_time_s(self, taps: int) -> float:
-        """How long a knock of `taps` takes at most, from the revision B profile (PROTOCOL.md 8.7):
-        rest to the approach point at the caps, per tap the final approach and the press at
-        knock_approach_dps (at most approach + press degrees) and the lift, then back to rest."""
+        """How long a knock of `taps` takes at most, from the revision C profile (PROTOCOL.md 8.7, spec
+        safety_limits.knock): rest to the approach point (the knock pose with N1 knock_approach_cdeg short of it,
+        11 deg in revision C) at the caps; per tap the final approach and the press at knock_approach_dps (at
+        most approach + press degrees) and the lift back to the approach point at the N1 cap; then the approach
+        point back to rest. Every figure is read from the limits."""
         S = self.limits.get("safety") or self._own_limits["safety"]
         caps = {j: self.limits["joints"][i]["speed_cap_dps"] for i, j in enumerate(JOINTS)}
-        rest, pose = S["pose_rest_cdeg"], S["pose_knock_cdeg"]
-        line = max(abs(pose[i] - rest[i]) / 100.0 / caps[j] for i, j in enumerate(ENVELOPE_JOINTS))
+        rest = S["pose_rest_cdeg"]
+        approach = list(S["pose_knock_cdeg"])
+        approach[0] -= S["knock_approach_cdeg"]
+        line = max(abs(approach[i] - rest[i]) / 100.0 / caps[j] for i, j in enumerate(ENVELOPE_JOINTS))
         slow = (S["knock_approach_cdeg"] + S["knock_press_cdeg"]) / 100.0 / S["knock_approach_dps"]
         lift = (S["knock_approach_cdeg"] + S["knock_press_cdeg"]) / 100.0 / caps["N1"]
         return 2 * line + taps * (slow + lift)
@@ -1165,9 +1244,11 @@ class Body:
         """Host build only: change simulated inputs. Unnamed inputs keep their defaults, so pass
         everything that should stay asserted. bits is a list of names from bitfield sim_inputs."""
         c = CONSTANTS
-        f = {"inputs": 0, "cliff_mm": [0, 0, 0, 0], "depth_floor_mm": c["sim_default_depth_floor_mm"],
+        f = {"inputs": 0, "cliff_mm": [0] * self.rules["cliff_sensor_count"],
+             "depth_floor_mm": c["sim_default_depth_floor_mm"],
              "battery_mV": c["sim_default_battery_mV"], "battery_pct": c["sim_default_battery_pct"],
-             "servo_temp_C": c["sim_default_servo_temp_C"], "pitch_err_cdeg": 0, "roll_err_cdeg": 0}
+             "servo_temp_C": c["sim_default_servo_temp_C"], "pitch_err_cdeg": 0, "roll_err_cdeg": 0,
+             "stalled": 0, "cliff_stale": 0}
         for k, v in changes.items():
             if k == "bits":
                 f["inputs"] = mask_of("sim_inputs", v)

@@ -27,6 +27,9 @@ int posture_cmd(t::Rig& r, uint8_t p_, int* det = nullptr) {
   return r.cmd(p, det);
 }
 void up(t::Rig& r) { r.boot(); if (r.hello() != result::OK) ++t::g_fail; }
+// Revision C: the top forward speed on the wire (the confirmed-floor cap), read from the generated limits
+// (revision B tests drove at 200 mm/s, the revision B cap without floor confirmation).
+constexpr int kTop = lim::k_wheel_speed_fwd_confirmed_mm_s;
 // Stand, then start a forward WHEEL_VELOCITY at v and run for ms with frames every 100 ms.
 void drive(t::Rig& r, int v, int ms) {
   r.stand();
@@ -183,7 +186,7 @@ TEST(revb_floor_lost_brings_speed_to_200_at_brake_rate) {
   CHECK(body_speed(r) >= lim::k_wheel_speed_fwd_mm_s - 2);  // the motion carries on at 200
   CHECK_EQ(r.c.active_mask() & 0x80, 0x80);
   CHECK_EQ(r.inv.violations, 0);
-  fprintf(stderr, "  floor lost: at 200 mm/s after %d ms\n", t200);
+  fprintf(stderr, "  floor lost: at %d mm/s after %d ms\n", (int)lim::k_wheel_speed_fwd_mm_s, t200);
 }
 
 // ---------------------------------------------------------------- slope (R24)
@@ -284,7 +287,18 @@ TEST(revb_knock_profile) {
 TEST(revb_knock_missed_tap_stops_tapping) {
   // Not the host build: contact only by the lag of N1's measured position, and the ideal plant never
   // lags. N1 reaches 73.00 deg with no contact: the tap is missed and no further taps are made.
-  t::Rig r("glide", false, true, false);
+  // Revision C bench gate (rules.knock_enabled 0, PROTOCOL.md C4): outside the host build the knock needs a
+  // development build with the jumper fitted; without the jumper it is refused with ERR_DEV_ONLY.
+  {
+    t::Rig nj("glide", false, true, false);
+    up(nj);
+    nj.lease(0x1F);
+    Knock k0;
+    k0.taps = 3;
+    k0.ttl_ms = 250;
+    CHECK_EQ(nj.cmd(k0), result::ERR_DEV_ONLY);
+  }
+  t::Rig r("glide", true, true, false);
   up(r);
   r.lease(0x1F);
   r.clear();
@@ -347,8 +361,8 @@ TEST(revb_planned_stop_ramps_emergency_does_not) {
   for (int kind = 0; kind < 2; ++kind) {
     t::Rig r;
     up(r);
-    drive(r, 200, 800);
-    REQUIRE(body_speed(r) >= 199);
+    drive(r, kTop, 800);
+    REQUIRE(body_speed(r) >= kTop - 1);
     r.clear();
     if (kind == 0) { Halt h; h.mask = 0x80; r.cmd(h); }
     else { Stop s; r.cmd(s); }
@@ -370,8 +384,8 @@ TEST(revb_planned_stop_ramps_emergency_does_not) {
       CHECK(body_speed(r) == 0);
       CHECK(!r.c.emergency_stop_running());
     } else {
-      CHECK(first_step >= 9);  // 2000 mm/s2 from the first tick
-      CHECK(stop_ms <= 110);
+      CHECK(first_step >= lim::k_wheel_brake_mm_s2 * (int)kTickMs / 1000 - 1);  // the brake rate from the first tick
+      CHECK(stop_ms <= kTop * 1000 / lim::k_wheel_brake_mm_s2 + 10);  // revision B: 200 mm/s, <= 110 ms
     }
     CHECK_EQ(r.inv.violations, 0);
     fprintf(stderr, "  %s: at rest after %d ms, first tick -%d mm/s\n", kind ? "STOP" : "HALT", stop_ms, first_step);
@@ -383,7 +397,7 @@ TEST(revb_no_neck_gesture_during_emergency_stop) {
   t::Rig r;
   up(r);
   r.lease(0x9F);
-  drive(r, 200, 800);
+  drive(r, kTop, 800);
   r.lease(0x9F);
   Stop s;
   r.cmd(s);
@@ -408,8 +422,9 @@ TEST(revb_no_neck_gesture_during_emergency_stop) {
   CHECK_EQ(r.cmd(jm, &d), result::OK);
 }
 
-// ---------------------------------------------------------------- turning-rate cap 65 deg/s
-TEST(revb_yaw_rate_65_on_the_wire_and_at_the_wheels) {
+// ---------------------------------------------------------------- turning-rate cap (revision B 65 deg/s)
+// Renamed in revision C from revb_yaw_rate_65_on_the_wire_and_at_the_wheels: the cap is read from limits.json.
+TEST(revb_yaw_rate_cap_on_the_wire_and_at_the_wheels) {
   t::Rig r;
   up(r);
   r.stand();
@@ -435,7 +450,7 @@ TEST(revb_yaw_rate_65_on_the_wire_and_at_the_wheels) {
   }
   CHECK(top <= lim::k_yaw_rate_dps + 1.5);
   CHECK(top >= lim::k_yaw_rate_dps - 3);
-  CHECK_EQ(lim::k_yaw_rate_dps, 65);
+  CHECK(lim::k_yaw_rate_dps < 65);  // revision C lowered the turn-on-the-spot cap (the figure is the generated one)
   fprintf(stderr, "  top turning rate %.1f deg/s\n", top);
 }
 
@@ -475,7 +490,7 @@ TEST(revb_envelope_guard_ends_joint_moves) {
   JointMove a;
   a.mask = 0x08;
   a.ttl_ms = 250;
-  a.target_cdeg[3] = 3000;
+  a.target_cdeg[3] = 2800;  // revision C: inside the head clearance band (H2 at most 29 deg, Q23)
   CHECK_EQ(r.cmd(a), result::OK);
   renew_ticks(r, 40, 0x1C);
   a.duration_ms = 2000;
@@ -731,7 +746,7 @@ TEST(revb_i4_travel_cap_at_rest) {
   float start = r.hal.travelled_mm;
   int ended = -1;
   for (int i = 0; i < 2400 && ended < 0; ++i) {
-    if (i % 20 == 0) { WheelVelocity wv; wv.v_mm_s = 200; wv.ttl_ms = 250; r.post(wv); }
+    if (i % 20 == 0) { WheelVelocity wv; wv.v_mm_s = (int16_t)kTop; wv.ttl_ms = 250; r.post(wv); }
     if (i % 200 == 199) r.lease(0xC0); else r.tick();
     for (auto& e : r.events(event::MOTION_END))
       if (e.f("reason") == reason::TRAVEL_CAP) ended = (int)e.f("a");
@@ -802,22 +817,36 @@ TEST(revb_i8_host_boot_300_ms) {
   delete c;
 }
 
-// ---------------------------------------------------------------- brain lost from tall at top speed, 20 runs
+// ---------------------------------------------------------------- brain lost, 20 runs per case
 // From the last heartbeat the spine received to seated with MOTOR_ENABLE low, against brain_lost_sit_ms.
 // The runs differ in where the last heartbeat falls against the 10 ms sensor readings, the 50 ms
 // heartbeat period and the 100 ms intent renewals (0 to 95 ms in 5 ms steps).
+// Revision C (Q21): the wheels move only standing, so the revision B case (driving tall at 250 mm/s) cannot
+// happen: WHEEL_VELOCITY in TALL is refused (ERR_POSTURE). The two worst allowed cases are run instead:
+// tall and parked (the longest hip travel) and standing at the top speed; each within the brain-side
+// budget heartbeat_lost_ms + worst_case_reflex_sit_ms (1,400 ms) and the spec's brain_lost_sit_ms.
 TEST(revb_brain_lost_from_tall_250_20_runs) {
+  const int budget = (int)lim::k_heartbeat_lost_ms + (int)lim::k_worst_case_reflex_sit_ms;
+  for (int tall = 1; tall >= 0; --tall) {
   std::vector<int> total;
   for (int run = 0; run < 20; ++run) {
     t::Rig r;
     up(r);
-    r.stand(pose::TALL);
-    REQUIRE(r.c.posture() == posture::TALL);
+    r.stand(tall ? pose::TALL : pose::STAND);
+    REQUIRE(r.c.posture() == (tall ? posture::TALL : posture::STAND));
     r.lease(0xC0);
-    const int top = lim::k_wheel_speed_fwd_confirmed_mm_s;
+    const int top = tall ? 0 : kTop;
+    if (tall) {
+      WheelVelocity no;
+      no.v_mm_s = (int16_t)kTop;
+      no.ttl_ms = 250;
+      int det = -1;
+      CHECK_EQ(r.cmd(no, &det), result::ERR_POSTURE);  // revision C: no driving in TALL
+      CHECK_EQ(det, posture::TALL);
+    }
     int i = 0;
     for (; i < 200 + run; ++i) {
-      if (i % 20 == 0) { WheelVelocity wv; wv.v_mm_s = (int16_t)top; wv.ttl_ms = 250; r.post(wv); }
+      if (top && i % 20 == 0) { WheelVelocity wv; wv.v_mm_s = (int16_t)top; wv.ttl_ms = 250; r.post(wv); }
       r.tick();
     }
     REQUIRE(body_speed(r) >= top - 2);
@@ -826,7 +855,7 @@ TEST(revb_brain_lost_from_tall_250_20_runs) {
     int done = -1, t_lost = -1, t_wheels0 = -1, t_hip0 = -1, t_hip1 = -1;
     const int hip_start = r.out().target_cdeg[6];
     for (int k = 0; k < 800 && done < 0; ++k, ++i) {
-      if (i % 20 == 0) { WheelVelocity wv; wv.v_mm_s = (int16_t)top; wv.ttl_ms = 250; r.post(wv); }  // the brain's
+      if (top && i % 20 == 0) { WheelVelocity wv; wv.v_mm_s = (int16_t)top; wv.ttl_ms = 250; r.post(wv); }  // the brain's
       r.tick();                                                                // motion stream carries on
       const int el = (int)(r.hal.now_ms() - t_last);
       if (t_lost < 0 && !r.c.link_up()) t_lost = el;
@@ -840,10 +869,13 @@ TEST(revb_brain_lost_from_tall_250_20_runs) {
               "hips at the sit angle %d (%.1f deg at %d deg/s), MOTOR_ENABLE low %d\n", t_lost, t_wheels0, t_hip0, t_hip1,
               (hip_start - lim::k_hip_sit_cdeg) / 100.0, (int)lim::k_hip_reflex_sit_dps, done);
     CHECK(done > 0 && done <= (int)lim::k_brain_lost_sit_ms);
+    CHECK(done <= budget);
     CHECK_EQ(r.inv.violations, 0);
     total.push_back(done);
   }
   std::sort(total.begin(), total.end());
-  fprintf(stderr, "  last heartbeat to seated, motors off: min %d ms, median %d ms, max %d ms (limit %d ms)\n",
-          total.front(), (total[9] + total[10]) / 2, total.back(), (int)lim::k_brain_lost_sit_ms);
+  fprintf(stderr, "  %s: last heartbeat to seated, motors off: min %d ms, median %d ms, max %d ms (budget %d ms, limit %d ms)\n",
+          tall ? "tall, parked" : "standing at the top speed", total.front(), (total[9] + total[10]) / 2, total.back(),
+          budget, (int)lim::k_brain_lost_sit_ms);
+  }
 }

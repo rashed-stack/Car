@@ -25,6 +25,14 @@ Checks, for every state and gesture:
   - light pattern names exist, colours are allowed, violet only in the remote-session state
   - 'sequence' steps name real body tools
   - every name of the express tool in spec.json maps to a state or a gesture
+  - motion in 'sequence' steps and posture requests follows the wheel rules of design/spec.json
+    safety_limits.wheels (revision C, motion_rule_errors): wheels move only in a travel pose (a `go` step
+    needs `posture stand` before it, never after `posture tall`); a negative go distance only as the
+    spine's retrace (no authored expression backs away); turn rates within limits.json motion.yaw_rate_dps;
+    a request for TALL names slope mode as a condition where the spine refuses TALL in slope mode
+  - a state whose sequence knocks lasts at least the knock itself, computed from limits.json the way the
+    brain's Body.knock_time_s does, plus KNOCK_PULSE_AFTER_MS, and its note quotes the knock figures of
+    limits.json (approach, torque cap, pose H2) (knock_errors)
 Exit status 0 when there are no errors. Warnings (speed above 95 % of a cap) do not fail.
 
 Warning by name, not an error (review rule: the character waits for revision C): while design/spec.json is at
@@ -53,6 +61,10 @@ ENVELOPE_JOINTS = ["N1", "N2", "H1", "H2", "H3"]
 LISTEN_HEAD_FRACTION = 0.20        # spec expression_rules: head speed capped at 20 % while listening
 EXPRESS_MAX_MS = 6000              # spec body_tools express: at most 6 s
 CLIP_MAX_MS = 20000                # spec body_tools play: at most 20 s
+# The knock state's light pulse runs this long past the end of the knock motion. Revision B's state lasted
+# 4000 ms against a two-tap knock of 2.58 s (2.6 s rounded up): 1.4 s. Revision C keeps the same 1.4 s; the
+# knock itself is longer (11 deg final approach at 10 deg/s), so the state lasts 5400 ms.
+KNOCK_PULSE_AFTER_MS = 1400
 
 
 def _codec():
@@ -162,6 +174,83 @@ def check_frames(label, frames, duration, joints, rest, *, loop=False, quiet_lis
             warnings.append(f"{label}: frame {i} {j} at {speed:.0f} deg/s is within 5% of its cap {limit:.0f}")
 
 
+def knock_time_ms(limits: dict, taps: int) -> float:
+    """How long a knock of `taps` takes at most (PROTOCOL.md 8.7, spec safety_limits.knock): rest to the
+    approach point (the knock pose with N1 knock_approach_cdeg short of it) at the joint caps and back at the
+    end; per tap the final approach and the press at knock_approach_dps and the lift at the N1 cap. The same
+    arithmetic as robot/brain Body.knock_time_s; every figure is read from limits.json."""
+    S = limits["safety"]
+    caps = {j["id"]: j["speed_cap_dps"] for j in limits["joints"]}
+    rest, approach = S["pose_rest_cdeg"], list(S["pose_knock_cdeg"])
+    approach[0] -= S["knock_approach_cdeg"]
+    line = max(abs(approach[i] - rest[i]) / 100.0 / caps[j] for i, j in enumerate(ENVELOPE_JOINTS))
+    slow = (S["knock_approach_cdeg"] + S["knock_press_cdeg"]) / 100.0 / S["knock_approach_dps"]
+    lift = (S["knock_approach_cdeg"] + S["knock_press_cdeg"]) / 100.0 / caps["N1"]
+    return 1000.0 * (2 * line + taps * (slow + lift))
+
+
+def knock_errors(label: str, state: dict, limits: dict) -> list[str]:
+    """The knock state lasts at least its knock plus KNOCK_PULSE_AFTER_MS, and its note quotes limits.json."""
+    errs = []
+    taps = [int((st.get("args") or {}).get("taps", 1)) for st in state.get("sequence") or [] if st.get("tool") == "knock"]
+    if not taps:
+        return errs
+    need = 100 * -(-knock_time_ms(limits, sum(taps)) // 100) + KNOCK_PULSE_AFTER_MS
+    dur = state.get("duration_ms")
+    if not isinstance(dur, (int, float)) or dur < need:
+        errs.append(f"{label}: lasts {dur} ms, shorter than its {sum(taps)}-tap knock "
+                    f"({knock_time_ms(limits, sum(taps)):.0f} ms from limits.json) plus {KNOCK_PULSE_AFTER_MS} ms "
+                    f"(needs at least {need:.0f})")
+    S = limits["safety"]
+    want = {"approach": f"{S['knock_approach_cdeg'] / 100:g} deg short",
+            "torque cap": f"{S['knock_n1_torque_permille'] / 10:g} %",
+            "pose H2": f"H2 {S['pose_knock_cdeg'][3] / 100:g} deg"}
+    note = str(state.get("note") or "")
+    for what, text in want.items():
+        if text not in note:
+            errs.append(f"{label}: note does not quote the {what} of limits.json ({text!r})")
+    return errs
+
+
+def motion_rule_errors(label: str, state: dict, spec: dict, limits: dict) -> list[str]:
+    """Revision C wheel rules (spec safety_limits.wheels) for an authored sequence or posture request:
+    travel_poses (wheels only standing), reverse_rule (retrace only), the turn caps, slope_mode.poses_allowed.
+    Under revision B the rules read from the spec are wider and the same code checks those."""
+    wheels = (spec.get("safety_limits") or {}).get("wheels") or {}
+    travel = set((wheels.get("travel_poses") or {}).get("poses") or ["stand", "tall"])
+    retrace_only = (wheels.get("reverse_rule") or {}).get("mode") == "retrace"
+    slope_poses = set((wheels.get("slope_mode") or {}).get("poses_allowed") or ["sit", "stand", "tall"])
+    yaw_cap = limits["motion"]["yaw_rate_dps"]
+    errs = []
+    pose = None                                     # unknown at the start of the state
+    for k, st in enumerate(state.get("sequence") or []):
+        tool, args = st.get("tool"), st.get("args") or {}
+        if tool == "posture":
+            pose = args.get("pose")
+        elif tool == "go":
+            if pose not in travel:
+                errs.append(f"{label}: sequence step {k} drives (go) in pose {pose or 'not set'}; wheels move only "
+                            f"in {sorted(travel)} (spec wheels.travel_poses): put `posture stand` before it")
+            d = args.get("distance_cm", 0)
+            if retrace_only and isinstance(d, (int, float)) and d < 0:
+                errs.append(f"{label}: sequence step {k} backs away (distance_cm {d}); the wheels reverse only "
+                            f"along the path just driven (spec wheels.reverse_rule), never as an authored move")
+        elif tool == "go_to":
+            pose = "stand"                              # go_to stands by itself first (spec body_tools go_to)
+        for key in ("yaw_rate_dps", "turn_rate_dps", "turn_dps"):
+            v = args.get(key)
+            if isinstance(v, (int, float)) and abs(v) > yaw_cap:
+                errs.append(f"{label}: sequence step {k} turns at {v} deg/s, above the cap {yaw_cap} deg/s")
+    req = state.get("posture_request") or {}
+    if req.get("pose") == "tall" and "tall" not in slope_poses and "slope mode" not in str(req.get("only_if", "")):
+        errs.append(f"{label}: asks for TALL without excluding slope mode; the spine refuses TALL in slope mode "
+                    f"(spec wheels.slope_mode.poses_allowed {sorted(slope_poses)})")
+    if req.get("pose") == "tall" and "tall" not in travel and any(
+            st.get("tool") in ("go", "go_to") for st in state.get("sequence") or []):
+        errs.append(f"{label}: asks for TALL and drives in the same state; wheels move only in {sorted(travel)}")
+    return errs
+
+
 def check_light(label, light, patterns, colours, violet_ok, errors):
     if not isinstance(light, dict):
         errors.append(f"{label}: light missing")
@@ -185,7 +274,8 @@ def validate(path: Path, quiet=False) -> int:
     tools = {t["name"]: t for t in spec["body_tools"]}
     express_names = re.findall(r"[a-z]+", tools["express"]["args"]["name"])
     joints, rest, patterns = load_limits()
-    env = {"safety": json.loads((PROTO / "limits.json").read_text())["safety"], "codec": _codec(),
+    limits = json.loads((PROTO / "limits.json").read_text())
+    env = {"safety": limits["safety"], "codec": _codec(),
            "h2_safe": head_pitch_rev_b()}
     doc = json.loads(path.read_text())
     errors, warnings = [], []
@@ -250,6 +340,8 @@ def validate(path: Path, quiet=False) -> int:
         for k, step in enumerate(s.get("sequence") or []):
             if step.get("tool") not in tools:
                 errors.append(f"{label}: sequence step {k} uses unknown tool {step.get('tool')!r}")
+        errors += motion_rule_errors(label, s, spec, limits)
+        errors += knock_errors(label, s, limits)
         if not frames and not s.get("sequence") and not s.get("torque_after") and s.get("light", {}).get("pattern") is None:
             errors.append(f"{label}: does nothing (no frames, sequence, torque or light)")
         rows.append((sid, s.get("spec_state"), len(frames), dur, bool(s.get("loop"))))

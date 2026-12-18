@@ -516,7 +516,7 @@ def poly_pts(poly, tol=0.05):
     return [(x, y) for x, y in list(p.exterior.coords)[:-1]]
 
 
-def swept_rect_polygon(pivot, angles_deg, half_width, s0, s1, zero_dir_deg=90.0, hub_radius=None):
+def swept_rect_polygon(pivot, angles_deg, half_width, s0, s1, zero_dir_deg=90.0, hub_radius=None, offset=0.0):
     """2D region swept by a rectangle (from s0 to s1 along a direction, half_width
     either side) turning about pivot.  The direction at angle a is zero_dir_deg - a
     measured from +x toward +z, so a positive angle leans a vertical bar toward +x
@@ -529,8 +529,8 @@ def swept_rect_polygon(pivot, angles_deg, half_width, s0, s1, zero_dir_deg=90.0,
         u = np.array([math.cos(th), math.sin(th)])
         v = np.array([-u[1], u[0]])
         p = np.array(pivot, float)
-        polys.append(Polygon([p + u * s0 - v * half_width, p + u * s1 - v * half_width,
-                              p + u * s1 + v * half_width, p + u * s0 + v * half_width]))
+        polys.append(Polygon([p + u * s0 + v * (offset - half_width), p + u * s1 + v * (offset - half_width),
+                              p + u * s1 + v * (offset + half_width), p + u * s0 + v * (offset + half_width)]))
     if hub_radius:
         polys.append(Point(*pivot).buffer(hub_radius, 32))
     return unary_union(polys)
@@ -625,9 +625,52 @@ def compact_step_file(path: str, decimals: int | None = None) -> int:
             out.append(_REAL.sub(rnd_pt, line))
         else:
             out.append(_REAL.sub(rnd_other, line))
+    txt = head + "DATA;" + "\n".join(out)
+    if PARAMS["step"].get("merge_identical_points", False):
+        txt = merge_identical_entities(txt)
     with open(path, "w") as f:
-        f.write(head + "DATA;" + "\n".join(out))
+        f.write(txt)
     return os.path.getsize(path)
+
+
+_MERGE_ENT = re.compile(r"^(#\d+)=((?:CARTESIAN_POINT|DIRECTION|VECTOR)\(.*\));$")
+_REF = re.compile(r"#\d+")
+_ID_EQ = re.compile(r"^#\d+=")
+
+
+def merge_identical_entities(txt: str) -> str:
+    """Revision C (reconcile lane, finding F-3): after rounding, many CARTESIAN_POINT, DIRECTION and VECTOR instances in
+    the DATA section have identical text (a vertex and the line through it, coincident B-spline poles, the same axis
+    directions).  Each repeat is dropped and every reference to it points at the first instance.  This is lossless:
+    STEP lets several entities share one instance, and the re-imported solids are unchanged (checked on the revision C
+    stand-and-tall assembly: 260 of 260 solids, volumes and centroids identical to 0.001).  Repeated until nothing merges
+    (a VECTOR can only merge once its DIRECTION has)."""
+    head, data = txt.split("DATA;", 1)
+    body, tail = data.rsplit("ENDSEC;", 1)
+    lines = body.split("\n")
+    while True:
+        canon, remap = {}, {}
+        for ln in lines:
+            m = _MERGE_ENT.match(ln)
+            if m:
+                if m.group(2) in canon:
+                    remap[m.group(1)] = canon[m.group(2)]
+                else:
+                    canon[m.group(2)] = m.group(1)
+        if not remap:
+            break
+        out = []
+        for ln in lines:
+            m = _MERGE_ENT.match(ln)
+            if m and m.group(1) in remap:
+                continue
+            if "#" in ln:
+                e = _ID_EQ.match(ln)
+                k = e.end() if e else 0
+                ln = ln[:k] + _REF.sub(lambda r: remap.get(r.group(0), r.group(0)), ln[k:])
+            out.append(ln)
+        lines = out
+    return head + "DATA;" + "\n".join(lines) + "ENDSEC;" + tail
 
 
 def step_reimports(path: str, n_solids: int) -> bool:

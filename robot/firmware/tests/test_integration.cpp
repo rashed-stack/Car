@@ -147,9 +147,26 @@ TEST(integ_straight_superseded_by_turn_or_reversal) {
     r.stand();
     r.lease(0xC0);
     WheelMove wm;
-    wm.distance_mm = variant == 0 ? 600 : variant == 1 ? -300 : 0;
+    if (variant == 1) {
+      // Revision C (PROTOCOL.md 13.4): a reverse is a retrace; drive forward first to build the allowance.
+      wm.distance_mm = 250;
+      wm.speed_mm_s = (uint16_t)lim::k_wheel_speed_fwd_mm_s;
+      wm.yaw_rate_dps = (uint8_t)lim::k_yaw_rate_dps;
+      wm.ttl_ms = 250;
+      r.clear();
+      CHECK_EQ(r.cmd(wm), result::OK);
+      for (int i = 0; i < 800 && r.motion_end_count(0x80) == 0; ++i) {
+        if (i % 20 == 0) { Renew rn; rn.mask = 0x80; rn.ttl_ms = 250; r.post(rn); }
+        r.tick();
+      }
+      REQUIRE(r.c.retrace_allowance_mm() >= 150.0f);
+      r.lease(0xC0);
+    }
+    // revision B: 600 mm forward at 200 mm/s, or -300 mm reverse; revision C: the forward cap without floor
+    // confirmation, and a reverse inside the retrace allowance (150 of 200 mm)
+    wm.distance_mm = variant == 0 ? 600 : variant == 1 ? -150 : 0;
     wm.turn_cdeg = variant == 2 ? 18000 : 0;
-    wm.speed_mm_s = variant == 0 ? 200 : 50;
+    wm.speed_mm_s = variant == 0 ? (uint16_t)lim::k_wheel_speed_fwd_mm_s : 50;
     wm.yaw_rate_dps = (uint8_t)lim::k_yaw_rate_dps;
     wm.ttl_ms = 250;
     CHECK_EQ(r.cmd(wm), result::OK);

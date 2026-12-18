@@ -3,9 +3,11 @@
 
 Dependency-free (standard library only) and driven entirely by messages.json,
 which must sit next to this file. PROTOCOL.md is the normative text; this file
-is the executable form of its sections 3 (framing), 4 (types), 8.12 (the
-neck and head envelope test), 9.3 (limit-table checksum) and 17.1 (identity
-chip layout).
+is the executable form of its sections 3 (framing), 4 (types), 5 (the version
+rule at HELLO), 7.3 (the revision C wheel checks C8, C9, C9a and the caps),
+8.12 (the neck and head envelope test), 9.3 and 9.5 (limit-table checksums),
+13.3 to 13.5 (slope mode, retrace allowance, six cliff sensors) and 17.1
+(identity chip layout).
 
 Public interface
     encode(name, fields=None, strict=True) -> bytes
@@ -25,6 +27,13 @@ Public interface
     encode_raw(msg_id, seq, payload, check_size=True) -> bytes   (no catalogue checks)
     joint_limits_fields(limits, joint, body_type), motion_limits_fields(limits),
     safety_limits_fields(limits), limits_crc32(limits, body_type)
+    limits_path_get(limits, path), limits_ext_values(limits), limits_ext_page_fields(limits, page),
+    limits_ext_crc32(limits, body_type)
+    spine_hello_result(brain_major, brain_minor, alive=True) -> result name
+    brain_hello_ack_verdict(payload, limits, body_type) -> verdict name   (PROTOCOL.md 5.3)
+    wheel_command_check(limits, name, fields, st) -> (result name, detail, caps)
+    SlopeMode(limits), Retrace(limits), cliff_evaluate(limits, posture, cliff_mm, stale_ms)
+    knock_gate(limits, build_flags), posture_slope_check(limits, pose, slope_mode), backoff_mm(limits, posture, allowance)
     envelope_violation(safety, point) -> int        (0 = inside; PROTOCOL.md 8.12)
     joint_move_envelope(limits, current, ends, fields, jumper=False) -> (result, detail, point)
     identity_image(layout, body_type, hw_rev, serial), identity_parse(layout, image, present, answered)
@@ -389,15 +398,325 @@ def safety_limits_fields(limits):
     return dict((f["name"], limits["safety"][f["name"]]) for f in MESSAGES_BY_NAME["SAFETY_LIMITS"]["fields"])
 
 
-def limits_crc32(limits, body_type):
-    """CRC-32 (ISO-HDLC, as zlib.crc32) over the JOINT_LIMITS payloads for joints 0..7,
-    then the MOTION_LIMITS payload, then the SAFETY_LIMITS payload, for the given body type."""
+def limits_blob(limits, body_type):
+    """The 308 bytes limits_crc32 covers: JOINT_LIMITS payloads for joints 0..7, MOTION_LIMITS, SAFETY_LIMITS."""
     blob = b""
     for j in range(len(limits["joints"])):
         blob += encode_payload("JOINT_LIMITS", joint_limits_fields(limits, j, body_type))
     blob += encode_payload("MOTION_LIMITS", motion_limits_fields(limits))
     blob += encode_payload("SAFETY_LIMITS", safety_limits_fields(limits))
-    return zlib.crc32(blob) & 0xFFFFFFFF
+    return blob
+
+
+def limits_crc32(limits, body_type):
+    """CRC-32 (ISO-HDLC, as zlib.crc32) over the JOINT_LIMITS payloads for joints 0..7,
+    then the MOTION_LIMITS payload, then the SAFETY_LIMITS payload, for the given body type."""
+    return zlib.crc32(limits_blob(limits, body_type)) & 0xFFFFFFFF
+
+
+# ------------------------------------------------- extended limits (PROTOCOL.md 9.5)
+
+def limits_path_get(limits, path):
+    """The limits.json figure at a LIMITS_EXT path such as 'joints[3].hard_min_cdeg' or 'poses.tuck_cdeg[2]'."""
+    node = limits
+    for part in path.split("."):
+        key = part.split("[")[0]
+        node = node[key]
+        for idx in part.split("[")[1:]:
+            node = node[int(idx.rstrip("]"))]
+    return node
+
+
+def limits_ext_values(limits):
+    """Every LIMITS_EXT figure, in wire order, read from its path (not from the copy stored next to the path)."""
+    return [limits_path_get(limits, path) for path, _ in limits["limits_ext"]["fields"]]
+
+
+def limits_ext_page_fields(limits, page):
+    """LIMITS_EXT payload fields for one page."""
+    ext = limits["limits_ext"]
+    n = ext["page_values"]
+    vals = limits_ext_values(limits)[page * n:(page + 1) * n]
+    return {"page": page, "pages": ext["pages"], "count": len(vals), "values": vals + [0] * (n - len(vals))}
+
+
+def limits_ext_crc32(limits, body_type):
+    """CRC-32 (zlib) over the limits_crc32 bytes followed by every LIMITS_EXT value as little-endian i32."""
+    vals = limits_ext_values(limits)
+    return zlib.crc32(limits_blob(limits, body_type) + struct.pack("<%di" % len(vals), *vals)) & 0xFFFFFFFF
+
+
+# ------------------------------------------------- versions at HELLO (PROTOCOL.md 5.1 to 5.3)
+
+PROTO_MINOR_MIN = CONSTANTS["proto_minor_min"]
+HELLO_ACK_V20_SIZE = CONSTANTS["hello_ack_v20_size"]
+
+
+def spine_hello_result(brain_major, brain_minor, alive=True):
+    """HELLO_ACK result the spine gives to a HELLO in any state but BOOT."""
+    if brain_major != PROTO_MAJOR or brain_minor < PROTO_MINOR_MIN:
+        return "ERR_VERSION"
+    if not alive:
+        return "ERR_NO_LINK"
+    return "OK"
+
+
+def brain_hello_ack_verdict(payload, limits, body_type):
+    """What a protocol 2.1 brain does with a HELLO_ACK payload (bytes after the header).
+
+    OLD_SPINE: a 27-byte HELLO_ACK is a 2.0 spine; the brain stops HELLO and heartbeats and refuses to run.
+    BAD_LENGTH: any other wrong length (dropped, HELLO repeated).
+    REFUSED: result is not OK (ERR_VERSION, ERR_NO_LINK); HELLO repeated.
+    LIMITS_MISMATCH / LIMITS_EXT_MISMATCH: the link is up, but the brain takes no motion lease.
+    OK: the link is up and both checksums equal the brain's own limits.json."""
+    msg = MESSAGES_BY_NAME["HELLO_ACK"]
+    if len(payload) == HELLO_ACK_V20_SIZE:
+        return "OLD_SPINE"
+    if len(payload) != msg["payload_size_max"]:
+        return "BAD_LENGTH"
+    f = decode_payload(msg, payload)
+    if f["result"] != ENUMS["result"]["OK"]:
+        return "REFUSED"
+    if f["proto_major"] != PROTO_MAJOR or f["proto_minor"] < PROTO_MINOR_MIN:
+        return "OLD_SPINE"
+    if f["limits_crc32"] != limits_crc32(limits, body_type):
+        return "LIMITS_MISMATCH"
+    if f["limits_ext_crc32"] != limits_ext_crc32(limits, body_type):
+        return "LIMITS_EXT_MISMATCH"
+    return "OK"
+
+
+# ------------------------------------------------- revision C wheel rules (PROTOCOL.md 7.3, 8.5, 8.6, 13.3, 13.4)
+
+POSTURE_NAMES = dict((v, k) for k, v in ENUMS["posture"].items())
+
+
+def _inhibit(*names):
+    b = BITFIELDS["inhibit"]
+    out = 0
+    for n in names:
+        out |= 1 << b[n]
+    return out
+
+
+def wheel_blocking_bits(name, fields):
+    """Inhibit bits that block this WHEEL_MOVE or WHEEL_VELOCITY (check C8)."""
+    flags = fields.get("flags", 0)
+    mf = BITFIELDS["motion_flags"]
+    bits = _inhibit("HELD", "TILT", "SLOPE", "BACK_TOUCH", "HATCH_OPEN", "THERMAL_SIT")
+    if not (flags >> mf["DOCK_APPROACH"]) & 1:
+        bits |= _inhibit("BATTERY_LOW")
+    if not (flags >> mf["LEAVE_DOCK"]) & 1:
+        bits |= _inhibit("ON_PAD")
+    if name == "WHEEL_MOVE":
+        fwd, rev, turn = fields["distance_mm"] > 0, fields["distance_mm"] < 0, fields["turn_cdeg"] != 0
+    else:
+        fwd, rev, turn = fields["v_mm_s"] > 0, fields["v_mm_s"] < 0, fields["yaw_rate_cdps"] != 0
+    if fwd:
+        bits |= _inhibit("CLIFF_BOW", "BUMPER")
+    if rev or turn:
+        bits |= _inhibit("CLIFF_STERN")
+    return bits
+
+
+def wheel_command_check(limits, name, fields, st):
+    """Checks C8, C9 and C9a and the caps of a WHEEL_MOVE or WHEEL_VELOCITY that passed C1 to C7.
+
+    st: {"inhibit": bits, "posture": enum value, "slope_mode": bool, "floor_confirmed": bool, "allowance_mm": int}.
+    Returns (result name, detail, caps) with caps = {"speed_mm_s", "yaw_dps", "boost"} in force for this command;
+    result is OK or OK_CLAMPED (detail = clamp_detail_wheels bits) when the command passes these checks."""
+    m, r = limits["motion"], limits["rules"]
+    blocking = st.get("inhibit", 0) & wheel_blocking_bits(name, fields)
+    if blocking:
+        return "ERR_INHIBIT", blocking & 0xFFFF, None
+    posture = st["posture"]
+    if not (r["travel_posture_mask"] >> posture) & 1 or posture > 2:
+        return "ERR_POSTURE", posture, None
+    allowance = st.get("allowance_mm", 0)
+    if name == "WHEEL_MOVE":
+        v, turn = fields["distance_mm"], fields["turn_cdeg"]
+        rev = v < 0
+        if rev and (turn != 0 or -v > allowance):
+            return "ERR_REVERSE_NOT_RETRACE", allowance, None
+        want_v, want_yaw = fields["speed_mm_s"], fields["yaw_rate_dps"]
+        arc = False
+    else:
+        v, yaw_c = fields["v_mm_s"], fields["yaw_rate_cdps"]
+        rev = v < 0
+        if rev and (yaw_c != 0 or allowance <= 0):
+            return "ERR_REVERSE_NOT_RETRACE", allowance, None
+        want_v = abs(v)
+        want_yaw = abs(yaw_c)
+        arc = v > 0 and yaw_c != 0
+    slope = st.get("slope_mode", False)
+    if rev:
+        speed_cap, boost = m["wheel_speed_rev_mm_s"], 0
+    elif slope:
+        speed_cap, boost = r["slope_mode_speed_mm_s"], r["slope_mode_boost"]
+    elif arc:
+        speed_cap, boost = r["arc_wheel_speed_mm_s"], r["arc_boost"]
+    elif st.get("floor_confirmed", False):
+        speed_cap, boost = m["wheel_speed_fwd_confirmed_mm_s"], 1
+    else:
+        speed_cap, boost = m["wheel_speed_fwd_mm_s"], 0
+    if name == "WHEEL_MOVE":
+        # the yaw field of WHEEL_MOVE is the rate of its turn on the spot (a reverse WHEEL_MOVE has no turn, C9a)
+        yaw_cap = r["slope_mode_spin_dps"] if slope else m["yaw_rate_dps"]
+    elif rev:
+        yaw_cap = r["reverse_yaw_dps"]
+    elif arc:
+        yaw_cap = min(r["arc_yaw_dps"], r["slope_mode_spin_dps"]) if slope else r["arc_yaw_dps"]
+    else:
+        yaw_cap = r["slope_mode_spin_dps"] if slope else m["yaw_rate_dps"]
+    cw = BITFIELDS["clamp_detail_wheels"]
+    clamped = 0
+    if want_v > speed_cap:
+        clamped |= 1 << cw["SPEED"]
+    yaw_scale = 1 if name == "WHEEL_MOVE" else 100
+    if want_yaw > yaw_cap * yaw_scale:
+        clamped |= 1 << cw["YAW_RATE"]
+    caps = {"speed_mm_s": speed_cap, "yaw_dps": yaw_cap, "boost": boost}
+    return ("OK_CLAMPED" if clamped else "OK"), clamped, caps
+
+
+def knock_gate(limits, build_flags):
+    """KNOCK while the knock is bench-gated off (rules.knock_enabled = 0): refused with ERR_DEV_ONLY (check C4) unless the
+    host build, or a development build with the jumper fitted. Returns None when the knock may run."""
+    bf = BITFIELDS["build_flags"]
+    if limits["rules"]["knock_enabled"]:
+        return None
+    if (build_flags >> bf["HOST_BUILD"]) & 1:
+        return None
+    if (build_flags >> bf["DEV_BUILD"]) & 1 and (build_flags >> bf["DEV_JUMPER"]) & 1:
+        return None
+    return "ERR_DEV_ONLY", 0
+
+
+def posture_slope_check(limits, pose, slope_mode):
+    """POSTURE in slope mode: a pose outside slope_mode_posture_mask is refused with ERR_POSTURE (detail = pose).
+    Returns None when slope mode does not refuse it."""
+    if slope_mode and pose <= 2 and not (limits["rules"]["slope_mode_posture_mask"] >> pose) & 1:
+        return "ERR_POSTURE", pose
+    return None
+
+
+class SlopeMode(object):
+    """Slope mode (PROTOCOL.md 13.3). step() takes the R24 errors e_p, e_r in cdeg and the time step in ms."""
+
+    def __init__(self, limits):
+        r = limits["rules"]
+        self.on2 = r["slope_mode_on_cdeg"] ** 2
+        self.off2 = r["slope_mode_off_cdeg"] ** 2
+        self.on_ms = r["slope_mode_on_persist_ms"]
+        self.off_ms = r["slope_mode_off_persist_ms"]
+        self.on = False
+        self._over = 0
+        self._under = 0
+
+    def step(self, e_p, e_r, dt_ms):
+        s2 = e_p * e_p + e_r * e_r
+        if not self.on:
+            self._over = self._over + dt_ms if s2 >= self.on2 else 0
+            if s2 >= self.on2 and self._over >= self.on_ms:
+                self.on, self._under = True, 0
+        else:
+            self._under = self._under + dt_ms if s2 < self.off2 else 0
+            if self._under >= self.off_ms:
+                self.on, self._over = False, 0
+        return self.on
+
+
+class Retrace(object):
+    """Retrace allowance (PROTOCOL.md 13.4): straight forward driving builds it, up to retrace_allowance_max_mm;
+    reversing uses it; a turn, slip, TALL, sit, pick-up, power-up or body change clears it."""
+
+    CLEARED_BY = ("TURN", "ARC", "SLIP", "TALL", "SIT", "PICK_UP", "MOTOR_ENABLE_LOW", "POWER_UP", "BODY_CHANGE")
+
+    def __init__(self, limits):
+        r = limits["rules"]
+        self.max = r["retrace_allowance_max_mm"]
+        self.tol = r["retrace_heading_tol_cdeg"]
+        self.slip_permille = r["retrace_slip_permille"]
+        self.slip_cdeg = r["retrace_slip_cdeg"]
+        self.allowance = 0
+
+    def forward(self, mm, heading_change_cdeg=0):
+        if abs(heading_change_cdeg) > self.tol:
+            self.allowance = 0
+        else:
+            self.allowance = min(self.max, self.allowance + mm)
+        return self.allowance
+
+    def reverse(self, mm):
+        self.allowance = max(0, self.allowance - mm)
+        return self.allowance
+
+    def odometry_check(self, odo_mm, imu_mm, odo_cdeg, imu_cdeg):
+        """Wheel slip: odometry and inertial figures differ by more than 10 percent or 3 deg."""
+        if abs(odo_mm - imu_mm) * 1000 > self.slip_permille * max(abs(imu_mm), 1) or abs(odo_cdeg - imu_cdeg) > self.slip_cdeg:
+            self.allowance = 0
+        return self.allowance
+
+    def clear(self, cause):
+        assert cause in self.CLEARED_BY, cause
+        self.allowance = 0
+
+
+CLIFF_ROWS = ("bow", "bow", "stern", "stern", "side", "side")   # cliff_sensors bit order
+
+
+def cliff_trigger_dmm(limits, row, posture):
+    """Trigger distance (0.1 mm) of one sensor row for posture SIT 0, STAND 1 or TALL 2."""
+    if row == "side":
+        return limits["rules"]["cliff_trigger_side_dmm"][posture]
+    return limits["motion"]["cliff_trigger_dmm"][(0 if row == "bow" else 3) + posture]
+
+
+def cliff_evaluate(limits, posture, cliff_mm, stale_ms):
+    """One evaluation of the six cliff sensors after the confirming reading (PROTOCOL.md 13.5).
+
+    cliff_mm: six readings in mm, 255 = no reading. stale_ms: per sensor, time since its counter last advanced.
+    Returns {"sensors": cliff_sensors bits that trip, "inhibit": bits raised, "reason": reason name or None,
+    "fault": True when a stale sensor has reached the CLIFF_SENSOR fault time}."""
+    r = limits["rules"]
+    tripped = 0
+    no_reading = 0
+    fault = False
+    for i, mm in enumerate(cliff_mm):
+        stale = stale_ms[i] >= r["cliff_stale_ms"]
+        if stale_ms[i] >= r["cliff_stale_ms"] + r["cliff_stale_fault_ms"]:
+            fault = True
+        if mm == 255 or stale:
+            tripped |= 1 << i
+            no_reading |= 1 << i
+        elif mm * 10 > cliff_trigger_dmm(limits, CLIFF_ROWS[i], posture):
+            tripped |= 1 << i
+    inh = 0
+    if tripped & 0b000011:
+        inh |= _inhibit("CLIFF_BOW")
+    if tripped & 0b001100:
+        inh |= _inhibit("CLIFF_STERN")
+    if tripped & 0b110000:
+        inh |= _inhibit("CLIFF_BOW", "CLIFF_STERN")
+    if not tripped:
+        reason = None
+    elif tripped & ~no_reading & 0b110000:
+        reason = "CLIFF_SIDE"
+    elif tripped & ~no_reading:
+        reason = "CLIFF"
+    else:
+        reason = "NO_FLOOR"
+    return {"sensors": tripped, "inhibit": inh, "reason": reason, "fault": fault}
+
+
+def backoff_mm(limits, posture, allowance_mm):
+    """Longest reflex back-off after a cliff stop (PROTOCOL.md 13.5): by pose, inside the retrace allowance; without an
+    allowance only when backoff_no_allowance_enabled (bench gate, 0 in this build)."""
+    r = limits["rules"]
+    by_pose = (r["backoff_sit_mm"], r["backoff_stand_mm"], r["backoff_tall_mm"])[posture]
+    if allowance_mm > 0:
+        return min(by_pose, allowance_mm)
+    return by_pose if r["backoff_no_allowance_enabled"] else 0
 
 
 # ------------------------------------------------- neck and head envelope (PROTOCOL.md 8.12)
@@ -539,6 +858,9 @@ def _selftest():
     r = FrameReader()
     got = r.feed(f[:3]) + r.feed(f[3:] + f)
     assert len(got) == 2 and got[0] == got[1]
+    lim = json.load(open(os.path.join(_HERE, "limits.json")))
+    assert len(limits_blob(lim, 1)) == 308
+    assert limits_ext_values(lim) == [v for _, v in lim["limits_ext"]["fields"]]
     print("ref_codec selftest ok: protocol %d.%d, %d messages, HELLO frame %s"
           % (PROTO_MAJOR, PROTO_MINOR, len(MESSAGES_BY_NAME), f.hex()))
 

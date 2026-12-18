@@ -38,10 +38,11 @@ from . import codec
 from .codec import CONSTANTS, ENUMS, MESSAGES_BY_NAME
 from . import hb_helper as H
 from .transport import open_transport
+from ..paths import load_limits
 
 log = logging.getLogger("risha.link")
 
-RESPONSES = ("ACK", "HELLO_ACK", "STATUS", "JOINT_LIMITS", "MOTION_LIMITS", "SAFETY_LIMITS")
+RESPONSES = ("ACK", "HELLO_ACK", "STATUS", "JOINT_LIMITS", "MOTION_LIMITS", "SAFETY_LIMITS", "LIMITS_EXT")
 UNSOLICITED = ("STATE", "SENSORS", "EVENT", "LOG")
 _RES_OK = ENUMS["result"]["OK"]
 _RES_CLAMPED = ENUMS["result"]["OK_CLAMPED"]
@@ -131,6 +132,13 @@ class Link:
         self.hello: dict | None = None
         self.limits: dict | None = None        # {"joints": [8], "motion": MOTION_LIMITS, "safety": SAFETY_LIMITS} as reported
         self.limits_ok: bool | None = None     # reported limits match HELLO_ACK limits_crc32
+        # Q22 (protocol 2.1): HELLO_ACK limits_ext_crc32 against the value this brain computes from its own
+        # limits.json (and, with read_limits, against the LIMITS_EXT pages the spine reports). False or None after
+        # a link-up: the body refuses every motion tool (Body.limits_mismatch).
+        self.limits_ext_ok: bool | None = None
+        self.limits_ext_own: int | None = None
+        self.limits_ext_reported: int | None = None
+        self._ext_override = False
         # fix round 6 (G1): the body installs a check here that counts any movement command sent around its gate
         # (Body._send). It only records: raw protocol tests send commands directly on purpose.
         self.motion_tripwire = None
@@ -581,6 +589,7 @@ class Link:
                     break
             await asyncio.sleep(max(0.0, self._hello_retry - (loop.time() - started)))
         self.hello = f
+        self._check_limits_ext(f)
         self._stream_misses = 0
         self._last_rx = loop.time()
         self.is_up = True
@@ -598,6 +607,39 @@ class Link:
         self._notify("LINK_UP", dict(f))
         return f
 
+    def _check_limits_ext(self, hello: dict):
+        """Q22: compare the spine's limits_ext_crc32 with this brain's own (from limits.json). A spine without the
+        field (a protocol 2.0 HELLO_ACK) cannot show its figures, so it counts as a mismatch. A development build
+        with the hardware jumper fitted may go on (logged)."""
+        self.limits_ext_own = codec.limits_ext_crc32(load_limits(), hello.get("body_type", 0))
+        self.limits_ext_reported = hello.get("limits_ext_crc32")
+        self.limits_ext_ok = self.limits_ext_reported == self.limits_ext_own
+        self._ext_override = False
+        if not self.limits_ext_ok:
+            flags = codec.bit_names("build_flags", hello.get("build_flags", 0))
+            if "DEV_BUILD" in flags and "DEV_JUMPER" in flags:
+                log.warning("limits_ext_crc32 differs (spine %s, brain 0x%08X); development build with the jumper: "
+                            "motion allowed", self._hex(self.limits_ext_reported), self.limits_ext_own)
+                self.limits_ext_ok = self._ext_override = True
+            else:
+                log.error("the body's safety settings do not match this brain's: limits_ext_crc32 spine %s, brain "
+                          "0x%08X; every motion tool is refused", self._hex(self.limits_ext_reported),
+                          self.limits_ext_own)
+
+    @staticmethod
+    def _hex(v) -> str:
+        return "none" if v is None else "0x%08X" % v
+
+    async def _fetch_ext_pages(self) -> list[dict] | None:
+        try:
+            first = await self._transact_locked("GET_LIMITS_EXT", {"page": 0})
+            pages = [first[1]]
+            for p in range(1, first[1]["pages"]):
+                pages.append((await self._transact_locked("GET_LIMITS_EXT", {"page": p}))[1])
+            return pages
+        except (LinkError, KeyError, ValueError):
+            return None
+
     async def _fetch_limits(self):
         """B9: read the limits the spine enforces and check them against limits_crc32."""
         try:
@@ -613,9 +655,19 @@ class Link:
             self.limits_ok = None
             return
         self.limits = {"joints": joints, "motion": motion, "safety": safety}
-        self.limits_ok = codec.reported_limits_crc32(joints, motion, safety) == self.hello["limits_crc32"]
+        reported = codec.reported_limits_crc32(joints, motion, safety)
+        self.limits_ok = reported == self.hello["limits_crc32"]
         if not self.limits_ok:
             log.warning("limits reported by the spine do not match its limits_crc32")
+        if self.limits_ext_reported is not None:
+            # Q22: the pages read back must give the checksum the spine reported, too
+            pages = await self._fetch_ext_pages()
+            self.limits["ext"] = pages
+            if pages is None or codec.reported_limits_ext_crc32(reported, pages) != self.limits_ext_reported:
+                if not self._ext_override:
+                    if self.limits_ext_ok:
+                        log.error("LIMITS_EXT read back does not give the spine's limits_ext_crc32; motion refused")
+                    self.limits_ext_ok = False
 
     async def _transact_locked(self, name, fields):
         async with self._cmd_lock:
@@ -663,7 +715,7 @@ class Link:
         prev = loop.time()
         while self.is_up and self._shm is not None:
             shm = self._shm
-            struct.pack_into("<d", shm, H.OFF_BEAT, time.monotonic())
+            self._check_in()
             self._helper_sync()
             now = loop.time()
             # after the loop was held (this round came late), the spine's frames that arrived meanwhile are not
@@ -677,6 +729,14 @@ class Link:
                 self._link_failure(why)
                 break
             await asyncio.sleep(self.LOOP_CHECKIN_S)
+
+    def _check_in(self):
+        """Write the loop's check-in time for the helper, under the device lock. CHECK-MIND round 4 (the helper's
+        link drop "had not checked in for N ms", N = the computer's uptime): struct.pack_into first fills the 8
+        bytes with zeros and then writes the number, so a helper reading at that moment, without the lock, read a
+        check-in time of 0.0 and stopped the heartbeat. Under the lock the helper sees only a whole value."""
+        with self._dev_lock():
+            struct.pack_into("<d", self._shm, H.OFF_BEAT, time.monotonic())
 
     # ------------------------------------------------------------ failure
 

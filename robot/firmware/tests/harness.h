@@ -53,6 +53,7 @@ class Rig {
   bool auto_hb = true;         // send HEARTBEAT every 50 ms while the link is meant to be up
   bool hb_running = false;
   uint32_t last_hb = 0;
+  uint32_t stand_done_ms = 0;  // when stand() saw the posture reached (before the wheel start settle)
   uint8_t cmd_seq = 0, stream_seq = 0;
   bool check_inv = true;
   bool drain = true;           // pop the spine's transmit queue every tick (false: the test drains it)

@@ -105,6 +105,10 @@ class SimEyes:
         self.lids = lids
         self._rec("lids", lids=lids)
 
+    def flash(self, colour: str = "white", duration_ms: int = 150):
+        """Both eyes flash (revision C, Q18: each photo of a remote session)."""
+        self._rec("flash", colour=colour, eyes="both", duration_ms=int(duration_ms))
+
 
 class SimSpeaker:
     """Records speech and short sounds. Duration is an estimate (about 150 words a minute)."""
@@ -234,11 +238,18 @@ class Places:
         self.limit = limit
         self._places: dict[str, dict] = {}
         if self.path and self.path.exists():
-            self._places = json.loads(self.path.read_text(encoding="utf-8"))
+            # CHECK-MIND round 4 (same fault class as M301): a file that does not read as a JSON object (cut by
+            # a power cut under an older build) leaves no places; it never stops the body from starting
+            try:
+                doc = json.loads(self.path.read_bytes().decode("utf-8"))
+                self._places = doc if isinstance(doc, dict) else {}
+            except (OSError, ValueError):
+                self._places = {}
 
     def _save(self):
         if self.path:
-            self.path.write_text(json.dumps(self._places, indent=1), encoding="utf-8")
+            from ..policy import _atomic_write             # round 4: written whole, then renamed
+            _atomic_write(self.path, json.dumps(self._places, indent=1), mode=0o644)
 
     def list(self) -> dict[str, dict]:
         return dict(self._places)

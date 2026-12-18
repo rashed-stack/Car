@@ -221,7 +221,7 @@ text{font-family:Liberation Sans, Arial, Helvetica, sans-serif;fill:#000}.td{fil
 <text class="t" x="284.80" y="87.65" font-size="3.50" text-anchor="start">I2C, 400 kHz, through keel</text>
 <text class="t" x="284.80" y="91.57" font-size="3.50" text-anchor="start">pins 10 and 11</text>
 <text class="t" x="328.80" y="87.65" font-size="3.50" text-anchor="start">100 Hz polling</text>
-<text class="t" x="362.80" y="87.65" font-size="3.50" text-anchor="start">Identity memory, four cliff</text>
+<text class="t" x="362.80" y="87.65" font-size="3.50" text-anchor="start">Identity memory, six cliff</text>
 <text class="t" x="362.80" y="91.57" font-size="3.50" text-anchor="start">sensors behind a</text>
 <text class="t" x="362.80" y="95.49" font-size="3.50" text-anchor="start">multiplexer, GPIO expander</text>
 <text class="t" x="258.80" y="100.31" font-size="3.50" text-anchor="start">Head USB</text>
@@ -242,25 +242,26 @@ text{font-family:Liberation Sans, Arial, Helvetica, sans-serif;fill:#000}.td{fil
 <line class="tgrid" x1="328.00" y1="16.00" x2="328.00" y2="105.52"/>
 <line class="tgrid" x1="362.00" y1="16.00" x2="362.00" y2="105.52"/>
 <text class="t" x="258.00" y="110.52" font-size="3.50" text-anchor="start">Processors: Three processor types: Raspberry Pi (brain), RP2350 (spine; a second one in the</text>
-<text class="t" x="258.00" y="115.07" font-size="3.50" text-anchor="start">Wade pelvis), ESP32-S3 on the two eye boards with radios off. Three actuator protocols:</text>
-<text class="t" x="258.00" y="119.62" font-size="3.50" text-anchor="start">Feetech, Dynamixel, hub-motor serial</text>
+<text class="t" x="258.00" y="115.07" font-size="3.50" text-anchor="start">Wade pelvis; production eye driver), ESP32-S3 on the two prototype eye boards with no radio</text>
+<text class="t" x="258.00" y="119.62" font-size="3.50" text-anchor="start">code. Three actuator protocols: Feetech, Dynamixel, hub-motor serial</text>
 <text class="t" x="258.00" y="125.67" font-size="3.50" text-anchor="start">Radio: One: the computer's own Wi-Fi, used exactly as its grant describes (modular approval</text>
-<text class="t" x="258.00" y="130.22" font-size="3.50" text-anchor="start">status from memory, unverified). No Bluetooth</text>
-<text class="t" x="258.00" y="136.27" font-size="3.50" text-anchor="start">Charger: charger power-good line -&gt; spine GPIO 7 (DOCK_POWER).</text>
-<text class="t" x="258.00" y="142.32" font-size="3.50" text-anchor="start">Spine GPIO (RP2350, proposal, unverified against a layout): 0-2 bus A tx rx dir; 3 lights data; 4-6</text>
-<text class="t" x="258.00" y="146.87" font-size="3.50" text-anchor="start">bus B tx rx dir; 7 charger power good; 8-9 undercarriage uart pio tx rx; 12-13 i2c spine sda scl;</text>
-<text class="t" x="258.00" y="151.42" font-size="3.50" text-anchor="start">14-15 i2c keel sda scl; 16 motor enable; 17 neck rail en; 18 servo5v rail en; 19 stop sense; 20</text>
-<text class="t" x="258.00" y="155.97" font-size="3.50" text-anchor="start">brain alive; 21 body present; 22 dev jumper; 26 adc pack ntc; 27 adc vbat; 28 imu int.</text>
-<text class="t" x="258.00" y="162.02" font-size="3.50" text-anchor="start">Spine rule: Final say on all motion. Accepts intent frames with an expiry of at most 250 ms. Neck,</text>
-<text class="t" x="258.00" y="166.57" font-size="3.50" text-anchor="start">head and tail targets (N1, N2, H1, H2, H3, T1) are intent frames in every build (clamped target,</text>
-<text class="t" x="258.00" y="171.12" font-size="3.50" text-anchor="start">duration, expiry), but a neck or head target is accepted only inside the CAD-verified envelope of</text>
-<text class="t" x="258.00" y="175.67" font-size="3.50" text-anchor="start">safety_limits.neck_head_keepout (otherwise refused, OUT_OF_ENVELOPE); the named</text>
-<text class="t" x="258.00" y="180.22" font-size="3.50" text-anchor="start">postures outside it (tuck, preen, knock) run only as spine-owned posture sequences along their</text>
-<text class="t" x="258.00" y="184.77" font-size="3.50" text-anchor="start">verified paths. Direct hip targets only in development builds with a jumper fitted; Wade leg</text>
-<text class="t" x="258.00" y="189.32" font-size="3.50" text-anchor="start">targets are not on this link. Revision A allowed raw joint targets only in development builds with a</text>
-<text class="t" x="258.00" y="193.87" font-size="3.50" text-anchor="start">jumper: this is a declared loosening, mitigated by the keep-out (CHANGES.md AF2)</text>
-<text class="t" x="258.00" y="199.92" font-size="3.50" text-anchor="start">Bold black lines: data. Blue line: MOTOR_ENABLE safety line. Dashed: crest switch acts on</text>
-<text class="t" x="258.00" y="204.47" font-size="3.50" text-anchor="start">supplies (sheet 10). Power is on sheet 08.</text>
+<text class="t" x="258.00" y="130.22" font-size="3.50" text-anchor="start">status from memory, unverified). No Bluetooth is used. Prototype only: the two ESP32-S3 eye</text>
+<text class="t" x="258.00" y="134.77" font-size="3.50" text-anchor="start">boards contain radios that our firmware never starts; the production eye driver has none</text>
+<text class="t" x="258.00" y="140.82" font-size="3.50" text-anchor="start">Charger: charger power-good line -&gt; spine GPIO 7 (DOCK_POWER).</text>
+<text class="t" x="258.00" y="146.87" font-size="3.50" text-anchor="start">Spine GPIO (RP2350, proposal, unverified against a layout): 0-2 bus A tx rx dir; 3 lights data; 4-6</text>
+<text class="t" x="258.00" y="151.42" font-size="3.50" text-anchor="start">bus B tx rx dir; 7 charger power good; 8-9 undercarriage uart pio tx rx; 12-13 i2c spine sda scl;</text>
+<text class="t" x="258.00" y="155.97" font-size="3.50" text-anchor="start">14-15 i2c keel sda scl; 16 motor enable; 17 neck rail en; 18 servo5v rail en; 19 stop sense; 20</text>
+<text class="t" x="258.00" y="160.52" font-size="3.50" text-anchor="start">brain alive; 21 body present; 22 dev jumper; 26 adc pack ntc; 27 adc vbat; 28 imu int.</text>
+<text class="t" x="258.00" y="166.57" font-size="3.50" text-anchor="start">Spine rule: Final say on all motion. Accepts intent frames with an expiry of at most 250 ms. Neck,</text>
+<text class="t" x="258.00" y="171.12" font-size="3.50" text-anchor="start">head and tail targets (N1, N2, H1, H2, H3, T1) are intent frames in every build (clamped target,</text>
+<text class="t" x="258.00" y="175.67" font-size="3.50" text-anchor="start">duration, expiry), but a neck or head target is accepted only inside the CAD-verified envelope of</text>
+<text class="t" x="258.00" y="180.22" font-size="3.50" text-anchor="start">safety_limits.neck_head_keepout (otherwise refused, OUT_OF_ENVELOPE); the named</text>
+<text class="t" x="258.00" y="184.77" font-size="3.50" text-anchor="start">postures outside it (tuck, preen, knock) run only as spine-owned posture sequences along their</text>
+<text class="t" x="258.00" y="189.32" font-size="3.50" text-anchor="start">verified paths. Direct hip targets only in development builds with a jumper fitted; Wade leg</text>
+<text class="t" x="258.00" y="193.87" font-size="3.50" text-anchor="start">targets are not on this link. Revision A allowed raw joint targets only in development builds with a</text>
+<text class="t" x="258.00" y="198.42" font-size="3.50" text-anchor="start">jumper: this is a declared loosening, mitigated by the keep-out (CHANGES.md AF2)</text>
+<text class="t" x="258.00" y="204.47" font-size="3.50" text-anchor="start">Bold black lines: data. Blue line: MOTOR_ENABLE safety line. Dashed: crest switch acts on</text>
+<text class="t" x="258.00" y="209.02" font-size="3.50" text-anchor="start">supplies (sheet 10). Power is on sheet 08.</text>
 <rect class="border" x="20.00" y="10.00" width="390.00" height="277.00"/>
 <line class="thin" x1="68.75" y1="4.00" x2="68.75" y2="10.00"/>
 <line class="thin" x1="68.75" y1="287.00" x2="68.75" y2="293.00"/>
@@ -338,10 +339,10 @@ text{font-family:Liberation Sans, Arial, Helvetica, sans-serif;fill:#000}.td{fil
 <text class="t" x="291.50" y="265.60" font-size="3.50" text-anchor="start">mm</text>
 <line class="thin" x1="305.00" y1="257.00" x2="305.00" y2="267.00"/>
 <text class="tsm" x="306.50" y="261.00" font-size="3.50" text-anchor="start">REV</text>
-<text class="t" x="306.50" y="265.60" font-size="3.50" text-anchor="start" data-role="rev">B</text>
+<text class="t" x="306.50" y="265.60" font-size="3.50" text-anchor="start" data-role="rev">C</text>
 <line class="thin" x1="317.00" y1="257.00" x2="317.00" y2="267.00"/>
 <text class="tsm" x="318.50" y="261.00" font-size="3.50" text-anchor="start">DATE</text>
-<text class="t" x="318.50" y="265.60" font-size="3.50" text-anchor="start">2026-12-03</text>
+<text class="t" x="318.50" y="265.60" font-size="3.50" text-anchor="start">2026-12-04</text>
 <line class="thin" x1="342.00" y1="257.00" x2="342.00" y2="267.00"/>
 <text class="tsm" x="343.50" y="261.00" font-size="3.50" text-anchor="start">SPEC</text>
 <text class="t" x="343.50" y="265.60" font-size="3.50" text-anchor="start">spec.json 1.0</text>

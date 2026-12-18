@@ -1,30 +1,30 @@
 {
  "worst_N1": {
-  "Nm": 0.5042032564445337,
+  "Nm": 0.5040432059009752,
   "pose_deg": [
    75.00000349528622,
    20.45454119909811
   ]
  },
  "worst_N2": {
-  "Nm": 0.23769242455363873,
+  "Nm": 0.23785229510331618,
   "pose_deg": [
-   69.44444683199423,
-   24.545449438917736
+   8.333323535782121,
+   85.90907303621205
   ]
  },
  "worst_H2": {
-  "Nm": 0.02637683613481978,
+  "Nm": 0.02519779927760385,
   "pose_deg": [
-   55.555555173764205,
-   85.90907303621205,
-   18.74998654987667
+   24.999993525658155,
+   73.6363483167532,
+   -5.625013153696861
   ]
  },
- "N1_neutral_Nm": 0.031613063349548665,
- "N1_lean20_Nm": 0.1426830379128894,
- "head_com_offset_from_H2_axis_mm": 9.487387641182114,
- "head_mass_g": 283.4047,
+ "N1_neutral_Nm": 0.03214545788895121,
+ "N1_lean20_Nm": 0.14215150149646533,
+ "head_com_offset_from_H2_axis_mm": 9.0746875077518,
+ "head_mass_g": 283.0492,
  "usable_N1_after_cap_12V": 1.47,
  "usable_xl_at_0p6A": 0.212245,
  "method": "Gravity torque (qfrc_bias, zero velocity) over a grid of N1 x N2 (x H2) inside the joint ranges, torso sitting",
@@ -32,10 +32,10 @@
   {
    "claim": "N1 worst static torque (N-m)",
    "spec": 0.488,
-   "sim": 0.5042032564445337,
+   "sim": 0.5040432059009752,
    "unit": "",
    "safety": false,
-   "diff": 0.033203394353552636,
+   "diff": 0.032875421928227844,
    "verdict": "agrees",
    "reason": "",
    "direction": null,
@@ -44,10 +44,10 @@
   {
    "claim": "N2 worst static torque (N-m)",
    "spec": 0.224,
-   "sim": 0.23769242455363873,
+   "sim": 0.23785229510331618,
    "unit": "",
    "safety": false,
-   "diff": 0.06112689532874432,
+   "diff": 0.061840603139804357,
    "verdict": "agrees",
    "reason": "",
    "direction": null,
@@ -56,10 +56,10 @@
   {
    "claim": "N1 torque at the neutral S-pose (N-m)",
    "spec": 0.03,
-   "sim": 0.031613063349548665,
+   "sim": 0.03214545788895121,
    "unit": "",
    "safety": false,
-   "diff": 0.05376877831828886,
+   "diff": 0.07151526296504027,
    "verdict": "agrees",
    "reason": "small number; agrees if within 0.01 N-m",
    "direction": null,
@@ -68,10 +68,10 @@
   {
    "claim": "N1 torque, 20 deg lean (N-m)",
    "spec": 0.167,
-   "sim": 0.1426830379128894,
+   "sim": 0.14215150149646533,
    "unit": "",
    "safety": false,
-   "diff": -0.14561055141982407,
+   "diff": -0.14879340421278253,
    "verdict": "agrees",
    "reason": "",
    "direction": null,
@@ -80,26 +80,54 @@
   {
    "claim": "H2 worst static torque (N-m) vs spec at a 15 mm offset",
    "spec": 0.039,
-   "sim": 0.02637683613481978,
+   "sim": 0.02519779927760385,
    "unit": "",
    "safety": false,
-   "diff": -0.32367086833795433,
+   "diff": -0.3539025826255423,
    "verdict": "agrees",
-   "reason": "model head centre of mass is 9.5 mm from the H2 axis (parts table)",
+   "reason": "model head centre of mass is 9.1 mm from the H2 axis (parts table)",
    "direction": "sim<=spec",
    "tol": 0.15
   },
   {
    "claim": "N1 margin after the 50% cap at 12 V",
    "spec": 3.01,
-   "sim": 2.9154908882698014,
+   "sim": 2.9164166539500935,
    "unit": "",
    "safety": false,
-   "diff": -0.031398375990099134,
+   "diff": -0.03109081264116487,
    "verdict": "agrees",
    "reason": "",
    "direction": null,
    "tol": 0.15
   }
- ]
+ ],
+ "spec_stamp": {
+  "sha256": "c6f54c9fdf54d9327c97ee8bfafe5ca254b30828634419318b0e7bf5d0d7ec6f",
+  "revision": "C",
+  "inputs": {
+   "safety_limits.wheels.speed_m_s": 0.15,
+   "safety_limits.wheels.speed_floor_confirmed_m_s": 0.18,
+   "safety_limits.wheels.reverse_m_s": 0.05,
+   "safety_limits.wheels.yaw_rate_deg_s": 50.0,
+   "safety_limits.wheels.brake_m_s2": 2.0,
+   "safety_limits.wheels.arc_rule.yaw_rate_deg_s": 30.0,
+   "safety_limits.wheels.slope_mode.speed_m_s": 0.12,
+   "safety_limits.wheels.slope_mode.brake_m_s2": 1.8,
+   "safety_limits.wheels.slope_mode.poses_allowed": [
+    "sit",
+    "stand"
+   ],
+   "safety_limits.wheels.travel_poses.poses": [
+    "stand"
+   ],
+   "safety_limits.knock.n1_cap_Nm": 0.4,
+   "safety_limits.knock.final_approach_mm": 25,
+   "safety_limits.cliff.beam.field_of_view_deg": 25,
+   "mass_rollup_g.design_mass": 2522,
+   "stability.brake_decel_m_s2": 2.0,
+   "torque_checks.wheels.assumed_tyre_friction": 0.7,
+   "safety_limits.battery.rails_off_V": 9.6
+  }
+ }
 }

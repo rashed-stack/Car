@@ -60,15 +60,17 @@ The body server cannot tell a Remote Control session from a terminal at the robo
 2026-12-04 it treats **every** owner-mode session as remote: when the server starts, Risha says that the
 owner is connected (owner mode), the lights go steady violet, `light` requests are kept violet, and `see`
 is refused (the camera stays off). This is enforced in `risha_brain/policy.py` and `risha_brain/reflex.py`
-and tested in `tests/test_app_mcp_stdio.py`. If you sit at the robot's own keyboard, add
-`"--local-console"` to the `args` in `.mcp.json` to skip the announcement and use the camera. There is no
-way yet to enable the camera for a remote session (open spec proposal Q18).
+and tested in `tests/test_app_mcp_stdio.py`. Revision C (Q18) removed `--local-console`: a session at the
+robot's own keyboard is announced the same way. The camera is enabled for a remote session only when a
+person at the robot holds the crown for at least 1 s after the announcement
+(`Policy.enable_remote_camera(by, hold_started=..., hold_s=...)`); each photo then plays the shutter chime
+and flashes the eyes white.
 
 ## 3. What works and what does not
 
 | | Owner mode |
 |---|---|
-| Body tools | All 16, through the same policy (mode "owner") and audit log; against the virtual controller only until `bodyd` exists; `see` refused unless `--local-console` |
+| Body tools | All 16, through the same policy (mode "owner") and audit log; against the virtual controller only until `bodyd` exists; `see` refused until a person at the robot holds the crown after the announcement (Q18) |
 | Spoken output | Yes, when your session calls `say` |
 | Hands-free voice input | No. Not shipped until Anthropic confirms in writing that a voice front end may drive a customer-signed-in Claude Code. Type in the terminal or use the Claude app |
 | claude.ai connectors | Yes, under a subscription sign-in (Anthropic's feature, not ours) |
@@ -103,7 +105,8 @@ Prototype limits:
   `--virtual`, lists 16 tools (each with `anthropic/alwaysLoad`), calls status (which says "remote
   session"), posture stand, go 500 cm (clamped to the 100 cm cap), see (refused: remote session), an
   invalid express (error flag set) and stop, and checks the audit log. Further tests check the
-  announcement and violet light at start, `--local-console`, and that a serial path is refused.
+  announcement and violet light at start, that `--local-console` is gone (revision C), and that a serial
+  path is refused.
 - The installed `claude` program (2.1.334) ran once with `-p`, `--mcp-config` pointing at a copy of this
   file using `--virtual`, `--strict-mcp-config` and three allowed body tools: it stood up, rolled 30 cm and
   read the battery (exit 0, 4 turns, about 6.7 s). Exact command and output in `VERIFICATION.md`.

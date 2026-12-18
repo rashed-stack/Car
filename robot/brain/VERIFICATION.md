@@ -1,4 +1,4 @@
-# Verification record: brain, design revision B, protocol 2.0
+# Verification record: brain, design revision C, protocol 2.1 (revision B sections kept below)
 
 Every number on this page was measured on 2026-12-03 in the project container: Linux x86-64,
 Python 3.13.18, claude_agent_sdk 0.2.172, mcp 2.3.0, pytest 9.1.1, pytest-asyncio 1.5.0.
@@ -8,7 +8,48 @@ model of the safety controller. Where the C++ firmware does not follow PROTOCOL.
 PROTOCOL.md; those places are in `FIRMWARE_FINDINGS.md`. The revision A record is in
 `VERIFICATION_REVA.md` and is not repeated here.
 
-## 0. Review fixes, 2026-12-04 (current figures)
+## 0. Revision C, 2026-12-16 (current figures)
+
+Design revision C and protocol 2.1 (APPLY.md step 8), in a private copy of the tree with the design,
+protocol and firmware installs applied. One heavy job at a time, `nice -n 19`, 4 shared cores.
+
+| Check | Command | Result |
+|---|---|---|
+| Full suite | `python3 -m pytest -q -p no:cacheprovider tests` | <!-- suite-count -->1377 passed in 528 s (2026-12-17)<!-- /suite-count -->, 0 failed, 0 skipped |
+| Before the brain work (after the step 8 patches) | same | 408 failed, 858 passed (1266) |
+| Revision B base | same | 1223 passed |
+| Quickstart on the virtual controller | `examples/quickstart.py` | exit 0: stands, turns 90 deg and glides 40 cm, rises to tall, `go` refused in tall (no motion), sits |
+| Quickstart on the C++ host build | `risha_mcu_host --port P` and `examples/quickstart.py tcp://127.0.0.1:P` | exit 0, the same six answers; HELLO protocol 2.1, `limits_ok` and `limits_ext_ok` True; host 1808 ticks, worst tick 431 us |
+| Mutation proof | 68 revision C rules removed one at a time, the named test run each time (37, plus 10 from the CHECK-MIND fix round, plus 11 from round 2: M48 to M58, plus 10 from round 3: M59 to M68) | 68 of 68 caught (table in `design/rev-c/apply/brain/REPORT.md`) |
+| Expressions from the persona file (Q19/Q23) | `python3 scripts/gen_expressions.py --check` | exit 0: `risha_brain/data/expressions.json` is the generated copy of `persona/expressions.json` (13 expressions, 9169 bytes) |
+| STOP_DESIGN figures | `PYTHONPATH=.:tests python3 scripts/stop_design_figures.py` | HALT from 180 mm/s: 22.8 mm by formula, 21.9 mm on the virtual controller; from 150 mm/s: 17.3 / 16.6 mm |
+
+Tests: 463 test functions (413 in revision B): 351 unchanged, 53 rewritten (each with a comment naming the
+revision C rule), 9 renamed because the rule changed by design, 50 new (`test_revc_motion.py` 16,
+`test_revc_body.py` 5, `test_revc_privacy.py` 19 (20 cases), `test_revc_expressions.py` 7,
+`test_protocol_scenarios.py` 2, `test_app_session.py` 1). None deleted, skipped or marked xfail.
+Integration lane, 2026-12-16: the stale scenario vector is regenerated (RC-6), so every scenario of
+`protocol/vectors.json` runs in full again; 3 new tests for RC-7, RC-8 and RC-9 in `test_revc_motion.py`, 1 new in
+`test_protocol_scenarios.py`; `test_virtual_mcu.py::test_wheel_speed_caps_by_direction_and_floor` rewritten for
+the rounded spin cap (RC-8). Counted by `design/rev-c/apply/brain/test_inventory.py`.
+CHECK-MIND fix round 1, 2026-12-16: 8 new tests, one per rule the independent check found unguarded:
+`test_revc_motion.py` 5 (wheel hold during every hip move, the sit-done bound, the back-off inside the retrace
+allowance, no back-off in TALL layer 1 and layer 2), `test_revc_privacy.py` 2 and `test_app_mcp_stdio.py` 1 (the
+audit log's 30 days, RC-10). `test_round4_fixes8.py` now reads the brake rate and the planned-stop ramp from
+limits.json (it typed 2000 mm/s2 and 200 ms; CHECK-MIND M7).
+CHECK-MIND round 2, 2026-12-16: 6 new tests. `test_revc_motion.py` 3 (no back-off toward a row that has no floor:
+layer 1 by direct call, layer 1 through the whole chain, layer 2 both ways; RC-12, M103), `test_revc_privacy.py` 2
+and `test_app_mcp_stdio.py` 1 (the retention figures once a day while running; RC-11, M104).
+`test_round4_fixes6.py::brake_mm` now reads the brake rate and the planned-stop ramp from limits.json, as fixes8
+does (M101; the same figures, largest difference to the typed formula 3e-14 mm). None deleted, skipped or marked
+xfail.
+CHECK-MIND round 3, 2026-12-16: 6 new tests for the torn audit line and the tidy callers (RC-13, M201):
+`test_revc_privacy.py` 3, `test_app_session.py` 1, `test_app_mcp_stdio.py` 2 (one for the torn line, one for a
+tidy that raises). Rewritten: `test_m104_the_app_applies_the_retention_figures_once_a_day_while_running`
+now counts the tidies (exactly one; M203); `test_backoff_stops_when_the_row_it_drives_toward_trips_layer_2` also
+trips each side sensor (M202). None deleted, skipped or marked xfail.
+
+## 0a. Review fixes, 2026-12-04
 
 Run in the project container (Linux x86-64, 4 cores shared with background CAD and simulation jobs),
 one heavy job at a time, each with `nice -n 10`. Load is the 1-minute `uptime` average at the start.
@@ -43,7 +84,7 @@ Nothing was run on hardware.
 
 ## 1. The test suite
 
-Latest run: <!-- suite-count -->1223 passed in 438 s (2026-12-15)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
+Latest run: <!-- suite-count -->1377 passed in 528 s (2026-12-17)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
 
 ```
 $ cd robot/brain && python3 -m pytest tests -q

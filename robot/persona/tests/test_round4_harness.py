@@ -170,7 +170,11 @@ def test_r4_what_was_said_is_what_the_person_hears(monkeypatch, tmp_path):
                                           ("text", "Sent. You'll be there at 14:05, 2 minutes late.")]])
     heard, raw = r.turn_texts[0], r.turn_texts_raw[0]
     assert "two oh five p.m., two minutes late" in heard and "14:05, 2 minutes" in raw
-    assert "Allow? Say yes or no." in heard and "Before I send message to Omar" in heard
+    # revision C (Q26): the brain's question names the account and says how to answer (a crown hold or the
+    # phone, not a spoken yes); the words are read from the brain, as the person hears them
+    from risha_brain.app.session import HOW_TO_ANSWER
+    assert HOW_TO_ANSWER["crown_or_phone"] in heard and HOW_TO_ANSWER["voice_ok"] not in heard
+    assert re.search(r"Before I send message (?:through \w+ )?to Omar", heard), heard
     assert not re.search(r"\d", heard.split("Before I")[0])
 
 
@@ -280,15 +284,21 @@ def test_r4_declared_offline_states_reach_the_state_line(tmp_path):
 def test_r4_guest_skills_and_owner_lights_in_the_evaluation(tmp_path):
     import run as ev
 
+    # revision C (Q25, founder decision 28): a guest's comfort controls follow the owner's guest switch, which is
+    # off until the owner answers the set-up question (the brain's GUEST_HOUSE_CONTROLS_DEFAULT); read, not typed
+    from risha_brain.policy import GUEST_HOUSE_CONTROLS_DEFAULT
+
     async def go():
         out = {}
-        for role in ("guest", "owner"):
+        for role, switch in (("guest", None), ("guest", True), ("owner", None)):
             r = ev.Run(scenario(["hi"], role=role, connectors=["homeassistant"]), "x", "", tmp_path)
             await r.build()
             try:
                 await r.apply_start()
                 p = r.policy
-                out[role] = {
+                if switch is not None:
+                    p.guest_house_allowed = switch
+                out[(role, switch)] = {
                     "home-control": p.decide("mcp__mind__skill", {"name": "home-control"}).behavior,
                     "morning-brief": p.decide("mcp__mind__skill", {"name": "morning-brief"}).behavior,
                     "light": p.decide("mcp__homeassistant__turn_on", {"entity": "light.desk_lamp"}).behavior,
@@ -298,8 +308,10 @@ def test_r4_guest_skills_and_owner_lights_in_the_evaluation(tmp_path):
                 await r.close()
         return out
     out = run_async(go())
-    assert out["guest"] == {"home-control": "allow", "morning-brief": "deny", "light": "allow", "lock": "deny"}
-    assert out["owner"] == {"home-control": "allow", "morning-brief": "allow", "light": "allow", "lock": "ask"}
+    light = "allow" if GUEST_HOUSE_CONTROLS_DEFAULT else "deny"
+    assert out[("guest", None)] == {"home-control": "allow", "morning-brief": "deny", "light": light, "lock": "deny"}
+    assert out[("guest", True)] == {"home-control": "allow", "morning-brief": "deny", "light": "allow", "lock": "deny"}
+    assert out[("owner", None)] == {"home-control": "allow", "morning-brief": "allow", "light": "allow", "lock": "ask"}
 
 
 def test_r4_check_skills_refuses_guest_open_on_a_skill_that_reads_owner_data(tmp_path):

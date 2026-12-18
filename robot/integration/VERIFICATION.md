@@ -1,5 +1,126 @@
 # Integration verification: commands run and their real output
 
+## C. Revision C install, 2026-12-16 (latest; C.0 is the newest; sections 0 to 5 below are the revision B record)
+
+Run in a private copy of the repository with the design, protocol, firmware, brain and persona bundles of
+`design/rev-c/apply/` applied, then this package's work. Spec `design/spec.json` sha256 7c9fa276..., protocol
+2.1. `$WORK` is the private work folder given to `run_all.sh` through `RISHA_WORK`. Every heavy command ran with
+`nice -n 19`, one at a time. Nothing ran on hardware; no paid model call was made. Logs: `design/rev-c/apply/integration/logs/`.
+
+### C.0 After the CHECK-MIND fix round 1 (2026-12-16; newest)
+
+The independent check of the mind-side bundles (`design/rev-c/apply/CHECK-MIND.md`, M1 to M8) led to fixes in
+the firmware (a STATE frame reported 4 mm/s inside the start settle after a hip move, M5; tests for the start
+settle and for each layer of "no back-off in TALL"), the brain (the audit log's 30-day figure now holds in every
+path, M4; tests for the wheel hold, the sit-done bound and the retrace allowance) and here: a differential
+scenario `c_hip_move_with_the_wheels_commanded` (M2, M5) and `harness/scen.py` reading the half track from
+limits.json (M7). `RISHA_WORK=$WORK bash run_all.sh` (`logs/fix1_run_all.log`), exit 1:
+
+| Step | Result |
+|---|---|
+| build, ctest, host smoke, quickstart | passed (ctest 185 of 185) |
+| protocol scenarios, protocol, persona | passed (31 of 31, 334, 99) |
+| brain unit tests, brain test count | passed (1332 passed) |
+| integration tests, C++ host | 72 passed |
+| integration tests, virtual controller | FAILED: 1 failed, 71 passed (below) |
+| collision_free.json, cross-package checks | passed (18 pass, 0 warnings, 0 failed) |
+| differential test | 82 of 82 agree |
+| brain lost (max standing / arcs and spins / tall) | passed: 994.1 / 973.8 / 1285.2 ms, every run under 1,400 ms |
+
+The one failure: `tests/test_skill_clips.py::test_shipped_clip_plays_through_the_app[wind-down/moves/settle.json]`
+read H2 0.0 against -6.65 deg after the brain's link dropped mid-test ("the heartbeat helper stopped: the event
+loop had not checked in for 45932754 ms"). That figure is the machine's whole uptime clock, so the helper read a
+check-in time near zero: a fault in the heartbeat helper's shared record (`brain/risha_brain/link/`, unchanged
+since the base and not touched by revision C), on the safe side (the link drops and the robot sits). The cause is
+not found in this round; it is reported, not fixed. Run alone three times: 3 passed
+(`logs/fix1_skill_clips_settle_alone.log`); the whole virtual-controller suite run alone: 72 passed
+(`logs/fix1_integration_py_alone.log`). No limit was changed.
+
+The new scenario run alone three times: 3 of 3 agree, the drive starting 195 to 200 ms after the hip move ends
+(start settle 200 ms) with no body speed reported inside the settle (`logs/fix1_diff_hip_move.log`). With the
+wheel hold removed from the virtual controller (brain mutation V01) it differs: "SIM_STATUS showed WHEEL_HOLD"
+fails on the virtual side (`logs/fix1_diff_hip_move_V01_removed.log`). The same removal is entry 16 of
+`design/rev-c/apply/integration/mutate_integration.py`: CAUGHT (`logs/fix1_mutation.log`; entries 1 to 15 as in C.4).
+
+### C.1 Before this work: `RISHA_WORK=$WORK bash run_all.sh` exit 1 (`logs/run_all_before.log`)
+
+| Step | Result |
+|---|---|
+| build, ctest, host smoke, quickstart | passed (ctest 180 of 180) |
+| protocol scenarios on the C++ host | FAILED: 29 of 31 (two vectors did not fit revision C; protocol C-8) |
+| protocol, persona tests | passed (333, 99) |
+| brain tests | FAILED: 1 failed, 1319 passed (a 5 ms timing test at 5.69 ms under load) |
+| brain test count | FAILED (follows from the line above) |
+| integration tests, C++ host and virtual controller | FAILED: 12 failed, 36 passed on each |
+| cross-package checks | FAILED: 8 pass, 6 warnings, 2 failed (ctest count; brain frames at H2 -25 and -28 against the revision B head range) |
+| differential test | FAILED: 13 of 73 agree, 60 differ |
+| brain lost, straight and turning | FAILED: the runs drove in TALL, which revision C refuses |
+
+### C.2 After: `RISHA_WORK=$WORK bash run_all.sh`, twice: ALL PASSED, exit 0
+
+| Step | Run 1 (`logs/run_all_run1.log`) | Run 2 (`logs/run_all_run2.log`) |
+|---|---|---|
+| build firmware host | passed | passed |
+| firmware ctest | 183 of 183 | 183 of 183 |
+| host smoke | passed | passed |
+| brain quickstart on the C++ host | passed | passed |
+| protocol scenarios on the C++ host (vectors.json) | 31 of 31 | 31 of 31 |
+| protocol package tests | 334 passed | 334 passed |
+| persona package tests | 99 passed | 99 passed |
+| brain unit tests | 1324 passed | 1324 passed |
+| brain test count in README/VERIFICATION | passed | passed |
+| integration tests, C++ host | 72 passed | 72 passed |
+| integration tests, virtual controller | 72 passed | 72 passed |
+| collision_free.json is the tool output | passed | passed |
+| cross-package checks | 18 pass, 0 warnings, 0 failed | 18 pass, 0 warnings, 0 failed |
+| differential test | 81 of 81 agree | 81 of 81 agree |
+| brain lost standing, arcs and spins, tall | passed (each run under 1,400 ms) | passed (each run under 1,400 ms) |
+
+Skipped, both runs: the paid step (`--with-model`: the brain app end to end with the real model on the C++ host).
+It is a check after landing (`design/rev-c/apply/LANDING-MIND.md`).
+
+Brain lost through the whole stack, last heartbeat to seated with the motors off (C++ host; spec budget 100 ms
+detection + 1,300 ms sit = 1,400 ms, deadline 1,500 ms):
+
+| Case | Runs | Run 1 min / median / max (ms) | Run 2 min / median / max (ms) |
+|---|---|---|---|
+| standing, straight at 180 mm/s | 20 | 930.9 / 984.0 / 989.8 | 930.5 / 983.1 / 990.5 |
+| arcs at 30 deg/s (faster wheel 150 mm/s) and spins at 50 deg/s | 20 | 876.1 / 922.8 / 973.8 | 876.0 / 902.8 / 969.8 |
+| tall, not moving | 10 | 1275.7 / 1279.9 / 1284.2 | 1277.3 / 1282.9 / 1285.0 |
+
+### C.3 Timing tests
+
+The one timing failure of the baseline (`brain/tests/test_round4_fixes3.py::test_w3_the_check_on_5000_characters_stays_under_5_ms`,
+5.69 ms against 5 ms under load) run alone three times: 3 passed (`logs/timing_w3_alone.log`); it also passed
+inside both full runs. The firmware protocol scenario `scn_b_slope_rule` (SLOPE_MODE event within 25 ms) missed
+once in nine runs during the work (37.9 ms; `logs/scenarios_cpp_run2.log`), then passed 3 of 3 alone
+(`logs/scenarios_slope_rule_alone.log`) and 31 of 31 inside both full runs. No limit was widened.
+
+### C.4 Rule removals (`design/rev-c/apply/integration/mutate_integration.py`, in a copy)
+
+15 rules removed one at a time; each time the named test or differential scenario fails: 15 of 15 caught
+(`logs/mutation.log`; table in `design/rev-c/apply/integration/REPORT.md`). The fixes in other packages have
+their own removals: firmware C-10, C-11, C-12 (`logs/mut_fw_state_speed.log`, `mut_fw_lights.log`,
+`mut_fw_arc.log`), brain RC-7, RC-8, RC-9 (`logs/mut_brain_arc.log`, `mut_brain_rounding.log`,
+`mut_brain_slope_ref.log`), protocol C-8 (`test_c9_scenarios_fit_the_revision_c_rules` fails on the old vectors,
+`logs/proto_c9_old_vectors.log`).
+
+### C.5 Commands
+
+```
+cd robot/integration
+RISHA_WORK=$WORK bash run_all.sh                                    # C.2
+python3 tools/make_collision_free.py gapmap.json --check            # exit 0
+python3 tools/cross_check.py --build $WORK/build                    # 18 pass, 0 warnings, 0 failed
+python3 diff/run_diff.py --out $WORK/diff                           # 82 of 82 agree (81 before C.0)
+python3 tools/brain_lost.py --repeat 20 --budget                    # standing, 180 mm/s
+python3 tools/brain_lost.py --repeat 20 --turn --budget             # arcs 30 deg/s, spins 50 deg/s
+python3 tools/brain_lost.py --repeat 10 --tall --budget             # tall, not moving
+<py-cad> tools/gapmap.py --cad ../cad gapmap.json                   # 1188 poses on the revision C CAD
+python3 tools/make_collision_free.py gapmap.json                    # H2 -2800..2900 cdeg, revision C
+```
+
+
 ## 0. Review fixes, 2026-12-04 (latest run; sections 1 to 5 below are the revision B run of 2026-12-03)
 
 Everything below ran in this container on 2026-12-04. Nothing ran on hardware. `$WORK` is the

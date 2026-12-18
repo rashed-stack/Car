@@ -17,6 +17,7 @@ constexpr float kDegToRad = 0.017453292f;
 constexpr int HL = 6, HR = 7;
 constexpr uint8_t kJHips = 0xC0;  // joint mask of HL and HR (not the HIPS resource bit)
 inline float fabsf_(float x) { return x < 0 ? -x : x; }
+inline int32_t iabs32(int32_t x) { return x < 0 ? -x : x; }
 inline float clampf(float x, float lo, float hi) { return x < lo ? lo : (x > hi ? hi : x); }
 inline float minf(float a, float b) { return a < b ? a : b; }
 inline float maxf(float a, float b) { return a > b ? a : b; }
@@ -41,9 +42,16 @@ float Controller::joint_cap_cdps(int j) const {
   if (thermal_step_ >= thermal_step::SLOW) c *= (float)lim::k_thermal_slow_pct / 100.0f;
   return c;
 }
+float Controller::brake_rate() const {
+  // slope mode: every brake, planned and emergency, at most rules.slope_mode_brake_mm_s2 (1800 mm/s2)
+  return (float)(slope_mode_ ? lim::rules::slope_mode_brake_mm_s2 : lim::k_wheel_brake_mm_s2);
+}
 float Controller::wheel_v_cap_fwd() const {
-  // 250 mm/s only while the floor is confirmed (PROTOCOL.md 8.5), else 200 mm/s.
-  float c = (float)(floor_ok_ ? lim::k_wheel_speed_fwd_confirmed_mm_s : lim::k_wheel_speed_fwd_mm_s);
+  // The confirmed-floor cap (180 mm/s) only while the floor is confirmed (PROTOCOL.md 8.5), else 150 mm/s;
+  // in slope mode 120 mm/s and no floor-confirmed boost (rules.slope_mode_boost 0).
+  float c = (float)(floor_ok_ && !(slope_mode_ && !lim::rules::slope_mode_boost) ? lim::k_wheel_speed_fwd_confirmed_mm_s
+                                                                                 : lim::k_wheel_speed_fwd_mm_s);
+  if (slope_mode_ && c > (float)lim::rules::slope_mode_speed_mm_s) c = (float)lim::rules::slope_mode_speed_mm_s;
   if (thermal_step_ >= thermal_step::SLOW) c *= (float)lim::k_thermal_slow_pct / 100.0f;
   return c;
 }
@@ -53,7 +61,8 @@ float Controller::wheel_v_cap_rev() const {
   return c;
 }
 float Controller::wheel_yaw_cap_dps() const {
-  float c = (float)lim::k_yaw_rate_dps;
+  // turning on the spot: 50 deg/s, 30 in slope mode
+  float c = (float)(slope_mode_ ? lim::rules::slope_mode_spin_dps : lim::k_yaw_rate_dps);
   if (thermal_step_ >= thermal_step::SLOW) c *= (float)lim::k_thermal_slow_pct / 100.0f;
   return c;
 }
@@ -61,6 +70,15 @@ float Controller::wheel_yaw_cap_dps() const {
 // The outputs are whole mm/s: a cap of 81.68 mm/s rounded to 82 turned the robot at 65.25 deg/s,
 // over the 65 deg/s cap (found by the integration test, scenario b_turn_rate_cap).
 static float yaw_rim_cap(float dps) { return floorf(dps * kDegToRad * kTrack * 0.5f); }
+// Arc rule (revision C, spec wheels.arc_rule): moving forward and turning at once, the yaw rate at most
+// rules.arc_yaw_dps (30 deg/s) and the faster wheel at most the forward cap in force without the floor boost
+// (rules.arc_wheel_speed_mm_s 150, 120 in slope mode). Applied to centre speed v and rim difference d (v > 0).
+static void arc_limit(float& v, float& d, float fwd_cap_no_boost) {
+  const float dmax = yaw_rim_cap((float)lim::rules::arc_yaw_dps);
+  d = clampf(d, -dmax, dmax);
+  const float vmax = fwd_cap_no_boost - fabsf_(d);
+  if (v > vmax) v = vmax < 0 ? 0 : vmax;
+}
 
 // ------------------------------------------------------------------ resources
 
@@ -265,17 +283,22 @@ int Controller::hip_lagging() const {
   return l && !r ? HL : (r && !l ? HR : -1);
 }
 
-// Q5 (P-07): the back-off allowance for the posture the robot is in when the cliff is seen.
-uint16_t Controller::backoff_limit_mm() const {
+// Q5 (P-07), revision C (PROTOCOL.md 13.5, ref_codec.backoff_mm): the back-off by the posture the robot is in
+// when the cliff is seen (rules.backoff_*_mm, lowered by cfg backoff_mm), and in reverse only inside the
+// retrace allowance; with no allowance only when rules.backoff_no_allowance_enabled (bench gate, 0).
+uint16_t Controller::backoff_limit_mm(int dir) const {
   const uint16_t* b = cfg_.backoff_mm;
-  uint16_t v;
+  int32_t v;
   switch (posture_) {
-    case posture::SIT: case posture::TUCK: case posture::PREEN_LEFT: case posture::PREEN_RIGHT: v = b[0]; break;
-    case posture::STAND: v = b[1]; break;
-    case posture::TALL: v = b[2]; break;
-    default: v = b[1] < b[2] ? b[1] : b[2]; break;
+    case posture::SIT: v = lim::rules::backoff_sit_mm; if (b[0] < v) v = b[0]; break;
+    case posture::STAND: v = lim::rules::backoff_stand_mm; if (b[1] < v) v = b[1]; break;
+    case posture::TALL: v = lim::rules::backoff_tall_mm; if (b[2] < v) v = b[2]; break;
+    default: v = 0; break;  // the owned poses and a posture change: the wheels do not move by themselves
   }
-  return v > (uint16_t)lim::k_cliff_backoff_mm ? (uint16_t)lim::k_cliff_backoff_mm : v;
+  if (dir > 0) return (uint16_t)v;
+  const int32_t allow = (int32_t)retrace_mm_;
+  if (allow > 0) return (uint16_t)(v < allow ? v : allow);
+  return (uint16_t)(lim::rules::backoff_no_allowance_enabled ? v : 0);
 }
 
 void Controller::step_joints() {
@@ -392,7 +415,16 @@ void Controller::ramp_wheels(float tv, float td, float accel) {
 }
 
 void Controller::step_wheels() {
-  const float brake_r = (float)lim::k_wheel_brake_mm_s2;
+  const float brake_r = brake_rate();
+  // torso pitch rate (IMU), for the wheel hold
+  if (in_.imu_ok && pitch_prev_ok_ && dt_ > 0) {
+    float r = (float)(in_.pitch_cdeg - pitch_prev_) / dt_;
+    pitch_rate_ += 0.5f * (r - pitch_rate_);
+  } else {
+    pitch_rate_ = 0;
+  }
+  pitch_prev_ = in_.pitch_cdeg;
+  pitch_prev_ok_ = in_.imu_ok;
   // Odometry from the measured wheel speeds, which are the result of last tick's output. Posture
   // compensation is not odometry (section 19, I-3).
   {
@@ -402,6 +434,9 @@ void Controller::step_wheels() {
     // (stuck, wrong scale) cannot stretch a velocity run past the cap. The commanded speed of the
     // interval just ended is the last output.
     const float v_cmd = 0.5f * (prev_wheel_out_[0] + prev_wheel_out_[1]);
+    // STATE reports the body's speed (MESSAGES.md wheel_v_mm_s): the hub speed of a wheel hold is the
+    // posture's, not travel (I-3), so it is taken out of the reported speed as it is out of odometry.
+    posture_v_mm_s_ = comp_out_ ? v_cmd : 0.0f;
     if (!comp_out_) {
       odom_h_ += w * dti_;
       odom_x_ += v * cosf(odom_h_) * dti_;
@@ -430,18 +465,23 @@ void Controller::step_wheels() {
     ramp_wheels(0, 0, a);
     if (v_c_ == 0 && w_c_ == 0) wmode_ = WheelMode::Idle;
   } else if (wmode_ == WheelMode::Comp) {
-    // Hip-swing compensation: keep the body still while the arms swing (MASTER_SPEC 8.1).
-    // Wheel rim speed relative to the arm = -(L sin(theta) + r) * dtheta/dt (derivation in README).
-    float th = cmd_[HL] / 100.0f * kDegToRad;
-    float thd = hip_vel_ / 100.0f * kDegToRad;
-    float tv = -(kArm * sinf(th) + kRadius) * thd;
-    ramp_wheels(tv, 0, (float)lim::k_wheel_accel_mm_s2);
+    // Wheel hold (revision C, spec posture.wheel_hold): during every hip move each drive wheel keeps its
+    // angle in the world: the hub speed is offset by minus the hip rate and minus the torso pitch rate,
+    // so the tyres do not roll. As a rim speed: -r * (hip rate + pitch rate). Replaces the revision B
+    // compensation -(L sin(theta) + r) * dtheta/dt, which let the tyres roll with the arm (audit A1).
+    float tv = -kRadius * (hip_vel_ + pitch_rate_) / 100.0f * kDegToRad;
+    v_c_ = tv;  // a hold follows the arm at once (no ramp: a ramp is the roll the hold prevents)
+    w_c_ = 0;
   }
   // Move, Vel and Backoff set v_c_/w_c_ in their own step.
   wheel_v_[0] = v_c_ - w_c_;
   wheel_v_[1] = v_c_ + w_c_;
   if (wmode_ == WheelMode::Comp) comp_out_ = true;
-  else if (wmode_ == WheelMode::Move || wmode_ == WheelMode::Vel || wmode_ == WheelMode::Backoff) comp_out_ = false;
+  else if (wmode_ == WheelMode::Backoff) comp_out_ = false;
+  // A drive accepted while a wheel hold's last mm/s are still braking out does not start before the wheel
+  // start settle is over (that wait restarts with every hip move): the braking out is still the posture's, so
+  // it stays out of odometry and of STATE's reported speed until rest (CHECK-MIND M5).
+  else if ((wmode_ == WheelMode::Move || wmode_ == WheelMode::Vel) && !(comp_out_ && settling())) comp_out_ = false;
   else if (v_c_ == 0 && w_c_ == 0) comp_out_ = false;
   // (Brake after a compensation keeps comp_out_ until rest: that motion is still the posture's.)
 }
@@ -510,6 +550,7 @@ void Controller::start_posture(const Posture& c, uint8_t seq) {
     if (uses & (1u << r)) owner_[r] = (int8_t)mi;
   const bool glide = id_.body_type == body_type::GLIDE;
   const bool seated = !glide || !out_.motor_enable;
+  if (c.pose != pose::STAND) retrace_clear();  // 13.4: a commanded sit, tuck or preen, and TALL
   if (c.pose == pose::SIT) {
     m.intent_applies = false;  // a change to SIT needs no renewal
     if (was_owned) {
@@ -542,6 +583,7 @@ void Controller::start_posture(const Posture& c, uint8_t seq) {
 
 uint16_t Controller::start_wheel_move(const WheelMove& c, uint8_t seq) {
   uint16_t det = 0;
+  // caps as ref_codec.wheel_command_check: reverse 50, slope 120, else 180 confirmed or 150; spin 50 (30 slope)
   float vcap = c.distance_mm < 0 ? wheel_v_cap_rev() : wheel_v_cap_fwd();
   float ycap = wheel_yaw_cap_dps();
   if (c.distance_mm != 0 && (float)c.speed_mm_s > vcap) det |= (uint16_t)(1u << clamp_detail_wheels::SPEED);
@@ -572,10 +614,20 @@ uint16_t Controller::start_wheel_move(const WheelMove& c, uint8_t seq) {
 
 uint16_t Controller::start_wheel_vel(const WheelVelocity& c, uint8_t seq) {
   uint16_t det = 0;
-  if (c.v_mm_s > 0 && (float)c.v_mm_s > wheel_v_cap_fwd()) det |= (uint16_t)(1u << clamp_detail_wheels::SPEED);
+  // caps as ref_codec.wheel_command_check: an arc (v > 0 and yaw) 150 mm/s (120 slope), 30 deg/s, no boost
+  const bool arc = c.v_mm_s > 0 && c.yaw_rate_cdps != 0;
+  float fcap = wheel_v_cap_fwd();
+  float ycap = wheel_yaw_cap_dps();
+  if (arc) {
+    float a = (float)(slope_mode_ ? lim::rules::slope_mode_speed_mm_s : lim::rules::arc_wheel_speed_mm_s);
+    if (thermal_step_ >= thermal_step::SLOW) a *= (float)lim::k_thermal_slow_pct / 100.0f;
+    fcap = minf(fcap, a);
+    ycap = minf(ycap, (float)lim::rules::arc_yaw_dps);
+  }
+  if (c.v_mm_s > 0 && (float)c.v_mm_s > fcap) det |= (uint16_t)(1u << clamp_detail_wheels::SPEED);
   if (c.v_mm_s < 0 && (float)(-c.v_mm_s) > wheel_v_cap_rev()) det |= (uint16_t)(1u << clamp_detail_wheels::SPEED);
   int yaw = c.yaw_rate_cdps < 0 ? -c.yaw_rate_cdps : c.yaw_rate_cdps;
-  if ((float)yaw > wheel_yaw_cap_dps() * 100.0f) det |= (uint16_t)(1u << clamp_detail_wheels::YAW_RATE);
+  if ((float)yaw > ycap * 100.0f) det |= (uint16_t)(1u << clamp_detail_wheels::YAW_RATE);
   int mi = owner_[7];
   if (mi >= 0 && mot_[mi].type == MotionType::WheelVel && !mot_[mi].ending) {
     // A later frame of the same run: new set-point, new intent (while slowing for the travel cap it
@@ -606,6 +658,7 @@ uint16_t Controller::start_wheel_vel(const WheelVelocity& c, uint8_t seq) {
   return det;
 }
 
+#if RISHA_WITH_KNOCK
 void Controller::start_knock(const Knock& c, uint8_t seq) {
   take_over(kResNeckHead);
   int mi = alloc_motion();
@@ -629,6 +682,7 @@ void Controller::start_knock(const Knock& c, uint8_t seq) {
   owned_path_ = 0xFE;
 }
 
+#endif  // RISHA_WITH_KNOCK
 #if defined(RISHA_WITH_DEV_HIP) && RISHA_WITH_DEV_HIP  // P-15: development images only
 uint16_t Controller::start_dev_hip(const DevHipMove& c, uint8_t seq) {
   uint16_t det = 0;
@@ -665,16 +719,28 @@ uint16_t Controller::start_dev_hip(const DevHipMove& c, uint8_t seq) {
 
 // ------------------------------------------------------------------ reflex sequences
 
-void Controller::start_reflex_sit(bool backoff_allowed, int dir) {
+void Controller::start_reflex_sit(bool backoff_allowed, int dir, bool lower_only) {
+  // observer (last_edge_backoff_dir): the direction this sit is given, before the posture's figure and before any
+  // early return, so a reflex that decided some other way than edge_backoff_dir shows here (CHECK-MIND M204)
+  if (backoff_allowed) edge_dir_last_ = (int8_t)dir;
   // already seated; !me_cmd_: MOTOR_ENABLE goes low this tick (a fault turned the outputs off)
   if (id_.body_type != body_type::GLIDE || !out_.motor_enable || !me_cmd_) return;
-  if (held_) { sit_.pending = true; return; }
-  if (sit_.running) return;  // a sit asked for twice runs once
+  if (held_) { if (!lower_only) sit_.pending = true; return; }
+  if (sit_.running) {
+    // a sit asked for twice runs once; a real sit takes over a slope-mode lowering at once
+    if (sit_.lower && !lower_only) {
+      sit_.lower = false;
+      if (sit_.phase >= 2) sit_.phase = 2;
+    }
+    return;
+  }
   sit_ = Sit();
   sit_.running = true;
+  sit_.lower = lower_only;
+  sit_.lower_to = lim::k_hip_stand_cdeg;
   sit_.phase = 0;
   sit_.t = now_;
-  sit_.backoff_max = backoff_allowed ? backoff_limit_mm() : 0;
+  sit_.backoff_max = backoff_allowed ? backoff_limit_mm(dir) : 0;
   sit_.backoff_dir = backoff_allowed && sit_.backoff_max > 0 ? dir : 0;
   sit_.row = dir > 0 ? 1 : 0;  // a forward back-off means the stern row triggered
   if (wmode_ == WheelMode::Backoff) wmode_ = WheelMode::Brake;
@@ -722,45 +788,87 @@ void Controller::step_reflex_sit() {
     case 1: {  // back off, at most backoff_max (Q5), stop early on floor again or the other row
       wmode_ = WheelMode::Backoff;
       float rem = (float)sit_.backoff_max - sit_.backoff_done;
-      uint8_t trig_row = sit_.backoff_dir < 0 ? 1 : 2;  // reversing: the bow row triggered
-      uint8_t other = trig_row == 1 ? 2 : 1;
+      // reversing: the bow or side row triggered (spec cliff.backoff_rule: a forward stop on the bow or side
+      // row); forward: the stern row. Stop as soon as the triggered rows read floor or another row triggers.
+      uint8_t trig_row = sit_.backoff_dir < 0 ? (uint8_t)(kRowBow | kRowSide) : kRowStern;
+      uint8_t other = sit_.backoff_dir < 0 ? kRowStern : (uint8_t)(kRowBow | kRowSide);
       if (!(cliff_row_bits_ & trig_row) || (cliff_row_bits_ & other)) rem = 0;
       float cur = fabsf_(v_c_);
       // P-17: the reverse cap in force (halved at thermal SLOW), the same cap output_guard applies.
       const float vcap = sit_.backoff_dir < 0 ? wheel_v_cap_rev() : minf(wheel_v_cap_rev(), wheel_v_cap_fwd());
-      float nx = trap_next(cur, vcap, accel, (float)lim::k_wheel_brake_mm_s2, rem, dt_);
-      ramp_wheels((float)sit_.backoff_dir * nx, 0, rem <= 0 ? (float)lim::k_wheel_brake_mm_s2 : accel);
+      float nx = trap_next(cur, vcap, accel, brake_rate(), rem, dt_);
+      ramp_wheels((float)sit_.backoff_dir * nx, 0, rem <= 0 ? brake_rate() : accel);
       sit_.backoff_done += fabsf_(v_c_) * dt_;
       if (rem <= 0 && v_c_ == 0) { sit_.phase = 2; wmode_ = WheelMode::Idle; }
       break;
     }
-    case 2: {  // hips to the sit angle at the reflex rate
-      wmode_ = WheelMode::Idle;
+    case 2: {  // hips to the sit angle at the reflex rate (slope-mode lowering: to STAND at the posture rate)
+      wmode_ = WheelMode::Comp;  // wheel hold during the hip move (spec posture.wheel_hold)
       int32_t t[kJoints] = {};
-      t[HL] = t[HR] = lim::k_hip_sit_cdeg;
-      float T = plan_joints(kJHips, t, 0, true, (float)lim::k_hip_reflex_sit_dps * 100.0f);
-      sit_.deadline = now_ + (uint32_t)T + kSitArriveMarginMs;
+      float T;
+      if (sit_.lower) {
+        t[HL] = t[HR] = sit_.lower_to;
+        float rate = (float)lim::k_hip_pose_rate_cdps;
+        if (thermal_step_ >= thermal_step::SLOW) rate *= (float)lim::k_thermal_slow_pct / 100.0f;
+        T = plan_joints(kJHips, t, 0, true, rate);
+      } else {
+        t[HL] = t[HR] = lim::k_hip_sit_cdeg;
+        T = plan_joints(kJHips, t, 0, true, (float)lim::k_hip_reflex_sit_dps * 100.0f);
+      }
+      sit_.planned = now_ + (uint32_t)T;
+      sit_.deadline = sit_.planned + kSitArriveMarginMs;
       sit_.late = false;
+      sit_.prog_ref[0] = in_.servo_pos_cdeg[HL];
+      sit_.prog_ref[1] = in_.servo_pos_cdeg[HR];
+      sit_.prog_t = now_;
       sit_.phase = 3;
       break;
     }
-    case 3:
+    case 3: {
+      if (sit_.lower) {
+        if (hips_at(sit_.lower_to) && (hips_measured_at(sit_.lower_to) || expired(now_, sit_.deadline))) {
+          brake(StopKind::Settle);  // the hold ends
+          sit_.running = false;
+          sit_.lower = false;
+        }
+        break;
+      }
       // P-02: seated only when the hips are measured at the sit angle, not when the command is there.
       // Past the deadline: SERVO_STALL for the lagging hip (once), and the hips stay powered and
-      // commanded to sit; MOTOR_ENABLE goes low only once they arrive. If a hip servo does not answer
-      // the hips cannot be measured: then, past the deadline, the command is all there is to go by.
+      // commanded to sit while they still move. If a hip servo does not answer the hips cannot be
+      // measured: then, past the deadline, the command is all there is to go by.
+      // Q2 (spec posture.sit_done_rule): MOTOR_ENABLE goes low at the latest, never before the deadline,
+      // when a hip moved under 1 deg in sit_no_progress_ms, a hip went limp, or sit_give_up_ms after the
+      // planned arrival.
+      for (int k = 0; k < 2; ++k)
+        if (iabs32(in_.servo_pos_cdeg[HL + k] - sit_.prog_ref[k]) >= kSitProgressCdeg) {
+          sit_.prog_ref[0] = in_.servo_pos_cdeg[HL];
+          sit_.prog_ref[1] = in_.servo_pos_cdeg[HR];
+          sit_.prog_t = now_;
+          break;
+        }
+      const bool past = expired(now_, sit_.deadline);
+      const bool give_up = past && (now_ - sit_.prog_t >= kSitNoProgressMs || limp_[HL] || limp_[HR] ||
+                                    expired(now_, sit_.planned + kSitGiveUpMs));
       if (hips_at(lim::k_hip_sit_cdeg)) {
         const bool measurable = in_.servo_ok[HL] && in_.servo_ok[HR];
-        const bool past = expired(now_, sit_.deadline);
         if (hips_measured_at(lim::k_hip_sit_cdeg) || (past && !measurable)) {
           sit_.phase = 4;
           sit_.t = now_;
+          brake(StopKind::Settle);
+          break;
         } else if (past && !sit_.late) {
           sit_.late = true;
           raise_fault(faults::SERVO_STALL, hip_lagging());
         }
       }
+      if (give_up && sit_.running) {
+        me_cmd_ = false;  // rests unpowered where the hips stopped
+        sit_.running = false;
+        brake(StopKind::Settle);
+      }
       break;
+    }
     case 4:
       if (now_ - sit_.t >= (uint32_t)lim::k_motor_enable_off_after_sit_ms) {
         me_cmd_ = false;
@@ -775,7 +883,7 @@ void Controller::step_reflex_sit() {
 void Controller::step_motion(int mi) {
   Motion& m = mot_[mi];
   const float accel = (float)lim::k_wheel_accel_mm_s2;
-  const float brake_r = (float)lim::k_wheel_brake_mm_s2;
+  const float brake_r = brake_rate();
   switch (m.type) {
     case MotionType::Joint: {
       if (m.phase == 0 && expired(now_, m.t_end) && joints_at_targets(m.mask)) {
@@ -866,6 +974,7 @@ void Controller::step_motion(int mi) {
           if (thermal_step_ >= thermal_step::SLOW) rate *= (float)lim::k_thermal_slow_pct / 100.0f;
           float T = plan_joints(kJHips, t, 0, true, rate);
           m.t_end = now_ + (uint32_t)T + kSitArriveMarginMs;
+          wmode_ = WheelMode::Comp;  // wheel hold during the hip move (spec posture.wheel_hold)
         }
       } else if (m.phase == kPhSitHips) {
         // P-02, as in the reflex sit: the measured hips decide. Past the deadline SERVO_STALL ends this
@@ -876,6 +985,7 @@ void Controller::step_motion(int mi) {
           if (hips_measured_at(lim::k_hip_sit_cdeg) || (past && !measurable)) {
             m.phase = kPhSitMe;
             m.phase_t = now_;
+            if (wmode_ == WheelMode::Comp) brake(StopKind::Settle);
           } else if (past) {
             raise_fault(faults::SERVO_STALL, hip_lagging());
             break;  // the fault ended this motion
@@ -906,6 +1016,14 @@ void Controller::step_motion(int mi) {
     }
     case MotionType::WheelMove: {
       if (m.ending) break;  // planned stop: step_wheels brakes, motion_step reports it at rest
+      // wheel start settle (spec slope_mode.entry_rule): a drive does not start until the slope figure has
+      // been valid for wheel_start_settle_ms after power-up, a set-down, a body change or a hip move
+      // (also when the drive is running but the wheels are at rest: a stream at zero that asks to move again)
+      if (!m.started || (v_c_ == 0 && w_c_ == 0)) {
+        // the wheels stay at rest (a wheel hold's last few mm/s are braked out) until the wait is over
+        if (settling()) { ramp_wheels(0, 0, brake_r); break; }
+        m.started = true;
+      }
       if (m.phase == 0) {  // turn in place
         // Taking over from a wheel motion still running (8.1, 8.5; brain FIRMWARE_FINDINGS F-1):
         // brake what does not belong to the turn first, never faster than the brake rate, and
@@ -942,17 +1060,26 @@ void Controller::step_motion(int mi) {
     }
     case MotionType::WheelVel: {
       if (m.ending) break;
+      // (also when the drive is running but the wheels are at rest: a stream at zero that asks to move again)
+      if (!m.started || (v_c_ == 0 && w_c_ == 0)) {
+        // the wheels stay at rest (a wheel hold's last few mm/s are braked out) until the wait is over
+        if (settling()) { ramp_wheels(0, 0, brake_r); break; }
+        m.started = true;
+      }
       const float cap_mm = (float)lim::k_travel_per_command_mm;
       if (!m.capping) {
         // I-4: start slowing when the path plus the distance needed to stop at wheel_accel reaches the
         // cap (with two ticks of margin for the discrete steps), so the robot rests at or under it.
         float v = fabsf_(v_c_);
-        if (m.path + v * v / (2.0f * accel) + 2.0f * v * dt_ >= cap_mm) m.capping = true;
+        float stop_mm = v * v / (2.0f * accel) + 2.0f * v * dt_;
+        if (m.path + stop_mm >= cap_mm) { m.capping = true; m.cap_reason = reason::TRAVEL_CAP; }
+        // 13.4: a reverse run ends, slowing, where the retrace allowance runs out (MOTION_END RETRACE_LIMIT)
+        if (!m.capping && m.v_set < 0 && v_c_ < 0 && retrace_mm_ <= stop_mm) { m.capping = true; m.cap_reason = reason::RETRACE_LIMIT; }
       }
       if (m.capping) {
         ramp_wheels(0, 0, accel);
         if (v_c_ == 0 && w_c_ == 0) {
-          end_resources(mi, m.mask, reason::TRAVEL_CAP);  // R7 at rest; leases stay
+          end_resources(mi, m.mask, m.cap_reason);  // R7 at rest; leases stay
           wmode_ = WheelMode::Idle;
         }
         break;
@@ -960,10 +1087,23 @@ void Controller::step_motion(int mi) {
       float vmax = wheel_v_cap_fwd(), vmin = -wheel_v_cap_rev();
       float dmax = yaw_rim_cap(wheel_yaw_cap_dps());
       float tv = clampf(m.v_set, vmin, vmax), td = clampf(m.w_set, -dmax, dmax);
+      if (tv < 0) td = 0;  // no reversing arcs (C9a refuses them; a later frame cannot add one)
+      // The arc rule holds while the body still moves forward, also when the new frame asks for a spin (v 0):
+      // the turn target stays at the arc cap until the forward speed is gone, then rises at the acceleration
+      // rate. (It used to rise toward the spin cap at once while the output stage held the arc cap, so the turn
+      // jumped at the brake rate when the speed reached 0; integration lane 2026-12-16, SPEC_ISSUES C-12.)
+      if ((tv > 0 || v_c_ > 0) && td != 0) {
+        float fwd = (float)(slope_mode_ ? lim::rules::slope_mode_speed_mm_s : lim::rules::arc_wheel_speed_mm_s);
+        if (thermal_step_ >= thermal_step::SLOW) fwd *= (float)lim::k_thermal_slow_pct / 100.0f;
+        arc_limit(tv, td, fwd);
+        vmax = fwd;
+        dmax = yaw_rim_cap((float)lim::rules::arc_yaw_dps);
+      }
       bool over = v_c_ > vmax + 0.01f || v_c_ < vmin - 0.01f || fabsf_(w_c_) > dmax + 0.01f;
       ramp_wheels(tv, td, over ? brake_r : accel);
       break;
     }
+#if RISHA_WITH_KNOCK  // bench gate (founder decision 35): compiled only where the knock is allowed
     case MotionType::Knock: {
       const int32_t n1_max = lim::k_env_n1_max_cdeg;
       const int32_t approach_n1 = lim::k_pose_knock_cdeg[0] - lim::k_knock_approach_cdeg;
@@ -1023,6 +1163,7 @@ void Controller::step_motion(int mi) {
       }
       break;
     }
+#endif  // RISHA_WITH_KNOCK
     default:
       break;
   }
@@ -1076,7 +1217,10 @@ void Controller::output_guard() {
   out_.neck_rail = out_.small_servo_rail = boot_done_ && rails_cmd_ && !rails_blocked;
   if (me_blocked) me_cmd_ = false;
   out_.motor_enable = me_cmd_ && !me_blocked;
-  if (out_.motor_enable && !me_was_on_) me_on_since_ = now_;
+  if (out_.motor_enable && !me_was_on_) {
+    me_on_since_ = now_;
+    for (auto& a : me_answered_) a = false;  // Q12: the first-answer grace starts again
+  }
   me_was_on_ = out_.motor_enable;
   if (out_.neck_rail && !rails_were_on_) rail_on_since_ = now_;
   rails_were_on_ = out_.neck_rail;
@@ -1100,14 +1244,23 @@ void Controller::output_guard() {
   float l = wheel_v_[0], r = wheel_v_[1];
   if (!won) { l = r = 0; v_c_ = w_c_ = 0; }
   float v = 0.5f * (l + r), d = 0.5f * (r - l);
-  // P-17: the caps in force now (floor confirmation, thermal step), not the loosest table values.
-  v = clampf(v, -wheel_v_cap_rev(), wheel_v_cap_fwd());
-  float dmax = yaw_rim_cap(wheel_yaw_cap_dps());
-  d = clampf(d, -dmax, dmax);
+  // P-17: the caps in force now (floor confirmation, slope mode, thermal step), not the loosest table values.
+  // A wheel hold follows the arm and is not a drive: only the rim acceleration step below applies to it.
+  if (wmode_ != WheelMode::Comp) {
+    v = clampf(v, -wheel_v_cap_rev(), wheel_v_cap_fwd());
+    // reverse: no yaw (rules.reverse_yaw_dps 0); a reflex back-off holds its heading
+    float dmax = v < 0 ? yaw_rim_cap((float)lim::rules::reverse_yaw_dps) : yaw_rim_cap(wheel_yaw_cap_dps());
+    d = clampf(d, -dmax, dmax);
+    if (v > 0 && d != 0) {
+      float fwd = (float)(slope_mode_ ? lim::rules::slope_mode_speed_mm_s : lim::rules::arc_wheel_speed_mm_s);
+      if (thermal_step_ >= thermal_step::SLOW) fwd *= (float)lim::k_thermal_slow_pct / 100.0f;
+      arc_limit(v, d, fwd);
+    }
+  }
   l = v - d;
   r = v + d;
   if (won) {
-    float step = (float)lim::k_wheel_brake_mm_s2 * dt_;
+    float step = brake_rate() * dt_;
     l = clampf(l, prev_wheel_out_[0] - step, prev_wheel_out_[0] + step);
     r = clampf(r, prev_wheel_out_[1] - step, prev_wheel_out_[1] + step);
   }

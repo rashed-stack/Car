@@ -35,6 +35,40 @@ BODY_PREFIX = "mcp__body__"
 MONEY_REFUSAL = ("Risha never moves money. I can prepare the draft or the cart and hand it to the "
                  "owner's phone.")
 
+# Revision C (design/rev-c/proposals-mind/SEC.md). Each open founder decision is built with its safe default,
+# kept in one named constant (design/rev-c/FOUNDER_DECISIONS.md, part B).
+GUEST_HOUSE_CONTROLS_DEFAULT = False   # Q25, founder decision 28: off until the owner answers the set-up question
+SPOKEN_YES_ANSWERS = ("mcp__memory__forget",)   # Q26, founder decision 27: a spoken yes answers only these
+CROWN_HOLD_MIN_S = 1.0                 # Q26: a crown hold of at least 1.0 s, after the question, is a yes
+REMOTE_CAMERA_WITHOUT_PERSON = False   # Q18, founder decision 32: a person at the robot allows the camera
+# Q17: an input field with one of these whole names (any letter case, camelCase or kebab-case) means money
+MONEY_FIELDS = ("amount", "price", "total", "currency", "payment_method", "card", "iban", "account_number")
+POLICY_TABLE_DIR = "/var/lib/risha/policy"     # Q17: setupd's table, readable but not writable by risha
+# Q13, founder decision 29: how long the audit log keeps a line. The one value is app_defaults.json
+# "audit_retention_days"; it is every AuditLog's default, so a log built anywhere (the app, the owner-mode stdio
+# server, a test) keeps that figure unless the caller gives another (CHECK-MIND M4).
+AUDIT_RETENTION_DAYS = float(load_data("app_defaults.json")["audit_retention_days"])
+# CHECK-MIND M104: the retention figures (audit, journal, undo copies, messages) are applied at start AND once
+# a day while the brain runs, so a brain that is never restarted still keeps no line past its figure (at most a
+# day longer). One value for the app and the owner-mode stdio server.
+RETENTION_TIDY_PERIOD_S = 86400.0
+_CURRENCY = r"(?:[$\u20ac\u00a3\u00a5]|USD|EUR|GBP|JPY|CHF|CAD|AUD|SAR|AED|QAR|KWD|EGP|ريال|درهم|دينار)"
+MONEY_VALUE_RES = (
+    re.compile(r"^[A-Z]{2}\d{2}(?: ?[A-Z0-9]){11,30}$"),                      # an IBAN
+    re.compile(rf"^{_CURRENCY}\s?\d[\d,.' ]*$", re.I),                     # $49.90, EUR 12
+    re.compile(rf"^\d[\d,.' ]*\s?{_CURRENCY}$", re.I),                     # 49,90 EUR
+)
+# Q25: the three sentences a guest hears ({owner}: the owner's name when known)
+HOUSE_LINE_SECURITY = ("That's a security device. Locks, alarms, the garage and cameras are only for {owner}, "
+                       "from their phone. I can do the lights, heating, music or blinds.")
+HOUSE_LINE_UNCLASSED = ("I don't know what kind of device that is yet, so I treat it like a lock: only {owner} "
+                        "can use it. They can sort it out on my set-up page.")
+HOUSE_LINE_GUESTS_OFF = "Guests can't use the house controls here. {Owner} can turn that on in my set-up page."
+COMFORT_COVER_CLASSES = ("blind", "shade", "curtain", "awning")
+# Q26: house actions that open the home or show it need the paired phone (not a crown hold)
+PHONE_ONLY_WORDS = ("unlock", "unlocks", "disarm", "open", "opens", "opener", "camera", "cameras", "snapshot",
+                    "stream", "view")
+
 
 def load_policy_defaults() -> dict:
     """policy_defaults.json with the numbers design/spec.json `brain.policy_defaults` fixes laid over it
@@ -69,6 +103,7 @@ class Decision:
     reason: str = ""
     updated_input: dict | None = None
     rule: str = ""
+    confirm_by: str = ""              # for "ask" (Q26): "phone", "crown_or_phone" or "voice_ok"
 
     @property
     def allowed(self) -> bool:
@@ -82,6 +117,14 @@ class ConfirmRequest:
     tool_input: dict
     reason: str
     role: str
+    confirm_by: str = "crown_or_phone"   # Q26: "phone", "crown_or_phone" or "voice_ok" (forget only)
+
+
+def _body_tool_names() -> frozenset:
+    try:
+        return frozenset(t["name"] for t in load_spec()["body_tools"])
+    except Exception:                                  # fail closed: redact
+        return frozenset()
 
 
 class AuditLog:
@@ -89,16 +132,19 @@ class AuditLog:
     is given, appended to that file (mode 0600). The file is rotated at `max_bytes` and `keep` old
     files are kept (review B19); lines older than `retention_days` are dropped by tidy().
     The text of memory calls (notes, forget text) is never written: a forgotten note must not live
-    on in the audit log (review S19)."""
+    on in the audit log (review S19). Revision C (Q13): the same for every outside tool, input and
+    result: only field names and lengths, recipients as a count. Body tools stay readable."""
 
     REDACT_PREFIXES = ("mcp__memory__", "memory.")
+    _BODY = None
 
     def __init__(self, path: str | Path | None = None, clock=time.time, *, max_bytes: int = 1_000_000,
-                 keep: int = 3, retention_days: float = 90.0):
+                 keep: int = 3, retention_days: float = AUDIT_RETENTION_DAYS):
         self.path = Path(path) if path else None
         self.entries: deque = deque(maxlen=5000)
         self._clock = clock
         self.max_bytes, self.keep, self.retention_days = int(max_bytes), int(keep), float(retention_days)
+        self.tidied_at = self._clock()          # the owner tidies at start; tidy_if_due() then once a day (M104)
         if self.path:
             self.path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -106,7 +152,10 @@ class AuditLog:
         entry = {"ts": _dt.datetime.fromtimestamp(self._clock(), _dt.timezone.utc).isoformat(timespec="milliseconds"),
                  "kind": kind}
         tool = str(fields.get("tool") or "")
-        if tool.startswith(self.REDACT_PREFIXES) or tool in ("remember", "recall", "forget"):
+        if AuditLog._BODY is None:
+            AuditLog._BODY = _body_tool_names()
+        body_tool = tool.startswith(BODY_PREFIX) or tool in AuditLog._BODY
+        if tool and not body_tool:                                    # Q13: every outside tool
             for k in ("input", "result"):
                 if k in fields and fields[k] is not None:
                     fields[k] = self._redact(fields[k])
@@ -115,7 +164,7 @@ class AuditLog:
         if self.path:
             try:
                 self._rotate_if_needed()
-                fd = os.open(self.path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+                fd = open_append(self.path)
                 with os.fdopen(fd, "a", encoding="utf-8") as f:
                     f.write(json.dumps(entry, ensure_ascii=False, default=str) + "\n")
             except OSError:
@@ -123,12 +172,14 @@ class AuditLog:
         return entry
 
     @staticmethod
-    def _redact(v):
+    def _redact(v, depth: int = 0):
         if isinstance(v, dict):
-            return {k: (f"<{len(str(x))} chars>" if isinstance(x, str) else x) for k, x in v.items()}
+            return {k: AuditLog._redact(x, depth + 1) for k, x in v.items()}
         if isinstance(v, str):
             return f"<{len(v)} chars>"
-        return v
+        if isinstance(v, (list, tuple)):
+            return f"<{len(v)} items>"
+        return v if isinstance(v, (bool, int, float)) or v is None else f"<{type(v).__name__}>"
 
     def _rotate_if_needed(self):
         try:
@@ -148,16 +199,28 @@ class AuditLog:
 
     def tidy(self) -> int:
         """Drop lines older than retention_days from the file and its rotated copies. Returns how many."""
+        self.tidied_at = self._clock()
         if not self.path:
             return 0
         cutoff = self._clock() - self.retention_days * 86400.0
         dropped = 0
+        # CHECK-MIND M401: a tidy cut before its rename left .audit.jsonl.tmp<pid> (and a cut rewrite of spend.json or
+        # skills_approved.json theirs) in the state folder, never read, never deleted: lines past their days lived on
+        remove_leftover_temps(self.path.parent)
         for p in [self.path] + [self.path.with_name(f"{self.path.name}.{i}") for i in range(1, self.keep + 1)]:
             if not p.exists():
                 continue
             keep = []
-            for line in p.read_text(encoding="utf-8").splitlines():
+            # CHECK-MIND M201: read bytes and decode line by line. A power cut while a line is appended can leave
+            # a torn UTF-8 sequence at the end; that line does not decode (UnicodeDecodeError is a ValueError)
+            # and goes like any other unreadable line, instead of the whole tidy raising. Splitting the bytes
+            # breaks lines only at ASCII line ends, so a U+2028 inside a text (json.dumps keeps it raw with
+            # ensure_ascii=False) no longer cuts a good line in two. Rule T1b (round 4): a bad byte inside a text
+            # whose JSON would still parse drops the line too; it is never kept with a replacement character
+            # (the brain writes only whole UTF-8, so such a line is damaged and is not what was recorded).
+            for raw in p.read_bytes().splitlines():
                 try:
+                    line = raw.decode("utf-8")
                     ts = _dt.datetime.fromisoformat(json.loads(line)["ts"]).timestamp()
                 except (ValueError, KeyError, TypeError):
                     ts = cutoff                     # unreadable lines go too
@@ -167,6 +230,13 @@ class AuditLog:
                     dropped += 1
             _atomic_write(p, "".join(x + "\n" for x in keep))
         return dropped
+
+    def tidy_if_due(self, period_s: float = RETENTION_TIDY_PERIOD_S) -> int | None:
+        """CHECK-MIND M104: tidy() when a day (period_s) has passed since the last one, on this log's own clock.
+        Returns how many lines went, or None when not due."""
+        if self._clock() - self.tidied_at < period_s:
+            return None
+        return self.tidy()
 
     @staticmethod
     def _trim(v):
@@ -182,14 +252,193 @@ class AuditLog:
         return [e for e in self.entries if e["kind"] == kind]
 
 
-def _atomic_write(path: Path, text: str, mode: int = 0o600):
-    """Write a whole file so that a crash leaves either the old or the new content, never half."""
+def open_append(path, mode: int = 0o600) -> int:
+    """Open a line file for appending (created `mode`) and return the descriptor. CHECK-MIND round 4 (M301, same
+    fault class): a power cut while a line is appended can leave the file without its last line end; the next
+    line would then join the torn one and go with it when the torn line is dropped. So when the file does not
+    end with a line end, one is written first: the torn line stays a line of its own (and is dropped as
+    unreadable), the new line is whole."""
+    fd = os.open(path, os.O_RDWR | os.O_APPEND | os.O_CREAT, mode)
+    try:
+        size = os.fstat(fd).st_size
+        if size and os.pread(fd, 1, size - 1) != b"\n":
+            os.write(fd, b"\n")
+    except OSError:
+        os.close(fd)
+        raise
+    return fd
+
+
+
+def append_whole(path, text: str, mode: int = 0o600):
+    """Append whole lines to a file of the memory book, all or nothing (CHECK-MIND M501). The file's bytes and the new
+    lines are written to a temp file and renamed over the file (_atomic_write), so a power cut leaves the old file or
+    the new one, never a note cut off between two plain letters: such a piece can be read and can hold a guest's
+    details without her name, so her "forget me" could not find it. A temp file the cut leaves is deleted by the tidy
+    at start (remove_leftover_temps). A last line without a line end is ended first, as open_append does: the book
+    never leaves one, but the owner may edit the files by hand (persona memory README), so it is kept as a line."""
+    path = Path(path)
+    try:
+        old = path.read_bytes()
+    except FileNotFoundError:
+        old = b""
+    if old and not old.endswith(b"\n"):
+        old += b"\n"
+    _atomic_write(path, old + text.encode("utf-8"), mode)
+
+def read_lines(path) -> list[str]:
+    """The lines of a text file the brain appends to or rewrites, read the way AuditLog.tidy reads the audit log
+    (CHECK-MIND M201, M301): bytes, split at line ends only, each line decoded on its own. A line that does not
+    decode (a torn UTF-8 letter after a power cut, or any bad byte, even inside a text whose JSON would still
+    parse: rule T1b) is dropped, never kept with a replacement character; the other lines stay."""
+    out = []
+    for raw in Path(path).read_bytes().splitlines():
+        try:
+            out.append(raw.decode("utf-8"))
+        except UnicodeDecodeError:
+            continue
+    return out
+
+
+_TMP_RE = re.compile(r"^\..+\.tmp(\d+)$")
+LEFTOVER_TMP_AGE_S = 60.0     # a rewrite takes milliseconds; a temp file this old is no rewrite under way
+
+
+def _pid_running(pid: int) -> bool:
+    if pid == os.getpid():
+        return True
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except OSError:                                   # exists, owned by another user
+        return True
+    return True
+
+
+def _boot_time() -> float:
+    """When this computer started (seconds since the epoch, /proc/stat btime), or 0.0 where that is not known."""
+    try:
+        with open("/proc/stat", "rb") as f:
+            for line in f:
+                if line.startswith(b"btime "):
+                    return float(line.split()[1])
+    except (OSError, ValueError, IndexError):
+        pass
+    return 0.0
+
+
+def remove_leftover_temps(folder) -> int:
+    """CHECK-MIND M401: delete the temp files (.<name>.tmp<pid>) that _atomic_write leaves when a power cut or a crash
+    stops a rewrite before its rename. Such a file holds the new copy of a file the brain rewrites (notes after a
+    forget, the messages after a delivery, the audit log after a tidy); nothing reads it, so it kept notes after a
+    guest's "forget me" and messages past their days. A temp file counts as a leftover when the process that wrote
+    it is gone, it was written before this computer started (a power cut), or it is older than LEFTOVER_TMP_AGE_S.
+    Another process's rewrite under way is left alone; a leftover of a crash without a restart whose process id was
+    reused goes at the next daily tidy. Returns how many went."""
+    gone = 0
+    try:
+        entries = list(Path(folder).iterdir())
+    except OSError:
+        return 0
+    now, boot = time.time(), _boot_time()
+    for p in entries:
+        m = _TMP_RE.match(p.name)
+        if not m:
+            continue
+        try:
+            st = p.lstat()
+            if not (now - st.st_mtime > LEFTOVER_TMP_AGE_S or st.st_mtime < boot
+                    or not _pid_running(int(m.group(1)))):
+                continue
+            p.unlink()
+            gone += 1
+        except OSError:
+            continue
+    return gone
+
+
+def scrub_unreadable_lines(path, set_aside=None) -> int:
+    """CHECK-MIND M401: rewrite a line file without the lines that do not decode (a line torn by a power cut while it
+    was appended). read_lines already skips them, so nothing ever says them, but a skipped line cannot be found
+    either: a guest's torn note stayed on disk after her "forget me". Returns how many lines went (0: untouched).
+
+    CHECK-MIND M602: a line can also fail to decode because the owner saved the file in another text format (an
+    editor set to Latin-1 stores "cafe" with its accent as one byte). Such a line is not power-cut debris and was
+    deleted for good. With `set_aside` (a function taking the list of raw lines), the lines that are not torn
+    (foreign_lines) are handed to it before the file is rewritten without them, so the caller keeps them (the memory
+    book: in its undo copies, with an owner notice); torn lines still simply go."""
+    path = Path(path)
+    data = path.read_bytes()
+    try:
+        data.decode("utf-8")
+        return 0
+    except UnicodeDecodeError:
+        pass
+    raws = data.splitlines()
+    good = [r.decode("utf-8") for r in raws if _decodes(r)]
+    if set_aside is not None:
+        foreign = foreign_lines(raws, data.endswith(b"\n"))
+        if foreign:
+            set_aside(foreign)                 # kept first: a cut between the two leaves a copy, never a loss
+    _atomic_write(path, "".join(x + "\n" for x in good))
+    return len(raws) - len(good)
+
+
+def is_torn_line(raw: bytes) -> bool:
+    """True for a line that ends inside a letter: whole UTF-8 up to an unfinished letter at its very end (the strict
+    decoder's "unexpected end of data", which it reports only at the end), as a power cut leaves the line it tore. A
+    byte that is not UTF-8 before the end (Latin-1 "caf\\xe9 au lait", a UTF-16 byte order mark) is no tear."""
+    try:
+        raw.decode("utf-8")
+        return False
+    except UnicodeDecodeError as e:
+        return e.reason == "unexpected end of data"
+
+
+def foreign_lines(raws, ends_with_line_end: bool = True) -> list:
+    """CHECK-MIND M602: the lines of a file that do not decode and were not torn by a power cut, so were saved in
+    another text format (an owner's edit; the brain writes only whole UTF-8). A line that ends inside a letter
+    (is_torn_line) is a tear when it shows it was written as UTF-8 (a UTF-8 letter before the cut: a Latin-1 line
+    never holds one) or when it is the file's last line without a line end, where a power cut stops an append. A
+    Latin-1 line can end on an accented letter and look torn ("- Sam likes caf\\xe9"): one that is not the last line
+    is foreign; as the last line, it is foreign when the file holds another foreign line (a file is saved in one
+    format). Every other line that does not decode is foreign. A tear still simply goes (M401)."""
+    bad = [(i, r) for i, r in enumerate(raws) if not _decodes(r)]
+    foreign, maybe = [], []
+    for i, r in bad:
+        if not is_torn_line(r):
+            foreign.append(r)
+            continue
+        try:
+            r.decode("utf-8")
+        except UnicodeDecodeError as e:
+            before = r[: e.start]
+        if any(b >= 0x80 for b in before):
+            continue                                       # UTF-8 letters before the cut: a tear
+        if i == len(raws) - 1 and not ends_with_line_end:
+            maybe.append(r)                                # where a power cut stops an append: a tear, unless...
+            continue
+        foreign.append(r)
+    return foreign + maybe if foreign else []
+
+
+def _decodes(raw: bytes) -> bool:
+    try:
+        raw.decode("utf-8")
+        return True
+    except UnicodeDecodeError:
+        return False
+
+
+def _atomic_write(path: Path, text, mode: int = 0o600):
+    """Write a whole file (text, or bytes) so that a crash leaves either the old or the new content, never half."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(f".{path.name}.tmp{os.getpid()}")
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode)
-    with os.fdopen(fd, "w", encoding="utf-8") as f:
-        f.write(text)
+    with os.fdopen(fd, "wb") as f:
+        f.write(text.encode("utf-8") if isinstance(text, str) else text)
         f.flush()
         os.fsync(f.fileno())
     os.replace(tmp, path)
@@ -304,7 +553,7 @@ class SpendMeter:
 class Policy:
     def __init__(self, *, devices=None, config: dict | None = None, audit: AuditLog | None = None,
                  confirm=None, clock=time.time, spend: SpendMeter | None = None, mode: str = "product",
-                 developer_switch: bool = False, body=None, spend_path: str | Path | None = None):
+                 body=None, spend_path: str | Path | None = None):
         base = load_policy_defaults()
         if config:
             for k, v in config.items():
@@ -318,7 +567,12 @@ class Policy:
         self.spend = spend or SpendMeter(base["spend"]["monthly_cap_usd"], base["spend"]["warn_fraction"], clock,
                                          path=spend_path)
         self.mode = mode                             # "product" | "owner"
-        self.developer_switch = developer_switch
+        # Q15: no developer switch in product mode (founder decision 30); shell and file tools are always refused
+        # Q25: the owner's house table, one row per Home Assistant entity, and the guest switch
+        self.house_table: dict[str, dict] = {}
+        self.guest_house_allowed = GUEST_HOUSE_CONTROLS_DEFAULT
+        self.owner_name: str | None = None
+        self._disclosed_at: float | None = None
         self._unlock_until = 0.0
         self._unlock_source = None
         self.remote_active = False
@@ -379,15 +633,26 @@ class Policy:
 
     def mark_disclosed(self):
         self.remote_disclosed = True
+        self._disclosed_at = self.clock()
         self.audit.record("remote_disclosed", owner=self.remote_owner)
 
-    def enable_remote_camera(self, by: str = "person at the robot"):
-        """Only a physical action at the robot may call this (the crown touch or the local page)."""
-        self.remote_camera_enabled = True
-        self.audit.record("remote_camera_enabled", by=by)
+    def enable_remote_camera(self, by: str = "crown hold", *, hold_started: float | None = None,
+                             hold_s: float = 0.0) -> bool:
+        """Revision C (Q18): the camera of a remote session is allowed only by a crown hold of at least
+        CROWN_HOLD_MIN_S at the robot that started after the announcement, for this session only.
+        Returns whether the camera is now allowed."""
+        ok = (self.remote_active and self.remote_disclosed and self._disclosed_at is not None
+              and float(hold_s) >= CROWN_HOLD_MIN_S
+              and (hold_started if hold_started is not None else self.clock()) >= self._disclosed_at)
+        if ok or REMOTE_CAMERA_WITHOUT_PERSON:
+            self.remote_camera_enabled = True
+        self.audit.record("remote_camera_enabled" if self.remote_camera_enabled else "remote_camera_refused",
+                          by=by, hold_s=round(float(hold_s), 2))
+        return self.remote_camera_enabled
 
     def end_remote_session(self):
         self.remote_active = self.remote_disclosed = self.remote_camera_enabled = False
+        self._disclosed_at = None
         if self.body is not None:
             self.body.remote_session = False
         self.audit.record("remote_end", owner=self.remote_owner)
@@ -402,7 +667,8 @@ class Policy:
         if self._crest() != "up":
             return False, "shutter closed"
         if self.remote_active and not self.remote_camera_enabled:
-            return False, "the camera stays off in a remote session until a person at the robot enables it"
+            return False, ("the camera stays off in a remote session until a person at the robot holds my crown "
+                           "after the announcement")
         return True, ""
 
     def microphones_available(self) -> tuple[bool, str]:
@@ -521,6 +787,45 @@ class Policy:
                 return True
         return any(p in joined or p in short for p in phrase_list)
 
+    @staticmethod
+    def table_file_ok(path: str | Path) -> tuple[bool, str]:
+        """Q17: the owner's table must not be writable by the user this process runs as (risha): a file
+        owned by that user, or writable by group or others, is refused at load."""
+        try:
+            st = os.stat(path)
+        except OSError as e:
+            return False, f"unreadable ({e.__class__.__name__})"
+        if st.st_uid == os.geteuid():
+            return False, "owned by the user the brain runs as (it could widen its own permissions)"
+        if st.st_mode & 0o022:
+            return False, "writable by group or others"
+        return True, ""
+
+    def load_owner_table(self, path: str | Path) -> tuple[bool, str]:
+        """Lay the owner's table (setupd, POLICY_TABLE_DIR/connectors.json) over the defaults: per-server tool
+        rows, the house rows per entity and the guest switch. A refused or unreadable file is not used:
+        the defaults stay, every tool not in them is asked and guests get no house control."""
+        ok, why = self.table_file_ok(path)
+        if not ok:
+            self.audit.record("owner_table_refused", path=str(path), why=why)
+            return False, why
+        try:
+            extra = json.loads(Path(path).read_text(encoding="utf-8"))
+            servers = self.config.setdefault("connectors", {}).setdefault("servers", {})
+            for srv, tools in (extra.get("servers") or {}).items():
+                servers.setdefault(srv, {}).update({t: v for t, v in tools.items()
+                                                    if v in ("allow", "confirm", "never")})
+            self.house_table = {str(e): dict(r) for e, r in (extra.get("house") or {}).items() if isinstance(r, dict)}
+            if isinstance(extra.get("guests_may_use_comfort"), bool):
+                self.guest_house_allowed = extra["guests_may_use_comfort"]
+            if isinstance(extra.get("owner_name"), str) and extra["owner_name"].strip():
+                self.owner_name = extra["owner_name"].strip()[:40]
+        except (OSError, ValueError, AttributeError, TypeError) as e:
+            self.audit.record("owner_table_refused", path=str(path), why=f"unreadable ({e.__class__.__name__})")
+            return False, "unreadable"
+        self.audit.record("owner_table_loaded", path=str(path), rows=len(self.house_table))
+        return True, ""
+
     def connector_decision(self, tool_name: str) -> str | None:
         """'allow', 'confirm' or 'never' from the per-connector table (spec brain.policy_defaults
         sensitive_tools), or None when the tool has no entry."""
@@ -559,40 +864,147 @@ class Policy:
             for x in v:
                 Policy._input_strings(x, out, depth + 1)
 
-    def house_class(self, tool_name: str, tool_input: dict | None = None) -> tuple[str, str]:
-        """Review B07/S4, proposal Q25: ('comfort' | 'security' | 'unclassed', why) for a house-control tool.
+    # Q25: the owner's table. A row: {"class": "comfort"|"security", "device_class": ..., "name": ...,
+    # "area": ..., "devices": [entity ids of a scene]}. setupd fills it; the owner may make a row stricter,
+    # and may class a device of another domain (a plug that feeds a lamp) as comfort.
 
-        security: a security word in the tool name or in any argument (lock, alarm, garage, door, camera,
-        call_service...), or a Home Assistant domain or entity outside the guest domains that is a
-        security domain (lock.front_door, alarm_control_panel, cover...).
-        comfort: a comfort word in the name (light, scene, media, climate...) or every named domain or
-        entity in a guest domain, and nothing else named. Everything else is unclassed, which takes the
-        stricter class (owner-only, asked)."""
+    def _locked_security(self, entity: str, row: dict | None) -> bool:
+        """A device of a security domain or class is security whatever its row says (never loosened)."""
+        hc = self.config.get("house_controls") or {}
+        domain = entity.split(".", 1)[0]
+        dc = str((row or {}).get("device_class") or "").lower()
+        if domain == "cover":
+            return dc not in COMFORT_COVER_CLASSES
+        return domain in set(hc.get("security_domains", ())) or dc in set(hc.get("security_device_classes", ()))
+
+    def entity_class(self, entity: str, _depth: int = 0) -> str:
+        """'comfort', 'security' or 'unclassed' for one Home Assistant entity, from the owner's table."""
+        row = self.house_table.get(entity)
+        if self._locked_security(entity, row):
+            return "security"
+        if row is None:
+            return "unclassed"
+        if str(row.get("class", "")).lower() != "comfort":
+            return "security"
+        if entity.split(".", 1)[0] == "scene":           # a scene is comfort only if every device in it is
+            devs = row.get("devices") or []
+            if not devs or _depth > 3:
+                return "unclassed"
+            classes = {self.entity_class(d, _depth + 1) for d in devs}
+            return "comfort" if classes == {"comfort"} else ("security" if "security" in classes else "unclassed")
+        return "comfort"
+
+    def _resolve_entities(self, tool_input: dict) -> tuple[set, bool]:
+        """The entity ids a call names, and whether a name or area named no single row."""
+        texts: list[str] = []
+        self._input_strings(tool_input or {}, texts)
+        ents = set()
+        for t in texts:
+            for m in re.finditer(r"\b([a-z_]+\.[a-z0-9_]+)\b", t):
+                ents.add(m.group(1))
+        unresolved = False
+        for key in ("name", "area", "device", "entity_name", "room"):
+            v = (tool_input or {}).get(key)
+            if not isinstance(v, str) or "." in v:
+                continue
+            want = v.strip().lower()
+            rows = [e for e, r in self.house_table.items()
+                    if want in (str(r.get("name", "")).lower(), str(r.get("area", "")).lower())]
+            if len(rows) == 1:
+                ents.add(rows[0])
+            else:
+                unresolved = True
+        return ents, unresolved
+
+    def house_class(self, tool_name: str, tool_input: dict | None = None) -> tuple[str, str]:
+        """Revision C (Q25): ('comfort' | 'security' | 'unclassed', why) for a house-control call, classed by
+        the devices it names and the owner's table, one row per entity. Security words in the tool name or the
+        arguments (unlock, disarm, garage, door, gate, camera, call_service ...) stay an extra refusal in front
+        of the table; the cover words count only when the call names a cover of another class than blind, shade,
+        curtain or awning. A call that names no single device, or a device with no row, is unclassed, which is
+        treated like security."""
         hc = self.config.get("house_controls") or {}
         short = tool_name.split("__")[-1]
         words, joined = self.name_words(short)
-        sec_w, com_w = set(hc.get("security_words", ())), set(hc.get("comfort_words", ()))
-        guest_dom, sec_dom = set(hc.get("guest_domains", ())), set(hc.get("security_domains", ()))
-        if words & sec_w or any(p in joined or p in short.lower() for p in hc.get("security_phrases", ())):
+        sec_w = set(hc.get("security_words", ()))
+        cover_w = set(hc.get("cover_words", ()))
+        ents, unresolved = self._resolve_entities(tool_input or {})
+        classes = {e: self.entity_class(e) for e in ents}
+        comfort_covers = bool(ents) and all(e.split(".", 1)[0] == "cover" and c == "comfort"
+                                            for e, c in classes.items())
+        sec_phr = [p for p in hc.get("security_phrases", ()) if not (comfort_covers and p in cover_w)]
+        def word_hit(ws: set, jn: str, raw: str) -> bool:
+            hit = ws & sec_w
+            if comfort_covers:
+                hit -= cover_w
+            return bool(hit) or any(p in jn or p in raw.lower() for p in sec_phr)
+        if word_hit(words, joined, short):
             return "security", f"{short} names a security device or a generic service call"
         texts: list[str] = []
         self._input_strings(tool_input or {}, texts)
-        domains: set[str] = set()
         for t in texts:
             tw, tj = self.name_words(t)
-            if tw & sec_w or any(p in tj for p in hc.get("security_phrases", ())):
+            if word_hit(tw, tj, t):
                 return "security", f"the request names a security device ({t[:40]})"
-            for m in re.finditer(r"\b([a-z_]+)\.[a-z0-9_]+", t):         # entity ids: lock.front_door
-                domains.add(m.group(1))
-            if t in guest_dom or t in sec_dom:                              # "domain": "lock"
-                domains.add(t)
-        if domains & sec_dom:
-            return "security", f"security domain {sorted(domains & sec_dom)[0]}"
-        if domains - guest_dom:
-            return "unclassed", f"domain {sorted(domains - guest_dom)[0]} is not a guest house control"
-        if words & com_w or domains:
-            return "comfort", "lights, scenes, media or climate"
-        return "unclassed", f"{short} names no device class; the stricter class applies"
+        if "security" in classes.values():
+            e = sorted(k for k, c in classes.items() if c == "security")[0]
+            return "security", f"{e} is a security device"
+        if not ents or unresolved:
+            return "unclassed", f"{short} names no single device"
+        if "unclassed" in classes.values():
+            e = sorted(k for k, c in classes.items() if c == "unclassed")[0]
+            return "unclassed", f"{e} has no row in the owner's table"
+        return "comfort", "lights, scenes, climate, media or blinds"
+
+    def house_confirm_by(self, tool_name: str, tool_input: dict | None = None) -> str:
+        """Q26: opening, unlocking, disarming and the cameras need the paired phone; the rest a crown hold."""
+        texts = [tool_name.split("__")[-1]]
+        self._input_strings(tool_input or {}, texts)
+        for t in texts:
+            if self.name_words(t)[0] & set(PHONE_ONLY_WORDS):
+                return "phone"
+            if re.search(r"\bcamera\.", t):
+                return "phone"
+        return "crown_or_phone"
+
+    def house_refusal(self, klass: str) -> str:
+        owner = self.owner_name or "the owner"
+        cap = self.owner_name or "The owner"
+        if klass == "security":
+            return HOUSE_LINE_SECURITY.format(owner=owner, Owner=cap)
+        if klass == "unclassed":
+            return HOUSE_LINE_UNCLASSED.format(owner=owner, Owner=cap)
+        return HOUSE_LINE_GUESTS_OFF.format(owner=owner, Owner=cap)
+
+    # -------------------------------------------------- money (Q17)
+
+    @staticmethod
+    def _field_name(k: str) -> str:
+        k = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", str(k))
+        return re.sub(r"[\-\s.]+", "_", k).lower()
+
+    def money_in_input(self, v, depth: int = 0) -> str | None:
+        """Q17: a money field (whole name) or a money-looking value (an IBAN, an amount with a currency)
+        anywhere in a call's input. Returns what was found, or None."""
+        if depth > 6:
+            return None
+        if isinstance(v, dict):
+            for k, x in v.items():
+                if self._field_name(k) in MONEY_FIELDS:
+                    return f"field {k}"
+                hit = self.money_in_input(x, depth + 1)
+                if hit:
+                    return hit
+        elif isinstance(v, (list, tuple)):
+            for x in v:
+                hit = self.money_in_input(x, depth + 1)
+                if hit:
+                    return hit
+        elif isinstance(v, str):
+            t = v.strip()
+            if any(r.match(t) for r in MONEY_VALUE_RES):
+                return "a money value"
+        return None
 
     def _decide_outside(self, tool_name: str, tool_input: dict) -> Decision:
         cfg = self.config["outside_tools"]
@@ -602,23 +1014,16 @@ class Policy:
         short_low = short.lower()
         if self._word_hit(words, joined, short_low, cfg["money_words"], cfg.get("money_phrases", ())):
             return Decision("deny", MONEY_REFUSAL, rule="never_moves_money")
+        if self.money_in_input(tool_input):                       # Q17: whatever the table says
+            return Decision("deny", MONEY_REFUSAL, rule="never_moves_money")
         table = self.connector_decision(tool_name)
         if table == "never":
             return Decision("deny", "the owner's table says this tool is never used", rule="connector_never")
-        if tool_name in cfg["developer_only"]:
-            if not (self.developer_switch and self.role == "owner"):
-                return Decision("deny", "shell and file tools are off unless the owner turns on the developer switch",
-                                rule="developer_switch")
+        if tool_name in cfg["developer_only"]:                       # Q15: no developer switch
             if self._secret_touch(tool_input):
-                return Decision("deny", "the API key and the process environment are off limits, even with the "
-                                        "developer switch", rule="secret")
-            if tool_name in cfg.get("developer_confirm", ()):
-                key = self._grant_key(tool_name, tool_input)
-                if self._grants.get(key, 0.0) > self.clock():
-                    return Decision("allow", "confirmed by the owner", rule="confirmed")
-                return Decision("ask", "the developer switch runs this on the robot; the owner has to say yes "
-                                       "to each command", rule="developer_confirm")
-            return Decision("allow", rule="developer_switch")
+                return Decision("deny", "the API key and the process environment are off limits", rule="secret")
+            return Decision("deny", "shell and file tools are not part of everyday mode; developers use owner mode "
+                                    "under their own login", rule="developer_tools_off")
         if not tool_name.startswith("mcp__") and table is None:
             unknown = conn.get("unknown_builtin", "never")
             if unknown != "allow":
@@ -634,19 +1039,24 @@ class Policy:
                 return Decision("allow", rule="guest_skill_open")
             return Decision("deny", "that skill is for the owner; the owner has to unlock first",
                             rule="guest_skill_closed")
-        if self.is_house_tool(tool_name):                 # review B07/S4, proposal Q25
+        if self.is_house_tool(tool_name):                 # revision C, Q25 (owner table per entity)
             klass, why = self.house_class(tool_name, tool_input)
-            if klass != "comfort":
-                if role == "guest":
-                    return Decision("deny", "door locks, alarms, the garage and other house devices that are not "
-                                            "lights, scenes, music or heating need the owner; the owner has to "
-                                            f"unlock first ({why})", rule="house_owner_only")
-                if not (klass == "unclassed" and table == "allow"):
-                    key = self._grant_key(tool_name, tool_input)
-                    if self._grants.get(key, 0.0) > self.clock():
-                        return Decision("allow", "confirmed by the owner", rule="confirmed")
-                    return Decision("ask", f"a house device that only the owner controls; the owner has to say yes "
-                                           f"({why})", rule="house_confirm")
+            if role == "guest":
+                if klass != "comfort":
+                    return Decision("deny", self.house_refusal(klass),
+                                    rule="house_owner_only" if klass == "security" else "house_unclassed")
+                if not self.guest_house_allowed:
+                    return Decision("deny", self.house_refusal("guests_off"), rule="house_guests_off")
+                return Decision("allow", rule="house_comfort")
+            if klass == "comfort":
+                return Decision("allow", rule="house_comfort")
+            key = self._grant_key(tool_name, tool_input)
+            if self._grants.get(key, 0.0) > self.clock():
+                return Decision("allow", "confirmed by the owner", rule="confirmed")
+            by = self.house_confirm_by(tool_name, tool_input)
+            how = "from your phone" if by == "phone" else "hold my crown or use your phone"
+            return Decision("ask", f"a house device that only the owner controls ({why}); {how}",
+                            rule="house_confirm", confirm_by=by)
         guest_ok = any(fnmatch.fnmatchcase(tool_name, p) for p in cfg["guest_patterns"])
         # round 4, step 7: what a guest may do, the owner may do without being asked (before, an owner's
         # light command not yet in the connector table was asked aloud while a guest's went through)
@@ -661,11 +1071,12 @@ class Policy:
             key = self._grant_key(tool_name, tool_input)
             if self._grants.get(key, 0.0) > self.clock():
                 return Decision("allow", "confirmed by the owner", rule="confirmed")
+            by = "voice_ok" if tool_name in SPOKEN_YES_ANSWERS else "crown_or_phone"
             if table == "confirm" or sensitive:
-                return Decision("ask", "this sends, deletes or shares something; the owner has to say yes",
-                                rule="confirm_sensitive")
-            return Decision("ask", "this tool is not in the owner's connector table yet; the owner has to say yes",
-                            rule="confirm_unknown")
+                return Decision("ask", "this sends, deletes or shares something; the owner has to allow it",
+                                rule="confirm_sensitive", confirm_by=by)
+            return Decision("ask", "this tool is not in the owner's connector table yet; the owner has to allow it",
+                            rule="confirm_unknown", confirm_by=by)
         return Decision("allow", rule="owner")
 
     async def authorize(self, tool_name: str, tool_input: dict | None = None, *, layer: str = "hook") -> Decision:
@@ -677,7 +1088,7 @@ class Policy:
         answer, why = False, "nobody is set up to confirm"
         if self.confirm is not None:
             try:
-                req = ConfirmRequest(tool_name, tool_input, d.reason, self.role)
+                req = ConfirmRequest(tool_name, tool_input, d.reason, self.role, d.confirm_by or "crown_or_phone")
                 answer = bool(await asyncio.wait_for(self.confirm(req), self.config["confirm_timeout_seconds"]))
                 why = "the owner said no"
             except asyncio.TimeoutError:

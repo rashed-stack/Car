@@ -1,12 +1,12 @@
 # Risha: master specification
 
-Version 1.3, revision C candidate, 2026-12-04 (revision B was 1.2, 2026-12-03; revision A was 1.1, 2026-12-01). This is the single specification that CAD, drawings, electronics, brain software, simulation and documentation build from. The same design is in `spec.json` beside this file; the two are checked against each other by `budgets.py` (section 7 of `budgets-report.txt`). If they ever differ, `spec.json` is the authority.
+Version 1.3, revision C, 2026-12-04 (revision B was 1.2, 2026-12-03; revision A was 1.1, 2026-12-01). This is the single specification that CAD, drawings, electronics, brain software, simulation and documentation build from. The same design is in `spec.json` beside this file; the two are checked against each other by `budgets.py` (section 7 of `budgets-report.txt`). If they ever differ, `spec.json` is the authority.
 
 **Evidence rules.** Facts come from the five research briefs in `/home/user/Car/robot/research/` and from the three judges' reports. A claim marked **(unverified)** there stays marked here. **(estimate)** is my own engineering estimate. **(memory)** is a part figure recalled but not checked, because web search is exhausted for this session. Every motor figure taken from memory has a bench gate in the first two weeks. All arithmetic in this document was computed by script from the parts table, then recomputed independently by `budgets.py`, whose output is `budgets-report.txt`; what that audit changed is listed in section 18.
 
-## Revision C (candidate, 2026-12-04)
+## Revision C (2026-12-04)
 
-Revision C is a candidate built from three design lanes (mechanical P1 to P10, motion safety D-1 to D-8, and the spec text sweep) and is not yet adopted: the official files stay at revision B until the steps in `design/rev-c/APPLY.md` are run. `design/rev-c/CHANGES.md` lists every change (C-1 and up) with its evidence and cost; `FOUNDER_DECISIONS.md` lists what it asks of the founder.
+Revision C was built from three design lanes (mechanical P1 to P10, motion safety D-1 to D-8, and the spec text sweep), checked by an independent audit (`design/rev-c/AUDIT.md`), and adopted by the steps in `design/rev-c/APPLY.md`. 
 
 - **Mass:** 2522 g design (2379 g roll-up plus 6%), hard cap 2750 g. Side tip on the worst roller row of the tail wheel: 24.7 degrees standing, 21.7 sitting, 22 tall (rule 20).
 - **Keel (P1, hard-limit change awaiting the lead):** front screws move inboard to (+40, +/-8) so all four can be driven from below; rear pair unchanged.

@@ -76,14 +76,20 @@ def test_guest_by_default_owner_for_thirty_minutes_after_unlock():
 def test_guest_abilities(tool):
     p, _ = make()
     # proposal Q25 (review B07/S4, 2026-12-04): a guest's house control names a light, scene, media or
-    # climate entity; the same turn_on with no entity is refused (tests/test_fix_leftovers.py)
+    # climate entity; the same turn_on with no entity is refused (tests/test_fix_leftovers.py).
+    # Revision C (Q25): the device must be a comfort row of the owner's table and the guest switch on
     args = {"entity_id": "light.kitchen"} if tool == "mcp__homeassistant__turn_on" else {}
+    if tool == "mcp__homeassistant__turn_on":
+        assert p.decide(tool, args).rule == "house_unclassed"          # no row: treated like a lock
+        p.house_table = {"light.kitchen": {"class": "comfort"}}
+        assert p.decide(tool, args).rule == "house_guests_off"         # the switch is off until answered
+        p.guest_house_allowed = True
     assert p.decide(tool, args).behavior == "allow"
 
 
 @pytest.mark.parametrize("tool,rule", [
     ("mcp__gmail__search_threads", "owner_unlock_needed"), ("mcp__calendar__list_events", "owner_unlock_needed"),
-    ("mcp__memory__write", "owner_unlock_needed"), ("Bash", "developer_switch"), ("Write", "developer_switch"),
+    ("mcp__memory__write", "owner_unlock_needed"), ("Bash", "developer_tools_off"), ("Write", "developer_tools_off"),
     ("mcp__shop__checkout", "never_moves_money"), ("mcp__bank__transfer_funds", "never_moves_money"),
     ("mcp__body__warp", "unknown_body_tool")])
 def test_guest_is_refused(tool, rule):
@@ -101,11 +107,10 @@ def test_owner_tools_money_and_developer_switch():
         d = p.decide(tool, {})
         assert d.behavior == "deny" and "never moves money" in d.reason
     assert p.decide("Bash", {"command": "ls"}).behavior == "deny"
+    # revision C (Q15): there is no developer switch; setting the old attribute changes nothing
     p.developer_switch = True
-    assert p.decide("Bash", {"command": "ls"}).behavior == "ask"                         # each command asked (B17)
-    assert p.decide("Read", {"file_path": "/home/risha/memory/people.md"}).behavior == "allow"
-    p.lock()
-    assert p.decide("Bash", {"command": "ls"}).behavior == "deny"                       # the switch needs the owner
+    assert p.decide("Bash", {"command": "ls"}).rule == "developer_tools_off"
+    assert p.decide("Read", {"file_path": "/home/risha/memory/people.md"}).behavior == "deny"
 
 
 def test_owner_only_place_changes_and_stop_is_always_allowed():
@@ -149,8 +154,9 @@ def test_remote_session_disclosure_and_camera():
     p.mark_disclosed()
     assert p.decide("mcp__body__say", {"text": "hello"}).allowed
     d = p.decide("mcp__body__see", {})
-    assert d.behavior == "deny" and "until a person at the robot enables it" in d.reason
-    p.enable_remote_camera()
+    # revision C (Q18): a crown hold at the robot after the announcement allows the camera for the session
+    assert d.behavior == "deny" and "until a person at the robot holds my crown" in d.reason
+    assert p.enable_remote_camera(hold_s=1.0)
     assert p.decide("mcp__body__see", {}).allowed
     p.devices.crest.set("half")                                # the crest always wins
     assert p.decide("mcp__body__see", {}).reason == "shutter closed"
@@ -320,11 +326,14 @@ async def test_policy_in_front_of_the_tools():
     assert not (await call("stop", {})).is_error
     s.policy.mark_disclosed()
     r = await call("see", {})
-    assert r.is_error and "until a person at the robot enables it" in r.text and s.body.devices.camera.frames == 0
+    assert r.is_error and "until a person at the robot holds my crown" in r.text and s.body.devices.camera.frames == 0
     r = await call("light", {"pattern": "solid", "colour": "white"})       # no light change in a session (B11)
     assert r.is_error and "violet for the whole remote session" in r.text and s.mcu.lights["colour"] != 1
-    s.policy.enable_remote_camera()
+    assert s.policy.enable_remote_camera(hold_s=1.0)                     # revision C (Q18): a crown hold
     assert not (await call("see", {})).is_error
+    # each remote photo is marked in the room: a shutter chime and a white flash of both eyes
+    assert s.body.devices.speaker.sounds[-1]["name"] == "shutter"
+    assert s.body.devices.eyes.log[-1]["what"] == "flash" and s.body.devices.eyes.log[-1]["colour"] == "white"
     s.policy.end_remote_session()
     assert not s.body.remote_session
     decisions = s.policy.audit.of_kind("decision")

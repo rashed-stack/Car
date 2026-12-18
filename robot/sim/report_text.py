@@ -46,7 +46,7 @@ def _v(x):
 
 EXPLAIN = {   # why a non-safety row disagrees (method notes only; the figures come from the row)
     "square-on stop from 0.35 m/s": "Revision A comparison row; 0.35 m/s is no longer a permitted speed.",
-    "Knock, revision A method": "Revision A comparison row (the old tap at full N1 speed); the revision B rows are the ones that count.",
+    "Knock, revision A method": "Revision A comparison row (the old tap at full N1 speed); the rows of the spec's knock profile are the ones that count.",
     "Drive torque per wheel for a 6 mm": "The spec figure is quasi-static at the revision B mass; the model adds the impact at speed. The model still climbs 6 mm with the 0.25 N-m motor figure.",
     "Drive torque per wheel for a 8 mm": "As above; 8 mm square is not a rated threshold.",
     "Side tip angle, sit, static": "The spec takes the tipping line through the front pads; in the model the servo-held arms keep the tyres loaded when sitting, so it tips about the wider tyre-tail line. The spec figure is the cautious one.",
@@ -55,10 +55,201 @@ EXPLAIN = {   # why a non-safety row disagrees (method notes only; the figures c
     "Side tilt, tall, contact centres": "As above: a slide before a tip.",
     "Single-leg rig: knee static": "The spec assumes the knee carries the whole one-leg load; on the rig the hip and ankle share it. The spec figure is the cautious one.",
     "Single-leg rig: knee peak command": "Back-EMF drag of the STS3250 at the squat speed, from an unverified no-load speed. The bench gate measures it.",
-    "if the edge-to-brake time is 60 ms": "Sensitivity row, not the spec's timing: the spec assumes 45 ms from edge to brake and says the caps are re-derived if the bench measures more. It shows how much a slower sensor or spine would cost.",
+    "if the edge-to-brake time is 60 ms": "The longer-delay row: it covers the spec's worst-case edge-to-brake time (an even loop plus the loop jitter the spine's loop rule allows). The shorter-delay row is the even-loop sampling figure; the caps are re-derived if the bench measures more.",
     "beyond the 10 mm surface rule": "Sensitivity row outside the spec's 10 mm surface tolerance.",
     "Reversing 0.10 m/s": "Revision A comparison row; 0.10 m/s is no longer the reverse cap.",
 }
+
+
+def _num(pat, text, default=None):
+    """A figure the row's own reason text states (`pat` has one group)."""
+    import re
+    m = re.search(pat, text or "")
+    return float(m.group(1)) if m else default
+
+
+def _sim(claims, sub, f="%.1f"):
+    c = _c(claims, sub)
+    return (_n(c["sim"], f) if isinstance(c.get("sim"), (int, float)) else str(c.get("sim"))) if c else "-"
+
+
+def explain_row(c, claims, R):
+    """Close-body lane (body check B4): the explanation of one information-only disagreement, built from the row itself (what was
+    asked, its figures and its reason text), the spec rule that refuses or changes the move (read from the spec the results are
+    stamped with) and the allowed case's row, so that every row says why its two figures differ. None when no family matches
+    (the fixed EXPLAIN notes and, last, the 'No explanation written yet' line then apply)."""
+    import re
+    import simlib
+    SP = simlib.SPEC
+    W = SP["safety_limits"]["wheels"]
+    rr = W.get("reverse_rule") or {}
+    if rr.get("mode") != "retrace":
+        return None                              # revision B: the rules below do not exist
+    sm = W["slope_mode"]
+    travel = "/".join(W["travel_poses"]["poses"])
+    claim, why = c["claim"], c.get("reason") or ""
+    sim, spec = c["sim"], c["spec"]
+    short = (spec - sim) if isinstance(sim, (int, float)) and isinstance(spec, (int, float)) else None
+    retr = _c(claims, "Revision C: reverse by retracing")
+    retr_t = ("a retrace keeps %s mm (rule %g mm; row \"Revision C: %s\")" % (_n(retr["sim"]), retr["spec"], retr["claim"][len("Revision C: "):].split(" (")[0])
+              if retr else "the retrace is checked in the Revision C rows")
+    REV = ("the wheels reverse only back along the straight path the robot has just driven forward, at most %g mm "
+           "(safety_limits.wheels.reverse_rule), so the floor behind it is floor it has just crossed" % rr.get("allowance_max_mm", 0))
+    TALL = "the wheels move only in the %s pose (safety_limits.wheels.travel_poses: the spine refuses every wheel command in the tall pose)" % travel
+    tall_why = ("raising the hips to the tall pose tilts the body, so the stern sensors' spot moves towards the tail wheel and their lead "
+                "over it shrinks (section 1a)")
+    info = "Information only: no move revision C allows does this, and the row is not a safety row."
+    pose = "tall" if ("tall pose" in claim or "worst: tall" in why or "_tall" in why or "forward tall" in claim) else "stand"
+    trig = re.search(r"trigger ([a-z_]+)", why)
+    trig = trig.group(1) if trig else None
+    # 60 ms row of a refused case (the older sweep does not mark its 60 ms rows)
+    if "reversing at the" in claim and "if the edge-to-brake time is 60 ms" in claim and pose == "tall":
+        return ("The 60 ms run of the refused case in the row before it (free reversing in the tall pose, towards floor the robot has not "
+                "driven over; worst square-on, %s deg): %s mm, %s mm inside the %g mm reversing rule. A longer edge-to-brake time means more "
+                "travel before the brake, so it ends closer than the 45 ms run. The 60 ms runs cover the spec's worst-case edge-to-brake time; "
+                "the case itself is refused by two rules: %s, and %s. The allowed reverse, with the same timing: %s. %s"
+                % (_n(_num(r"worst at ([\d.]+) deg", why), "%.2f"), _n(sim), _n(short), spec, TALL, REV, retr_t, info))
+    # free reversing at the reverse cap (cliff and edge_sweep rows, both poses)
+    if claim.startswith("Refused by the spec's motion rules") and "reversing at the" in claim and "Arc" not in claim and "floor friction" not in claim:
+        ang = _num(r"worst(?: at|:) ([\d.]+) deg", why)
+        rest = _num(r"at rest ([\d.]+) mm", why)
+        lead = re.search(r"the spec states an? ([^)]*)", why)
+        m = re.search(r"\((\d+) of (\d+) angles\)", why)
+        src = "the spec's named cases (square-on and 30 degrees)" if c["source"] == "cliff" else "every approach angle from square-on to nearly parallel"
+        return ("What was asked: reversing at the %g m/s cap, %s, straight towards an edge the robot has not driven over, over %s. The worst is "
+                "square-on (%s deg): the stern sensor %s sees the drop and the closest a wheel centre comes is %s mm, %s mm inside the %g mm "
+                "reversing rule%s%s. Why the figures differ: reversing, only the stern sensors look ahead of the tail wheel%s, and the wheel keeps "
+                "moving for the edge-to-brake time and the braking distance%s. Revision C refuses this move: %s%s. The allowed reverse: %s. %s"
+                % (W["reverse_m_s"], "standing" if pose == "stand" else "in the tall pose", src, _n(ang, "%g"), trig or "", _n(sim), _n(short), spec,
+                   ("; it rolls back to %s mm at rest" % _n(rest)) if rest is not None else "",
+                   ("; under the rule at %s of the %s approach angles tried" % m.groups()) if m else "",
+                   (" (the spec states an %s)" % lead.group(1)) if lead else "", ("; %s" % tall_why) if pose == "tall" else "", REV,
+                   (", and %s" % TALL) if pose == "tall" else "", retr_t, info))
+    # reversing arcs
+    if "Arc at the speed cap" in claim and "reversing" in claim:
+        hd = _num(r"heading ([\d.]+) deg", why)
+        yc = _num(r"([\d.]+) deg/s yaw cap", claim)
+        arc = _c(claims, "Revision C: arc at")
+        return ("What was asked: a reversing arc at the speed cap and the %g deg/s yaw cap, %s, from every start heading towards an edge; the "
+                "worst, turning %s from a start heading of %s deg (trigger %s), comes to %s mm, %s mm inside the %g mm rule. Why: in a reversing "
+                "arc the tail swings out towards the edge while only the stern sensors look ahead of it%s. Revision C refuses reversing arcs: %s, "
+                "with no yaw command%s. The allowed arcs are forward only: \"%s\", %s mm (rule %g mm). %s"
+                % (yc or 0, "standing" if pose == "stand" else "in the tall pose", "left" if "turning left" in why else "right", _n(hd, "%g"),
+                   why.split("trigger ")[1].split(";")[0] if "trigger " in why else "-", _n(sim), _n(short), spec,
+                   ("; %s" % tall_why) if pose == "tall" else "", REV, (", and %s" % TALL) if pose == "tall" else "",
+                   arc["claim"][len("Revision C: "):].split(" (")[0] if arc else "-", _n(arc["sim"]) if arc else "-", arc["spec"] if arc else 0, info))
+    # sensor cone, refused cases
+    if "sensor cone, cases the spec's motion rules refuse" in claim:
+        half = _num(r"([\d.]+) deg half-angle", claim)
+        case = (why.split("worst case ")[1].split(";")[0] if "worst case " in why else "?")
+        ok = _c(claims, "Edge margins with a %g deg half-angle sensor cone (" % half)
+        okc = (ok.get("reason") or "").split("worst case ")[1].split(";")[0] if ok and "worst case " in (ok.get("reason") or "") else "?"
+        return ("What was asked: the desk-edge cases repeated with a cliff sensor that sees a %g degree cone instead of a thin ray and reads "
+                "'desk' while any part of its spot is on the desk (the worst reading). Among the cases the rules refuse, the worst is %s, which "
+                "ends %s mm inside its rule. A cone reports the drop later than a ray, and this case already had the least room with a ray (the "
+                "free-reversing rows above). Revision C refuses it: %s%s. The cases revision C allows, with the same cone, stay %s mm outside "
+                "their rules (worst %s; the next row of the table). %s"
+                % (2 * half, case.replace("_", " "), _n(-sim), REV, (", and %s" % TALL) if "tall" in case else "", _n(ok["sim"]) if ok else "-",
+                   okc.replace("_", " "), info))
+    # desk sloping down towards the edge, refused cases
+    if "sloping down towards the edge" in claim and "cases the spec's motion rules refuse" in claim:
+        case = (why.split("worst case ")[1].split(";")[0] if "worst case " in why else "?")
+        at = claim.split("towards the edge at ")[1].split(",")[0]
+        ok = _c(claims, "Edge margins at floor friction 0.3 on a desk sloping down towards the edge at %s" % at)
+        okc = (ok.get("reason") or "").split("worst case ")[1].split(";")[0] if ok and "worst case " in (ok.get("reason") or "") else "?"
+        return ("What was asked: driving towards an edge on a slippery desk (floor friction 0.3) that slopes down towards it, at %s; among the "
+                "refused cases the worst is %s, %s mm inside its rule. On a down-slope the brake needs more grip than on the level, so the robot "
+                "slides further after the sensor sees the drop, and reversing in the tall pose had the least room even on the level. Revision C "
+                "refuses this case by two rules (%s; and %s), and from %g degrees slope mode caps the speed at %g m/s and the brake at %g m/s2 "
+                "and lowers a tall robot to stand. The cases it allows, on the same slope, stay %s mm outside their rules (worst %s; the next "
+                "row of the table). %s"
+                % (at, case.replace("_", " "), _n(-sim), TALL, REV, sm["threshold_deg"], sm["speed_m_s"], sm["brake_m_s2"],
+                   _n(ok["sim"]) if ok else "-", okc.replace("_", " "), info))
+    # slippery floor, reversing
+    if "Edge margin at floor friction 0.3-0.4, worst reversing" in claim:
+        fwd = _c(claims, "Edge margin at floor friction 0.3-0.4, worst forward")
+        return ("What was asked: reversing at the %g m/s cap towards an edge the robot has not driven over, on slippery floors (friction 0.3 "
+                "and 0.4), standing and tall; the worst is tall, square-on: %s mm, %s mm inside the %g mm rule. Friction hardly matters on the "
+                "level (section 1d); the shortfall is the one of the free-reversing rows above: the stern sensors' short lead, shorter still in "
+                "the tall pose. Revision C refuses this move: %s, and %s. On the same floors, forward at the cliff-only cap keeps %s mm (rule "
+                "%g mm), and %s. %s"
+                % (W["reverse_m_s"], _n(sim), _n(short), spec, REV, TALL, _n(fwd["sim"]) if fwd else "-", fwd["spec"] if fwd else 0, retr_t, info))
+    # held slope, any pose (tall slides first)
+    if "first failure on a held slope at floor friction" in claim and "any pose" in claim:
+        mu = claim.split("floor friction ")[1].split(",")[0]
+        held = _num(r"holds at ([\d.]+)", why)
+        ok = _c(claims, "Slope: first failure on a held slope at floor friction %s, poses the robot may hold" % mu)
+        tl = _c(claims, "Slope: a refused pose (tall), held only while")
+        rule = SP["safety_limits"]["slope"]["stop_and_sit_deg"]
+        sit = [h["fails_deg"] for h in R.get("lowmu_tilt", {}).get("held", []) if h.get("pose") == "sit" and "%g" % h.get("floor_friction", -1) == mu]
+        return ("What was asked: the steepest slope the robot holds with its wheels braked, at floor friction %s, over every pose and slope "
+                "direction tried. The first to fail is %s: it holds at %s and slides at %s degrees, against the spec's %s. The spec's figure is "
+                "for the poses the robot may hold on a slope: standing first slides at %s degrees, equal to the spec (the row before "
+                "this one), and sitting later, at %s degrees. Revision C refuses the tall pose from the %g degree slope-mode threshold (safety_limits.wheels.slope_mode."
+                "poses_allowed) and lowers the robot to stand; while it lowers, the tall pose holds at least %s degrees at every friction tried "
+                "(worst at friction 0.3), above the %g degree stop-and-sit rule. %s"
+                % (mu, why.split(";")[0].replace("yaw slip", "turning about the free tail wheel as it slips"), _n(held, "%.2f"), _n(sim, "%.2f"),
+                   _v(spec), _n(ok["sim"], "%.2f") if ok else "-", _n(min(sit), "%.2f") if sit else "-", sm["threshold_deg"], _n(tl["sim"], "%.2f") if tl else "-", rule, info))
+    # revision C motion runs kept for comparison (exp_revc.py, 60 ms and the cone beam)
+    st = R.get("revc_straight", {}).get("cases", {})
+    if claim.startswith("Revision C (information only, refused by the rules): reverse unrestricted"):
+        k, r = next(iter(st.get("info_reverse_unrestricted", {}).get("worst", {}).items()), ("?", {}))
+        return ("What was asked: in the revision C motion runs (`exp_revc.py`, %s ms edge-to-brake, %s beam), the free reverse the older rules "
+                "allowed: standing, at the %g m/s cap, towards floor not driven over, every approach angle. The worst is square-on (%s deg; the "
+                "stern sensor %s sees the drop): %s mm, %s mm inside the %g mm rule (%s mm at rest). It is run only to show what the retrace "
+                "rule prevents. Revision C refuses this move: %s. The allowed reverse: %s. %s"
+                % (k.split("ms")[0], "%g degree cone" % (2 * R["revc_straight"]["cone_half_deg"]) if "cone" in k else "thin-ray",
+                   W["reverse_m_s"], _n(_num(r"at ([\d.]+) deg", why), "%g"), "/".join(r.get("trigger_sensors", [])), _n(sim), _n(short), spec,
+                   _n(r.get("worst_at_rest_mm")), REV, retr_t, info))
+    if claim.startswith("Revision C (information only, refused by the rules): forward tall"):
+        k, r = next(iter(st.get("info_forward_tall", {}).get("worst", {}).items()), ("?", {}))
+        fw = _c(claims, "Revision C: forward at the")
+        return ("What was asked: in the revision C motion runs (`exp_revc.py`, %s ms edge-to-brake, %s beam), driving forward in the tall pose "
+                "at the %g m/s cliff-only cap, every approach angle. The worst is nearly parallel to the edge (%s deg), where the side sensor "
+                "%s sees the drop: %s mm, %s mm inside the %g mm forward rule. Why: with a cone beam a sensor reads 'desk' while any part of "
+                "its spot is on the desk; the tall pose raises and tilts the body, which moves where each spot falls, and a sensor carried "
+                "higher has a larger spot and reports the drop later (section 1e). Revision C refuses this move: %s. Standing, the same runs keep %s mm (rule %g mm; row \"Revision C: %s\"). %s"
+                % (k.split("ms")[0], "%g degree cone" % (2 * R["revc_straight"]["cone_half_deg"]) if "cone" in k else "thin-ray",
+                   st.get("info_forward_tall", {}).get("speed_m_s", 0), _n(_num(r"at ([\d.]+) deg", why), "%.2f"),
+                   "/".join(r.get("trigger_sensors", [])), _n(sim), _n(short), spec, TALL, _n(fw["sim"], "%.2f") if fw else "-",
+                   fw["spec"] if fw else 0, fw["claim"][len("Revision C: "):].split(" (")[0].split(",")[0] if fw else "-", info))
+    # pose changes beside an edge (audit A1 grid)
+    if "nearest wheel 15 mm from an edge" in claim:
+        m = re.search(r"Revision C \(information only\): (\S+) at ([\d.]+) deg/s, wheel hold (on|off)", claim)
+        chg, rate, hold = m.groups() if m else ("?", "?", "?")
+        tw = _num(r"moved ([\d.]+) mm toward", why)
+        nrm = _num(r"normal ([\d.]+) deg", why)
+        side = {0: "an edge ahead", 90: "an edge to its left", 180: "an edge behind", 270: "an edge to its right"}.get(nrm, "an edge")
+        g_ = next((g for g in R.get("revc_pose_change", {}).get("grid", []) if g.get("change") == chg and "%g" % g.get("rate_deg_s", -1) == rate
+                   and g.get("wheel_hold") == (hold == "on")), None)
+        fell = bool(g_ and g_.get("worst", {}).get("fell"))
+        fs = _c(claims, "Revision C: forward cliff stop, reflex back-off and sit")
+        rs = _c(claims, "Revision C: retrace (reverse) stop, back-off and sit")
+        rules = ("A robot that stopped at an edge by itself is checked by the rule rows: after a forward stop, back-off and sit, then stand, tall "
+                 "and stand, it stays %s mm away (rule %g mm); after a retrace stop %s mm (rule %g mm)."
+                 % (_n(fs["sim"], "%.2f") if fs else "-", fs["spec"] if fs else 0, _n(rs["sim"], "%.2f") if rs else "-", rs["spec"] if rs else 0))
+        start = ("What was asked: a parked robot, nothing driven, its nearest wheel centre %g mm from %s, changes pose from %s to %s at %s deg/s. "
+                 "The %g mm in the spec column is the starting distance and the forward stop rule, not a rule for a parked robot."
+                 % (spec, side, chg.split("->")[0], chg.split("->")[-1], rate, spec))
+        if hold == "off":
+            on = _c(claims, "Revision C (information only): %s at %s deg/s, wheel hold on" % (chg, rate))
+            with_hold = ""
+            if on:
+                with_hold = "; with the hold the same change moves %s mm and ends %s mm away (the 'wheel hold on' row)" % (
+                    _n(_num(r"moved ([\d.]+) mm", on.get("reason")), "%.2f"), _n(on["sim"], "%.2f"))
+            return ("%s Without the wheel hold the tyres roll as the swing arms move, so the robot moves %s mm towards the edge and ends %s mm "
+                    "from it%s. This was the revision C candidate's behaviour before audit A1; the spec now requires the hold "
+                    "(safety_limits.posture.wheel_hold: during every hip move the spine holds each drive wheel's angle in the world)%s. %s "
+                    "Information only: the hold-off case is no longer allowed."
+                    % (start, _n(tw, "%.2f"), _n(sim, "%.2f"), (" (the wheel centre is past the edge line; %s)" % (
+                        "the robot fell" if fell else "the robot did not fall in this run")) if sim < 0 else "", with_hold, rules))
+        return ("%s With the wheel hold the drive wheels do not roll, but the tail contact still moves with the body (stability.pose_change_edge_mm): "
+                "the nearest wheel centre, placed %s mm from %s, moves %s mm towards it and ends %s mm from it, on the desk; no rule sets a margin "
+                "for a parked robot. If its stern row then reads the edge, the parked-edge trip applies (safety_limits.cliff.stationary_trip); "
+                "that is not simulated. %s Information only."
+                % (start, _n(g_["worst"]["start_mm"], "%.2f") if g_ and "start_mm" in g_.get("worst", {}) else "-", side.replace("an edge", "the edge"),
+                   _n(tw, "%.2f"), _n(sim, "%.2f"), rules))
+    return None
 
 
 def render(R, claims, counts, table, matched, unlisted, stale):
@@ -91,16 +282,24 @@ def render(R, claims, counts, table, matched, unlisted, stale):
     v_rev = sw["reverse_stand"]["speed_m_s"]
     delays = ES["edge_to_brake_ms"]
     d0 = delays[0]
+    # Re-check G1: d0 is the model's even-loop sampling figure (sample x readings + latency + reaction); the spec's worst case adds the
+    # loop jitter the spine's loop rule allows and is read from the spec the results were stamped with (make_report refuses stale results).
+    import simlib
+    wc = simlib.SPEC["safety_limits"]["cliff"].get("worst_case_edge_to_brake_ms", d0)
+    cover = [d for d in delays if d >= wc]
+    t_cover = ("the %s ms runs cover the spec's %g ms worst case" % (" and ".join("%g" % d for d in cover), wc)) if cover else (
+        "no run covers the spec's %g ms worst case" % wc)
     slope_rule = lt["rule_deg"]
     L = []
     w = L.append
-    w("# Risha simulation report: rigid-body check of design revision B\n")
+    rev = simlib.SPEC.get("revision", "?")       # the spec revision the results are stamped with (make_report refuses stale results)
+    w("# Risha simulation report: rigid-body check of design revision %s\n" % rev)
     w("Generated by `make_report.py` from `results/*.json`: the table and every figure in the text are read from the results of the last "
       "run (VERIFICATION.md lists the commands). **Nothing here is tested on hardware.** This is a computer model of the robot; it shows "
       "whether the numbers in the design hang together, not how the real robot will behave.%s\n"
       % (" **Quick mode: the sweeps were run on a few points only; these are not the full results.**" if ES.get("quick") else ""))
     # ---------------------------------------------------------------- open safety shortfalls first
-    w("## Read this first: safety rules the revision B design does not meet\n")
+    w("## Read this first: safety rules the revision %s design does not meet\n" % rev)
     if not matched and not unlisted:
         w("Every safety row agrees with its rule.\n")
     else:
@@ -122,40 +321,98 @@ def render(R, claims, counts, table, matched, unlisted, stale):
     sp_w = {p: ET["spin"][p]["worst"] for p in ET["spin"]}
     arc_w = min(ET["arcs"].values(), key=lambda s: s["worst"]["worst_mm"] - s["rule_mm"])
     w("## In short\n")
+    if (simlib.SPEC["safety_limits"]["wheels"].get("reverse_rule") or {}).get("mode") == "retrace":
+        w("- Revision %s motion rules: the wheels move only in the standing pose, reverse only back along the path just driven, arcs and "
+          "turns on the spot have their own yaw caps, and slope mode slows everything from %g degrees. The older sweeps below (`edge_sweep`, "
+          "`edge_turn`, `edge_slope`) still also run cases these rules refuse (driving tall, free reversing), for comparison; where such a "
+          "row disagrees it is marked \"Refused by the spec's motion rules (information only)\". The figures that count for revision %s are "
+          "the \"Revision C\" rows (`results/revc_*.json`, built by `revc_claims.py`)."
+          % (rev, simlib.SPEC["safety_limits"]["wheels"]["slope_mode"]["threshold_deg"], rev))
     if gl:
         w("- The models weigh what the spec says: %s g (Glide, design mass), %s g (parts roll-up), %s g (Wade with the duck)." % (_g(gl), _g(ro), _g(wa)))
     w("- %d claims were compared: %d agree, %d %s beyond a rating, %d cannot be compared (no spec number), and %d disagree. %d rows check a "
       "safety rule; %d of those disagree (listed above)." % (ntot, counts["agrees"], counts["agrees (exceeds rating)"], "goes" if counts["agrees (exceeds rating)"] == 1 else "go", counts["not comparable"],
                                                            counts["disagrees"], nsafety, nsafe_bad))
-    w("- Desk edge, every approach angle from square-on to nearly parallel, standing and tall, the spec's %g ms edge-to-brake time, the "
-      "closest a wheel centre comes to the edge during the stop: forward at %.2f m/s %s (rule %g mm, %s pose at %.2f degrees); with the depth "
-      "sensor wrongly confirming floor at %.2f m/s %s (rule %g mm); reversing at %.2f m/s %s standing (%.2f degrees) and %s tall (%.2f "
-      "degrees) (rule %g mm). %s"
-      % (d0, fw_s["speed_m_s"], _mm(fw_s["worst"]["worst_mm"]), rule_fwd, fw_s["pose"], fw_s["worst"]["angle_deg"],
-         df_s["speed_m_s"], _mm(df_s["worst"]["worst_mm"]), rule_sf, v_rev,
-         _mm(sw["reverse_stand"]["worst"]["worst_mm"]), sw["reverse_stand"]["worst"]["angle_deg"],
-         _mm(sw["reverse_tall"]["worst"]["worst_mm"]), sw["reverse_tall"]["worst"]["angle_deg"], rule_rev,
-         "In at least one case the robot fell." if fell_any else ("Nothing fell, but a figure below zero means the wheel centre went past the edge."
-                                                                 if min(s["worst"]["worst_mm"] for s in sw.values()) < 0 else "Nothing fell.")))
-    w("- Turning on the spot at %s deg/s: closest %s standing and %s tall (rule %g mm). Arcs at the speed and yaw caps: worst against its rule "
-      "is %s %s turning %s, %s (rule %g mm)."
-      % (cap_rate, _mm(sp_w["stand"]["worst_mm"]), _mm(sp_w["tall"]["worst_mm"]), rule_rev,
-         "forward" if arc_w["case"] == "forward" else "reversing", arc_w["pose"], arc_w["turning"], _mm(arc_w["worst"]["worst_mm"]), arc_w["rule_mm"]))
     f = lt["first_failure"]
     slope_specs = {k: (_c(claims, "first failure on a held slope at floor friction %s" % k) or {}).get("spec") for k in f}
-    w("- Slope: held on a slope with the wheels braked, the robot first slides at %s / %s / %s degrees at floor friction 0.5 / 0.4 / 0.3 "
-      "(spec %s / %s / %s). The %g degree stop-and-sit rule is below all of them (%.2f times at 0.5, %.2f times at 0.3)."
-      % (_n(f["0.5"]["deg"], "%.2f"), _n(f["0.4"]["deg"], "%.2f"), _n(f["0.3"]["deg"], "%.2f"),
-         _v(slope_specs["0.5"]), _v(slope_specs["0.4"]), _v(slope_specs["0.3"]), slope_rule, f["0.5"]["deg"] / slope_rule, f["0.3"]["deg"] / slope_rule))
     se = kr["surface_error"]
-    w("- Knock: held %s N and impact %s N when the surface is where the depth sensor says (limits %g and %g N); %s N impact if the surface "
-      "is %g mm higher, which the spec's surface tolerance allows." % (_n(kr["rule"]["steady_N"], "%.2f"), _n(kr["rule"]["peak_N"]), KR["held_force_max_N"],
-                                                                     KR["impact_force_max_N"], _n(se["10"]["peak_N"]), se["10"]["surface_mm"]))
     bm = _c(claims, "Brake margin (step) facing down the 5 deg")
     bm7 = _c(claims, "Brake margin (step) facing down the %g deg" % slope_rule)
-    w("- Braking: the pitch-over margin is %s on the level, %s facing down a 5 degree slope and %s at %g degrees (rule at least %g)."
-      % (_n((_c(claims, "Brake margin (step), worst of hard-cap mass") or {}).get("sim"), "%.2f"), _n(bm["sim"], "%.2f") if bm else "-",
-         _n(bm7["sim"], "%.2f") if bm7 else "-", slope_rule, (bm or {}).get("spec") or 0))
+    rc = R.get("revc_claims") and (simlib.SPEC["safety_limits"]["wheels"].get("reverse_rule") or {}).get("mode") == "retrace"
+    if rc:
+        # Close-body lane (body check B4): "In short" quotes the revision C rows (results/revc_*.json, the sweep that counts for this
+        # revision); the older sweeps' figures stay in their sections below, and their refused cases are information-only rows.
+        st = R["revc_straight"]
+        rdel = st["edge_to_brake_ms"]
+        rcover = [d for d in rdel if d >= wc]
+        rt_cover = ("the %s ms runs cover the spec's %g ms worst case" % (" and ".join("%g" % d for d in rcover), wc)) if rcover else (
+            "no run covers the spec's %g ms worst case" % wc)
+        q = lambda sub: _c(claims, "Revision C: " + sub)
+        fw, dfl, rtr, spn, arc = q("forward at the"), q("depth sensor wrongly confirming"), q("reverse by retracing"), q("turn on the spot at"), q("arc at")
+        sp7 = [c for c in claims if c["claim"].startswith("Revision C: turn on the spot on a")]
+        arcs_sl = [c for c in claims if c["claim"].startswith("Revision C: arcs on a")]
+        nofall = q("no fall in any exp_revc.py run")
+        refd = [c for c in claims if c["verdict"] == "disagrees" and not c.get("safety") and isinstance(c["sim"], (int, float))
+                and isinstance(c["spec"], (int, float)) and "nearest wheel 15 mm" not in c["claim"] and "held slope" not in c["claim"]
+                and explain_row(c, claims, R)]
+        ref_min = max(refd, key=lambda c: c["spec"] - c["sim"], default=None)
+        w("- Desk edge, revision C rules, standing (the only travelling pose), every approach angle from square-on to nearly parallel, thin-ray and "
+          "%g degree cone sensor beams, %g ms edge-to-brake (the even-loop sampling figure; %s), the closest a wheel centre comes to the edge "
+          "during the stop: forward at %.2f m/s %s (rule %g mm); with the depth sensor wrongly confirming floor at %.2f m/s %s (rule %g mm); "
+          "reversing by retracing the path just driven %s (rule %g mm). %s (`results/revc_straight.json`, `revc_forward_fine.json`, "
+          "`revc_retrace.json`.) The sweeps also run moves these rules refuse (driving tall, free reversing), for comparison: %d such rows end up to "
+          "%s mm inside their rules (the worst: %s). They are information-only rows, each explained at the end."
+          % (2 * st["cone_half_deg"], rdel[0], rt_cover, st["cases"]["forward"]["speed_m_s"], _mm(fw["sim"]), fw["spec"],
+             st["cases"]["depth_fault"]["speed_m_s"], _mm(dfl["sim"]), dfl["spec"], _mm(rtr["sim"]), rtr["spec"],
+             "Nothing fell in any revision C run." if nofall and nofall["verdict"] == "agrees" else "**Something fell in a revision C run (see the table).**",
+             len(refd), _n(ref_min["spec"] - ref_min["sim"]) if ref_min else "-", ("\"%s\"" % ref_min["claim"]) if ref_min else "-"))
+        w("- Turning on the spot at %g deg/s: closest %s (rule %g mm); on slopes, at the cap in force there, %s. Arcs at the %g deg/s arc cap: %s "
+          "(rule %g mm); on slopes %s. (`results/revc_spin.json`, `revc_arcs.json`, `revc_slope_turns.json`.)"
+          % (R["revc_spin"]["yaw_deg_s"], _mm(spn["sim"]), spn["spec"], "; ".join("%s %s" % (c["claim"].split("slope")[0].replace("Revision C: turn on the spot on a ", "")
+                                                                          + "slope" + c["claim"].split("slope")[1].split(",")[0].replace(" at the cap in force there", ""),
+                                                                          _mm(c["sim"])) for c in sp7),
+             R["revc_arcs"]["yaw_deg_s"], _mm(arc["sim"]), arc["spec"], "; ".join("%s %s" % (c["claim"].replace("Revision C: arcs on a ", "").split(",")[0], _mm(c["sim"])) for c in arcs_sl)))
+        hs = {mu: q("held slope, standing, first failure at friction %s" % mu) for mu in ("0.5", "0.4", "0.3")}
+        w("- Slope: held on a slope with the wheels braked, standing, the robot first slides at %s / %s / %s degrees at floor friction 0.5 / 0.4 / 0.3 "
+          "(spec %s / %s / %s). The %g degree stop-and-sit rule is below all of them (%.2f times at 0.5, %.2f times at 0.3). (`results/revc_hold.json`.)"
+          % (_n(hs["0.5"]["sim"], "%.2f"), _n(hs["0.4"]["sim"], "%.2f"), _n(hs["0.3"]["sim"], "%.2f"), _v(hs["0.5"]["spec"]), _v(hs["0.4"]["spec"]),
+             _v(hs["0.3"]["spec"]), slope_rule, hs["0.5"]["sim"] / slope_rule, hs["0.3"]["sim"] / slope_rule))
+        ki, kh = q("knock impact, surface within"), q("knock held force, same cases")
+        w("- Knock, the spec's profile, surface within the %s tolerance, nominal tip and both contact variants: held %s N and impact %s N (limits "
+          "%g and %g N): %.2f N to spare on the held force, which the force plate in the safety week must confirm. (`results/revc_knock.json`.)"
+          % (ki["claim"].split("within the ")[1].split(" tolerance")[0], _n(kh["sim"], "%.2f"), _n(ki["sim"], "%.2f"), kh["spec"], ki["spec"], kh["spec"] - kh["sim"]))
+        brw = R["revc_brake"]["rows"]
+        lvl = min(r["margin"] for r in brw.values() if r["slope_deg"] == 0)
+        top = max(r["slope_deg"] for r in brw.values())
+        w("- Braking, standing, facing downhill, at the brake in force (%g m/s2 level, %g m/s2 from the slope-mode threshold): the pitch-over margin "
+          "is %.2f on the level and %.2f at %g degrees, the worst (rule at least %g). (`results/revc_brake.json`.)"
+          % (simlib.SPEC["safety_limits"]["wheels"]["brake_m_s2"], simlib.SPEC["safety_limits"]["wheels"]["slope_mode"]["brake_m_s2"], round(lvl, 2),
+             R["revc_brake"]["worst_margin"], top, simlib.SPEC["stability"]["brake_margin_min_rule"]))
+    else:
+        w("- Desk edge, every approach angle from square-on to nearly parallel, standing and tall, %g ms edge-to-brake (the even-loop sampling figure; %s), the "
+          "closest a wheel centre comes to the edge during the stop: forward at %.2f m/s %s (rule %g mm, %s pose at %.2f degrees); with the depth "
+          "sensor wrongly confirming floor at %.2f m/s %s (rule %g mm); reversing at %.2f m/s %s standing (%.2f degrees) and %s tall (%.2f "
+          "degrees) (rule %g mm). %s"
+          % (d0, t_cover, fw_s["speed_m_s"], _mm(fw_s["worst"]["worst_mm"]), rule_fwd, fw_s["pose"], fw_s["worst"]["angle_deg"],
+             df_s["speed_m_s"], _mm(df_s["worst"]["worst_mm"]), rule_sf, v_rev,
+             _mm(sw["reverse_stand"]["worst"]["worst_mm"]), sw["reverse_stand"]["worst"]["angle_deg"],
+             _mm(sw["reverse_tall"]["worst"]["worst_mm"]), sw["reverse_tall"]["worst"]["angle_deg"], rule_rev,
+             "In at least one case the robot fell." if fell_any else ("Nothing fell, but a figure below zero means the wheel centre went past the edge."
+                                                                     if min(s["worst"]["worst_mm"] for s in sw.values()) < 0 else "Nothing fell.")))
+        w("- Turning on the spot at %s deg/s: closest %s standing and %s tall (rule %g mm). Arcs at the speed and yaw caps: worst against its rule "
+          "is %s %s turning %s, %s (rule %g mm)."
+          % (cap_rate, _mm(sp_w["stand"]["worst_mm"]), _mm(sp_w["tall"]["worst_mm"]), rule_rev,
+             "forward" if arc_w["case"] == "forward" else "reversing", arc_w["pose"], arc_w["turning"], _mm(arc_w["worst"]["worst_mm"]), arc_w["rule_mm"]))
+        w("- Slope: held on a slope with the wheels braked, the robot first slides at %s / %s / %s degrees at floor friction 0.5 / 0.4 / 0.3 "
+          "(spec %s / %s / %s). The %g degree stop-and-sit rule is below all of them (%.2f times at 0.5, %.2f times at 0.3)."
+          % (_n(f["0.5"]["deg"], "%.2f"), _n(f["0.4"]["deg"], "%.2f"), _n(f["0.3"]["deg"], "%.2f"),
+             _v(slope_specs["0.5"]), _v(slope_specs["0.4"]), _v(slope_specs["0.3"]), slope_rule, f["0.5"]["deg"] / slope_rule, f["0.3"]["deg"] / slope_rule))
+        w("- Knock: held %s N and impact %s N when the surface is where the depth sensor says (limits %g and %g N); %s N impact if the surface "
+          "is %g mm higher, which the spec's surface tolerance allows." % (_n(kr["rule"]["steady_N"], "%.2f"), _n(kr["rule"]["peak_N"]), KR["held_force_max_N"],
+                                                                         KR["impact_force_max_N"], _n(se["10"]["peak_N"]), se["10"]["surface_mm"]))
+        w("- Braking: the pitch-over margin is %s on the level, %s facing down a 5 degree slope and %s at %g degrees (rule at least %g)."
+          % (_n((_c(claims, "Brake margin (step), worst of") or {}).get("sim"), "%.2f"), _n(bm["sim"], "%.2f") if bm else "-",
+             _n(bm7["sim"], "%.2f") if bm7 else "-", slope_rule, (bm or {}).get("spec") or 0))
     w("")
     # ---------------------------------------------------------------- method
     w("## What was simulated\n")
@@ -170,9 +427,10 @@ def render(R, claims, counts, table, matched, unlisted, stale):
       "cap; the servo's torque-speed line is joint damping, so a reported servo torque is the command the cap limits.")
     w("- Hub motors: velocity actuator with an integral correction. All hub-motor figures are unverified until the bench gate.")
     w("- Cliff sensors: each a single downward ray, sampled every %g ms with %g ms latency, %d confirming readings and %g ms reaction "
-      "(the spec's assumed timing, %g ms from edge to brake at worst); the sweeps repeat everything with %s ms. `edge_cone` repeats the "
+      "(%g ms from edge to brake on an even loop, the sampling figure; the spec's worst case, %g ms, adds the loop jitter the spine's loop "
+      "rule allows); the sweeps repeat everything with %s ms, and %s. `edge_cone` repeats the "
       "worst cases with a cone-shaped beam. Depth sensor 8 x 4 rays at %g Hz."
-      % (P["sample_ms"], P["latency_ms"], P["confirm"], P["reaction_ms"], d0, " and ".join("%g" % d for d in delays), P["depth_hz"]))
+      % (P["sample_ms"], P["latency_ms"], P["confirm"], P["reaction_ms"], d0, wc, " and ".join("%g" % d for d in delays), t_cover, P["depth_hz"]))
     w("- Desk-edge figures are the closest any wheel centre came to the edge at any time in the run (the wheel overshoots and rolls back, "
       "so this is up to a few mm less than where it comes to rest; the resting figure is given alongside where it differs). Below zero the "
       "wheel centre went past the edge; 'fell' means the robot left the desk.")
@@ -184,7 +442,7 @@ def render(R, claims, counts, table, matched, unlisted, stale):
     w(table + "\n")
     # ---------------------------------------------------------------- 1 desk edge
     w("## 1. Desk edge\n")
-    w("Worst case = minimum over design and hard-cap mass, tyre friction %s and three sensor sampling phases, with the spec's timing and "
+    w("Worst case = minimum over design and hard-cap mass, tyre friction %s and three sensor sampling phases, with the even-loop sampling timing and "
       "the %g m/s2 step brake.\n" % (" / ".join("%g" % m for m in R["cliff"]["worst"][0]["cases_tried"]["floor_friction"]), P["brake"]))
     w("### 1a. The cases the spec names (`cliff`)\n")
     w("| Case (cliff sensors only unless stated) | Closest during the stop | At rest | Rule |")
@@ -279,7 +537,7 @@ def render(R, claims, counts, table, matched, unlisted, stale):
     # ---------------------------------------------------------------- 2 knock
     w("## 2. Knock\n")
     w("Revision A's tap (N1 at full speed, torque capped) peaks at %s N with the model's contact and about %s N with a TPU 95A tip "
-      "stiffness estimate. Revision B: held force %g N maximum, impact %g N maximum, last %g mm at N1 %g deg/s, press at most %g degrees past "
+      "stiffness estimate. The spec's knock rule: held force %g N maximum, impact %g N maximum, last %g mm at N1 %g deg/s, press at most %g degrees past "
       "contact with N1 capped at %g N-m, a soft cap on the bill tip. The neck moves to the knock pose at the normal caps (as the spec says)."
       % (_n(kn["revA_n1_tap_full_speed_model_contact"]["peak_N"]), _n(kn["revA_n1_tap_full_speed_TPU_stiffness"]["peak_N"], "%.0f"),
          KR["held_force_max_N"], KR["impact_force_max_N"], KR["final_approach_mm"], KR["final_approach_n1_deg_s"], KR["press_past_contact_deg"], KR["n1_cap_Nm"]))
@@ -308,7 +566,7 @@ def render(R, claims, counts, table, matched, unlisted, stale):
     # ---------------------------------------------------------------- 3 brake, slope, hips
     bs = br["revb_summary"]
     ds = br["step_lift_down_slope_m_s2"]
-    bl = _c(claims, "Brake margin (step), worst of hard-cap mass")
+    bl = _c(claims, "Brake margin (step), worst of")
     w("## 3. Braking, slopes and hips\n")
     s5 = sorted(k for k in ds if k.endswith("_5"))
     s7 = sorted(k for k in ds if k.endswith("_%g" % slope_rule))
@@ -354,7 +612,7 @@ def render(R, claims, counts, table, matched, unlisted, stale):
         if c.get("safety"):
             continue
         k += 1
-        why = next((v for s, v in EXPLAIN.items() if s in c["claim"]), "No explanation written yet: read the row and its source.")
+        why = explain_row(c, claims, R) or next((v for s, v in EXPLAIN.items() if s in c["claim"]), "No explanation written yet: read the row and its source.")
         w("%d. *%s* (spec %s, simulated %s). %s" % (k, c["claim"], _n(c["spec"], "%.3g") if isinstance(c["spec"], (int, float)) else c["spec"],
                                                    _n(c["sim"], "%.3g") if isinstance(c["sim"], (int, float)) else c["sim"], why))
     w("")
@@ -367,14 +625,16 @@ MEDIA_AND_LIMITS = r"""## Video clips (media/)
 
 Each clip has a poster image of the same name (`.jpg`). Made by `media.py` from the same model; they illustrate, they are not evidence.
 
-- `stand_and_glide.mp4`: stands up from sitting (hips at the speed cap), glides at the floor-confirmed top speed, stops and sits.
-- `turn_on_the_spot.mp4`: one full turn at the yaw cap.
-- `spin_at_desk_edge.mp4`: slow motion, seen from above: turning on the spot beside a desk edge; the stern cliff sensor sees the drop
-  and the robot stops.
-- `desk_edge_stop.mp4`: drives at the cliff-only cap towards the edge and stops on the cliff sensors alone.
-- `reverse_glancing_edge.mp4`: slow motion, seen from above: reversing in the standing pose almost alongside a desk edge; the drive
-  wheel reaches the edge before a sensor sees it (the problem in "Read this first", shown before revision C fixes it).
-- `knock_half_speed.mp4`: the revision B knock in slow motion.
+- `stand_and_glide.mp4`: stands up from sitting (hips at the speed cap), glides at the floor-confirmed top speed (standing, the only
+  travelling pose), stops and sits.
+- `turn_on_the_spot.mp4`: one full turn at the yaw cap, standing.
+- `spin_at_desk_edge.mp4`: slow motion, seen from above: turning on the spot beside a desk edge, cliff sensors with the spec's beam; the
+  stern cliff sensor sees the drop and the robot stops.
+- `desk_edge_stop.mp4`: drives standing at the cliff-only cap towards the edge and stops on the cliff sensors alone (the clip ends at the
+  stop; the back-off and sit that follow are not shown).
+- `reverse_glancing_edge.mp4`: slow motion, seen from above: the robot drives forward almost alongside a desk edge, stops and reverses
+  back along the path it came (the retrace rule; free reversing, the fault in "Read this first", is refused).
+- `knock_half_speed.mp4`: the knock in slow motion, in the spec's knock pose and profile.
 - `threshold_6mm_square.mp4`: climbs a 6 mm square edge.
 - `wade_squat_sim.mp4`: the Wade leg kit squats on both legs (no walking).
 

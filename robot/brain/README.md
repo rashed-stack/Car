@@ -20,9 +20,25 @@ test and the proof against the old code are in `review/mind/FIXES-brain-and-app.
 the spec owners as proposals Q13-Q18 and are logged by name at start (`SPEC_ISSUES.md`, "Review fixes").
 Install from `requirements-robot.lock` (pinned, with hashes). Figures of that day: `VERIFICATION.md` section 0.
 
+**Revision C (2026-12-16, APPLY.md step 8).** The package follows design revision C and protocol 2.1.
+Driving: `go` at 0.15 m/s (0.18 m/s only with the floor confirmed), slow pace fixed at 0.075 m/s (0.025
+back, 25 deg/s on the spot, 15 deg/s in an arc), `distance_cm` -20..100, a negative distance only as a
+straight retrace of the path just driven (at most 20 cm), `go` refused while seated or tall and `go_to`
+stands first, speed and yaw together only inside the arc rule (30 deg/s). Six cliff readings, the side
+row named "beside me"; ERR_REVERSE_NOT_RETRACE and ERR_POSTURE said in plain words; no TALL in slope
+mode. Q22: the link compares `limits_ext_crc32`; on a mismatch every motion tool is refused. Privacy and
+security: house classes per entity with a guest switch that is off until the owner answers (Q25);
+confirmation by a crown hold of at least 1 s or the phone, a spoken yes only for forget (Q26); money
+fields and values never sent, the owner table read-only (Q17); retention 90/7/30 days and messages 7
+days (Q13); no developer switch (Q15); no `--local-console`, the camera in a remote session only after a
+crown hold that comes after the announcement, with a shutter chime and an eye flash (Q18);
+`leave_message` and `forget_me` for guests (Q31). Q19/Q23: the express tool plays a generated copy of
+`persona/expressions.json` (`scripts/gen_expressions.py`, mapping in `data/expression_map.json`). The virtual controller follows the revision C rules. Report:
+`design/rev-c/apply/brain/REPORT.md`.
+
 ## Use
 
-Last full run: <!-- suite-count -->1223 passed in 438 s (2026-12-15)<!-- /suite-count --> (written by `scripts/doc_counts.py` from the run's own summary line).
+Last full run: <!-- suite-count -->1377 passed in 528 s (2026-12-17)<!-- /suite-count --> (written by `scripts/doc_counts.py` from the run's own summary line).
 
 ```
 cd robot/brain
@@ -134,7 +150,7 @@ s.app.submit("Stop!")                             # non-blocking; "stop" is hand
 await s.close()
 ```
 
-`RishaApp(body, *, policy, reflex, toolbox, config, persona, memory, tts, client_factory, developer_switch,
+`RishaApp(body, *, policy, reflex, toolbox, config, persona, memory, tts, client_factory,
 stall_s)`: `start()`, `hear(text, bearing_deg=None, source="voice") -> TurnResult`, `submit(text)`,
 `person_started_speaking(bearing)`, `interrupt()`, `local_stop()`, `on_event(fn)`, `events`, `turns`,
 `speech_done()`, `background_done()`, `close()`. `make_stack(...)` also takes `controller_url` (a real
@@ -147,7 +163,9 @@ controller or another process), `owner=True`, `crest`, `memory_dir`, `persona_di
    `app/stop_words.py`; round 4, fix round 2), with the Gulf endings after لا or ما ("لا تتحركين"), "stay
    here" pairs ("ضل محلك"), Arabic in Latin letters for a woman or a group ("wa2fi") and English phrases and
    misspellings ("stand still", "stahp"; fix round 3).
-2. A pending confirmation (the policy's "ask") is answered by a spoken yes or no.
+2. A pending confirmation (the policy's "ask") is answered by a crown hold of at least 1 s or on the phone
+   (`app.crown_hold(seconds)`, `app.phone_answer(allow)`); a spoken no refuses; a spoken yes counts only to
+   forget a note (revision C, Q26).
 3. Speaking over a turn in progress (barge-in) interrupts it; the new utterance runs next.
 4. The reflex layer acknowledges physically before anything remote happens (median 0.76 ms, at most
    1.37 ms to controller acceptance in the 2026-12-04 `measure_latency.py 10`, load 1.2; budget 150 ms); the thinking pose runs alongside the model request.
@@ -156,7 +174,7 @@ controller or another process), `owner=True`, `crest`, `memory_dir`, `persona_di
    fixed for the session so it caches.
 6. Streamed text is cut into sentences and spoken as it arrives; body tools run through `ToolBox`, the
    policy runs as a PreToolUse hook and as `can_use_tool` (permission mode "default", nothing in
-   `allowed_tools`, no built-in tools for anyone unless the owner's developer switch is on).
+   `allowed_tools`, no built-in tools for anyone; revision C removed the developer switch, Q15).
 7. After the turn: the spend meter is fed from the result's `total_cost_usd`; the session is recycled
    between turns when a photo entered the history or a request's prompt passed the context guard
    (set in `model_routing.json`).

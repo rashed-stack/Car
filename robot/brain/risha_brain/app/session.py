@@ -35,7 +35,8 @@ from dataclasses import dataclass, field
 from typing import Any, Callable
 
 from ..paths import load_spec
-from ..policy import Policy, _atomic_write
+from ..policy import (AUDIT_RETENTION_DAYS, CROWN_HOLD_MIN_S, POLICY_TABLE_DIR, RETENTION_TIDY_PERIOD_S, Policy,
+                      _atomic_write, open_append)
 from ..tools import ToolBox
 from ..tools import SPECS
 from ..voice.base import ConsoleTTS, SentenceChunker
@@ -179,24 +180,48 @@ RECIPIENT_KEYS = ("to", "recipient", "recipients", "channel", "chat", "email", "
 CONTENT_KEYS = ("command", "text", "body", "message", "content", "subject", "note", "title", "query")
 
 
+HOW_TO_ANSWER = {   # revision C (Q26): how the person may answer
+    "phone": "Allow it on your phone, or say no.",
+    "crown_or_phone": "Hold my crown to allow it, or say no.",
+    "voice_ok": "Say yes or no.",
+}
+
+
 def confirm_question_text(req) -> str:
-    """The spoken question for a policy 'ask' (spec brain.policy_defaults confirmation_prompt): what,
-    to whom, and the first words of what would be sent (review B09); for a shell command the
-    command itself (review S12). Shared with the persona evaluation, which counts it as heard."""
+    """The spoken question for a policy 'ask' (spec brain.policy_defaults confirmation_prompt, revision C Q26):
+    what will happen and through which account, to whom (the first recipient and how many more), the first words,
+    the cost class when there is one, whether it can be undone, and how to answer (a crown hold or the phone; a
+    spoken yes only for a forget). For a shell command the command itself (review S12). Shared with the persona
+    evaluation, which counts it as heard."""
     what = " ".join(Policy.name_words(req.tool_name.split("__")[-1])[1].split("_")) or req.tool_name
     args = req.tool_input or {}
+    parts = req.tool_name.split("__")
+    account = parts[1] if req.tool_name.startswith("mcp__") and len(parts) >= 3 else ""
     to = next((args[k] for k in RECIPIENT_KEYS if args.get(k)), None)
+    more = 0
     if isinstance(to, (list, tuple)):
-        to = ", ".join(str(x) for x in to[:3])
+        more = max(0, len(to) - 1)
+        to = to[0] if to else None
     body = next((args[k] for k in CONTENT_KEYS if isinstance(args.get(k), str) and args[k].strip()), "")
     words = body.split()
     first = " ".join(words[:8]) + (" ..." if len(words) > 8 else "")
     q = f"Before I {what}"
+    if account:
+        q += f" through {account}"
     if to:
-        q += f" to {str(to)[:60]}"
+        q += f" to {str(to)[:60]}" + (f" and {more} more" if more else "")
     if first:
         q += f', saying "{first}"' if req.tool_name.startswith("mcp__") else f': "{first}"'
-    return f"{q}: {req.reason}. Allow? Say yes or no."
+    q += f": {req.reason}."
+    cost = getattr(req, "cost", None)
+    if cost:
+        q += f" It costs {cost}."
+    by = getattr(req, "confirm_by", "crown_or_phone") or "crown_or_phone"
+    if by == "voice_ok":
+        q += " You can undo it for 7 days."
+    elif req.tool_name.startswith("mcp__") and not req.tool_name.startswith("mcp__body__"):
+        q += " It can't be undone."
+    return f"{q} {HOW_TO_ANSWER.get(by, HOW_TO_ANSWER['crown_or_phone'])}"
 
 
 def skill_tool_result(persona: Persona, policy, name: str) -> tuple[str, bool]:
@@ -218,10 +243,26 @@ def guest_safe_policy_config(base: dict | None = None) -> dict:
     return {"outside_tools": cfg["outside_tools"]}
 
 
+EVENTS_MAX = 2000      # revision C (Q13): the app keeps at most this many events (transcripts among them) in memory
+
+
+class _BoundedEvents(list):
+    """A list that keeps only its newest `maxlen` items (slicing and indexing still work)."""
+
+    def __init__(self, maxlen: int):
+        super().__init__()
+        self.maxlen = int(maxlen)
+
+    def append(self, item):
+        super().append(item)
+        if len(self) > self.maxlen:
+            del self[: len(self) - self.maxlen]
+
+
 class RishaApp:
     def __init__(self, body, *, policy: Policy | None = None, reflex=None, toolbox: ToolBox | None = None,
                  config: AppConfig | None = None, persona: Persona | None = None, memory: MemoryBook | None = None,
-                 tts=None, client_factory: Callable | None = None, developer_switch: bool = False,
+                 tts=None, client_factory: Callable | None = None,
                  stall_s: float | None = None, clock=time.monotonic, wall=_dt.datetime.now,
                  net_probe: Callable | None = None, notify_owner: Callable | None = None):
         self.body = body
@@ -260,7 +301,9 @@ class RishaApp:
         self.client_factory = client_factory
         self.net_probe = net_probe or self._default_net_probe
         self.notify_owner = notify_owner or self._notice_file
-        self.developer_switch = developer_switch
+        # CHECK-MIND M602: a memory line in another text format is kept in the undo copy and the owner is told
+        self.memory.notify = lambda text: self.notify_owner("memory_not_utf8", text)
+        # revision C (Q15): no developer switch; shell and file tools are never offered in product mode
         d = self.config.defaults
         self.turn_timeout_s = float(d.get("turn_timeout_s", 90))         # whole model turn (B20)
         self.reconnect_after_s = float(d.get("reconnect_after_s", 2.0))  # offline: probe period (B03)
@@ -271,12 +314,16 @@ class RishaApp:
         self.stall_s = float(load_spec()["brain"]["connection_loss_s"]) if stall_s is None else stall_s
         self.clock = clock
         self.wall = wall
+        self._tidied_at = clock()              # retention tidy: at start, then once a day (CHECK-MIND M104)
         self.voice = self.config.role("voice")
         self.client = None
         self.connected = False
         self.online = True
         self.t0 = clock()
-        self.events: list[dict] = []
+        self.events: list[dict] = _BoundedEvents(EVENTS_MAX)     # revision C (Q13): bounded
+        self._confirm_by = "crown_or_phone"
+        self._confirm_asked_at = 0.0
+        self._confirm_reminded = False
         self._listeners: list[Callable[[dict], Any]] = []
         self._turn_lock = asyncio.Lock()
         self._turn_active = False
@@ -354,29 +401,33 @@ class RishaApp:
             sp.on_warning = self._spend_warning
         if sp.on_cap is None:
             sp.on_cap = self._spend_capped
+        d = self.config.defaults
+        # Q13: the audit log keeps the figure in force (app_defaults.json, or the owner's own), set before the
+        # first tidy so that the tidy at start already uses it (CHECK-MIND M4: it used to run with the old figure)
+        self.policy.audit.retention_days = float(d.get("audit_retention_days", AUDIT_RETENTION_DAYS))
         if self.policy.audit.path is None:
             self.policy.audit.path = sd / "audit.jsonl"
             try:
                 self.policy.audit.tidy()
-            except OSError:
+            except (OSError, ValueError):       # CHECK-MIND M201: a bad file never stops the app from starting
                 log.exception("audit tidy failed")
-        owner_table = sd / "connectors.json"
+        # revision C (Q17): the owner's table is setupd's file under /var/lib/risha/policy, readable but not
+        # writable by the brain's own user; a file the brain could write is refused and the defaults stay
+        self.policy_dir = Path(os.environ.get("RISHA_POLICY_DIR") or d.get("policy_dir") or POLICY_TABLE_DIR)
+        owner_table = self.policy_dir / "connectors.json"
         if owner_table.is_file():
-            try:
-                extra = json.loads(owner_table.read_text(encoding="utf-8"))
-                servers = self.policy.config.setdefault("connectors", {}).setdefault("servers", {})
-                for srv, tools in (extra.get("servers") or {}).items():
-                    servers.setdefault(srv, {}).update({t: v for t, v in tools.items()
-                                                        if v in ("allow", "confirm", "never")})
-            except (OSError, ValueError, AttributeError):
-                log.exception("owner connector table unreadable; unknown tools keep asking")
+            ok, why = self.policy.load_owner_table(owner_table)
+            if not ok:
+                log.warning("owner connector table refused (%s); unknown tools keep asking", why)
+        if self.policy.owner_name:
+            self.memory.owner_names.add(self.policy.owner_name.lower())
 
     def _notice_file(self, kind: str, text: str):
         """Default owner notification: a line in <state>/owner_notices.jsonl for the local page and the
         phone (the phone push itself is not built yet)."""
         p = self.state_dir / "owner_notices.jsonl"
         try:
-            fd = os.open(p, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+            fd = open_append(p)                  # round 4: a torn last line is ended first
             with os.fdopen(fd, "a", encoding="utf-8") as f:
                 f.write(json.dumps({"ts": _dt.datetime.now().isoformat(timespec="seconds"), "kind": kind,
                                     "text": text}) + "\n")
@@ -533,6 +584,11 @@ class RishaApp:
         def mem_fn(n):
             async def fn(args):
                 text, err = memory_call(self.memory, n, args)
+                if n == "forget_me" and not err and text.startswith("Done"):     # revision C (Q31)
+                    try:
+                        self.notify_owner("forget_me", f"A guest asked me to forget them. {text}")
+                    except Exception:  # noqa: BLE001
+                        log.exception("owner notice failed")
                 return {"content": [{"type": "text", "text": text}], "is_error": err}
             return fn
 
@@ -566,9 +622,7 @@ class RishaApp:
     def options(self, role: RoleModel | None = None, *, system_prompt: str | None = None, servers=None, hook=None):
         from claude_agent_sdk import ClaudeAgentOptions, HookMatcher
         role = role or self.voice
-        builtin = []
-        if self.developer_switch and self.policy.role == "owner":
-            builtin = ["Read", "Write", "Edit", "Glob", "Grep", "Bash"]
+        builtin = []                     # revision C (Q15): no shell or file tools in product mode
         return ClaudeAgentOptions(
             system_prompt=system_prompt or self.system_prompt(),
             mcp_servers=servers if servers is not None else self._servers(),
@@ -669,14 +723,41 @@ class RishaApp:
             if lag > report_ms:
                 self.loop_lags.append(round(lag))
                 self.emit("loop_lag", ms=round(lag))
+            try:
+                self.retention_tidy_if_due()
+            except Exception:  # noqa: BLE001 - CHECK-MIND M201: the stall report outlives any tidy fault
+                log.exception("retention tidy failed")
+
+    def _memory_tidy(self):
+        d = self.config.defaults                   # journal, undo and message retention (B19; revision C Q13)
+        self.memory.tidy(journal_days=d.get("journal_retention_days", 90), undo_days=d.get("forget_undo_days", 7),
+                         message_days=d.get("message_retention_days", 7))
+
+    def retention_tidy_if_due(self, period_s: float = RETENTION_TIDY_PERIOD_S) -> bool:
+        """CHECK-MIND M104 (founder decision 29): the retention figures are applied at start and then once a day
+        while the app runs (the lag watch asks every loop period; the check is one subtraction). True when it ran."""
+        if self.clock() - self._tidied_at < period_s:
+            return False
+        self._tidied_at = self.clock()
+        try:
+            self._memory_tidy()
+        except (OSError, ValueError):           # CHECK-MIND M201: as at start
+            log.exception("memory tidy failed")
+        if self.policy.audit.path is not None:
+            try:
+                self.policy.audit.tidy()
+            except (OSError, ValueError):       # CHECK-MIND M201: a torn line never ends the lag watch
+                log.exception("audit tidy failed")
+        return True
 
     async def start(self) -> bool:
         self._speech_task = asyncio.create_task(self._speech_worker())
         self._lag_task = asyncio.create_task(self._lag_watch())
         self.memory.write_persona_copy(self.persona.prompt)
+        self._tidied_at = self.clock()
         try:
-            self.memory.tidy()                     # journal retention (review B19)
-        except OSError:
+            self._memory_tidy()
+        except (OSError, ValueError):           # CHECK-MIND M201
             log.exception("memory tidy failed")
         from ..open_proposals import warn_open
         self.emit("app_start", persona=self.persona.sources, mode=self.policy.mode,
@@ -771,15 +852,80 @@ class RishaApp:
     async def _confirm(self, req) -> bool:
         q = self.confirm_question(req)
         self._confirm_question = q
+        self._confirm_by = getattr(req, "confirm_by", "crown_or_phone") or "crown_or_phone"
+        self._confirm_reminded = False
         self.speak(q)
+        self._confirm_asked_at = self.clock()
         loop = asyncio.get_running_loop()
         self._confirm_future = loop.create_future()
-        self.emit("confirm_asked", tool=req.tool_name, reason=req.reason, question=q)
+        self.emit("confirm_asked", tool=req.tool_name, reason=req.reason, question=q, confirm_by=self._confirm_by)
         try:
             return await self._confirm_future
         finally:
             self._confirm_future = None
             self._confirm_question = ""
+            self._confirm_by = "crown_or_phone"
+
+    def _question_still_spoken(self) -> bool:
+        return self._speaking or not self._speech_q.empty()
+
+    def crown_hold(self, held_s: float, *, started: float | None = None) -> str:
+        """Revision C (Q26, Q18): the eyes firmware reports a crown hold (the touch held, not a stroke or a tap).
+        A hold of at least CROWN_HOLD_MIN_S answers a pending question with yes, when the question has finished
+        and does not need the phone. With no question pending, in a remote session, a hold that started after the
+        announcement allows the camera for that session. Returns what it did."""
+        held_s = float(held_s)
+        if self._confirm_future is not None and not self._confirm_future.done():
+            if held_s < CROWN_HOLD_MIN_S:
+                self.emit("confirm_ignored", why="crown touch shorter than a hold", held_s=held_s)
+                return "too_short"
+            if self._question_still_spoken():
+                self.emit("confirm_ignored", why="question still being spoken", held_s=held_s)
+                return "too_early"
+            if self._confirm_by == "phone":
+                self.emit("confirm_ignored", why="this needs the owner's phone", held_s=held_s)
+                if not self._confirm_reminded:
+                    self._confirm_reminded = True
+                    self.speak(HOW_TO_ANSWER["phone"])
+                return "phone_only"
+            self._confirm_future.set_result(True)
+            self.emit("confirm_answer", allow=True, by="crown", held_s=held_s)
+            return "allowed"
+        if self.policy.remote_active:
+            pc = self.policy.clock()
+            ok = self.policy.enable_remote_camera("crown hold", hold_started=pc - held_s if started is None else started,
+                                                  hold_s=held_s)
+            self.emit("remote_camera", allowed=ok, held_s=held_s)
+            return "camera_allowed" if ok else "camera_refused"
+        return "nothing_pending"
+
+    _NAME_RE = re.compile(r"\b(?:i am|i'm|im|my name is|this is|it's|its)\s+([A-Za-z][\w'-]{1,30})", re.I)
+
+    def deliver_messages_on_name(self, text: str) -> list[str]:
+        """Revision C (Q31): someone says their name ("I'm Omar"): the messages left for that name are read
+        word for word and deleted. Names are not checked."""
+        m = self._NAME_RE.search(text or "")
+        if not m:
+            return []
+        name = m.group(1)
+        try:
+            msgs = self.memory.take_messages(name)
+        except (OSError, ValueError):   # CHECK-MIND M301: one bad file never takes the answer from heard words
+            log.exception("message delivery failed")
+            return []
+        for msg in msgs:
+            self.speak(f"There's a message for {name}: {msg}")
+        if msgs:
+            self.emit("messages_delivered", count=len(msgs))
+        return msgs
+
+    def phone_answer(self, allow: bool) -> bool:
+        """Revision C (Q26): "Allow" or "Deny" on the paired phone answers any pending question."""
+        if self._confirm_future is None or self._confirm_future.done():
+            return False
+        self._confirm_future.set_result(bool(allow))
+        self.emit("confirm_answer", allow=bool(allow), by="phone")
+        return True
 
     @staticmethod
     def _norm_words(text: str) -> list[str]:
@@ -1005,10 +1151,19 @@ class RishaApp:
                 # a yes that arrives while the question is still being spoken is not an answer (B09)
                 self.emit("confirm_ignored", why="question still being spoken", text=text)
                 return TurnResult(local="confirm_ignored")
+            if ans is True and self._confirm_by != "voice_ok":
+                # revision C (Q26): a spoken yes answers only a forget; anything that leaves the robot, costs
+                # money or touches a security device needs a crown hold or the phone. Say how, once.
+                self.emit("confirm_ignored", why="a spoken yes is not an answer here", text=text)
+                if not self._confirm_reminded:
+                    self._confirm_reminded = True
+                    self.speak("A spoken yes doesn't send anything. " + HOW_TO_ANSWER.get(self._confirm_by, ""))
+                return TurnResult(local="confirm_ignored")
             if ans is not None:
                 self._confirm_future.set_result(ans)
                 self.emit("confirm_answer", allow=ans)
                 return TurnResult(local="confirm", text="yes" if ans else "no")
+        self.deliver_messages_on_name(text)               # revision C (Q31)
         if self._turn_active:
             self._superseded = True
             self.emit("barge_in", text=text)
@@ -1145,8 +1300,10 @@ class RishaApp:
             self.emit("deep_refused", reason="owner only")
             return False
         if deep.needs_spoken_confirmation:
-            self.speak("That needs my bigger model, which costs more. Shall I?")
+            self.speak("That needs my bigger model, which costs more. Hold my crown to allow it, or say no.")
             loop = asyncio.get_running_loop()
+            self._confirm_by = "crown_or_phone"           # revision C (Q26)
+            self._confirm_reminded = False
             self._confirm_future = loop.create_future()
             self.emit("confirm_asked", tool="deep model", reason="cost class")
             try:

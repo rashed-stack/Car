@@ -27,7 +27,7 @@ def test_names_descriptions_and_schemas_come_from_the_spec():
         for arg, text in t["args"].items():
             assert s.input_schema["properties"][arg]["description"]
     look = SPEC_BY_NAME["look"]
-    assert look.rules["yaw_deg"] == {"kind": "number", "min": -150.0, "max": 150.0}
+    assert look.rules["yaw_deg"] == {"kind": "number", "min": -148.0, "max": 148.0}    # revision C: the envelope's yaw (Q23)
     assert SPEC_BY_NAME["knock"].rules["taps"] == {"kind": "integer", "min": 1, "max": 5}
     assert SPEC_BY_NAME["say"].rules["text"]["max_len"] == 600
     assert SPEC_BY_NAME["see"].rules["mode"]["choices"] == ["glance", "detail"]
@@ -95,7 +95,7 @@ async def test_look():
     r = await call("look", {"yaw_deg": 30, "pitch_deg": -10})
     assert not r.is_error and r.text == "Looking at yaw 30, pitch -10." and s.body.state.joints_deg["H1"] == 30
     r = await call("look", {"yaw_deg": 400})
-    assert not r.is_error and "used 150" in r.text and "limit on H1" in r.text and s.body.state.joints_deg["H1"] == 148
+    assert not r.is_error and "used 148" in r.text and s.body.state.joints_deg["H1"] == 148     # revision C: yaw_deg -148..148
     assert (await call("look", {"target": "sound"})).text == "I have not heard a voice to look toward."
     s.body.devices.microphones.set_voice(-40, 1.5)
     r = await call("look", {"target": "sound"})
@@ -164,7 +164,10 @@ async def test_posture_go_and_stop():
     r = await call("go", {"distance_cm": 30, "turn_deg": 90})
     assert r.text == "Turned 90 deg left, moved 30 cm forward. Stopped: done." and not r.is_error
     r = await call("go", {"distance_cm": -50, "pace": "slow"})
-    assert "used -30" in r.text and r.text.startswith("Moved 30 cm back. Stopped: done.")
+    # revision C: reverse only as a retrace, at most retrace_allowance_max_mm (distance_cm -20..100; B: -30)
+    from risha_brain.paths import load_limits
+    back = load_limits()["rules"]["retrace_allowance_max_mm"] // 10
+    assert f"used -{back}" in r.text and r.text.startswith(f"Moved {back} cm back. Stopped: done.")
     assert (await call("go", {})).is_error
     r = await call("go", {"turn_deg": -90, "distance_cm": 100})
     assert r.is_error and "of 100 cm. Stopped: edge of the surface ahead." in r.text and r.data["code"] == "CLIFF"
@@ -372,7 +375,10 @@ async def _sdk_server():
         assert listed[0].description == SPECS[0].description
         assert (listed[3].input_schema if hasattr(listed[3], "input_schema") else listed[3].inputSchema) == SPECS[3].input_schema
         r = await client.call_tool("look", {"yaw_deg": 400})   # out of range reaches the tool and is clamped
-        assert not r.is_error and "used 150" in r.content[0].text
+        # revision C: the look yaw range comes from limits.json (148 deg; revision B: 150)
+        from risha_brain.paths import load_limits
+        top = int(load_limits()["joints"][2]["max_cdeg"] // 100)
+        assert not r.is_error and f"used {top}" in r.content[0].text
         r = await client.call_tool("posture", {"pose": "fly"})  # the SDK refuses what the schema rules out
         assert r.is_error and "'fly' is not one of" in r.content[0].text
         r = await client.call_tool("go", {"distance_cm": 10})

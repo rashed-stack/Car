@@ -36,8 +36,9 @@ def test_held_slope_threshold_at_friction_03_physics():
     assert E.slope_hold_run("tall", "side", 0.3, SLOPE["first_failure_by_friction_deg"]["0.3"] + 1.0)["failed"]
 
 
-@pytest.mark.xfail(strict=True, reason="known conflict D3 / proposal P13: held slopes slide below the spec's first-failure figures")
 def test_held_slope_first_failure_matches_spec():
+    """first_failure covers the poses the spec lets the robot hold on a slope (slope_mode.poses_allowed; all poses when the
+    spec does not name them).  Revision B and the first revision C candidate failed this (D3 / P13: tall slid first)."""
     first = _res("lowmu_tilt")["first_failure"]
     for k, spec in SLOPE["first_failure_by_friction_deg"].items():
         assert first[k]["deg"] >= spec - 0.25, (k, first[k]["deg"], spec)
@@ -49,7 +50,8 @@ def test_held_slope_rule_below_first_failure():
     assert first["0.3"]["deg"] < first["0.5"]["deg"], "lower friction must fail at a lower slope"
 
 
-@pytest.mark.xfail(strict=True, reason="known conflict F1/D9 / proposal P12: closest approach reversing is under 10 mm")
+@pytest.mark.xfail(strict=True, reason="known conflict F1/D9 / proposal P12: closest approach reversing is under 10 mm "
+                                      "(revision C refuses this reverse: retrace only; the physics is unchanged)")
 def test_reverse_edge_stop_at_low_friction_holds_the_rule():
     r = E.cliff_run(SL["wheels"]["reverse_m_s"], "stand", 0, True, mass="cap", mu=0.3, phase_ms=6.7)
     assert not r["fell"]
@@ -68,3 +70,15 @@ def test_spin_edge_at_yaw_cap_meets_reversing_rule():
     c = res["cases"][cap]
     assert not c["any_fell"] and c["all_triggered"]
     assert c["worst"]["min_contact_to_edge_mm"] >= CLIFF["min_axle_to_edge_mm_reversing"]
+
+
+def test_refused_slope_pose_holds_to_the_stop_and_sit_slope():
+    """Revision C (reconcile lane): a pose refused on slopes (TALL) is held only while the robot lowers out of it; it must
+    hold every slope up to the stop-and-sit slope at every friction tried."""
+    r = _res("lowmu_tilt")
+    allowed = r.get("poses_allowed_on_slopes")
+    if not allowed:
+        pytest.skip("the spec names no poses_allowed for slopes")
+    held = [h for h in r["held"] if h["pose"] not in allowed]
+    assert held, "no held-slope runs for the refused pose"
+    assert min(h["held_deg"] for h in held) >= SLOPE["stop_and_sit_deg"]

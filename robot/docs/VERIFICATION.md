@@ -1,6 +1,118 @@
-# Verification (revision B, after the body review)
+# Verification
 
-Section 0 is the record of 2026-12-04, after the independent review of the body packages (findings F1 to F11 in `review/body/F-findings.md`) and after the simulation and 3D-model fixes landed. Sections 1 to 5 are the record of 2026-12-03 and are kept as they were, except section 4, which now describes where STATUS.md's figures come from.
+Section C.2 is the record of the last closing round of 2026-12-17 (the status lines brought up to the last brain, firmware and body bundles). Section C.1 is the record of 2026-12-17 (closing stage 2: the status lines brought up to the last protocol, firmware, brain and integration bundles). Section C is the record of 2026-12-16, the revision C install of the docs (prepared in a private copy, not installed). Section 0 is the record of 2026-12-04, after the independent review of the body packages (findings F1 to F11 in `review/body/F-findings.md`) and after the simulation and 3D-model fixes landed. Sections 1 to 5 are the record of 2026-12-03 and are kept as they were, except section 4, which now describes where STATUS.md's figures come from.
+
+## C.2 Closing stage 2, last round (2026-12-17)
+
+Run from `robot/docs/` in a private tree with every revision C bundle applied in the order of `design/rev-c/apply/LANDING.md` (design.diff 42d53677 with `design/rev-c/budgets.py` 1936715e, protocol.diff 8ba071ea, firmware.diff 48755390, brain.diff 649aa199, persona.diff ec7122af, integration.diff 19277d19, cad.diff 6d6cf242, drawings.diff b3e7bc70, sim.diff 29b6bdd0 with the outputs archive 28071542), spec sha256 prefix 7c9fa276 (labelled C). Nothing was run on hardware; no paid model was called.
+
+Before (this bundle as of C.1): `check_docs.py` RESULT: FAIL on four lines: STATUS.md's simulation tests "53 (51 pass" against the record's 54 and 52 (two lines), the firmware line "187 of 187" could not be read, and brain 1359 against the record's 1370. Two causes: the brain and sim bundles were re-made after this bundle, and the firmware record's newest round (CHECK-MIND round 4.1) no longer names its build, so the reader, which wanted "Release with ASan + UBSan" in the newest round's own bracket, found no count. The design line's "505 checks passed" was also stale (now 572) but no rule read it.
+
+What changed:
+- STATUS.md: design `budgets.py` 572 checks (was 505), simulation tests 54 (52 pass, 2 expected failures; was 53 and 51), brain 1370 tests (was 1359), this checker's counts (74 measured figures, 64 planted errors). Each figure was read from a command run in this round (the landed tree's `design/budgets-report.txt`, `sim` pytest, `brain/VERIFICATION.md` suite-count marker, and the brain suite of the fresh landing), none from a report text.
+- `check_docs.py`, firmware count (`_fw_suite`): the count STATUS.md calls "with memory-error detectors" is the newest count of the full-suite row, and it must equal the count of the newest round in that row whose own bracket says "Release with ASan + UBSan" (today round 4, 187 of 187; round 4.1, also 187 of 187, added no test). A newer count without that phrase, or a row with no such round, fails. Not looser: a stale count fails as before, a count without the detectors fails as before, and a newer count with no build named now fails too, where the reader of C.1 found no row at all.
+- `check_docs.py`, new rule (`_budgets`): STATUS.md's design line "`budgets.py`: PASS, N checks passed, W known warnings, F failures" must equal the counts in `design/budgets-report.txt` (written by `budgets.py --save` in landing step 1): the "  [PASS]", "  [WARN]" and "  [FAIL]" check lines (the four-space summary list of the warnings is not counted twice).
+- `test_check_docs.py`: D7 plants the stale brain count 1359; new D9 (simulation tests 53 / 51) and D10 (`budgets.py` 505); new `test_firmware_count_must_be_the_newest_round_with_the_detectors` (a round "188 of 188 pass (... Release ...)" put in front of the row must fail). 64 planted errors, 68 tests.
+
+```
+$ python3 check_docs.py
+TOTAL figures: 1026  spec 968  source 55  derived 3  spec/source 0  FAIL 0
+labelled key figures checked against named spec fields: 232, mismatches 0
+measured figures checked against the CAD, drawings, simulation and package records: 74, mismatches 0
+founder decisions checked against the spec and the revision C decisions page: 38, mismatches 0
+RESULT: PASS
+$ python3 -m pytest -q -p no:cacheprovider test_check_docs.py
+68 passed                                                 (about 50 s: 64 planted errors, the clean copy, the count, two firmware-row tests)
+```
+
+Each fix removed once (`design/rev-c/apply/docs/logs/close5_docs_mutations.log`): every one makes at least one test fail; the list is in `design/rev-c/apply/docs/REPORT.md`, last section.
+
+## C.1 Closing stage 2 (2026-12-17)
+
+Run from `robot/docs/` in a private tree with every revision C bundle applied in the order of `design/rev-c/apply/LANDING.md` (protocol.diff 8ba071ea, firmware.diff 4015cca9, brain.diff a41d9cb8, persona.diff e4d09c67, integration.diff 19277d19), spec sha256 prefix 7c9fa276 (labelled C). Nothing was run on hardware; no paid model was called.
+
+Before: `check_docs.py` RESULT: FAIL on three STATUS.md lines (protocol 333 tests against the record's 334; the firmware line "180 of 180" could not be read; brain 1320 against 1359), and `test_check_docs.py` 59 passed, 1 failed (the clean copy). The cause: the protocol, firmware and brain bundles were re-made after this bundle.
+
+What changed:
+- STATUS.md: protocol 334 tests, firmware 187 of 187 (and 93 of 93 behaviour-scenario runs), brain 1359 tests, design `budgets.py` 505 checks, persona 99 tests, and the integration line now quotes the revision C record (integration/VERIFICATION.md section C: 82 of 82 scenarios agree; brain lost to seated 994.1 / 973.8 / 1,285.2 ms) and the landing run of 2026-12-17 (`run_all.sh` ALL PASSED; slowest sit 990.4 / 972.7 / 1,330.1 ms). Each count was taken from the landing run's logs of 2026-12-17 or from a command run now; none from a report text.
+- `check_docs.py`, firmware count: the firmware record renamed its row from "Full suite, Release with ASan + UBSan ... | N of N pass" to "| Full suite (`ctest`) | N of N pass (<round>, <date>: Release with ASan + UBSan; ...". The reader now reads the new row. It still requires the newest round in that cell to say "Release with ASan + UBSan" before the next bracket, so the check is not looser (new test `test_firmware_count_needs_the_memory_error_detectors`).
+- `check_docs.py`, integration figures: the two rules read `integration/VERIFICATION.md` section C (the revision C record; its newest table comes first) instead of `integration/REPORT.md`, which is still the revision B report.
+- `test_check_docs.py`: D4 moved to the revision C integration times; D5 to D8 plant the stale protocol, firmware, brain and integration counts back; the firmware test above. 62 planted errors, 65 tests.
+
+```
+$ python3 check_docs.py
+TOTAL figures: 1026  spec 968  source 55  derived 3  spec/source 0  FAIL 0
+labelled key figures checked against named spec fields: 232, mismatches 0
+measured figures checked against the CAD, drawings, simulation and package records: 73, mismatches 0
+founder decisions checked against the spec and the revision C decisions page: 38, mismatches 0
+RESULT: PASS
+$ python3 -m pytest -q -p no:cacheprovider test_check_docs.py
+65 passed                                                 (about 43 s: 62 planted errors, the clean copy, the count, the firmware row)
+```
+
+Each fix removed once (`design/rev-c/apply/docs/logs/close_docs_mutations.log`): the old firmware reader, the firmware reader without the ASan + UBSan condition, the integration readers back on REPORT.md, each of the three STATUS.md counts put back, the old checker counts: every one makes at least one test fail (the clean copy, the firmware-row test or D5 to D7).
+
+The integration line's broad-scan entry for "1,330.1 ms" is matched by chance to a derived value in this checker's table (a known limit of the broad scan, part 1 in README.md); the figure itself is from the landing run's log and is not read by a rule.
+
+## C. Revision C (2026-12-16)
+
+Run in this container (Linux x86-64, Python 3.13, standard library plus pytest), from `robot/docs/`, against `design/spec.json` revision C (sha256 prefix 7c9fa276) in a private tree where every package carried its revision C bundle: design, cad and drawings with their outputs (`cad/out`, `drawings/check-report.json`), sim with `sim/results`, protocol 2.1 (generated files rebuilt), firmware, brain and persona patches. Integration was not re-run for revision C; STATUS.md says so. Nothing was run on hardware.
+
+### Commands and their real output
+
+```
+$ python3 bom.py
+prototype total USD 1376.84 == spec 1376.84: OK
+  group Brain and electronics: 510.45 OK
+  group Power and dock: 217.94 OK
+  group Actuators: 404.45 OK
+  group Structure and finish: 244.00 OK
+wade total USD 1336.94 == spec 1336.94: OK
+production materials USD 575 == spec 575: OK
+contribution at three landed costs matches spec: OK; unverified lines 37/37
+wrote BOM.csv and BOM.md                                  (rc 0, 0.05 s; a second run is byte-identical)
+$ python3 gen_risks.py
+wrote RISKS.md with 19 risks                              (rc 0, 0.05 s; byte-identical on a second run)
+$ python3 check_docs.py
+spec numbers indexed: 789; source numbers: 1857; derived: 30
+TOTAL figures: 1024  spec 968  source 54  derived 2  spec/source 0  FAIL 0
+labelled key figures checked against named spec fields: 232, mismatches 0
+measured figures checked against the CAD, drawings, simulation and package records: 73, mismatches 0
+founder decisions checked against the spec and the revision C decisions page: 38, mismatches 0
+RESULT: PASS                                              (rc 0, 0.6 s)
+$ python3 -m pytest -q test_check_docs.py
+60 passed                                                 (about 33 s: 58 planted errors, the clean copy, the count)
+```
+
+### Before the changes (same private tree)
+
+| Command | Result before |
+|---|---|
+| `bom.py` | AssertionError: it required the first-unit budget to be within USD 1 of the parts total times 1.15 (1,583.37), but revision C's spec rounds to USD 10 (1,580) |
+| `gen_risks.py` | AssertionError: "spec no longer says '18.7 J from 0.75 m': remove the correction" |
+| `check_docs.py` | RESULT: FAIL, 122 FAIL lines with every package at revision C (121 with the revision B packages) |
+| `pytest test_check_docs.py` | 1 failed (the clean copy), 46 passed; the 46 passed only because the copy already failed on each file |
+| `check_docs.py` on the untouched revision B tree | RESULT: FAIL, 2 FAIL lines: the firmware record changed format (test count and brain-lost time) |
+
+### Script changes
+
+- `bom.py`: the first-unit budget is checked as the parts total times 1.15 rounded to USD 10, the spec's rule (`round(total * 1.15, -1) == prototype_first_unit_budget_usd`); a founder bullet on the two side sensors (USD 16, decision 21); the keel connector order line now names decision 13 (was 14 in the revision B numbering).
+- `gen_risks.py`: the two revision B corrections (18.7 J, 2.66 kg) are removed because the spec no longer says them; one new correction for risk 13, which still says 2.505 kg (it prints the spec's `mass_g_target` and asserts the spec still differs); the simulation notes now read the revision C claims, with prefixes built from the spec's own caps.
+- `check_docs.py`, new checks: edge to brake (55 ms), brain lost to seated (lost_ms + sit budget, 1,400 ms), the deadline (1,500 ms), width over the side sensors (204 mm), the first-unit budget (USD 1,580), arc yaw (30 deg/s), the retrace allowance (200 mm), the materials row in BUSINESS.md (USD 575; planted error R4 had been let through by a stray 625 in another package's log); six superseded revision B figures flagged unless the sentence says revision B or "was" (0.25 m/s, 65 deg/s, USD 1,360.84 / 1,565, 2,505 g, 45 ms edge-to-brake, 1,283 ms), each live only while the spec differs; section 7, the 38 founder decisions (numbers, decide-by and safe answer against the spec and `design/rev-c/FOUNDER_DECISIONS.md`, a section per decision, "already built").
+- `check_docs.py`, measured rules replaced (old, revision B -> new, revision C): reversing square-on standing and tall, glancing reverse, forward almost parallel, reversing arc tall, turning standing and tall, knock with the surface 10 mm higher, held force when higher, brake margin on a 7 degree slope, knock nominal and sensitivity -> forward at the cliff-only cap every approach angle, depth sensor wrongly confirming floor, retrace, unrestricted reverse (information), arcs, turning on the spot, shelf back-off, knock with the surface up to 10 mm off (impact and held), brake margin facing downhill, knock (revision C) and its sensitivity, slope rising under the robot. Head pitch "free only from X to Y" -> "free over its whole range, X to Y". Package records: protocol 2.0 -> 2.1, the firmware test count and brain-lost lines read the new record format, the brain count reads its `suite-count` marker, and the firmware brain-lost rule also accepts a capital B.
+- `test_check_docs.py`: every mutation moved to the revision C text with the same intent (the count of reviewer mutations stays 13); C9, C10 and S12 now plant a superseded speed, the old 1,283 ms budget and the shelf back-off, because the figures they used to plant became true in revision C; N1 to N13 added for the new rules. 47 tests before, 60 now.
+
+### Checks loosened (or that can be read as loosened)
+
+1. The depth-sensor-fault KEY rule ("N mm if the depth sensor fails") now also accepts the spec's simulated worst case (`stability.edge_stop_margin_mm.depth_fault_worst`, 11.9 mm) as well as the rule (10 mm).
+2. "Checks (tightened after the review): N pass, N warnings, N fail" now also accepts "warning" (one warning in revision C). Wording only.
+3. The 17.5 mm stale rule is live only while the spec's depth-fault worst case is 17.5 mm (revision C's is 11.9 mm, and 17.5 mm is now the retrace result).
+4. The revision B measured rule for a depth-sensor fault on a 7 degree down-slope was removed with no revision C replacement quoted by any document (the revision C slope rows are checked through the slope-rising rule and the spec's own fields).
+5. The firmware brain-lost rule reads the minimum of "tall, parked" from the new record format (1,270 ms); the worst case (1,288 ms) is the spec's own field.
+
+### Not checked by a script
+
+The plain-language "What this means for you" openings were read by hand against the spec. VERIFICATION.md itself is not scanned for figures. The integration figures in STATUS.md are revision B's, marked as such. (Superseded 2026-12-17: see section C.1.)
 
 ## 0. After the body review (2026-12-04)
 

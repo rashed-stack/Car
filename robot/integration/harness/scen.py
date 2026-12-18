@@ -82,8 +82,17 @@ async def stand(c: RawClient, pose: str = "STAND", flags: int = 0) -> Keeper:
     return k
 
 
-async def go(c: RawClient, distance_mm: int, turn_cdeg: int = 0, speed: int = 200, yaw: int = 65,
+_MOTION = __import__("json").load(open(__import__("os").path.join(
+    __import__("os").path.dirname(__file__), "..", "..", "protocol", "limits.json")))["motion"]
+FWD_MM_S = _MOTION["wheel_speed_fwd_mm_s"]          # read from limits.json (revision C: 150)
+YAW_DPS = _MOTION["yaw_rate_dps"]                   # read from limits.json (revision C: 50)
+
+
+async def go(c: RawClient, distance_mm: int, turn_cdeg: int = 0, speed: int | None = None, yaw: int | None = None,
              flags: int = 0, ttl: int = 250):
+    """WHEEL_MOVE; the speed and turn rate default to the caps in limits.json (they were 200 and 65, revision B)."""
+    speed = FWD_MM_S if speed is None else speed
+    yaw = YAW_DPS if yaw is None else yaw
     return await c.cmd("WHEEL_MOVE", distance_mm=distance_mm, turn_cdeg=turn_cdeg, speed_mm_s=speed,
                        yaw_rate_dps=yaw, flags=flags, ttl_ms=ttl)
 
@@ -98,7 +107,8 @@ def _dedup(seq):
     return out
 
 
-HALF_TRACK_MM = 72.0          # limits.json bodies.glide.track_um / 2
+HALF_TRACK_MM = __import__("json").load(open(__import__("os").path.join(
+    __import__("os").path.dirname(__file__), "..", "..", "protocol", "limits.json")))["bodies"]["glide"]["track_um"] / 2000.0
 
 
 def wheel_rates(states: list[dict]) -> dict:

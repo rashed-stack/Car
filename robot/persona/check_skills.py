@@ -20,6 +20,11 @@ For each <skill>/moves/*.json clip (the play tool's format, see robot/brain/API.
     say `guest: open` only if its '## Tools used' section names no owner data read through a connector
     (calendar, mail, messages, contacts, jobs, accounts), no memory write about people, and no house control
     outside the comfort class (locks, alarms, doors, garage, cameras, covers, notifications, scripts...).
+Motion in the text (revision C, motion_text_errors; spec safety_limits.wheels): in the body outside '## Tools used',
+the back-quoted commands are read in order: a `go` needs `posture stand` before it (wheels move only in a travel
+pose; `go_to` stands by itself), never `posture tall`; a `go` with a negative distance_cm is an error (the wheels
+reverse only along the path just driven, by the spine's retrace); any turn rate written as "N deg/s" above
+limits.json motion.yaw_rate_dps is an error.
 Shipped set (review I-8): with no argument, both persona/skills (loaded by the application) and
 persona/skills_pending (written, not loaded, waiting for the founder) are checked, and the names in
 persona/skills must be exactly the six that design/spec.json brain.skills says ship ("Six ship with it: ...").
@@ -68,6 +73,38 @@ def guest_open_errors(name: str, fm: dict, body: str) -> list[str]:
         return [f"{name}: says guest: open but its tools reach owner data, memory about people or a house control "
                 f"a guest may not use ({', '.join(hits)})"]
     return []
+
+
+def motion_text_errors(name: str, body: str, spec: dict, limits: dict) -> list[str]:
+    """Revision C wheel rules for the commands a skill (or CHARACTER.md, owner_mode.md) writes out."""
+    wheels = (spec.get("safety_limits") or {}).get("wheels") or {}
+    travel = set((wheels.get("travel_poses") or {}).get("poses") or ["stand", "tall"])
+    retrace_only = (wheels.get("reverse_rule") or {}).get("mode") == "retrace"
+    yaw_cap = limits["motion"]["yaw_rate_dps"]
+    errs = []
+    for sec in re.split(r"\n(?=## )", body):
+        if sec.startswith("## Tools used"):
+            continue                                  # a list of tools, not an order of moves
+        pose = None
+        for m in re.finditer(r"`(posture|go|go_to)\b([^`]*)`", sec):
+            tool, rest = m.group(1), m.group(2)
+            if tool == "posture":
+                pm = re.search(r"(?:pose:)?\s*(sit|stand|tall|tuck)\b", rest)
+                pose = pm.group(1) if pm else pose
+            elif tool == "go_to":
+                pose = "stand"
+            else:
+                if pose not in travel:
+                    errs.append(f"{name}: `go{rest}` while the pose is {pose or 'not set'}; wheels move only in "
+                                f"{sorted(travel)} (spec wheels.travel_poses): write `posture stand` first")
+                dm = re.search(r"distance_cm:\s*(-?\d+)", rest)
+                if retrace_only and dm and int(dm.group(1)) < 0:
+                    errs.append(f"{name}: `go{rest}` backs away; the wheels reverse only along the path just "
+                                f"driven (spec wheels.reverse_rule), so a skill never asks for it")
+    for m in re.finditer(r"(\d+(?:\.\d+)?)\s*deg/s", body):
+        if float(m.group(1)) > yaw_cap:
+            errs.append(f"{name}: turns at {m.group(1)} deg/s, above the cap {yaw_cap} deg/s (limits.json)")
+    return errs
 
 
 def check_clip(path: Path, joints: dict, rest: dict, errors: list, warnings: list | None = None, env: dict | None = None):
@@ -187,6 +224,7 @@ def main(skills_dir: Path, *, shipped_check: bool = False) -> int:
             errors.append(f"{d.name}: description contains angle brackets")
         body = text[m.end():]
         errors += guest_open_errors(d.name, fm, body)
+        errors += motion_text_errors(d.name, body, spec, lim)
         for sec in SECTIONS:
             if sec not in body:
                 errors.append(f"{d.name}: missing section {sec!r}")

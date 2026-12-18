@@ -11,6 +11,7 @@ from simstack import Stack
 
 L = load_limits()
 M, S = L["motion"], L["safety"]
+R = L["rules"]                                                 # revision C rules
 N1_REST = L["joints"][0]["rest_cdeg"] / 100.0                  # revision B: -13.3 deg
 
 
@@ -22,9 +23,12 @@ async def test_snapshot_has_what_the_brain_needs():
         (True, "READY", "sit", "glide", "OK")
     assert st.joints_deg["N1"] == N1_REST and st.joints_deg["HL"] is None and st.pose == (0.0, 0.0, 0.0)
     assert (st.battery_pct, st.battery_mV, st.charging, st.on_pad, st.crest) == (76, 11800, False, False, "up")
-    assert st.faults == () and st.inhibits == () and st.floor_confirmed and st.cliff_mm == (24, 24, 24, 24)
+    # revision C: six cliff readings (bow, stern, side rows), as the controller reports them
+    assert st.faults == () and st.inhibits == () and st.floor_confirmed
+    assert len(st.cliff_mm) == R["cliff_sensor_count"] and st.cliff_mm == tuple(s.mcu.sensors_fields()["cliff_mm"])
     assert st.age_ms is not None and st.age_ms <= 10.5 and st.seated and not st.held
-    assert s.body.limits["motion"]["wheel_speed_fwd_mm_s"] == 200 and s.link.limits_ok
+    assert s.body.limits["motion"]["wheel_speed_fwd_mm_s"] == M["wheel_speed_fwd_mm_s"] and s.link.limits_ok
+    assert s.link.limits_ext_ok and not s.body.limits_mismatch          # Q22: the second checksum agrees
     s.body.devices.crest.set("flat")
     assert s.body.state.crest == "flat"
     await s.close()
@@ -57,13 +61,15 @@ async def test_stand_go_and_leases_only_while_the_move_is_watched():
     r = await s.body.go(1000, 0)
     took = s.now() - t0
     assert r.ok and r.code == "DONE" and r.distance_mm == pytest.approx(1000, abs=1) and r.turn_deg == 0
-    # 250 mm/s while the floor ahead is confirmed (revision B), 600 mm/s2 up and down: about 4.4 s
+    # the confirmed cap while the floor ahead is confirmed, accel and decel from limits.json, and (revision C)
+    # the wheel start settle before the wheels turn
     top, acc = M["wheel_speed_fwd_confirmed_mm_s"], M["wheel_accel_mm_s2"]
-    ideal = 1000 / top + top / acc
+    ideal = 1000 / top + top / acc + R["wheel_start_settle_ms"] / 1000
     assert ideal < took < ideal + 0.3
     leases = s.leases_sent(t0)
     assert leases[0]["why"] == "go" and all(e["why"] == "go (watch)" for e in leases[1:])
-    assert len(leases) == 1 + int(took)                        # the first lease, then one a second
+    # the first lease, then one each time a RENEW tick finds a LEASE period gone (every 1.1 s in practice)
+    assert len(leases) == 1 + int(took // (s.body.LEASE_PERIOD_S + s.body.RENEW_PERIOD_S))
     assert all(e["mask"] == HW for e in leases)
     # nothing moves now: only heartbeats go out, no LEASE and no RENEW (B5)
     sent, n = s.link.stats["tx_frames"], len(s.body.lease_log)
@@ -94,8 +100,8 @@ async def test_local_behaviour_gone_means_the_spine_stops_the_move():
     await s.body.posture("stand")
     move = asyncio.ensure_future(s.body.go(1000, 0, pace="slow"))
     await asyncio.sleep(2.0)
-    # slow = half the cap in force: the floor ahead is confirmed, so 250 / 2 = 125 mm/s (revision B)
-    assert s.mcu.v_body == pytest.approx(M["wheel_speed_fwd_confirmed_mm_s"] / 2, abs=1)
+    # revision C (Q14): slow is fixed at half the level forward cap, whatever the floor state (75 mm/s)
+    assert s.mcu.v_body == pytest.approx(M["wheel_speed_fwd_mm_s"] // 2, abs=1)
     for b in s.body._behaviours:                               # the watching behaviour dies
         b.cancel()
     t0 = s.now()
@@ -104,14 +110,19 @@ async def test_local_behaviour_gone_means_the_spine_stops_the_move():
     # result comes when the wheels are at rest
     limit = (M["intent_ttl_max_ms"] + S["planned_stop_ramp_ms"]) / 1000 + 0.15
     assert not r.ok and r.code == "INTENT_EXPIRED" and s.now() - t0 <= limit
-    assert 200 < r.distance_mm < 350 and s.mcu.v_body == 0
+    # driven for 2 s at slow (after the wheel start settle and the ramp up), then the planned stop
+    v = M["wheel_speed_fwd_mm_s"] // 2
+    lo = v * (2.0 - R["wheel_start_settle_ms"] / 1000 - v / M["wheel_accel_mm_s2"])
+    assert lo < r.distance_mm < v * (2.0 + limit) and s.mcu.v_body == 0
     await s.close()
 
 
 @sim_test
-async def test_pace_slow_is_half_the_cap_in_force_and_half_the_yaw_rate():
-    """Spec body_tools go (revision B): normal = the cap in force; slow = half of it and half the yaw rate
-    (65 / 2 = 32.5 deg/s, sent as 32 because WHEEL_MOVE carries whole deg/s)."""
+async def test_pace_slow_is_fixed_at_half_the_level_cap_and_half_the_yaw_rate():
+    """Revision C (Q14, spec body_tools go pace): normal = the cap in force; slow = half the LEVEL forward cap
+    (75 mm/s), never raised by floor confirmation; reverse slow = half the reverse cap (25 mm/s); turning on the
+    spot slow = half the on-the-spot yaw (25 deg/s). Rewritten from the revision B test (slow = half the cap in
+    force, 125 mm/s and 32 deg/s with the floor confirmed); reverse is now only a retrace, so it follows a drive."""
     s = await Stack.make()
     await s.body.posture("stand")
     sent = []
@@ -122,16 +133,20 @@ async def test_pace_slow_is_half_the_cap_in_force_and_half_the_yaw_rate():
             sent.append(f)
         return await real(name, **f)
     s.link.command = spy
+    assert s.body.state.floor_confirmed
     assert (await s.body.go(0, 90, pace="slow")).ok
     assert (await s.body.go(0, -90)).ok
+    assert (await s.body.go(150, 0, pace="slow")).ok
     assert (await s.body.go(-100, 0, pace="slow")).ok
     await s.body.sim_input(depth_floor_mm=M["floor_confirm_mm"] - 1)   # floor no longer confirmed ahead
     await asyncio.sleep(0.3)
     assert not s.body.state.floor_confirmed
     assert (await s.body.go(100, 0, pace="slow")).ok
+    slow, yaw = M["wheel_speed_fwd_mm_s"] // 2, M["yaw_rate_dps"] // 2
+    assert (slow, yaw) == (75, 25)                   # the figures SEC.md Q14 names, read from limits.json
     assert [(f["speed_mm_s"], f["yaw_rate_dps"]) for f in sent] == [
-        (M["wheel_speed_fwd_confirmed_mm_s"] // 2, 32), (M["wheel_speed_fwd_confirmed_mm_s"], 65),
-        (M["wheel_speed_rev_mm_s"] // 2, 32), (M["wheel_speed_fwd_mm_s"] // 2, 32)]
+        (slow, yaw), (M["wheel_speed_fwd_confirmed_mm_s"], M["yaw_rate_dps"]),
+        (slow, yaw), (M["wheel_speed_rev_mm_s"] // 2, yaw), (slow, yaw)]
     await s.close()
 
 
@@ -217,17 +232,21 @@ async def test_look_clamps_to_the_reported_soft_range():
 @sim_test
 async def test_look_is_kept_inside_the_envelope_and_says_so():
     """Spec body_tools look: targets outside the neck and head envelope are refused by the spine; the
-    tool clamps to the envelope first (H2 at most 33 deg - 0.2 x |H1| - 0.5 x |H3|)."""
+    tool clamps to the envelope first (H2 at most H2_max_base - H2_per_abs_H1 x |H1| - 0.5 x |H3| (0.2 at revision B,
+    0.175 at revision C), figures from limits.json:
+    33/110 at revision B, 29/106 at revision C)."""
     from risha_brain.link import codec
     s = await Stack.make()
-    r = await s.body.look(100, 30)                                     # H2 limit at H1 100 deg: 13 deg
+    h2_at_100 = (S["env_h2_max_base_cdeg"] - S["env_h2_per_abs_h1_permille"] * 10000 // 1000) / 100.0
+    r = await s.body.look(100, 30)                                     # H2 limit at H1 100 deg: 13 (B) / 11.5 (C) deg
     j = s.body.state.joints_deg
-    assert r.ok and r.envelope == ["H2"] and j["H1"] == 100.0 and j["H2"] == 13.0
+    assert r.ok and r.envelope == ["H2"] and j["H1"] == 100.0 and j["H2"] == h2_at_100
     assert codec.envelope_violation(S, [s.mcu.cmd[i] for i in range(5)]) == 0
-    r = await s.body.look(-60, 20)                                     # inside: nothing changed
-    assert r.ok and r.envelope == [] and s.body.state.joints_deg["H2"] == 20.0
-    r = await s.body.move_joints({"N1": 70, "N2": 55})                 # N1 + N2 at most 110 deg
-    assert r.ok and r.envelope == ["N2"] and s.body.state.joints_deg["N2"] == 40.0
+    r = await s.body.look(-60, 15)                                     # inside: nothing changed
+    assert r.ok and r.envelope == [] and s.body.state.joints_deg["H2"] == 15.0
+    r = await s.body.move_joints({"N1": 70, "N2": 55})                 # N1 + N2 at most the envelope's sum
+    n2 = (S["env_n1_n2_sum_max_cdeg"] - 7000) / 100.0
+    assert r.ok and r.envelope == ["N2"] and s.body.state.joints_deg["N2"] == n2
     await s.close()
 
 
@@ -318,7 +337,12 @@ async def test_reversing_at_a_back_edge_says_the_edge_is_behind():
     "edge of the surface ahead". The REFLEX event names the stern sensors, so it is the edge behind."""
     s = await Stack.make(world=World(table=(-200, 800, -400, 400)))
     await s.body.posture("stand")
-    r = await s.body.go(-300)
+    # revision C: reversing is only a retrace of the path just driven, so drive first, then move the table's
+    # back edge to 60 mm behind the stern sensors and back up along the path
+    assert (await s.body.go(200)).ok
+    stern_x = min(x for x, _y in s.mcu.cliff_xy)
+    s.mcu.world.table = (s.body.state.x_mm + stern_x - 60, 800, -400, 400)
+    r = await s.body.go(-200)
     assert not r.ok and r.code == "CLIFF" and r.reason == "edge of the surface behind", r
     ev = [e for e in s.body.events if e["event"] == "REFLEX" and e["reason"] == "CLIFF"][-1]
     assert ev["a"] & 0b1100 and not ev["a"] & 0b0011                   # stern sensors only
@@ -352,7 +376,11 @@ async def test_wheel_slip_is_reported_as_stuck():
     await s.body.posture("stand")
     s.mcu.inject.wheel_slip = True
     t0 = s.now()
-    r = await s.body.go(500)
+    # revision C: a distance the controller finishes (confirmed cap, ramps and the wheel start settle) before
+    # the body's 3 s stuck watch, as the revision B test did with 500 mm at 250 mm/s
+    top = M["wheel_speed_fwd_confirmed_mm_s"]
+    assert 400 / top + top / M["wheel_accel_mm_s2"] + R["wheel_start_settle_ms"] / 1000 < 3.0
+    r = await s.body.go(400)
     # revision B spine: a WHEEL_MOVE counts its distance from the commanded speeds, as the C++ does, so it
     # ends DONE at about 2.5 s with a = 0 mm measured. The body checks the measured distance against the
     # asked one and reports the move as stuck (before revision B the stuck watch fired at 3 s).

@@ -31,11 +31,11 @@ def test_envelope_numbers_come_from_the_spec(spec, limits):
     s = limits["safety"]
     for j in ("N1", "N2", "H1", "H3"):
         assert [s["env_%s_min_cdeg" % j.lower()], s["env_%s_max_cdeg" % j.lower()]] == [round(x * 100) for x in e[j]]
-    assert s["env_n1_n2_sum_max_cdeg"] == round(e["N1_plus_N2_max"] * 100) == 11000
-    assert s["env_h2_min_cdeg"] == round(e["H2"][0] * 100) == -2800
-    assert s["env_h2_max_base_cdeg"] == round(e["H2_max_base"] * 100) == 3300
-    assert s["env_h2_per_abs_h1_permille"] == round(e["H2_per_abs_H1"] * 1000) == 200
-    assert s["env_h2_per_abs_h3_permille"] == round(e["H2_per_abs_H3"] * 1000) == 500
+    assert s["env_n1_n2_sum_max_cdeg"] == round(e["N1_plus_N2_max"] * 100)
+    assert s["env_h2_min_cdeg"] == round(e["H2"][0] * 100)
+    assert s["env_h2_max_base_cdeg"] == round(e["H2_max_base"] * 100)
+    assert s["env_h2_per_abs_h1_permille"] == round(e["H2_per_abs_H1"] * 1000)
+    assert s["env_h2_per_abs_h3_permille"] == round(e["H2_per_abs_H3"] * 1000)
     # the envelope lies inside the soft ranges, so clamping first never moves a point that was inside
     jl = dict((j["id"], j) for j in limits["joints"])
     for j in ENV_ORDER:
@@ -49,7 +49,11 @@ def test_other_rev_b_limits_come_from_the_spec(spec, limits):
     s = limits["safety"]
     c, w, fc = sl["cliff"], sl["wheels"], sl["wheels"]["floor_confirmation"]
     assert (s["cliff_sample_period_ms"], s["cliff_confirm_readings"]) == (c["sensor_sample_period_ms"], c["confirm_readings"]) == (10, 2)
-    assert (s["cliff_reaction_ms"], s["cliff_edge_to_brake_ms"]) == (c["reaction_ms"], c["worst_case_edge_to_brake_ms"]) == (20, 45)
+    assert (s["cliff_reaction_ms"], s["cliff_edge_to_brake_ms"]) == (c["reaction_ms"], c["worst_case_edge_to_brake_ms"])
+    # revision C: the edge-to-brake time includes one late loop tick (realtime_controller.loop_timing.max_single_gap_ms)
+    ru = limits["rules"]
+    assert s["cliff_edge_to_brake_ms"] == (s["cliff_sample_period_ms"] * s["cliff_confirm_readings"] + ru["max_single_gap_ms"]
+                                           + c["sensor_latency_ms"] + s["cliff_reaction_ms"])
     assert s["floor_frames"] == fc["consecutive_frames"] == 2
     assert s["floor_frame_age_max_ms"] == fc["max_frame_age_ms"] == 100
     assert s["floor_tolerance_mm"] == fc["tolerance_mm"] == 10
@@ -68,7 +72,7 @@ def test_other_rev_b_limits_come_from_the_spec(spec, limits):
     assert s["knock_impact_force_dN"] == round(k["impact_force_max_N"] * 10) == 120
     assert s["knock_surface_min_mm"] == 150 and "150 mm" in k["surface_rule"]
     assert s["knock_reach_tolerance_mm"] == 10
-    # 0.48 N-m of the N1 servo's stall torque, rounded down so the cap is never above the spec
+    # the spec's N1 cap (n1_cap_Nm) as a fraction of the N1 servo's stall torque, rounded down so the cap is never above it
     stall = _n1_stall_nm(spec)
     assert 0 < s["knock_n1_torque_permille"] <= 1000 * k["n1_cap_Nm"] / stall < s["knock_n1_torque_permille"] + 1
     assert limits["joints"][0]["torque_cap_permille"] >= s["knock_n1_torque_permille"]
@@ -89,7 +93,8 @@ def test_named_poses_come_from_the_spec(spec, limits):
         want = [round(ep[name].get(j, ep["neutral"].get(j, 0)) * 100) for j in ENV_ORDER]
         assert s["pose_%s_cdeg" % name] == want, name
         assert limits["poses"]["%s_cdeg" % name][:5] == want
-    assert s["pose_knock_cdeg"] == [7200, 5200, 0, 3200, 0]
+    kp = ep["knock"]
+    assert s["pose_knock_cdeg"] == [round(kp["N1"] * 100), round(kp["N2"] * 100), 0, round(kp["H2"] * 100), 0]
     assert "knock_lift_cdeg" not in limits["poses"]          # revision A's 15 degree N2 lift is gone (SPEC_ISSUES B-1)
 
 
@@ -208,24 +213,28 @@ def test_identity_vectors(limits, vectors, catalogue):
 
 # ------------------------------------------------------------- catalogue: version, enums, inhibit
 
-def test_version_is_2_0_and_old_brains_are_refused(catalogue, vectors):
-    assert rc.PROTO_MAJOR == 2 and rc.PROTO_MINOR == 0
+def test_version_is_2_1_and_old_brains_are_refused(catalogue, vectors):
+    # revision C (protocol 2.1): a 2.0 brain is refused as well as a 1.x brain (proto_minor_min = 1, PROTOCOL.md 5.1)
+    assert rc.PROTO_MAJOR == 2 and rc.PROTO_MINOR == 1 and catalogue["constants"]["proto_minor_min"] == 1
     d = _by_name(vectors)
-    assert d["hello_v2_0"]["fields"]["proto_major"] == 2
+    assert d["hello_v2_1"]["fields"]["proto_major"] == 2 and d["hello_v2_1"]["fields"]["proto_minor"] == 1
     assert d["hello_ack_err_version_old_brain"]["fields"]["result"] == catalogue["enums"]["result"]["ERR_VERSION"]
+    assert rc.spine_hello_result(2, 0) == rc.spine_hello_result(1, 0) == "ERR_VERSION"
+    assert rc.spine_hello_result(2, 1) == "OK"
 
 
 def test_inhibit_is_u32_and_command_bits_fit_the_ack_detail(catalogue):
     inh = catalogue["bitfields"]["inhibit"]
-    assert inh["SLOPE"] == 15 and inh["BOOTING"] == 16
+    # revision C adds SLOPE_MODE (17), a status flag above bit 15 because it never blocks a command through ERR_INHIBIT
+    assert inh["SLOPE"] == 15 and inh["BOOTING"] == 16 and inh["SLOPE_MODE"] == 17
     for name in ("STATE", "STATUS"):
         m = [m for m in catalogue["messages"] if m["name"] == name][0]
         f = [f for f in m["fields"] if f["name"] == "inhibit"][0]
-        assert f["type"] == "u32" and f["range"][1] == (1 << 17) - 1
+        assert f["type"] == "u32" and f["range"][1] == (1 << len(inh)) - 1
     ack = [m for m in catalogue["messages"] if m["name"] == "ACK"][0]
     detail = [f for f in ack["fields"] if f["name"] == "detail"][0]
     assert detail["type"] == "u16"
-    assert max(b for n, b in inh.items() if n != "BOOTING") < 16
+    assert max(b for n, b in inh.items() if n not in ("BOOTING", "SLOPE_MODE")) < 16
 
 
 def test_pose_gaps_and_new_codes(catalogue):
@@ -239,13 +248,15 @@ def test_pose_gaps_and_new_codes(catalogue):
         assert not rc.validate("POSTURE", {"seq": 1, "pose": pose, "flags": 0, "ttl_ms": 250})
 
 
-def test_speed_and_yaw_caps_on_the_wire(catalogue, vectors):
+def test_speed_and_yaw_caps_on_the_wire(catalogue, vectors, limits):
+    m = limits["motion"]
     d = _by_name(vectors)
     assert d["range_wheel_move_yaw_over_cap"]["expect_result"] == "ERR_RANGE"
-    assert d["range_wheel_move_yaw_over_cap"]["fields"]["yaw_rate_dps"] == 66
-    assert d["range_wheel_move_speed_over_confirmed_cap"]["fields"]["speed_mm_s"] == 251
+    assert d["range_wheel_move_yaw_over_cap"]["fields"]["yaw_rate_dps"] == m["yaw_rate_dps"] + 1
+    assert d["range_wheel_move_speed_over_confirmed_cap"]["fields"]["speed_mm_s"] == m["wheel_speed_fwd_confirmed_mm_s"] + 1
     with pytest.raises(ValueError):
-        rc.encode("WHEEL_VELOCITY", {"seq": 1, "v_mm_s": -51, "yaw_rate_cdps": 0, "flags": 0, "ttl_ms": 250})
+        rc.encode("WHEEL_VELOCITY", {"seq": 1, "v_mm_s": -(m["wheel_speed_rev_mm_s"] + 1), "yaw_rate_cdps": 0, "flags": 0,
+                                     "ttl_ms": 250})
 
 
 # ------------------------------------------------------------------------------ scenarios
@@ -277,7 +288,10 @@ def test_scenarios_are_well_formed(catalogue, vectors):
 def test_scenarios_quote_generated_limits(limits, vectors, catalogue):
     d = _by_name(vectors)
     r = catalogue["enums"]["reason"]
+    # revision C: slope mode starts on the first reading (persistence 0), then the stop-and-sit rule after slope_persist_ms
     m = d["scn_b_slope_rule"]["expect"][0]
+    assert m["match"]["reason"] == r["SLOPE_MODE"] and m["window_ms"][0] <= limits["rules"]["slope_mode_on_persist_ms"]
+    m = d["scn_b_slope_rule"]["expect"][1]
     assert m["match"]["reason"] == r["SLOPE"] and m["window_ms"][0] >= limits["safety"]["slope_persist_ms"] - 5
     m = d["scn_b_cliff_needs_two_readings"]
     assert m["counts"][0]["window_ms"] == [0, limits["safety"]["cliff_sample_period_ms"] - 1]

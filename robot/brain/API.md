@@ -146,7 +146,8 @@ to share one ToolBox between the SDK server and direct calls).
 from risha_brain.policy import Policy, Decision, ConfirmRequest, AuditLog, SpendMeter
 
 policy = Policy(body=body, confirm=ask_owner, audit=AuditLog("audit.jsonl"), mode="product")
-#   confirm: async (ConfirmRequest) -> bool    (a spoken yes or a crown touch; supplied by the app)
+#   confirm: async (ConfirmRequest) -> bool    (a crown hold of 1 s or the phone; a spoken yes only for
+#   forget, ConfirmRequest.confirm_by "voice_ok"; supplied by the app; revision C Q26)
 decision = policy.decide("mcp__body__see", {"mode": "glance"})   # Decision(behavior, reason, updated_input, rule)
 decision = await policy.authorize(name, tool_input)               # resolves "ask" through confirm
 
@@ -156,7 +157,8 @@ options = ClaudeAgentOptions(
 ```
 
 `Policy(*, devices=None, config=None, audit=None, confirm=None, clock=time.time, spend=None,
-mode="product", developer_switch=False, body=None, spend_path=None)`.
+mode="product", body=None, spend_path=None)`. Revision C: no `developer_switch` (Q15); developer tools are
+always refused (rule `developer_tools_off`).
 
 Changed by the review fixes of 2026-12-04:
 - `spend_path`: the month's spend is kept in that JSON file and survives restarts (`SpendMeter.attach(path)`
@@ -168,9 +170,9 @@ Changed by the review fixes of 2026-12-04:
 - Outside tools follow an exact-name table first (`policy_defaults.json` `connectors`, overlay a
   `connectors.json`): allow, confirm or never; an unknown outside tool is asked for the owner and refused
   for a guest; an unknown Claude Code built-in is refused; words (camelCase split) are only a fallback.
-  With the developer switch, Bash, Write and Edit are asked each time and calls that name the key are
-  refused. Rules in decisions: `connector_allow`, `connector_never`, `confirm_unknown`, `confirm_sensitive`,
-  `developer_confirm`, `secret`, `unknown_builtin`, `never_moves_money`.
+  Rules in decisions: `connector_allow`, `connector_never`, `confirm_unknown`, `confirm_sensitive`,
+  `developer_tools_off`, `secret`, `unknown_builtin`, `never_moves_money`, `house_comfort`,
+  `house_confirm`, `house_owner_only`, `house_unclassed`, `house_guests_off`.
 - `policy.speech_voice()` -> `(style, volume)`: the quiet-hours voice inside quiet hours, else
   `policy_defaults.json` `speech`. Everything the robot says should use it.
 - During a remote session `light` is refused (rule `remote_light`) and `look` at a person and `go_to` a
@@ -180,7 +182,8 @@ Changed by the review fixes of 2026-12-04:
   "owner" for 30 minutes; `policy.lock()`; `mode="owner"` is always owner.
 - Remote sessions: `start_remote_session(owner_label)` returns what to announce and show; only stop
   and status are allowed until `mark_disclosed()`; the camera stays off until
-  `enable_remote_camera()`; `end_remote_session()`.
+  `enable_remote_camera(by, hold_started=t, hold_s=s)` returns True (a crown hold of at least 1 s that
+  started after the announcement, Q18); `end_remote_session()`.
 - `camera_available()`, `microphones_available()` follow the crest; `quiet_hours_now()`.
 - Spend: `policy.spend.add(usd, what)` returns "ok", "warn" (from 80 %) or "capped";
   `policy.spend.may_spend()` is what the application asks before a model call.
@@ -318,14 +321,35 @@ The pose ends about 1 mm past the asked 400 mm, as the firmware's own trapezoid 
   `memory_prompt_files`, `journal_retention_days`, `forget_undo_days`, `audit_retention_days`,
   `local_stop_phrases`, `confirm_yes_max_words`.
 - `MemoryBook.remember(kind, note)` refuses codes and passwords; `forget(text, *, all_matches=False)`
-  matches whole words, keeps an undo copy 30 days, and when several notes match the tool lists them
-  instead of deleting; `tidy(journal_days=365, undo_days=30)`; `excerpt(max_chars=1200, files=None)`.
+  matches whole words, keeps an undo copy 7 days (never under 7, Q13), and when several notes match the tool lists them
+  instead of deleting; `tidy(journal_days=90, undo_days=7, message_days=7)`; revision C adds
+  `leave_message(to, text, by)`, `take_messages(name)` and `forget_me(name)` (Q31); `excerpt(max_chars=1200, files=None)`.
 - Skills: `python3 -m risha_brain.app.skills list | approve NAME | revoke NAME`. Product mode lists a
   skill from `~/.claude/skills` only when the owner approved exactly its files; the `install_skill` tool
   (mind server, asked first) dry-runs clips before writing.
-- `risha_brain.open_proposals.OPEN`: the open spec proposals (Q13 to Q18) logged by name at start.
-- Owner mode: `BodyToolServer(controller=None, *, virtual=False, audit_path=None, skills_dir=None,
-  local_console=False)`; a controller that is not `tcp://` is refused.
+- `risha_brain.open_proposals.OPEN`: the open spec proposals logged by name at start (revision C: Q16
+  and Q18; Q13, Q14, Q15, Q17 and Q19 are answered).
+- Expressions: `risha_brain/data/expressions.json` is GENERATED from `persona/expressions.json` by
+  `python3 scripts/gen_expressions.py` (`--check` exits 1 when it is out of date); the mapping is in
+  `risha_brain/data/expression_map.json` (revision C, Q19/Q23).
+- Owner mode: `BodyToolServer(controller=None, *, virtual=False, audit_path=None, skills_dir=None)` (revision C: no
+  `local_console`, Q18); a controller that is not `tcp://` is refused.
 - Demo viewer: every request needs the page's random token (`?t=` or `X-Risha-Token`), a loopback Host,
   a same-origin Origin and `application/json` for POST; `DemoServer.url` gives the address with the token.
 
+## Revision C (2026-12-16)
+
+- Link: `Link.limits_ext_ok` (Q22: HELLO_ACK `limits_ext_crc32` against `codec.limits_ext_crc32(limits,
+  body_type)`, and the LIMITS_EXT pages read back); `Body.limits_mismatch`; every motion tool is refused
+  with code `LIMITS_MISMATCH` while it is True. `codec.limits_ext_values`, `limits_ext_page`,
+  `reported_limits_ext_crc32`.
+- Body: `go` refuses ERR_POSTURE while seated or tall and ERR_REVERSE_NOT_RETRACE for a turning reverse;
+  `distance_mm` -200..1000; `Body.rules` (limits.json `rules`); `state.cliff_mm` has six entries.
+- Policy: `Policy.house_table`, `guest_house_allowed` (default False), `owner_name`, `entity_class(id)`,
+  `house_class(name, input)`, `load_owner_table(path)` (refuses a file the brain's user owns or that group
+  or others may write), `money_in_input(input)`. `Decision.confirm_by` and `ConfirmRequest.confirm_by`
+  ("crown_or_phone" or "voice_ok").
+- App: `RishaApp.crown_hold(held_s, started=None)`, `phone_answer(allow)`, `confirm_question_text(req)`.
+- Memory: `MemoryBook(..., owner_names=())`, `leave_message`, `take_messages`, `forget_me`;
+  `tidy(...)` returns a `messages` count.
+- Devices: `SimEyes.flash(colour, duration_ms)`.

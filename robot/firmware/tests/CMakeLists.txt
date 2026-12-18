@@ -5,7 +5,7 @@ target_compile_options(risha_harness PRIVATE -Wall -Wextra -Werror)
 
 set(TEST_SOURCES test_vectors.cpp test_link.cpp test_safety.cpp test_motion.cpp test_state_machine.cpp
                  test_fuzz.cpp test_soak.cpp test_revb.cpp test_integration.cpp
-                 test_fixes.cpp)
+                 test_fixes.cpp test_revc.cpp)
 foreach(src ${TEST_SOURCES})
   get_filename_component(exe ${src} NAME_WE)
   add_executable(${exe} ${src})

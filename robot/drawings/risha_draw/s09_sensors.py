@@ -48,7 +48,7 @@ def build():
     sh.leader(xb - 0.5, yb + 1.5, xb - 8, gy + 8, None, anchor="end", val=V('SN("cliff_bow_left")["position_mm"][2]', "Bow cliff sensors, z = {}"))
     xs, ys = sv(SN("cliff_stern_left")["position_mm"])
     sh.leader(xs + 0.5, ys - 1.5, xs + 10, ys - 22, None, anchor="start", val=V('SN("cliff_stern_left")["position_mm"][2]', "Stern cliff sensors, z = {}"))
-    for nm in ("cliff_bow_left", "cliff_bow_right", "cliff_stern_left", "cliff_stern_right"):
+    for nm in [q["name"] for q in S["sensors"] if q["name"].startswith("cliff_")]:
         x, y = tv(SN(nm)["position_mm"])
         sh.rect(x - 1.5, y - 1.5, 3, 3, "acc")
     # microphones: four ports on a ring on the crown

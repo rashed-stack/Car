@@ -41,7 +41,10 @@ TEST(s4_hello_ack_report_and_version) {
   CHECK_EQ(a->f("proto_major"), kProtoMajor);
   CHECK_EQ(kProtoMajor, 2);
   CHECK_EQ(a->f("limits_crc32"), lim::kExpectedCrcGlide);  // revision A quoted 0x9BA889B9
-  CHECK_EQ(a->f("limits_crc32"), 0xCC2DDD83u);             // protocol 2.0, PROTOCOL.md 9.3
+  CHECK(a->f("limits_crc32") != 0xCC2DDD83u);              // revision B's table (protocol 2.0) is gone
+  // protocol 2.1 (Q22): HELLO_ACK ends with limits_ext_crc32, the generated value
+  CHECK_EQ(a->f("limits_ext_crc32"), lim::kExpectedExtCrcGlide);
+  CHECK_EQ(a->f("proto_minor"), kProtoMinor);
   CHECK_EQ(a->f("body_type"), body_type::GLIDE);
   CHECK_EQ(a->f("identity_status"), identity_status::OK);
   CHECK_EQ(a->f("build_flags"), (1 << build_flags::DEV_BUILD) | (1 << build_flags::HOST_BUILD));

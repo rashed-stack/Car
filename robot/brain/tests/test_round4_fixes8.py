@@ -29,26 +29,32 @@ warnings.filterwarnings("ignore")
 from test_round4_fixes7 import MOTION, ByText, Wire, no_model, robot, settle, sit, stand  # noqa: E402
 
 from risha_brain.link import codec  # noqa: E402
+from risha_brain.paths import load_limits  # noqa: E402
 from risha_brain.simtime import run_sim  # noqa: E402
 
 BRAIN = Path(__file__).resolve().parents[1]
 LIGHTS_ID = codec.MESSAGES_BY_NAME["LIGHTS"]["id"]
-J = 2000.0 / 0.2          # PROTOCOL.md 8.1 planned stop: the deceleration rises 0 to 2000 mm/s2 over 200 ms
+# PROTOCOL.md 8.1 planned stop: the deceleration rises from 0 to the brake rate over planned_stop_ramp_ms. Both
+# figures are read from limits.json (revision C keeps both at their revision B values).
+_LIM = load_limits()
+BRAKE = float(_LIM["motion"]["wheel_brake_mm_s2"])
+RAMP_S = _LIM["safety"]["planned_stop_ramp_ms"] / 1000.0
+J = BRAKE / RAMP_S
 
 
 def halt_brake_mm(v: float) -> float:
     """PROTOCOL.md 8.1, planned stop (HALT): the distance to stop from v mm/s."""
     v = abs(v)
-    if v <= 0.5 * J * 0.2 ** 2:
+    if v <= 0.5 * J * RAMP_S ** 2:
         t = math.sqrt(2 * v / J)
         return v * t - J * t ** 3 / 6
-    vr = v - 0.5 * J * 0.2 ** 2
-    return v * 0.2 - J * 0.2 ** 3 / 6 + vr * vr / (2 * 2000.0)
+    vr = v - 0.5 * J * RAMP_S ** 2
+    return v * RAMP_S - J * RAMP_S ** 3 / 6 + vr * vr / (2 * BRAKE)
 
 
 def stop_brake_mm(v: float) -> float:
-    """PROTOCOL.md 8.1, emergency stop (STOP): 2000 mm/s2 from the first tick."""
-    return v * v / (2 * 2000.0)
+    """PROTOCOL.md 8.1, emergency stop (STOP): the brake rate from the first tick."""
+    return v * v / (2 * BRAKE)
 
 
 def lose_light_answers(s, n: int) -> dict:
@@ -335,7 +341,9 @@ def test_g4_no_model_come_here_with_a_lost_answer(mode, words, tmp_path):
             task = s.app.submit(words)
             mcu = s.server.mcu
             for _ in range(4000):
-                if abs(mcu.v_body) > 150.0:
+                # revision C: the wait reads the level cap (150 mm/s; revision B 200) and keeps the old
+                # share of it (150 of 200 = 3/4); a literal 150 is never passed at a cap of 150
+                if abs(mcu.v_body) > 0.75 * mcu.M["wheel_speed_fwd_mm_s"]:
                     break
                 await asyncio.sleep(0.005)
             lose_light_answers(s, 2)

@@ -1,5 +1,6 @@
-"""The 21 behaviour scenarios of protocol/vectors.json (PROTOCOL.md 16.1, rulings I-1 to I-8 and the
-revision B rules) against the VirtualMCU, run in process on a simulated clock.
+"""The behaviour scenarios of protocol/vectors.json (PROTOCOL.md 16.1, rulings I-1 to I-8, the revision B
+rules and the revision C rules) against the VirtualMCU, run in process on a simulated clock. Their number
+is read from vectors.json 'counts'.
 
 The rules are those of vectors.json 'scenario_rules': the client sends HEARTBEAT every 50 ms from
 HELLO_ACK OK, sends each step at its at_ms, and judges the frames by the time they come out. Here the
@@ -48,6 +49,11 @@ class Client:
             end = [f for f in self.frames[n:] if f[1] == "EVENT" and f[2]["event"] == 1][-1][2]
             assert (end["reason"], end["a"]) == (1, 1), end
             assert self.send("HALT", mask=0xFF)[1]["result"] == 0
+            # "standing" = HALT plus a 250 ms wait (vectors.json setups, revision C): the wheel start
+            # settle (rules.wheel_start_settle_ms) after the hip move is over before at_ms 0
+            t1 = self.m.now
+            while self.m.now - t1 < 250:
+                self.tick()
         else:
             assert setup == "seated", setup
         self.base = self.m.now
@@ -157,10 +163,59 @@ def run_scenario(v) -> list[str]:
     return problems
 
 
-def test_there_are_21_scenarios():
-    assert len(SCENARIOS) == VEC["counts"]["scenario"] == 21
+def test_every_scenario_of_the_vectors_is_run():
+    """Was test_there_are_21_scenarios (revision B): the number is now read from vectors.json counts."""
+    assert len(SCENARIOS) == VEC["counts"]["scenario"]
+    assert sum(1 for v in SCENARIOS if v["name"].startswith("scn_c_")) >= 1
+
+
+# Revision C narrowed the H2 envelope (safety.env_h2_max_base_cdeg 2900 cdeg). The protocol vector
+# scn_b_envelope_guard_stops_two_motions started with H2 at 30 deg (refused at revision C, firmware C-9); the
+# protocol generator now reads its start from the envelope (integration lane, 2026-12-16), so every scenario
+# runs in full again. _first_move_refused stays as a check that the vector's start is inside the envelope.
+SAFETY = load_limits()["safety"]
+
+
+def _first_move_refused(v) -> list[str]:
+    c = Client(v["setup"])
+    steps = _steps(v)
+    lease = next(s for s in steps if s[1] == "LEASE")
+    move = next(s for s in steps if s[1] == "JOINT_MOVE")
+    assert c.send("LEASE", **lease[2])[1]["result"] == 0
+    point = [int(round(x)) for x in c.m.cmd[:5]]
+    for j in range(5):
+        if (move[2]["mask"] >> j) & 1:
+            point[j] = move[2]["target_cdeg"][j]
+    want = codec.envelope_violation(SAFETY, point)
+    got = c.send("JOINT_MOVE", **move[2])[1]
+    if want == 0:
+        return ["the start point is inside the revision C envelope: regenerate the vector"]
+    if (got["result"], got["detail"]) != (codec.ENUMS["result"]["ERR_OUT_OF_ENVELOPE"], want):
+        return ["first JOINT_MOVE: %s, want ERR_OUT_OF_ENVELOPE detail %d" % (got, want)]
+    return []
+
+
+def test_envelope_guard_vector_starts_inside_the_revision_c_envelope():
+    """Was the STALE_REV_B special case (the first move refused, detail checked). The regenerated vector's first
+    JOINT_MOVE must be inside the envelope, so the guard itself is what the scenario tests."""
+    v = next(x for x in SCENARIOS if x["name"] == "scn_b_envelope_guard_stops_two_motions")
+    assert _first_move_refused(v) == ["the start point is inside the revision C envelope: regenerate the vector"]
 
 
 @pytest.mark.parametrize("v", [pytest.param(v, id=v["name"]) for v in SCENARIOS])
 def test_scenario(v):
+    assert run_scenario(v) == []
+
+
+def test_revc_envelope_guard_stops_two_motions():
+    """The guard of scn_b_envelope_guard_stops_two_motions on the revision C envelope: H2 starts 4 deg under
+    env_h2_max_base_cdeg (inside), sinks slowly while H1 turns fast to 90 deg; the next commanded point
+    would break the H2 limit, so both motions end OUT_OF_ENVELOPE and H1 never reaches 80 deg."""
+    import copy
+    v = copy.deepcopy(next(x for x in SCENARIOS if x["name"] == "scn_b_envelope_guard_stops_two_motions"))
+    start = SAFETY["env_h2_max_base_cdeg"] - 400
+    v["steps"][1]["fields"]["target_cdeg"][3] = start
+    # the first move is shorter from the lower start: it ends (DONE) before the second move is sent
+    v["expect"][0]["window_ms"] = [v["steps"][1]["at_ms"], v["steps"][2]["at_ms"]]
+    assert codec.envelope_violation(SAFETY, [0, 0, 0, start, 0]) & (1 << codec.BITFIELDS["envelope_violation"]["H2_HIGH"]) == 0
     assert run_scenario(v) == []

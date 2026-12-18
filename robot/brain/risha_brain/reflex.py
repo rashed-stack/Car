@@ -472,6 +472,11 @@ class Reflexes:
         reply, matched = await self._intent(t, "en")
         return reply if matched else NO_MODEL_TEXT["en"]["offline_later"]
 
+    def _owner(self) -> bool:
+        """Revision C (Q31): the offline grammar follows the roles; with no policy attached, nobody is the owner."""
+        pol = getattr(self.toolbox, "policy", None)
+        return getattr(pol, "role", "guest") == "owner"
+
     def _refused(self, lang: str) -> str:
         """A refused move in plain words (round 4, fix round 2, N6): never the policy's internal reason."""
         pol = getattr(self.toolbox, "policy", None)
@@ -508,6 +513,8 @@ class Reflexes:
             pct = body.state.battery_pct
             return ("I can't read my battery right now." if pct is None else f"Battery is at {pct} percent."), True
         m = re.match(r"(?:please )?(?:remember|note)(?: this| that)?[:,]?\s*(.+)", t)
+        if m and not capped and not self._owner():                 # revision C, Q31: guests keep no notes
+            return "Only the owner can have me remember things.", True
         if m and not capped:
             self.queued_notes.append(m.group(1))
             return "Noted. I'll pass that to Claude when I'm back online.", True
@@ -566,6 +573,8 @@ class Reflexes:
             pct = body.state.battery_pct
             return ("ما أقدر أقرأ البطارية الحين." if pct is None else f"البطارية {pct} بالمئة."), True
         m = re.search(r"(?:سجلي|سجل|دوني|دون|تذكري|تذكر|اكتبي|اكتب)(?: ملاحظه)?[:،,]?\s+(.+)", t.strip())
+        if m and not capped and not self._owner():                 # revision C, Q31
+            return "المالك وحده يقدر يخليني أتذكر أشياء.", True
         if m and not capped:
             self.queued_notes.append(m.group(1).strip())
             return "سجلتها، وأوصلها لما يرجع الإنترنت.", True

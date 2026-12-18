@@ -48,7 +48,11 @@ def build():
     for n, t in lab:
         x, y = tv(centre(n))
         pts.append((y, x, t))
-    for nm, t in (("cliff_bow_right", "Cliff sensor (4)"), ("bumper_left", "Bumper switch (2)")):
+    _cl = [q["name"] for q in S["sensors"] if q["name"].startswith("cliff_")]
+    _lab = [("cliff_bow_right", "Cliff sensor (%d)" % len(_cl)), ("bumper_left", "Bumper switch (2)")]
+    if "cliff_side_right" in _cl:
+        _lab.append(("cliff_side_right", "Side cliff sensor"))
+    for nm, t in _lab:
         x, y = tv(SN(nm)["position_mm"])
         pts.append((y, x, t))
     left = sorted(p for p in pts if p[1] < tv.ox)
@@ -58,7 +62,7 @@ def build():
         for (y, x, t), yb in zip(grp, ys):
             sh.leader(x, y, xb, yb, t, anchor=anc)
     # cliff sensors and bumpers
-    for nm in ("cliff_bow_left", "cliff_bow_right", "cliff_stern_left", "cliff_stern_right"):
+    for nm in [q["name"] for q in S["sensors"] if q["name"].startswith("cliff_")]:
         x, y = tv(SN(nm)["position_mm"])
         sh.rect(x - 2, y - 2, 4, 4, "acc"); sh.circle(x, y, 0.6, "dot")
     for nm in ("bumper_left", "bumper_right"):

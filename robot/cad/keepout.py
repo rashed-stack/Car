@@ -107,7 +107,17 @@ def main():
                   open(os.path.join(C.OUT, "keepout-map.json"), "w"), indent=1)
         return 0
     # check mode: the envelope from the spec (safety_limits.neck_head_keepout)
-    E = KO["envelope_deg"]
+    E = dict(KO["envelope_deg"])
+    # Revision C (mech lane): KO_MARGIN=m widens every limit of the envelope by m degrees (a stricter test: the
+    # envelope must be free m degrees beyond each of its limits). Results go to out/keepout-margin-<part>.json.
+    KM = float(os.environ.get("KO_MARGIN", "0") or 0)
+    if KM:
+        for k in ("N1", "N2", "H2"):
+            E[k] = [E[k][0] - KM, E[k][1] + KM]
+        for k in ("H1", "H3"):
+            E[k] = [-(abs(E[k][1]) + KM), abs(E[k][1]) + KM]
+        E["N1_plus_N2_max"] = E["N1_plus_N2_max"] + KM
+        E["H2_max_base"] = E["H2_max_base"] + KM
     step = KO.get("check_step_deg", {"N1": 10.0, "N2": 5.0})
     part = os.environ.get("KO_PART", "0/1")
     pi_, pn = (int(x) for x in part.split("/"))
@@ -153,7 +163,7 @@ def main():
     for f in fails[:40]:
         print("  BLOCKED", f, flush=True)
     paths = {}
-    if pi_ == 0:
+    if pi_ == 0 and not KM:
         # named poses and listed extra frames: inside the envelope or not; straight joint-space path from neutral, 20 steps
         neutral = {"N1": SPEC["expressive_poses_deg"]["neutral"]["N1"], "N2": SPEC["expressive_poses_deg"]["neutral"]["N2"], "H1": 0.0, "H2": 0.0, "H3": 0.0}
         targets = {k: v for k, v in SPEC["expressive_poses_deg"].items() if not k.startswith("_")}
@@ -174,7 +184,9 @@ def main():
                note="Sampled: N1 every %g deg, N2 every %g deg, plus the sloping edge every 5 deg; %d head settings per cell (H1 7 values, H3 3, H2 at "
                     "its minimum, 0 and the coupled maximum); tail at both clamp ends against the head. Samples cannot prove the space between them is "
                     "free" % (step["N1"], step["N2"], len(heads)))
-    json.dump(res, open(os.path.join(C.OUT, "keepout-check-%d.json" % pi_), "w"), indent=1)
+    if KM:
+        res["margin_deg"] = KM
+    json.dump(res, open(os.path.join(C.OUT, ("keepout-margin-%d.json" if KM else "keepout-check-%d.json") % pi_), "w"), indent=1)
     ok = not fails and all(p["inside_envelope"] is False or p["path_from_neutral_free"] for p in paths.values())
     print("keepout check part %s: %s (%d s)" % (part, "PASS" if ok else "FAIL", time.time() - t0))
     return 0 if ok else 1

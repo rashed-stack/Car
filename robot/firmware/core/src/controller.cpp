@@ -64,6 +64,17 @@ void Controller::begin(Hal* hal, const BuildConfig& cfg, SimSink* sim) {
   safety_limits(sl);
   n = pack(sl, buf);
   limits_crc_ = crc32(buf, n, c);  // 8 x 18 + 52 + 112 = 308 bytes (PROTOCOL.md 9.3)
+  // Q22: limits_ext_crc32 continues over the 146 LIMITS_EXT values (little-endian i32, wire order), built
+  // from the generated constants the firmware enforces (PROTOCOL.md 9.5).
+  {
+    uint32_t e = limits_crc_;
+    for (unsigned i = 0; i < lim::kLimitsExtCount; ++i) {
+      uint32_t v = (uint32_t)lim::kLimitsExt[i];
+      uint8_t le[4] = {(uint8_t)v, (uint8_t)(v >> 8), (uint8_t)(v >> 16), (uint8_t)(v >> 24)};
+      e = crc32(le, 4, e);
+    }
+    limits_ext_crc_ = e;
+  }
   if (!hal_->self_test()) {
     // Latched once boot is done (T2); recorded here.
     faults_ |= B(faults::SELF_TEST);
@@ -242,7 +253,7 @@ void Controller::on_frame(const Frame& f) {
     return;
   }
   bool dup_eligible = f.info->retry && f.id != ID_HELLO && f.id != ID_GET_STATUS && f.id != ID_GET_JOINT_LIMITS &&
-                      f.id != ID_GET_MOTION_LIMITS && f.id != ID_GET_SAFETY_LIMITS;
+                      f.id != ID_GET_MOTION_LIMITS && f.id != ID_GET_SAFETY_LIMITS && f.id != ID_GET_LIMITS_EXT;
   if (dup_eligible && dup_.valid && dup_.id == f.id && dup_.seq == f.seq && dup_.len == f.payload_len &&
       (now_ - dup_.t) <= (uint32_t)lim::k_dup_window_ms) {
     bool same = true;
@@ -309,7 +320,7 @@ void Controller::handle_command(const Frame& f, uint8_t* resp, size_t* rn) {
                                B(inhibit::HATCH_OPEN) | B(inhibit::THERMAL_SIT);
   // Parsed commands (only one is used).
   Hello hello; GetJointLimits gjl; Lease lease; Renew renew; JointMove jm; Posture pos; WheelMove wm;
-  WheelVelocity wv; Knock kn; Halt halt; Lights lights; FaultClear fc;
+  WheelVelocity wv; Knock kn; Halt halt; Lights lights; FaultClear fc; GetLimitsExt gle;
 #if RISHA_WITH_DEV_HIP
   DevHipMove dh;
 #endif
@@ -322,10 +333,15 @@ void Controller::handle_command(const Frame& f, uint8_t* resp, size_t* rn) {
 #if !RISHA_WITH_SIM_INPUT
   if (id == ID_SIM_INPUT) return reply(result::ERR_DEV_ONLY, 0);
 #endif
+#if !RISHA_WITH_KNOCK
+  // Knock bench gate (founder decision 35): an image built without the knock refuses it before reading it.
+  if (id == ID_KNOCK) return reply(result::ERR_DEV_ONLY, 0);
+#endif
   switch (id) {
     case ID_HELLO: unpack(p, n, hello); bad = check_range(hello); break;
     case ID_GET_STATUS: case ID_GET_MOTION_LIMITS: case ID_GET_SAFETY_LIMITS: case ID_STOP: break;
     case ID_GET_JOINT_LIMITS: unpack(p, n, gjl); bad = check_range(gjl); break;
+    case ID_GET_LIMITS_EXT: unpack(p, n, gle); bad = check_range(gle); break;
     case ID_LEASE: unpack(p, n, lease); bad = check_range(lease); break;
     case ID_RENEW: unpack(p, n, renew); bad = check_range(renew); break;
     case ID_HALT: unpack(p, n, halt); bad = check_range(halt); break;
@@ -393,6 +409,7 @@ void Controller::handle_command(const Frame& f, uint8_t* resp, size_t* rn) {
       if (rev || turn) req.block |= B(inhibit::CLIFF_STERN);
       break;
     }
+#if RISHA_WITH_KNOCK
     case ID_KNOCK:
       unpack(p, n, kn);
       bad = check_range(kn);
@@ -403,6 +420,7 @@ void Controller::handle_command(const Frame& f, uint8_t* resp, size_t* rn) {
       req.knock = true;
       req.neck_gesture = true;
       break;
+#endif
 #if RISHA_WITH_DEV_HIP
     case ID_DEV_HIP_MOVE:
       unpack(p, n, dh);
@@ -422,6 +440,9 @@ void Controller::handle_command(const Frame& f, uint8_t* resp, size_t* rn) {
   // C4
   if (id == ID_DEV_HIP_MOVE && !(cfg_.dev_build && in_.dev_jumper)) return reply(result::ERR_DEV_ONLY, 0);
   if (id == ID_SIM_INPUT && !cfg_.host_build) return reply(result::ERR_DEV_ONLY, 0);
+  // Knock bench gate (rules.knock_enabled 0): only the host build, or a development build with the jumper.
+  if (id == ID_KNOCK && !(lim::rules::knock_enabled || cfg_.host_build || (cfg_.dev_build && in_.dev_jumper)))
+    return reply(result::ERR_DEV_ONLY, 0);
   if (is_motion) {
     compute_inhibit();
     // C5
@@ -431,10 +452,23 @@ void Controller::handle_command(const Frame& f, uint8_t* resp, size_t* rn) {
     // C8
     uint16_t blk = (uint16_t)(inhibit_ & req.block);
     if (blk) return reply(result::ERR_INHIBIT, blk);
-    // C9
-    if (req.posture == 1 && posture_ != posture::STAND && posture_ != posture::TALL)
+    // C9 (revision C): the wheels move only in a travel posture (rules.travel_posture_mask: STAND), so
+    // WHEEL_* in TALL is refused with ERR_POSTURE, detail the posture.
+    if (req.posture == 1 && (posture_ > posture::TALL || !((lim::rules::travel_posture_mask >> posture_) & 1)))
       return reply(result::ERR_POSTURE, posture_);
     if (req.posture == 2 && posture_ != posture::SIT) return reply(result::ERR_POSTURE, posture_);
+    // C9 in slope mode: a pose outside rules.slope_mode_posture_mask (TALL) is refused, detail the present
+    // posture (PROTOCOL.md C9 and the error table; scenario scn_c_slope_mode_caps; SPEC_ISSUES C-8).
+    if (id == ID_POSTURE && slope_mode_ && pos.pose <= pose::TALL && !((lim::rules::slope_mode_posture_mask >> pos.pose) & 1))
+      return reply(result::ERR_POSTURE, posture_);
+    // C9a (PROTOCOL.md 13.4): a reverse is a retrace or nothing. WHEEL_MOVE: no turn, at most the allowance;
+    // WHEEL_VELOCITY: no yaw and an allowance left. Detail: the allowance in mm.
+    if (id == ID_WHEEL_MOVE || id == ID_WHEEL_VELOCITY) {
+      const int32_t allow = (int32_t)retrace_mm_;
+      const bool refuse = id == ID_WHEEL_MOVE ? (wm.distance_mm < 0 && (wm.turn_cdeg != 0 || -(int32_t)wm.distance_mm > allow))
+                                               : (wv.v_mm_s < 0 && (wv.yaw_rate_cdps != 0 || allow <= 0));
+      if (refuse) return reply(result::ERR_REVERSE_NOT_RETRACE, (uint16_t)allow);
+    }
     // C10
     uint8_t nolease = 0;
     for (unsigned r = 0; r < kResources; ++r)
@@ -491,10 +525,12 @@ void Controller::handle_command(const Frame& f, uint8_t* resp, size_t* rn) {
       ha.body_hw_rev = id_.hw_rev;
       for (int i = 0; i < 8; ++i) ha.body_serial[i] = id_.serial[i];
       ha.limits_crc32 = limits_crc_;
+      ha.limits_ext_crc32 = limits_ext_crc_;
       ha.uptime_ms = now_ - boot_t_;
       ha.reset_reason = cfg_.reset_reason;
       bool alive = in_.brain_alive || (cfg_.dev_build && in_.dev_jumper);
-      if (hello.proto_major != kProtoMajor) {
+      // protocol 2.1: a brain older than proto_minor_min is refused too (PROTOCOL.md 6)
+      if (hello.proto_major != kProtoMajor || hello.proto_minor < kProtoMinorMin) {
         ha.result = result::ERR_VERSION;
       } else if (!alive) {
         ha.result = result::ERR_NO_LINK;
@@ -508,7 +544,7 @@ void Controller::handle_command(const Frame& f, uint8_t* resp, size_t* rn) {
         link_ = true;
         transport_closed_ = false;
         dup_.valid = false;
-        seq_state_ = seq_sensors_ = seq_event_ = seq_log_ = 0;
+        seq_state_ = seq_sensors_ = seq_event_ = seq_log_ = seq_sim_ = 0;
         last_hb_ = now_;
         alive_low_ = false;
         last_state_tx_ = now_ - (uint32_t)lim::k_state_period_ms;
@@ -538,6 +574,21 @@ void Controller::handle_command(const Frame& f, uint8_t* resp, size_t* rn) {
       uint8_t pl[kMaxPayload];
       size_t ln = pack(ml, pl);
       *rn = encode_frame(ID_MOTION_LIMITS, seq, pl, ln, resp);
+      return;
+    }
+    case ID_GET_LIMITS_EXT: {
+      // Q22: page p of the 146 values limits_ext_crc32 covers, 28 a page (the last page 6)
+      LimitsExt le;
+      le.page = gle.page;
+      le.pages = (uint8_t)lim::kLimitsExtPages;
+      const unsigned first = (unsigned)gle.page * lim::kLimitsExtPageValues;
+      unsigned cnt = first < lim::kLimitsExtCount ? lim::kLimitsExtCount - first : 0;
+      if (cnt > lim::kLimitsExtPageValues) cnt = lim::kLimitsExtPageValues;
+      le.count = (uint8_t)cnt;
+      for (unsigned i = 0; i < cnt; ++i) le.values[i] = lim::kLimitsExt[first + i];
+      uint8_t pl[kMaxPayload];
+      size_t ln = pack(le, pl);
+      *rn = encode_frame(ID_LIMITS_EXT, seq, pl, ln, resp);
       return;
     }
     case ID_GET_SAFETY_LIMITS: {
@@ -612,9 +663,11 @@ void Controller::handle_command(const Frame& f, uint8_t* resp, size_t* rn) {
       uint16_t d = start_wheel_vel(wv, seq);
       return reply(d ? result::OK_CLAMPED : result::OK, d);
     }
+#if RISHA_WITH_KNOCK
     case ID_KNOCK:
       start_knock(kn, seq);
       return reply(result::OK, 0);
+#endif
 #if RISHA_WITH_DEV_HIP
     case ID_DEV_HIP_MOVE: {
       uint16_t d = start_dev_hip(dh, seq);
@@ -826,7 +879,8 @@ void Controller::send_state() {
     s.joint_pos_cdeg[j] = avail ? in_.servo_pos_cdeg[j] : kNoValue16;
   }
   float track = (float)lim::k_track_um / 1000.0f;
-  float v = 0.5f * (in_.wheel_mm_s[0] + in_.wheel_mm_s[1]);
+  // the body's forward speed: the measured hub speed less the share a wheel hold commanded (step_wheels)
+  float v = 0.5f * (in_.wheel_mm_s[0] + in_.wheel_mm_s[1]) - posture_v_mm_s_;
   float w = (in_.wheel_mm_s[1] - in_.wheel_mm_s[0]) / track;  // rad/s
   s.wheel_v_mm_s = (int16_t)v;
   s.wheel_yaw_cdps = (int16_t)(w * 5729.578f);
@@ -847,6 +901,57 @@ void Controller::send_state() {
   queue(ID_STATE, seq_state_++, pl, n, 0);
 }
 
+bool Controller::settling() const {
+  return out_.motor_enable && id_.body_type == body_type::GLIDE &&
+         (!settle_imu_ok_ || now_ - settle_t0_ < (uint32_t)lim::rules::wheel_start_settle_ms);
+}
+
+// Q24: the SIM_STATUS payload (host build). Field meanings in messages.json; stop_kind POWER_CUT while the
+// stop button's fault holds (founder decision 38: the button cuts the power).
+void Controller::sim_status(SimStatus& s) const {
+  s = SimStatus();
+  s.t_ms = now_ - boot_t_;
+  for (unsigned j = 0; j < kJoints; ++j) {
+    s.torque_cap_permille[j] = out_.torque_cap_permille[j] > 1000 ? 1000 : out_.torque_cap_permille[j];
+    s.current_cap_mA[j] = out_.current_cap_mA[j];
+  }
+  s.light_pattern = out_.light_pattern;
+  s.light_colour = out_.light_colour;
+  s.light_brightness_pct = out_.light_brightness_pct;
+  s.light_param = out_.light_param;
+  uint32_t left = light_timed_ && !expired(now_, light_end_) ? light_end_ - now_ : 0;
+  s.light_ms_left = (uint16_t)(left > 60000u ? 60000u : left);
+  uint8_t k = stop_kind::NONE;
+  if (faults_ & B(faults::STOP_BUTTON)) {
+    k = stop_kind::POWER_CUT;
+  } else if (wmode_ == WheelMode::Brake || wmode_ == WheelMode::Backoff || estop_wheels_) {
+    switch (stop_kind_) {
+      case StopKind::Emergency: k = stop_kind::EMERGENCY; break;
+      case StopKind::Planned: k = stop_kind::PLANNED; break;
+      case StopKind::Slowing: k = stop_kind::SLOWING; break;
+      case StopKind::Settle: k = stop_kind::NONE; break;  // the end of a wheel hold: not a stop of a drive
+    }
+  }
+  s.stop_kind = k;
+  // the deceleration in use now; 0 when not stopping (messages.json SIM_STATUS.brake_mm_s2)
+  if (k == stop_kind::EMERGENCY) s.brake_mm_s2 = (uint16_t)brake_rate();
+  else if (k == stop_kind::PLANNED) {  // the planned-stop ramp of step_wheels: 0 to the brake rate
+    const float el = (float)(now_ - stop_t0_ + dt_ms_) / (float)lim::k_planned_stop_ramp_ms;
+    s.brake_mm_s2 = (uint16_t)(brake_rate() * (el > 1.0f ? 1.0f : el));
+  }
+  else if (k == stop_kind::SLOWING) s.brake_mm_s2 = (uint16_t)lim::k_wheel_accel_mm_s2;
+  else s.brake_mm_s2 = 0;
+  uint8_t f = 0;
+  if (slope_mode_) f |= (uint8_t)(1u << sim_status_flags::SLOPE_MODE);
+  if (retrace_mm_ >= 1.0f) f |= (uint8_t)(1u << sim_status_flags::RETRACE_ACTIVE);
+  if (wmode_ == WheelMode::Backoff) f |= (uint8_t)(1u << sim_status_flags::BACKOFF);
+  if (wmode_ == WheelMode::Comp) f |= (uint8_t)(1u << sim_status_flags::WHEEL_HOLD);
+  if (settling()) f |= (uint8_t)(1u << sim_status_flags::SETTLE);
+  s.flags = f;
+  int32_t a = (int32_t)retrace_mm_;
+  s.retrace_allowance_mm = (uint16_t)(a < 0 ? 0 : (a > 200 ? 200 : a));
+}
+
 void Controller::send_sensors() {
   Sensors s;
   s.t_ms = now_ - boot_t_;
@@ -860,7 +965,7 @@ void Controller::send_sensors() {
     s.servo_temp_C[j] = ok ? in_.servo_temp_C[j] : (int8_t)-128;
     s.servo_load_pct[j] = ok ? in_.servo_load_pct[j] : (int8_t)-128;
   }
-  for (int i = 0; i < 4; ++i) s.cliff_mm[i] = in_.cliff_mm[i];
+  for (unsigned i = 0; i < kCliffSensors; ++i) s.cliff_mm[i] = in_.cliff_mm[i];
   s.depth_floor_mm = floor_ahead_mm_;
   s.io = io_bits();
   s.thermal_step = thermal_step_;
@@ -880,20 +985,31 @@ void Controller::tick() {
     dt_ = (float)(g > kMaxStepDtMs ? kMaxStepDtMs : g) / 1000.0f;
     dti_ = (float)(g > 100u ? 100u : g) / 1000.0f;
   }
-  // Fault INTERNAL (section 14.1): the loop overran by more than two ticks; or (Q1, P-01) the loop
-  // ran late, by more than kLateTickSlackMs, on late_ticks_to_fault ticks in a row: the 200 Hz loop
-  // the spec and every reaction time assume is not being met.
-  const bool overrun = ticked_ && boot_done_ && gap > 3u * kTickMs;
+  // G4: fault INTERNAL (section 14.1) on one gap above the generated rules.max_single_gap_ms (10 ms;
+  // realtime_controller.loop_timing.max_single_gap_ms, final audit F1: with no gap above 10 ms no 10 ms cliff
+  // mark is skipped and edge-to-brake stays at or under 55 ms; a 15 ms gap would reach 69.5 ms).
+  const bool overrun = ticked_ && boot_done_ && gap > kMaxSingleGapMs;
   bool late_run = false;
-  if (ticked_ && boot_done_ && gap > kTickMs + kLateTickSlackMs) {
-    if (late_ticks_ < 65535) ++late_ticks_;
-    late_run = cfg_.late_ticks_to_fault != 0 && late_ticks_ >= cfg_.late_ticks_to_fault;
-  } else {
-    late_ticks_ = 0;
+  // Q1 (revision C): the sum of the last loop_late_window_ticks gaps above loop_late_window_sum_ms (140 ms
+  // over 20 ticks, a mean above the 7 ms design limit) latches INTERNAL. A 6.5 ms loop never trips it.
+  if (ticked_ && boot_done_) {
+    late_sum_ += gap - late_win_[late_idx_];
+    late_win_[late_idx_] = gap;
+    late_idx_ = (uint8_t)((late_idx_ + 1) % kLateWindowTicks);
+    if (late_fill_ < kLateWindowTicks) ++late_fill_;
+    late_run = cfg_.late_ticks_to_fault != 0 && late_fill_ >= kLateWindowTicks &&
+               late_sum_ > kLateWindowSumMs;
   }
   ticked_ = true;
   now_ = t;
   hal_->read(in_);
+  // lights: a timed pattern ends before this tick's outputs are written (it used to end after hal_->write,
+  // so the strips and SIM_STATUS showed the pattern one tick past its duration with 0 ms left, which
+  // MESSAGES.md reads as "until replaced"; integration lane 2026-12-16, SPEC_ISSUES C-11)
+  if (light_timed_ && expired(now_, light_end_)) {
+    light_timed_ = false;
+    light_[0] = 0;
+  }
   if (overrun || late_run) raise_fault(faults::INTERNAL, -1);
   if (state_ == state::BOOT) boot_step();
   if (boot_done_) {
@@ -933,11 +1049,6 @@ void Controller::tick() {
   compute_posture();
   compute_state(false);
   flush_events();
-  // lights
-  if (light_timed_ && expired(now_, light_end_)) {
-    light_timed_ = false;
-    light_[0] = 0;
-  }
   if (link_) {
     if (now_ - last_state_tx_ >= (uint32_t)lim::k_state_period_ms) {
       last_state_tx_ += (uint32_t)lim::k_state_period_ms;
@@ -949,6 +1060,18 @@ void Controller::tick() {
       if (now_ - last_sensors_tx_ >= (uint32_t)lim::k_sensors_period_ms) last_sensors_tx_ = now_;
       send_sensors();
     }
+#if RISHA_WITH_SIM_INPUT
+    // Q24: SIM_STATUS (host build only), every 10 ms while the link is up: what the simulated hardware
+    // cannot read back (caps, lights, stop kind, brake, revision C flags, the retrace allowance).
+    if (cfg_.host_build && now_ - last_sim_status_tx_ >= 10u) {
+      last_sim_status_tx_ = now_;
+      SimStatus ss;
+      sim_status(ss);
+      uint8_t pl[kMaxPayload];
+      size_t n = pack(ss, pl);
+      queue(ID_SIM_STATUS, seq_sim_++, pl, n, 0);
+    }
+#endif
   }
   (void)bits_of;
 }

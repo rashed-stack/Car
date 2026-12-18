@@ -304,8 +304,38 @@ def build_tub(ctx) -> list[Part]:
     plate = common("battery_hatch", plate_tool, wall)
     wy = float(W(hx))
     coin = cyl((hx, wy - t - 0.5, hz), (0, 1, 0), 6.0, t + 1.3)
-    if plate is not None:
+    _hf = GP.get("hatch_edge_fix", False)
+    if plate is not None and _hf:
+        # Revision C (mech lane, local walls under 0.8 mm): (1) the coin hole is cut right through the curved wall (the
+        # short cutter left a thin skin on the outside); (2) the hatch's lower edge, a horizontal cut through the
+        # sloping bilge, left a knife edge along the inside. It is trimmed square to a 45 degree line through the outer
+        # bottom corner at every station along the hatch.
+        import trimesh as _tm
+        from .export import tessellate as _tess
+        zb = hz - sz / 2 + g
+        hm = _tess(ctx["hull_outer"], 0.1, 0.3)
+        sec = hm.section(plane_origin=[0, 0, zb], plane_normal=[0, 0, 1])
+        segs = [q for q in sec.discrete]
+        xs = np.linspace(hx - sx / 2 - 1.0, hx + sx / 2 + 1.0, 21)
+        wires = []
+        for x in xs:
+            ys = []
+            for q in segs:
+                for a_, b_ in zip(q[:-1], q[1:]):
+                    if (a_[0] - x) * (b_[0] - x) <= 0 and abs(b_[0] - a_[0]) > 1e-9:
+                        ys.append(a_[1] + (b_[1] - a_[1]) * (x - a_[0]) / (b_[0] - a_[0]))
+            ys = [v for v in ys if v > 0]
+            if not ys:
+                raise RuntimeError("hatch trim: no hull section at x %.1f, z %.1f" % (x, zb))
+            yo = float(max(ys))
+            wires.append(polyline_wire([(x, yo + 1.0, zb - 1.0), (x, yo - 30.0, zb - 1.0), (x, yo - 30.0, zb + 30.0)]))
+        trim = loft(wires, ruled=True)
+        plate = cut("battery_hatch", plate, trim, op="square lower edge")
+        coin_hole = cyl((hx, wy - 12.0, hz), (0, 1, 0), 6.0, 16.0)
+        plate = cut("battery_hatch", biggest_solid(plate), coin_hole, op="coin hole")
+    elif plate is not None:
         plate = cut("battery_hatch", biggest_solid(plate), coin, op="coin hole")
+    if plate is not None:
         parts.append(Part("battery_hatch", [Body(plate, "Basalt", "hatch", "satin"), Body(coin, "Saffron", "coin-turn fastener", "satin")],
                           "printed", "chassis", "glide", spec_part="battery_bay_and_hatch", material="PETG", exterior=True, printable=True,
                           wall_mm=t, notes=["hatch plate 78 x 30 cut from the hull wall; latch and hatch switch not detailed"]))
@@ -344,6 +374,45 @@ def build_fenders(ctx) -> list[Part]:
     s = cut(name, solid, arm_tool, ctx["body"], op="trim to flank and arm sweep")
     s = biggest_solid(s)
     s = cut(name, s, *sensor_pockets("cliff_bow"), op="cliff sensor pocket")
+    _ct = GP.get("cliff_trial_pair")
+    if _ct:
+        # Revision C (mech lane) trial fit: a pod on the fender nose carries a downward-looking cliff sensor ahead of and
+        # outboard of the wheel (cad/cliff.py: clear view of the floor sitting, standing and tall); the pod is cut back
+        # for the wheel and arm sweep and the board pocket is open underneath (the sensor face is the pod's underside)
+        cxp, cyp, czp = _ct["position_mm"]
+        (px0, px1), (py0, py1), ztop = _ct["pod_x"], _ct["pod_y"], _ct["pod_top_z"]
+        pod = box(px0, px1, py0, py1, czp, ztop)
+        pod = cut(name, pod, prism_poly_xz(sweep.buffer(0.5, 24), 30.0, 120.0), op="trial pod: wheel sweep")
+        s = fuse(name, s, pod, op="trial cliff pod")
+        c = GP.get("sensor_pocket_clearance", 0.2)
+        sz = spec_part("cliff_sensors_x4")["bbox_mm"]
+        s = cut(name, s, box(cxp - sz[0] / 2 - c, cxp + sz[0] / 2 + c, cyp - sz[1] / 2 - c, cyp + sz[1] / 2 + c, czp - 1.0, czp + sz[2] + c), op="trial cliff pocket")
+        s = biggest_solid(s)
+    _sb = GP.get("cliff_side_bracket")
+    if _sb:
+        # Revision C (reconcile lane, F-1): outrigger for the side cliff sensor, printed with the fender (params
+        # glide.cliff_side_bracket).  A beam outboard of the tyre carries the sensor in a pocket open underneath; a tab
+        # trimmed to the outside of the wheel sweep joins it to the fender nose.
+        c = GP.get("sensor_pocket_clearance", 0.2)
+        ssz = spec_part("cliff_sensors_x4")["bbox_mm"]
+        for q in SPEC["sensors"]:
+            if not (q["name"].startswith("cliff_side") and q["position_mm"][1] > 0):
+                continue
+            sx, sy, sz_ = (float(v) for v in q["position_mm"])
+            px0, px1 = sx - ssz[0] / 2 - c, sx + ssz[0] / 2 + c
+            py1 = sy + ssz[1] / 2 + c
+            ztop = sz_ + ssz[2] / 2 + c
+            beam = box(px0 - _sb["side_wall"], _sb["beam_x_max"], _sb["inner_y"], py1 + _sb["outer_wall"], sz_, ztop + _sb["roof"])
+            tx0, tx1 = _sb["tab_x"]
+            tab = box(tx0, tx1, _sb["tab_y_min"], _sb["inner_y"] + 0.5, sz_, _sb["tab_z_max"])
+            tab = cut(name, tab, prism_poly_xz(sweep, -BIG, BIG), arm_tool, ctx["body"], op="side bracket tab: wheel sweep, arm sweep, flank")
+            s = fuse(name, s, beam, tab, op="side cliff bracket")
+            pocket = box(px0, px1, sy - ssz[1] / 2 - c, py1, sz_ - ssz[2] / 2 - 2.0, ztop)
+            s = cut(name, s, pocket, *sensor_pockets("cliff_bow"), op="side cliff sensor pocket (open underneath); bow sensor pocket again (the tab reaches it)")
+            if len(solids_of(s)) != 1:
+                raise RuntimeError("side cliff bracket did not join the fender (%d solids)" % len(solids_of(s)))
+    s = cut(name, s, *sensor_windows("cliff_bow"), op="bow cliff sensor sight window")
+    s = biggest_solid(s)
     ctx["fender_left"] = s
     out = []
     for nm, sh in (("fender_left", s), ("fender_right", mirror_y(s))):
@@ -367,7 +436,8 @@ def build_skeg(ctx) -> list[Part]:
     tw = joint("TW")["origin_mm"]
     wr, wh = GP["skeg_well_radius"], GP["skeg_well_half_width"]
     well = [cyl_c((tw[0], 0, tw[2]), (0, 1, 0), wr, 2 * wh), box(tw[0] - wr, tw[0] + wr, -wh, wh, -50, tw[2])]
-    for tl, lab in ((rake, "rake"), (well[0], "wheel well"), (well[1], "wheel slot"), (ctx["body"], "trim to stern")) + tuple((q, "cliff sensor pocket") for q in sensor_pockets("cliff_stern")):
+    for tl, lab in ((rake, "rake"), (well[0], "wheel well"), (well[1], "wheel slot"), (ctx["body"], "trim to stern")) + tuple((q, "cliff sensor pocket") for q in sensor_pockets("cliff_stern")) \
+            + tuple((q, "stern cliff sensor sight window") for q in sensor_windows("cliff_stern")):
         s = cut(name, s, tl, op=lab)
     sol = sorted(solids_of(s), key=lambda q: -q.Volume())
     keep = [q for q in sol if q.Volume() > 0.05 * sol[0].Volume()]
@@ -387,6 +457,28 @@ def build_bumper(ctx) -> list[Part]:
     return [Part(name, [Body(s, "Basalt", finish="soft")], "printed", "chassis", "glide", spec_part=name, material="TPU 95A", exterior=True,
                  printable=True, notes=["lip wraps the bow and stops short of the swing arms and wheels (see SPEC_ISSUES.md: the spec box is 120 wide and would run into the wheels)",
                                         "two pockets for the bumper switch bodies at the sensor-table positions; the lip presses the plungers"])]
+
+
+def sensor_windows(prefix):
+    """Revision C (reconcile lane, F-2 and F-5): conical sight windows under the cliff sensors whose names start with
+    prefix, when params glide.cliff_sight_window lists the prefix.  Each is the sensor's view cone as cad/cliff.py
+    tests it (half-angle 12.5 deg, axis straight down in the chassis frame, from 0.5 mm below the face at radius 0.3 mm)
+    grown by extra_radius_mm, run from the face to 20 mm below the floor."""
+    w = GP.get("cliff_sight_window")
+    if not w or not any(prefix.startswith(p) for p in w["prefixes"]):
+        return []
+    t = math.tan(math.radians(w["half_angle_deg"]))
+    out = []
+    for q in SPEC["sensors"]:
+        if not q["name"].startswith(prefix):
+            continue
+        x, y, z = (float(v) for v in q["position_mm"])
+        ztop, zbot = z - 0.5, -20.0
+        r_top = 0.3 + w["extra_radius_mm"]
+        r_bot = r_top + (ztop - zbot) * t
+        out.append(cq.Solid.makeCone(r_bot, r_top, ztop - zbot, cq.Vector(x, y, zbot), cq.Vector(0, 0, 1)))
+        out.append(cyl((x, y, ztop - 0.01), (0, 0, 1), r_top, 0.52))   # up to the face
+    return out
 
 
 def sensor_pockets(prefix):

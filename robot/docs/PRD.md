@@ -6,13 +6,15 @@
 - It connects to Claude in two ways. In **product mode** our own agent talks out loud, using an API key the owner provides or our optional plan; this works for everyone. In **owner mode** the owner's own Claude account runs on the robot; this is for developers, typed rather than spoken, until Anthropic confirms the details in writing.
 - With on-device speech, running costs the owner about USD 6 a month in Claude usage. With cloud voice it is about USD 12-20 (estimates, unverified until measured in week 11).
 - Every promise below has a test. The prototype has passed none of them yet; the robot does not exist yet.
-- Revision B of the design made the duck slower and its knock gentler, so that the physics model never lets it fall off a desk: 0.20 m/s normally, 0.25 m/s at most, 0.05 m/s reversing, about 5.5 s for a full turn on the spot. Waddling is deferred.
+- Revision C of the design makes the duck slower and more careful near desk edges, so that the physics model keeps every allowed move inside its edge-gap rules: top speed 0.18 m/s only where the depth camera confirms floor ahead, 0.15 m/s otherwise; no driving in the tall pose; reversing only back along the path just driven (0.05 m/s, at most 200 mm); arcs at 30 deg/s and turning on the spot at 50 deg/s (about 7.2 s for a full circle). Waddling is deferred.
+- Six edge sensors (two on small side brackets) make it 204 mm wide over the brackets. It is rated only for desks with a square edge and a top the tyres grip (decision 34).
+- The knock stays switched off until the week-7 bench measures the bill tip (decision 35). The stop button cuts the wheel motors' power and the wheels coast (decision 38).
 
 Sources: [spec.json](../design/spec.json) (`audience`, `mobility`, `brain`, `privacy_crest`, `power`, `safety_limits`, `everyday_uses`, `demonstrations`), [MASTER_SPEC.md](../design/MASTER_SPEC.md) sections 2, 3, 8, 10, 11; briefs [03](../research/03-compute-sensors-audio-power.md) and [04](../research/04-claude-integration.md).
 
 ## 1. The product in one paragraph
 
-Risha is a small duck-like companion with Claude running inside it. It sits beside you and works through your own tools. It glides across a desk or a hard floor to knock when something matters, and parks itself on its pad. Later the same brain can move onto a pair of walking legs. On the box: "Risha, Powered by Claude". The robot is about 309 mm tall sitting with the crest up, 176 mm wide and 262 mm deep, and has a design mass of 2,505 g on wheels.
+Risha is a small duck-like companion with Claude running inside it. It sits beside you and works through your own tools. It glides across a desk or a hard floor to knock when something matters, and parks itself on its pad. Later the same brain can move onto a pair of walking legs. On the box: "Risha, Powered by Claude". The robot is about 309 mm tall sitting with the crest up, 204 mm wide over its side edge-sensor brackets (the shell is 176 mm) and 262 mm deep, and has a design mass of 2,522 g on wheels.
 
 ## 2. Who it is for, and who it is not for
 
@@ -42,14 +44,14 @@ Risha is a small duck-like companion with Claude running inside it. It sits besi
 | P11 | It is quiet enough to talk over | Barge-in works with head servos moving, or the fallback is chosen | Week 4 |
 | P12 | Its touch is gentle | Contact forces measured at bill, elbow, clutch, wheel arch and under a pad, against the spec table (knock at most 8 N held and 12 N at impact; see [SAFETY_AND_COMPLIANCE.md](SAFETY_AND_COMPLIANCE.md)) | Week 9 |
 
-**Where revision B does not yet keep these promises, in the model.** P2: reversing near a desk edge in the tall pose or at a slant breaks the 10 mm edge-gap rule (nothing fell, but a wheel centre went past the edge). P12: a knock on a desk 10 mm higher than the sensor thinks breaks the 12 N impact limit. Revision C of the spec is being designed to fix both (decision 20 in [FOUNDER_DECISIONS.md](FOUNDER_DECISIONS.md); figures in [SAFETY_AND_COMPLIANCE.md](SAFETY_AND_COMPLIANCE.md) section A6b). Until then, these two promises are not met on paper, let alone on hardware.
+**Where these promises stand in the model (revision C).** P2: every move revision C allows keeps the edge-gap rules in the model: the worst forward stop ends 15.4 mm from the edge (rule 15 mm), 11.9 mm with a depth-sensor fault (rule 10 mm), and reversing as a retrace 17.5 mm (rule 10 mm). One move still breaks its rule: the shelf back-off with no room to retrace leaves 8.6 mm (rule 10 mm), so it stays switched off until the week-7 bench (C-22). P12: the knock gives 7.74 N held and 8.39 N at impact in the model with the desk up to 10 mm from where the sensor thinks; it stays switched off until the week-7 bench measures the real bill tip (decision 35). Figures in [SAFETY_AND_COMPLIANCE.md](SAFETY_AND_COMPLIANCE.md) section A6b. Neither promise is tested on hardware.
 
 ## 4. Day one against later
 
 | Day one (wheeled robot) | Later |
 |---|---|
 | Sit, stand, tall, tuck; sit and stand 50 times unattended | True legged walking: the Wade body, on its own milestones |
-| Glide at 0.20 m/s, and 0.25 m/s where the depth sensor confirms 300 mm of floor; reverse at 0.05 m/s; turn on the spot at up to 65 deg/s (a full turn in about 5.5 s) | Thresholds above 10 mm; deep-pile carpet (it asks to be carried). Stairs never |
+| Glide at 0.15 m/s, and 0.18 m/s where the depth sensor confirms 300 mm of floor; arcs at up to 30 deg/s; reverse at 0.05 m/s only back along the path just driven, up to 200 mm; turn on the spot at up to 50 deg/s (a full circle in about 7.2 s); on slopes of 2 degrees or more 0.12 m/s; wheels move only when standing, not in the tall pose | Thresholds above 10 mm; deep-pile carpet (it asks to be carried). Stairs never |
 | Desks, tables, wood, tile, laminate, low-pile rugs up to about 8 mm pile; 5 degree slopes (on a steeper floor, above 7 degrees, it stops and sits) | Glass and glossy black surfaces, where the cliff sensors see no floor. Today it refuses to travel there, which is the safe failure |
 | Cables up to about 6 mm, square edges up to 6 mm, rounded thresholds up to 8 mm (estimates, measured at gate G1) | Room-to-room navigation, mapping, finding the pad from another room. A costed plan is a month-4 deliverable |
 | Edge stop on desks and at stair heads, forward, reversing and turning; bump stop; pick-up and held detection | Moving bill; a robot-triggered crest drop |
@@ -128,13 +130,13 @@ Estimates from the spec and brief 04. Token and usage counts are unverified unti
 
 | Figure | Value |
 |---|---|
-| Height: sitting crest flat / sitting crest up / standing / tall (crest up) | 290 / 309 / 316 / 318.2 mm (revision B CAD; the body tips back as it rises, so tall adds only 2 mm over standing) |
-| Width, depth | 176 mm, 262 mm |
-| Design mass (wheeled) / hard cap | 2,505 g / 2,750 g (parts 2,360 g plus 6%) |
+| Height: sitting crest flat / sitting crest up / standing / tall (crest up) | 290 / 309 / 316 / 318.2 mm (revision C spec; the body tips back as it rises, so tall adds only 2 mm over standing) |
+| Width, depth | 204 mm wide over the side sensor brackets (shell 176 mm), 262 mm deep |
+| Design mass (wheeled) / hard cap | 2,522 g / 2,750 g (parts 2,379 g plus 6%) |
 | Battery | 54 Wh lithium-ion pack, 245 g, removable by the owner with a coin |
 | Runtime: idle / conversing / moving / mixed | 6.2 / 3.7 / 2.4 / 4.3 h |
 | Full charge | About 3.1 h, only between 0 and 45 C |
-| Speed | 0.20 m/s default; 0.25 m/s where the depth sensor confirms 300 mm of floor; reverse 0.05 m/s; turning on the spot 65 deg/s |
+| Speed | 0.15 m/s default; 0.18 m/s where the depth sensor confirms 300 mm of floor; reverse 0.05 m/s, as a retrace only; turning on the spot 50 deg/s; arcs 30 deg/s; standing only |
 | Slope | Rated for 5 degrees; above 7 degrees for half a second it stops and sits |
 | Pad | 260 mm across, 320 g, any heading; powered by a third-party certified 45 W USB-C adapter |
 
@@ -142,10 +144,10 @@ Estimates from the spec and brief 04. Token and usage counts are unverified unti
 
 The prototype is accepted at demo day (M5) when all of these are measured and logged:
 
-1. G0: hub motor at 18 V meets 0.10 N-m continuous, 0.25 N-m for 2 s, 120 rpm, 35 dBA, or the fallback is declared. Revision B adds: mass at most 260 g, a run without the 18 V boost at 9.0, 10.8 and 12.6 V, and a noise test at 1 m while gliding at 0.20 m/s.
+1. G0: hub motor at 18 V meets 0.10 N-m continuous, 0.25 N-m for 2 s, 120 rpm, 35 dBA, or the fallback is declared. Revision B added: mass at most 260 g, a run without the 18 V boost at 9.0, 10.8 and 12.6 V, and a noise test at 1 m while gliding at the top speed. Revision C adds: the coast-down distance after the stop button from 0.15 and 0.18 m/s (decision 38).
 2. M1: head centre of mass within 20 mm of the pitch axis; it answers questions and looks at the speaker.
 3. M2: seated companion in both modes: voice, body tools, memory, three skills, crest lever, offline mode.
-4. M3 / G1: 50 unattended cycles (no one touches the robot; a person stays in the room) with at least 95% docking; zero falls in the edge programme; thresholds measured; servo cases under 55 C in a two-hour soak; mixed-use runtime at least 4 h. Revision B adds the measured time from desk edge to brake (assumed 45 ms) and the floor friction behind the slope rule.
+4. M3 / G1: 50 unattended cycles (no one touches the robot; a person stays in the room) with at least 95% docking; zero falls in the edge programme; thresholds measured; servo cases under 55 C in a two-hour soak; mixed-use runtime at least 4 h. Revision C needs the measured time from desk edge to brake (at most 55 ms allowed; the simulations used 60 ms), where each edge sensor first reports a drop, and the floor friction behind the slope rule.
 5. M4: every row of the safety table demonstrated by fault injection and logged; contact forces measured, including the knock's held force (limit 8 N) and impact (limit 12 N) on a force plate.
 6. P1 latency measured over 200 turns; memory use after 8-hour sessions; real cost per day from the usage log.
 7. Six demonstrations filmed on the wheeled robot ([WEEK_12_FILM.md](WEEK_12_FILM.md)); a one-page sheet of measured figures, saying what is proven and what is deferred.

@@ -2,7 +2,7 @@
 """End-to-end smoke test of risha_mcu_host over TCP, using the protocol package's reference codec.
 
 Plays a minimal brain: HELLO, heartbeats every 50 ms, LEASE, POSTURE STAND, WHEEL_MOVE 200 mm with
-RENEW every 100 ms, waits for MOTION_END, then stops the heartbeat and checks that the spine sat the
+RENEW every 100 ms (speed and turn rate read from the protocol package's limits.json, never typed here), waits for MOTION_END, then stops the heartbeat and checks that the spine sat the
 robot by itself (reconnect, HELLO, GET_STATUS). Exits 0 on success.
 
 usage: host_smoke.py [--port N] [--protocol DIR]
@@ -20,6 +20,14 @@ ap.add_argument("--protocol", default=os.path.join(os.path.dirname(__file__), ".
 args = ap.parse_args()
 sys.path.insert(0, os.path.abspath(args.protocol))
 import ref_codec as rc  # noqa: E402
+import json  # noqa: E402
+
+with open(os.path.join(args.protocol, "limits.json")) as _f:
+    LIM = json.load(_f)
+with open(os.path.join(args.protocol, "messages.json")) as _f:
+    PROTO = json.load(_f)["protocol"]
+SPEED = LIM["motion"]["wheel_speed_fwd_mm_s"]   # the cap without floor confirmation (spec wheels.speed_m_s)
+YAW = LIM["motion"]["yaw_rate_dps"]             # the spin cap (spec wheels.yaw_rate_deg_s)
 
 
 class Link:
@@ -100,11 +108,11 @@ def check(cond, what):
 L = Link(args.port)
 t0 = time.monotonic()
 while True:  # I-8: the host build boots for 300 ms; HELLO is answered ERR_STATE until then
-    r = L.cmd("HELLO", {"proto_major": 2, "proto_minor": 0})
+    r = L.cmd("HELLO", {"proto_major": PROTO["major"], "proto_minor": PROTO["minor"]})
     if (r is not None and r[1]["result"] == 0) or time.monotonic() - t0 > 3:
         break
     time.sleep(0.25)
-check(r is not None and r[1]["result"] == 0, "HELLO 2.0 answered OK")
+check(r is not None and r[1]["result"] == 0, "HELLO %d.%d answered OK" % (PROTO["major"], PROTO["minor"]))
 print("     limits_crc32 0x%08X, body_type %d" % (r[1]["limits_crc32"], r[1]["body_type"]))
 L.hb = True
 r = L.cmd("GET_SAFETY_LIMITS")
@@ -122,8 +130,8 @@ while time.monotonic() - t0 < 3 and not stand:
 check(stand is not None, "MOTION_END after stand (%.2f s)" % (time.monotonic() - t0))
 r = L.cmd("LEASE", {"mask": 0xC0, "lease_ms": 2000})  # the first lease would run out mid-move
 L.set_mark()
-r = L.cmd("WHEEL_MOVE", {"distance_mm": 200, "turn_cdeg": 0, "speed_mm_s": 200, "yaw_rate_dps": 65, "flags": 0, "ttl_ms": 250})
-check(r and r[1]["result"] == 0, "WHEEL_MOVE 200 mm accepted")
+r = L.cmd("WHEEL_MOVE", {"distance_mm": 200, "turn_cdeg": 0, "speed_mm_s": SPEED, "yaw_rate_dps": YAW, "flags": 0, "ttl_ms": 250})
+check(r and r[1]["result"] == 0, "WHEEL_MOVE 200 mm at %d mm/s accepted" % SPEED)
 t0 = time.monotonic()
 done = None
 while time.monotonic() - t0 < 5 and not done:
@@ -141,7 +149,7 @@ check(lost is not None, "EVENT LINK_LOST after heartbeats stopped")
 time.sleep(1.6)
 L.close()
 L2 = Link(args.port)
-r = L2.cmd("HELLO", {"proto_major": 2, "proto_minor": 0})
+r = L2.cmd("HELLO", {"proto_major": PROTO["major"], "proto_minor": PROTO["minor"]})
 check(r and r[1]["result"] == 0, "reconnect and HELLO")
 L2.hb = True
 r = L2.cmd("GET_STATUS")

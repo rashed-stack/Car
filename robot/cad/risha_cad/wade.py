@@ -36,6 +36,11 @@ def build_wade(core_parts):
     pf = spec_part("pelvis_frame")
     lo, hi = part_extent(pf)
     deck = box(lo[0], hi[0], lo[1], hi[1], hi[2] - 4.0, hi[2] - 2.0)
+    # Revision C (reconcile lane, F-4; spec keel_interface.mechanical.wade_side_access): driver access to the keel screws
+    KA = WP.get("keel_access")
+    screws = SPEC["keel_interface"]["mechanical"]["bolt_pattern_mm"]["positions"]
+    if KA:
+        deck = cut("pelvis_frame", deck, *[cyl((x, y, hi[2] - 10.0), (0, 0, 1), KA["deck_and_shroud_hole_d"] / 2, 20.0) for x, y in screws], op="keel screw access holes")
     parts.append(_box_part("pelvis_frame", "frame", kind="printed", shape=deck, notes=["drawn as the deck plate only; the frame around the hip servos and battery is not detailed"]))
     sh = spec_part("pelvis_shroud")
     lo, hi = part_extent(sh)
@@ -43,6 +48,8 @@ def build_wade(core_parts):
     outer = prism_xy(round_rect_pts(lo[0], hi[0], lo[1], hi[1], r, n_arc=6), lo[2], hi[2])
     inner = prism_xy(round_rect_pts(lo[0] + t, hi[0] - t, lo[1] + t, hi[1] - t, r - t, n_arc=6), lo[2] - 5, hi[2] - t)
     shroud = cut("pelvis_shroud", outer, inner, op="hollow")
+    if KA:
+        shroud = cut("pelvis_shroud", shroud, *[cyl((x, y, lo[2] - 5.0), (0, 0, 1), KA["deck_and_shroud_hole_d"] / 2, hi[2] - lo[2] + 10.0) for x, y in screws], op="keel screw access holes")
     parts.append(_box_part("pelvis_shroud", "Basalt", exterior=True, finish="satin", kind="printed", shape=shroud,
                            notes=["rounded open-bottom shell of the spec box, %.1f mm wall" % t]))
     for side, sgn in (("left", 1), ("right", -1)):
@@ -73,10 +80,25 @@ def build_wade(core_parts):
         st = WP["sole_thickness"]
         sole = prism_xy(round_rect_pts(flo[0], fhi[0], flo[1], fhi[1], 14.0, n_arc=6), flo[2], flo[2] + st)
         plate = prism_xy(round_rect_pts(flo[0], fhi[0], flo[1], fhi[1], 14.0, n_arc=6), flo[2] + st, fhi[2])
+        if KA:
+            # notch in the inner edge round each front keel screw column (driver from the floor, kit standing)
+            ny, nh, nr = KA["foot_notch_abs_y"], KA["foot_notch_half_length_x"], KA["foot_notch_corner_radius"]
+            for x, y in screws:
+                if x > 0 and y * sgn > 0:
+                    tool = prism_xy(round_rect_pts(x - nh, x + nh, -ny, ny, nr, n_arc=6), flo[2] - 1.0, fhi[2] + 1.0)
+                    sole = cut("foot_" + side, sole, tool, op="keel screw notch")
+                    plate = cut("foot_" + side, plate, tool, op="keel screw notch")
         parts.append(Part("foot_" + side, [Body(plate, "Basalt", "plate", "satin"), Body(sole, "Soot", "sole", "soft")], "printed", "wade", "wade",
                           spec_part="foot_" + side, material=ft["material"], exterior=True, fidelity="envelope", notes=["plate and soft sole; switches and toe sensor not drawn"]))
     parts.append(_box_part("battery_S", "battery"))
-    parts.append(_box_part("gait_controller", "pcb"))
+    if KA:
+        gc = spec_part("gait_controller")
+        glo, ghi = part_extent(gc)
+        gshape = cut("gait_controller", spec_box("gait_controller"),
+                     *[cyl((x, y, glo[2] - 1.0), (0, 0, 1), KA["gait_board_hole_d"] / 2, ghi[2] - glo[2] + 2.0) for x, y in screws if x > 0], op="keel screw access holes")
+        parts.append(_box_part("gait_controller", "pcb", shape=gshape, notes=["envelope box with two 10 mm holes under the front keel screws (spec wade_side_access)"]))
+    else:
+        parts.append(_box_part("gait_controller", "pcb"))
     parts.append(_box_part("rump_rest_with_contacts", "Basalt", exterior=True, finish="satin", kind="printed"))
     wT = {"core_offset": core_offset()}
     return parts, wT

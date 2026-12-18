@@ -71,12 +71,13 @@ def test_motion_limits_match_spec(spec, limits):
     assert m["brain_lost_sit_ms"] == 1500 and "1.5 s" in sl["brain_heartbeat"]["action"]
     assert m["idle_sit_s"] == 20
     w = sl["wheels"]
-    assert m["wheel_speed_fwd_mm_s"] == round(w["speed_m_s"] * 1000) == 200
-    assert m["wheel_speed_fwd_confirmed_mm_s"] == round(w["speed_floor_confirmed_m_s"] * 1000) == 250
+    assert m["wheel_speed_fwd_mm_s"] == round(w["speed_m_s"] * 1000)
+    assert m["wheel_speed_fwd_confirmed_mm_s"] == round(w["speed_floor_confirmed_m_s"] * 1000)
+    assert m["wheel_speed_fwd_mm_s"] < m["wheel_speed_fwd_confirmed_mm_s"]
     assert m["wheel_speed_rev_mm_s"] == round(w["reverse_m_s"] * 1000) == 50
     assert m["wheel_accel_mm_s2"] == round(w["accel_m_s2"] * 1000) == 600
     assert m["wheel_brake_mm_s2"] == round(w["brake_m_s2"] * 1000) == 2000
-    assert m["yaw_rate_dps"] == w["yaw_rate_deg_s"] == 65
+    assert m["yaw_rate_dps"] == w["yaw_rate_deg_s"]
     assert m["travel_per_command_mm"] == round(w["travel_per_command_m"] * 1000) == 1000
     assert m["floor_confirm_mm"] == w["floor_confirm_mm"] == 300
     exp = sl["cliff"]["expected_floor_distance_mm"]
@@ -109,24 +110,35 @@ def test_link_rates_and_bodies(spec, limits):
     assert limits["poses"]["hips"]["tall_cdeg"] == 3300 and limits["poses"]["hips"]["spec_tall_cdeg"] == 3300
     assert limits["spec_inconsistencies"] == []
     assert limits["poses"]["body_pitch_cdeg"] == {"sit": 0, "stand": 701, "tall": 1276}
-    assert limits["wheel_modes"]["forward"]["speed_mm_s"] == 200
-    assert limits["wheel_modes"]["forward_floor_confirmed"]["speed_mm_s"] == 250
-    assert limits["wheel_modes"]["reverse"]["speed_mm_s"] == 50
-    for mode in ("forward", "forward_floor_confirmed", "reverse"):
-        assert limits["wheel_modes"][mode]["yaw_rate_dps"] == 65
+    m, w = limits["motion"], spec["safety_limits"]["wheels"]
+    assert limits["wheel_modes"]["forward"]["speed_mm_s"] == m["wheel_speed_fwd_mm_s"]
+    assert limits["wheel_modes"]["forward_floor_confirmed"]["speed_mm_s"] == m["wheel_speed_fwd_confirmed_mm_s"]
+    assert limits["wheel_modes"]["reverse"]["speed_mm_s"] == m["wheel_speed_rev_mm_s"]
+    # revision C: while the wheels move the yaw cap is the arc rule's; reversing never turns (retrace only)
+    for mode in ("forward", "forward_floor_confirmed"):
+        assert limits["wheel_modes"][mode]["yaw_rate_dps"] == w["arc_rule"]["yaw_rate_deg_s"] == limits["rules"]["arc_yaw_dps"]
+    assert limits["wheel_modes"]["reverse"]["yaw_rate_dps"] == 0 == limits["rules"]["reverse_yaw_dps"]
+    assert w["reverse_rule"]["mode"] == "retrace"
     for mode in ("forward", "forward_floor_confirmed", "reverse"):
         assert limits["wheel_modes"][mode]["accel_mm_s2"] == 600 and limits["wheel_modes"][mode]["brake_mm_s2"] == 2000
 
 
 def test_reflex_sit_fits_the_brain_lost_deadline(spec, limits):
-    r, m, s, hips = limits["reflex"], limits["motion"], limits["safety"], limits["poses"]["hips"]
-    brake_ms = m["wheel_speed_fwd_confirmed_mm_s"] * 1000.0 / m["wheel_brake_mm_s2"]
+    # revision C rule: brake from the highest wheel speed at the LOWEST brake rate of any mode (slope mode), then the hips
+    # tall to sit, then motor enable off, plus six ticks of the design-limit loop; every term is read from the spec
+    r, m, s, hips, ru = limits["reflex"], limits["motion"], limits["safety"], limits["poses"]["hips"], limits["rules"]
+    budget = spec["safety_limits"]["brain_heartbeat"]["sit_budget_ms"]
+    low_brake = min(m["wheel_brake_mm_s2"], ru["slope_mode_brake_mm_s2"])
+    assert low_brake == ru["slope_mode_brake_mm_s2"] < m["wheel_brake_mm_s2"]
+    brake_ms = m["wheel_speed_fwd_confirmed_mm_s"] * 1000.0 / low_brake
     sit_ms = (hips["tall_cdeg"] - hips["sit_cdeg"]) * 10.0 / s["hip_reflex_sit_dps"]
-    assert round(brake_ms) == 125 and round(sit_ms) == 958
-    assert round(brake_ms) + round(sit_ms) == r["worst_case_reflex_sit_hips_ms"] == 1083
-    total = r["worst_case_reflex_sit_hips_ms"] + r["motor_enable_off_after_sit_ms"]
-    assert total == r["worst_case_reflex_sit_ms"] == 1283 <= m["brain_lost_sit_ms"]
-    assert spec["safety_limits"]["brain_heartbeat"]["sit_budget_ms"]["total"] == total
+    ticks_ms = 6 * ru["loop_design_limit_ms"]
+    assert round(brake_ms) == budget["brake_from_highest_wheel_speed"] and round(sit_ms) == budget["hips_tall_to_sit_at_45_deg_s"]
+    assert ticks_ms == budget["tick_allowance"]
+    assert round(brake_ms + sit_ms) == r["worst_case_reflex_sit_hips_ms"]
+    total = round(brake_ms + sit_ms + r["motor_enable_off_after_sit_ms"] + ticks_ms)
+    assert total == r["worst_case_reflex_sit_ms"] == budget["total"]
+    assert m["heartbeat_lost_ms"] + total <= m["brain_lost_sit_ms"] - 100 and m["brain_lost_sit_ms"] == budget["deadline"]
     # the reflex sit runs at 45 deg/s, which is under the 60 deg/s hip cap
     assert s["hip_reflex_sit_dps"] == spec["safety_limits"]["brain_heartbeat"]["reflex_sit_rate_deg_s"] == 45
     assert s["hip_reflex_sit_dps"] <= limits["joints"][6]["speed_cap_dps"] == 60

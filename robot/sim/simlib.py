@@ -26,8 +26,101 @@ RAD = math.pi / 180.0
 SPEC = G.load_spec()
 
 
+# Revision C (audit-fix, finding A6): every result file records the spec values it was run with, and make_report.py
+# refuses a result whose stamp differs from the current spec (a stale result).  The stamp covers the simulation's inputs
+# only: the parts, joints, actuators, sensors and undercarriages the model is built from, and the safety limits the
+# experiments read.  Figures the spec quotes FROM the results (stability.*, contact_forces_N, the slope and cliff text
+# that restates simulated margins) are left out, so writing them back does not make the results stale.
+STAMP_PATHS = ("parts", "joints", "actuators", "sensors", "undercarriages", "mass_rollup_g", "expressive_poses_deg",
+               "torque_checks", "stability.brake_margin_min_rule",
+               "safety_limits.wheels", "safety_limits.cliff", "safety_limits.knock", "safety_limits.posture",
+               "safety_limits.joint_speed_deg_s", "safety_limits.torque", "safety_limits.neck_head_keepout",
+               "safety_limits.slope.stop_and_sit_deg", "safety_limits.slope.persistence_ms",
+               # closeout (re-audit R2): every other path the simulation scripts read in a traced quick-mode run
+               # (closeout tools/spec_trace.py), unless listed in STAMP_EXCLUDE or in STAMP_NOT_READ_AS_INPUT below
+               "centre_of_mass_mm", "controls_and_ports", "landmarks", "frame.keel_plane_z_mm",
+               "stability.brake_decel_m_s2", "stability.pitch_over_limit_m_s2", "stability.stand_pitch_deg", "stability.tall_pitch_deg",
+               "stability.side_tip_sitting_deg", "stability.side_tip_standing_deg", "stability.side_tip_tall_deg", "stability.rise_at_collar_mm",
+               "stability.stop_distance_mm", "stability.tail_swing_speed_m_s_at_yaw_cap",
+               "safety_limits.battery", "safety_limits.brain_heartbeat.sit_budget_ms", "contact_forces_N")
+# Inside stamped blocks: figures the spec quotes FROM the simulation results ("[*]" = every list entry).
+STAMP_EXCLUDE = ("safety_limits.cliff.bench_confirmation", "safety_limits.cliff.worst_case_basis", "safety_limits.knock.basis",
+                 "torque_checks.hips.dynamic_simulated", "contact_forces_N[*].simulated_N")
+# Paths the simulation reads that are NOT inputs, with the reason (closeout R2; the traced read list is in
+# design/rev-c/evidence/closeout).  tests/test_stamp.py checks that changing any of them leaves the stamp unchanged.
+STAMP_NOT_READ_AS_INPUT = {
+    "revision": "the label; recorded in every stamp, but changing it alone (APPLY step 1) does not change a result",
+    "colours": "render colours only (images); no physics, no figure",
+    "safety_limits.slope.first_failure_by_friction_deg": "quoted from the hold results (derive_dyn); revc_claims.main rebuilds its rows against the current spec at every make_report",
+    "stability.brake_margin": "quoted from the brake results (derive_dyn); checked live by revc_claims.quoted_rows",
+    "stability.pitch_over_step_m_s2": "quoted from the brake results (derive_dyn); checked live by revc_claims.quoted_rows (closeout row)",
+    "stability.tail_swing_simulated_mm": "quoted from the spin results (derive_dyn); worst_at_yaw_cap and worst_on_slopes checked live by revc_claims.quoted_rows",
+    "stability.edge_stop_margin_mm": "quoted from the exp_revc results (derive_dyn); checked live by revc_claims.quoted_rows (cliff_only_0.20_nominal is a revision B information figure)",
+    "stability.sensor_lead_mm": "measured on the model by derive_dyn (side_lead) and written back; stamping it would make each write-back stale its own run; the sensor positions it comes from are stamped (sensors)",
+    "stability.pose_change_edge_mm": "quoted from exp_revc pose_change / pose_change_slope; checked live by revc_claims.quoted_rows",
+    "stability.slope_entry_edge_mm": "quoted from exp_revc slope_entry; checked live by revc_claims.quoted_rows",
+}
+STAMP_SUMMARY = ("safety_limits.wheels.speed_m_s", "safety_limits.wheels.speed_floor_confirmed_m_s", "safety_limits.wheels.reverse_m_s",
+                 "safety_limits.wheels.yaw_rate_deg_s", "safety_limits.wheels.brake_m_s2", "safety_limits.wheels.arc_rule.yaw_rate_deg_s",
+                 "safety_limits.wheels.slope_mode.speed_m_s", "safety_limits.wheels.slope_mode.brake_m_s2",
+                 "safety_limits.wheels.slope_mode.poses_allowed", "safety_limits.wheels.travel_poses.poses",
+                 "safety_limits.knock.n1_cap_Nm", "safety_limits.knock.final_approach_mm", "safety_limits.cliff.beam.field_of_view_deg",
+                 "mass_rollup_g.design_mass", "stability.brake_decel_m_s2", "torque_checks.wheels.assumed_tyre_friction",
+                 "safety_limits.battery.rails_off_V")
+
+
+def _spec_get(spec, path):
+    cur = spec
+    for k in path.split("."):
+        if not isinstance(cur, dict) or k not in cur:
+            return None
+        cur = cur[k]
+    return cur
+
+
+def _drop(d, keys):
+    """Remove the path keys (list of dict keys, "[*]" for every list entry, "[i]" for one) from d, in place."""
+    if not keys or d is None:
+        return
+    k, rest = keys[0], keys[1:]
+    if k == "[*]" or (k.startswith("[") and k.endswith("]")):
+        if not isinstance(d, list):
+            return
+        items = d if k == "[*]" else ([d[int(k[1:-1])]] if int(k[1:-1]) < len(d) else [])
+        for x in items:
+            if rest:
+                _drop(x, rest)
+        return
+    if isinstance(d, dict):
+        if not rest:
+            d.pop(k, None)
+        else:
+            _drop(d.get(k), rest)
+
+
+def spec_stamp(spec=None):
+    """(sha256 of the simulation inputs, a short readable summary) for a spec (default: the one loaded)."""
+    import copy
+    import hashlib
+    import re
+    spec = SPEC if spec is None else spec
+    sel = {}
+    for p in STAMP_PATHS:
+        sel[p] = copy.deepcopy(_spec_get(spec, p))
+    for p in STAMP_EXCLUDE:
+        root = next(q for q in STAMP_PATHS if p.startswith(q + ".") or p.startswith(q + "["))
+        keys = re.findall(r"\[[^\]]*\]|[^.\[\]]+", p[len(root):])
+        if isinstance(sel[root], (dict, list)):
+            _drop(sel[root], keys)
+    sha = hashlib.sha256(json.dumps(sel, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
+    return sha, {p: _spec_get(spec, p) for p in STAMP_SUMMARY}
+
+
 def jdump(name, obj):
     RESULTS.mkdir(exist_ok=True)
+    if isinstance(obj, dict):
+        sha, summ = spec_stamp()
+        obj = dict(obj, spec_stamp=dict(sha256=sha, revision=SPEC.get("revision"), inputs=summ))
     def conv(o):
         if isinstance(o, (np.floating,)):
             return float(o)
@@ -79,6 +172,11 @@ class Sim:
         # steady speed error goes to zero as an integrating loop would.  Both gains are estimates.
         self.wheel_ki = 20.0
         self.wheel_int = {"DL": 0.0, "DR": 0.0}
+        # Revision C pose-change wheel hold (safety_limits.posture.wheel_hold): while the hips move, the hub speed command
+        # (measured against the swing arm) is offset by minus the hip rate (hip encoder) and minus the torso pitch rate (IMU
+        # gyro), so the wheel keeps its angle in the world and the tyre does not roll.  Off by default: only the experiments
+        # that model the revision C spine turn it on (exp_revc pose_change).
+        self.pose_wheel_hold = False
         self.reset(pose)
 
     # ---- state ----------------------------------------------------------------------
@@ -207,6 +305,10 @@ class Sim:
             self.w_cmd += float(np.clip(dw, -self.yaw_accel * self.dt, self.yaw_accel * self.dt))
             vl = (self.v_cmd - self.w_cmd * self.track / 2) / self.r_wheel
             vr = (self.v_cmd + self.w_cmd * self.track / 2) / self.r_wheel
+            if self.pose_wheel_hold:
+                wy = float(d.qvel[4])               # torso pitch rate (free joint, body frame y)
+                vl -= float(d.qvel[m.jnt_dofadr[m.actuator_trnid[self.aid["HL"], 0]]]) + wy
+                vr -= float(d.qvel[m.jnt_dofadr[m.actuator_trnid[self.aid["HR"], 0]]]) + wy
             for name, w in (("DL", vl), ("DR", vr)):
                 i = self.aid[name]
                 qd = d.qvel[m.jnt_dofadr[m.actuator_trnid[i, 0]]]

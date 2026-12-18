@@ -1,4 +1,147 @@
-# Verification (revision B, after the engineering review fixes M1 to M11)
+# Verification (revision C; revision B record kept below)
+
+The first section was run on 2026-12-16 in a private copy of the repository, against `design/spec.json` revision C (sha256 `7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059`), following the install guide `design/rev-c/APPLY.md` step 2 exactly as written:
+- Linux x86-64, 4 cores shared with other work, no GPU, no display. Every heavy step under `nice -n 19`, one at a time.
+- `out/` was not deleted first: `build.py` rewrote every file it makes, and the other steps rewrote theirs (the run order is below).
+- Python 3.13.18, cadquery 2.8.0, trimesh 5.2.2, numpy 2.5.5; Node 22.23.5 with Playwright and Chromium (software WebGL); three.js in a scratch directory.
+- Long lines are cut and marked `...`.
+
+**Nothing was tested on hardware, and nothing was printed.** What revision C changed and why: `../design/rev-c/CHANGES.md`, rows C-1 to C-16 (mechanical) and C-53 to C-57 (outriggers, sight windows, STEP writer, Wade). The revision B record (2026-12-03) follows this section for history; its numbers are revision B numbers.
+
+## Revision C run, 2026-12-16
+
+### What changed in the package
+
+From `design/rev-c/proposals/mech_cad.diff` and `auditfix_cad.diff` (APPLY step 2):
+- `params.json`; `risha_cad/body.py`, `core.py`, `duck.py`, `glide.py`, `model.py`, `wade.py`; `check.py` (audit A6, A13); `keepout.py` (`KO_MARGIN`).
+- New scripts: `cliff.py`, `tip.py`, `margin.py`, `wade_keel.py`.
+
+Made in this install (not in the guide's diffs):
+- `render.py`: a new `underside` view, because APPLY step 2 asks for `python render.py underside cutaway_left` and revision B's `render.py` had no such view. Sitting, seen from straight below; the parts the battery swap removes first are left out; the four keel screws (not CAD parts) are drawn at the spec bolt pattern. No check reads it.
+- `README.md`, `SPEC_ISSUES.md`, this file, and the regenerated `CHECK_REPORT.md` and `PRINT_GUIDE.md`.
+
+### Commands, in order, and results
+
+```
+$ patch -p1 --dry-run < design/rev-c/proposals/mech_cad.diff      16 "checking file" lines, exit 0
+$ patch -p1           < design/rev-c/proposals/mech_cad.diff      16 files patched, exit 0
+$ patch -p1           < design/rev-c/proposals/auditfix_cad.diff  patching file cad/check.py, exit 0
+$ cd cad && python build.py && python views.py && python check.py && python expressive.py && python cliff.py && python tip.py && python margin.py && cd ..
+    build 95 s, views 6 s, check 53 s, expressive 4 s, cliff 27 s, tip 3 s, margin 65 s; every exit 0
+$ KO_MARGIN=2 python cad/keepout.py check                         exit 0, 872 s
+$ python cad/wade_keel.py                                         exit 0, 3 s
+```
+
+After the guide's commands, to bring the tracked outputs to revision C (see "Differences from the guide" below):
+
+```
+$ cd cad
+$ KO_PART=0/3 python keepout.py check; KO_PART=1/3 ...; KO_PART=2/3 ...   each exit 0; 251, 246, 196 s
+$ python check.py                                                         exit 0, 45 s
+$ python render.py underside cutaway_left                                 exit 0, 11 s
+$ python render.py                                                        exit 0, 38 s
+$ python print_guide.py                                                   exit 0, 1 s
+```
+
+### `build.py`
+
+```
+  default robot: 67 parts exported  (68 s)
+  assembly risha_glide_sit.step: 4.15 MB  (78 s)
+  assembly risha_glide_stand_tall.step: 4.32 MB  (83 s)
+  GLB: 1.86 MB at tolerance 0.16 mm / 0.35 rad  (85 s)
+  Wade kit: 24 parts exported  (88 s)
+  Wade assembly: 3.31 MB  (91 s)
+Done: 67 parts (+24 Wade), 0 fallback log entries, 0 invalid solids , 92 s
+```
+
+As the guide expects: 67 parts + 24 Wade, 0 invalid solids, 4.15 / 4.32 / 3.31 MB, all under 5 MB. `out/risha_glide.glb` loaded in trimesh: 113 mesh nodes, 50,186 triangles, bounds (-130.0, -102.2, 0) to (132.0, 102.2, 308.8) mm. `out/` is 24 MB without the ignored cache `out/_tmp/`; no tracked file is over 5 MB.
+
+### `check.py` (the second run, after the plain keepout run)
+
+```
+[PASS] Every part STEP re-imports as valid solids with positive volume: 91 STEP files re-imported; 0 problem(s) ...
+[PASS] Every solid valid in the kernel at build time: 67 parts, 113 bodies; invalid: none
+[PASS] Assembly risha_glide_sit.step re-imports: 130 solids (expected 130), valid=True, 4.15 MB
+[PASS] Assembly risha_glide_stand_tall.step re-imports: 260 solids (expected 260), valid=True, 4.32 MB
+[PASS] Sitting envelope against spec 262 x 204 x 309 (depth x width x height), crest up (PASS within 1.5 mm, FAIL over 3 mm): model 262.0 x 204.4 x 308.8 ...
+[PASS] Height standing, crest up, against spec 316: model 315.6 mm (difference -0.4); width 204.4, depth 247.8 ...
+[PASS] Height in the tall pose, crest up, against spec 318: model 318.1 mm (difference -0.1); width 204.4, depth 252.8 ...
+[PASS] Every printed part fits a 256 x 256 x 256 mm bed: 21 printed parts; largest is torso_shell at [170.0, 138.64, 86.0] mm ...
+[PASS] Estimated mass ...: 23 spec rows compared; sum of estimates 728 g (of which 82 g are items the spec rows name as not modelled) against 793 g ... Over 25% off (rows fully modelled): none
+[PASS] Every pair of rigid parts, sitting pose: no unlisted overlap (contact rule: over 0.5 mm3 and 0.1 mm deep): 61 rigid parts ...; unlisted overlaps: 0
+[PASS] Overlaps caused by spec positions or sizes ...: 0 pair(s): none
+[INFO] Intended nestings found (listed in params.json): 8 pair(s) ...
+[PASS] Internal parts that reach outside the outer surface of their shell (contact rule): 0 unlisted part(s); 0 caused by spec positions: none
+[PASS] Each M4 x 10 keel screw has room for its full length above the Glide plate ...: screw tips meet: nothing
+[PASS] A 8 mm driver can reach each keel screw from below (screws M4, into the tapped core plate; removed first: battery_L): 4 screws; blocked by parts that are not removed for the swap: none; blocked because of spec positions: none
+[PASS] Keel plates: every spec hole and slot is cut and keeps plate all round (2.0 mm; 3.0 mm round the dowel slot): 24 features on 2 plates; problems: none
+[PASS] Speaker chamber volume against the 60 cc in the spec: modelled rear compartment: 79.0 cc inside its walls, 64.1 cc after the driver
+[PASS] Crest blade against the head shell and head contents at the 5, 35 and 65 degree detents: 5 deg: free; 35 deg: free; 65 deg: free ...
+[PASS] Sitting: belly clearance against spec 6 mm ...: belly 6.0 mm, lowest fixed point 4.9 mm (belly_contact_board) ...
+[PASS] Standing: clearance against spec (stern 7.6, amidships 18.3, under pads 18.2 mm): model: hull stern 9.1, amidships 18.3, under the pad centres 18.2, skeg 11.4 ...
+[PASS] Tall pose: lowest fixed point at least 4 mm off the ground ...: lowest fixed point 11.6 mm (glide_tub); pitch 12.76 deg (spec 12.8) ...
+[PASS] Skeg underside against the spec clearance_mm (sitting 9.2, standing 11.4, tall 13.3; at least 4 mm) ...
+[PASS] Wheel and swing arm against the fender over the hip range [-14, 35] deg: clear from -14 to 35 deg; wheel or arm meets the fender at: nowhere
+[PASS] Wade envelope model with the duck fitted, ready stance: height crest up 464.8 mm against 465 in the spec; kit width 149.0 mm against 150 ...; file 3.31 MB ...
+[PASS] Printed-part sizes in parts.json (and so in PRINT_GUIDE.md and drawing sheet 13) are the sizes of the STL that is printed: 21 printed parts; differences over 0.3 mm: none
+[PASS] Stated wall thickness of single-wall parts matches the model (within 20%): problems: none
+[PASS] The battery tunnel liner is the spec's flame-rated sheet, not a printed part ...
+[PASS] Every printed STL is one watertight body: 21 STL files; problems: none
+[PASS] Printed walls: ... solid parts thinner than the 1.2 mm skin over more than a quarter of their area: none; local regions under 0.8 mm (over 5% of the area): none
+[PASS] Sitting side-tip angle with the tail wheel on its worst roller row, against the spec 21.7 deg (within 0.3 deg of the model) and the 20 deg rule: ... 21.6 deg with the model's centre of mass [13.2, -0.2, 79.7], 21.7 deg with the spec's [13.5, -0.1, 79.8] ... The spec figure is 0.10 deg above the model
+[PASS] Head sweep: ...: 350 of 350 sampled (H1, H2, H3) poses are free of contact ... H2 [-30.0, 35.0] of [-30, 35], H3 [-20.0, 20.0] of [-20, 20], H1 [-150.0, 150.0] of [-150, 150] deg ...
+[PASS] N1 sweep: ...: free at -50 to +75 deg of range [-50, 75]; first contacts: none
+[PASS] N2 sweep: ...: free at -45 to +90 deg of range [-45, 90]; worst at -45 deg: none
+[WARN] Neck sweep: head, bill, crest and neck top against the body, tail, lower neck and ground over N1 x N2 (six head settings; contact rule): 308 of 378 sampled poses are free of collision; with the head joints at zero 56 of 63 (N1, N2) cells are free ...
+checks: {'PASS': 32, 'WARN': 1, 'FAIL': 0, 'INFO': 1}  (42 s)
+```
+
+As the guide expects: 32 PASS, 1 WARN, 0 FAIL; envelope 262.0 x 204.4 x 308.8 mm; 315.6 standing, 318.1 tall; driver blocked by none; side tip within 0.3 deg of the spec's 21.7. The one WARN is the combined neck map, as in revision B; it is a map of where the neck and head may not go together, which the spine's safe range (`keepout.py`, below) keeps out of. The first `check.py` run in the guide's chain gave the same 32 / 1 / 0 / 1 (50 s).
+
+Before and after, both run on 2026-12-16: the same `build.py` and `check.py` on a copy of the untouched revision B tree gave 67 + 24 parts, 0 invalid, and **24 PASS, 9 WARN, 0 FAIL, 1 INFO** (the nine revision B findings: mass, spec-placed overlaps, containment, keel access, crest, printed walls, side tip, head sweep, neck sweep). Revision C clears eight of the nine; the neck map stays a WARN. No check was loosened, skipped or removed; the audit-fix diff (A6, A13) makes `check.py` stricter.
+
+### Other checks
+
+| Command | Result (this run) | Guide expects |
+|---|---|---|
+| `expressive.py` | 15 of 15 named expressive poses free (the knock included) | 15 of 15 |
+| `cliff.py` | the spec bow sensor (100, 84, 24): view cone blocked by nothing sitting, standing and tall; wheel contact x 60.9 / 60.3 / 55.3 mm | clear in all three |
+| `tip.py` | worst roller row 21.59 / 24.48 / 21.98 deg (sitting / standing / tall), model mass 2379 g; rule 20 deg PASS. Forward 23.58 / 31.50 / 30.86 deg | 21.59 / 24.48 / 21.98, 2379 g, PASS |
+| `margin.py` | PASS; H2 free from -36 to +41 deg (6 deg beyond each end of -30 to +35); 0 of 2450 head-grid samples blocked; N1 and N2 over range +/- 2: 0 blocked; 72 pose perturbations, 0 blocked (62 s) | PASS, -36..+41, 0 of 2450 |
+| `KO_MARGIN=2 keepout.py check` | envelope 156 cells, 9828 samples, 0 blocked: PASS (870 s) | PASS, 0 of 9828 |
+| `keepout.py check`, plain, three parts | 46 + 46 + 45 = 137 cells, 2898 + 2898 + 2835 = 8631 samples, 0 blocked, each part PASS. Straight paths from neutral to all 15 named poses and the two persona working frames: free. preen_left, preen_right, knock and tuck lie outside the safe range ("inside envelope False" in the log); their straight paths from neutral are free too | (not in the guide; see below) |
+| `wade_keel.py` | PASS: all 4 screws blocked by nothing; plan gap from the 8 mm driver column to the nearest hip yaw servo box 14.2 mm (front pair) and 26.0 mm (rear pair) | PASS, 4 of 4 |
+
+Every figure equals the guide's expected figure. Run times differ (the machine was shared).
+
+### Differences from the guide, found while running it
+
+1. Step 2 as written runs `keepout.py check` only with `KO_MARGIN=2`, which writes `out/keepout-margin-0.json`. The tracked `out/keepout-check-0.json` to `-2.json` stayed at revision B, and `CHECK_REPORT.md` copies them: after the guide's chain it still quoted the revision B result (3,770 blocked). The plain run in three parts and a second `check.py` fixed that: `CHECK_REPORT.md` now reads "137 (N1, N2) cells x 63 head settings = 8631 samples ... blocked: 0". The landing team should run these too (`REGENERATE.md` in the apply bundle).
+2. `render.py` had no `underside` view (above). Added.
+
+### Looked at
+
+- `underside`: sitting, from below, bill at the bottom of the picture. Four keel screws are visible through the tub floor: the front pair close together (16 mm apart) just behind the bill, the rear pair wider apart (50 mm) further back. Nothing is in front of them. The two side outriggers stand outboard of the wheels.
+- `cutaway_left`: the boost board lies low across the hull at the front; the fan in the stern is the low-profile one; the speaker at the back of the head is smaller. The sizes from `out/parts.json`, against revision B: boost board 22 x 45 x 12 mm (was 45 x 22 x 12, along the hull), fan and duct 29 x 30 x 17 mm (was 30 x 30 x 20), speaker driver 36 mm across, 15 deep (was 40, 18 deep), microphone board 56 x 56 mm (was 65 x 65).
+- The founder-page renders (three-quarter front, side, rear, standing, tall, cutaway, exploded, underside) were made from `out/renders/`; the same duck as revision B, with the outriggers beside the wheels.
+
+### `views.py`, `render.py`, `print_guide.py`
+
+- `views.py`: 9 SVG files, 6 s (side, front, top, rear, iso sitting; standing and tall side; exploded iso; Wade side).
+- `render.py`: 14 PNG files, 38 s (the revision B 13 plus `underside`).
+- `print_guide.py`: "PRINT_GUIDE.md: 21 printed parts, about 536 g, about 19 h (estimates)". Changed against revision B: the fenders (83.3 x 62.2 x 72.5 mm with the outrigger beam, about 19 g each), battery hatch, lower head shell, speaker chamber, upper neck link, wrist bracket and head cradle sizes.
+
+### Not tested, and why (revision C)
+
+- Hardware: nothing was printed, machined, assembled or measured. Every fit, clearance and mass figure comes from the model.
+- The H2 end stops: the CAD's free range with the 2-degree margin is -36 to +41 deg, but the final audit's gap map puts the pitch and roll servo bodies 0.44 mm apart at -30 and touching at +35. Commanded pitch is held to -28 to +29 deg (decision 26). Open for the mechanical owner (`SPEC_ISSUES.md` C1).
+- The low-profile fan's cooling, the smaller speaker's loudness and the 56 mm microphone board's beam-forming: not measured (CHANGES.md C-4, C-8, C-9).
+- `keepout.py map` (the denser map used to set the safe range) was not re-run.
+- The STEP files were re-imported only with the kernel that wrote them; no slicer was run.
+
+
+# Revision B record (after the engineering review fixes M1 to M11), kept for history
 
 Everything below was run in the build container on 2026-12-03, against `design/spec.json` revision B:
 - Linux x86-64, 4 cores, no GPU, no display.

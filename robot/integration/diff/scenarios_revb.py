@@ -21,7 +21,7 @@ import sys
 from harness.rig import ROBOT, codec
 from harness.scen import HIPS_WHEELS, NA, NECK_HEAD, POSE, WHEELS, Keeper, connect, go, stand, wait_ev
 
-from scenarios import FWD, MAJOR, MINOR, MOTION, REV, SAFETY, TOP, YAW, scenario
+from scenarios import FWD, LIMITS, MAJOR, MINOR, MOTION, REV, SAFETY, TOP, YAW, scenario
 
 sys.path.insert(0, os.path.join(ROBOT, "protocol"))
 import ref_codec  # noqa: E402  (the protocol's reference codec: envelope_violation is the reference)
@@ -70,6 +70,17 @@ def env(point):
 JOINTS = __import__("json").load(open(os.path.join(ROBOT, "protocol", "limits.json")))["joints"]
 
 
+def h2_edge(h1, h3):
+    """The highest H2 inside the envelope at this H1 and H3 (PROTOCOL.md 8.12, figures from limits.json)."""
+    return (1000 * SAFETY["env_h2_max_base_cdeg"] - SAFETY["env_h2_per_abs_h1_permille"] * abs(h1)
+            - SAFETY["env_h2_per_abs_h3_permille"] * abs(h3)) // 1000
+
+
+_VEC = __import__("json").load(open(os.path.join(ROBOT, "protocol", "vectors.json")))["vectors"]
+GUARD_H2 = next(st["fields"]["target_cdeg"][3] for v in _VEC if v["name"] == "scn_b_envelope_guard_stops_two_motions"
+                for st in v["steps"] if st.get("send") == "JOINT_MOVE")
+
+
 def clamp_soft(j, v):
     return max(JOINTS[j]["min_cdeg"], min(JOINTS[j]["max_cdeg"], v))
 
@@ -110,9 +121,10 @@ async def b_envelope_refusals(c):
             back = [REST[j] if m >> j & 1 and j < 2 else 0 for j in range(6)]
             await c.cmd("JOINT_MOVE", mask=m, flags=0, duration_ms=0, ttl_ms=250, target_cdeg=back)
             await asyncio.sleep(0.6)
-    # inside: H1 90 with H2 15 (the H2 limit there is 15.00), then H2 32.99 with H1 0
-    for label, m, tgt, back in (("h1_90_h2_15", 0x0C, [0, 0, 9000, 1500, 0, 0], [0, 0, 0, 0, 0, 0]),
-                                ("h2_3299", 0x08, [0, 0, 0, 3299, 0, 0], [0, 0, 0, 0, 0, 0])):
+    # inside: H1 90 with H2 at the H2 limit there, then H2 0.01 deg under the band with H1 0. Read from limits.json
+    # (revision C: 11.00 and 28.99 deg; they were 15.00 and 32.99 at revision B, labels h1_90_h2_15 and h2_3299)
+    for label, m, tgt, back in (("h1_90_h2_at_its_limit", 0x0C, [0, 0, 9000, h2_edge(9000, 0), 0, 0], [0, 0, 0, 0, 0, 0]),
+                                ("h2_band_less_001", 0x08, [0, 0, 0, h2_edge(0, 0) - 1, 0, 0], [0, 0, 0, 0, 0, 0])):
         i = len(c.frames)
         r = await c.cmd("JOINT_MOVE", mask=m, flags=0, duration_ms=0, ttl_ms=250, target_cdeg=tgt)
         res[label] = r
@@ -135,7 +147,8 @@ async def b_envelope_guard(c):
     await connect(c)
     await c.cmd("LEASE", mask=0x1C, lease_ms=2000)
     i = len(c.frames)
-    await c.cmd("JOINT_MOVE", mask=0x08, flags=0, duration_ms=0, ttl_ms=250, target_cdeg=[0, 0, 0, 3000, 0, 0])
+    # the start pitch of the protocol vector (revision C: 4 deg under the band, 25.00 deg; it was 30.00 at revision B)
+    await c.cmd("JOINT_MOVE", mask=0x08, flags=0, duration_ms=0, ttl_ms=250, target_cdeg=[0, 0, 0, GUARD_H2, 0, 0])
     await wait_ev(c, "MOTION_END", start=i, timeout=1)
     k = Keeper(c, 0x1C)
     i = len(c.frames)
@@ -257,14 +270,17 @@ async def b_slope(c):
     k = await stand(c)
     k.cancel()
     i = len(c.frames)
-    await c.sim(pitch_err_cdeg=690)                                  # just under the rule: nothing
+    await c.sim(pitch_err_cdeg=SAFETY["slope_stop_cdeg"] - 10)        # just under the rule: no R24 stop
     await asyncio.sleep(0.8)
-    ck("R24 6.9 deg for 800 ms: no reflex", not evs(c, i, "REFLEX"))
+    # revision C: slope mode starts at slope_mode_on_cdeg (2 deg), so REFLEX SLOPE_MODE comes once here; the
+    # rule of this scenario is R24 (was "no reflex" at revision B, when nothing reacted under 7 deg)
+    ck("R24 6.9 deg for 800 ms: no REFLEX SLOPE", not evs(c, i, "REFLEX", "SLOPE"))
+    ck("revision C: one REFLEX SLOPE_MODE", len(evs(c, i, "REFLEX", "SLOPE_MODE")) == 1)
     await c.sim(pitch_err_cdeg=800)
     await asyncio.sleep(0.3)
     await c.sim(pitch_err_cdeg=0)                                    # 300 ms: under the 500 ms persistence
     await asyncio.sleep(0.3)
-    ck("R24 8 deg for 300 ms: no reflex", not evs(c, i, "REFLEX"))
+    ck("R24 8 deg for 300 ms: no REFLEX SLOPE", not evs(c, i, "REFLEX", "SLOPE"))
     c.mark("slope_8deg")
     j = len(c.frames)
     await c.sim(pitch_err_cdeg=800)
@@ -322,17 +338,17 @@ async def b_cliff_two(c):
     k = await stand(c)
     k.cancel()
     i = len(c.frames)
-    base = {"inputs": 0, "cliff_mm": [0, 0, 0, 0], "depth_floor_mm": 1000, "battery_mV": 11800,
-            "battery_pct": 76, "servo_temp_C": 30, "pitch_err_cdeg": 0, "roll_err_cdeg": 0}
+    base = {"inputs": 0, "cliff_mm": [0, 0, 0, 0, 0, 0], "depth_floor_mm": 1000, "battery_mV": 11800,
+            "battery_pct": 76, "servo_temp_C": 30, "pitch_err_cdeg": 0, "roll_err_cdeg": 0, "stalled": 0, "cliff_stale": 0}
     for n in range(5):                     # a cliff for about 3 ms: at most one 10 ms reading sees it
-        c.write(codec.encode("SIM_INPUT", dict(base, cliff_mm=[131, 0, 0, 0], seq=c.next_seq()), strict=False))
+        c.write(codec.encode("SIM_INPUT", dict(base, cliff_mm=[131, 0, 0, 0, 0, 0], seq=c.next_seq()), strict=False))
         await asyncio.sleep(0.003)
         c.write(codec.encode("SIM_INPUT", dict(base, seq=c.next_seq()), strict=False))
         await asyncio.sleep(0.1)
     ck("R10 five single-reading glitches: no REFLEX", not evs(c, i, "REFLEX"))
     ck("R10 no CLIFF_BOW inhibit from a glitch", not any(s.f["inhibit"] & INH["CLIFF_BOW"] for s in states(c, i)))
     c.mark("cliff")
-    await c.sim(cliff_mm=[131, 0, 0, 0])
+    await c.sim(cliff_mm=[131, 0, 0, 0, 0, 0])
     await asyncio.sleep(1.2)
     rf = evs(c, i, "REFLEX", "CLIFF")
     t_mark = c.marks[-1][2]
@@ -353,7 +369,7 @@ async def b_no_floor_bow(c):
     await go(c, 600)
     await asyncio.sleep(0.8)
     c.mark("no_floor")
-    await c.sim(cliff_mm=[0, 255, 0, 0])
+    await c.sim(cliff_mm=[0, 255, 0, 0, 0, 0])
     e = await wait_ev(c, "REFLEX", start=i, timeout=1)
     await asyncio.sleep(1.5)
     k.cancel()
@@ -371,7 +387,7 @@ async def b_no_floor_seated(c):
     ck = Checks()
     await connect(c)
     i = len(c.frames)
-    await c.sim(cliff_mm=[255, 0, 0, 0])
+    await c.sim(cliff_mm=[255, 0, 0, 0, 0, 0])
     await asyncio.sleep(0.3)
     rf = evs(c, i, "REFLEX")
     ck("I-5 one REFLEX NO_FLOOR with mask 0 while seated",
@@ -383,7 +399,7 @@ async def b_no_floor_seated(c):
 
 # ------------------------------------------------------------------ yaw cap (8.5, 8.6, 8.1 SLOW)
 
-@scenario("b_turn_rate_cap", "8.5/8.6 yaw cap 65 deg/s; halved at thermal SLOW")
+@scenario("b_turn_rate_cap", "8.5/8.6 yaw cap (limits.json; 50 deg/s at revision C); halved at thermal SLOW")
 async def b_turn_cap(c):
     ck = Checks()
     await connect(c)
@@ -392,7 +408,7 @@ async def b_turn_cap(c):
     r1 = await go(c, 0, turn_cdeg=18000, speed=FWD, yaw=YAW)
     e = await wait_ev(c, "MOTION_END", start=i, timeout=6)
     peak1 = max(abs(s.f["wheel_yaw_cdps"]) for s in states(c, i))
-    ck("8.5 turn 180 at 65 deg/s accepted", r1[0] == "OK")
+    ck("8.5 turn 180 at the yaw cap accepted", r1[0] == "OK")
     ck("8.5 turn ends DONE, b about 18000", e is not None and e["reason"] == RS["DONE"] and abs(abs(e["b"]) - 18000) <= 50)
     ck("8.5 peak yaw reaches and never passes the cap", YAW * 100 - 100 <= peak1 <= YAW * 100 + 5)
     await c.sim(servo_temp_C=56)                                     # thermal step SLOW
@@ -403,16 +419,21 @@ async def b_turn_cap(c):
     peak2 = max(abs(s.f["wheel_yaw_cdps"]) for s in states(c, j))
     ck("8.1 at SLOW the yaw cap is halved", peak2 <= YAW * 50 + 5)
     j = len(c.frames)
+    # frames every 100 ms on a fixed schedule (they used to wait for each answer and then sleep, so the run lasted
+    # longer on the side that answers later: 12 x about 4 ms on the C++ build, 160 cdeg of heading at revision C)
+    loop = asyncio.get_running_loop()
+    t_next = loop.time()
     for _ in range(12):
         r3 = await c.send("WHEEL_VELOCITY", quiet=True, v_mm_s=0, yaw_rate_cdps=YAW * 100, flags=0, ttl_ms=250)
-        await asyncio.sleep(0.1)
+        t_next += 0.1
+        await asyncio.sleep(max(0.0, t_next - loop.time()))
     k.cancel()                                   # no more RENEW: the run ends on its intent
     await wait_ev(c, "MOTION_END", start=j + 1, timeout=1.5)
     await asyncio.sleep(0.2)
     peak3 = max(abs(s.f["wheel_yaw_cdps"]) for s in states(c, j))
     ck("8.6 WHEEL_VELOCITY yaw clamped to the SLOW cap", peak3 <= YAW * 50 + 5)
     r4 = await c.cmd("WHEEL_VELOCITY", v_mm_s=0, yaw_rate_cdps=YAW * 100 + 1, flags=0, ttl_ms=100)
-    ck("4 yaw_rate_cdps over 6500 is ERR_RANGE", r4[0] == "ERR_RANGE")
+    ck("4 yaw_rate_cdps over the yaw cap x 100 is ERR_RANGE", r4[0] == "ERR_RANGE")
     await c.sim()
     await asyncio.sleep(0.2)
     return {"turn": r1, "turn_slow": r2, "wv_slow_result": r3[1]["result"] if r3 else None, "wv_6501": r4,
@@ -482,15 +503,22 @@ async def b_planned_ramp(c):
     st = [s.f for s in states(c, i) if s.f["t_ms"] >= t_halt]
     v100 = next((s["wheel_v_mm_s"] for s in st if s["t_ms"] >= t_halt + 100), None)
     rest = next((s["t_ms"] - t_halt for s in st if s["wheel_v_mm_s"] == 0), None)
-    ck("8.1 at 200 mm/s before HALT", v0 == FWD)
-    ck("8.1 ramped: 100 ms after HALT still 120..190 mm/s", v100 is not None and 120 <= v100 <= 190)
-    ck("8.1 at rest 190..240 ms after HALT", rest is not None and 190 <= rest <= 240)
+    # The deceleration rises from 0 to the brake rate over planned_stop_ramp_ms: v(t) = v0 - B t^2 / (2 T) inside the
+    # ramp. Windows around the figures from limits.json with the margins of revision B (-30/+40 mm/s at 100 ms,
+    # -10/+40 ms for rest; revision B: v0 200, 150 mm/s at 100 ms, at rest 200 ms; revision C: 150, 100, 173)
+    T = SAFETY["planned_stop_ramp_ms"] / 1000.0
+    v100_ref = FWD - BRAKE * 0.1 ** 2 / (2 * T)
+    rest_ref = 1000.0 * (2 * FWD * T / BRAKE) ** 0.5 if FWD <= BRAKE * T / 2 else 1000.0 * (T / 2 + FWD / BRAKE)
+    ck("8.1 at the forward cap before HALT", v0 == FWD)
+    ck("8.1 ramped: 100 ms after HALT still near v0 - B x 0.01 / 2T",
+       v100 is not None and v100_ref - 30 <= v100 <= v100_ref + 40)
+    ck("8.1 at rest when the ramp says", rest is not None and rest_ref - 10 <= rest <= rest_ref + 40)
     ck("8.1 MOTION_END HALTED at rest", e is not None and e["reason"] == RS["HALTED"]
        and rest is not None and abs((e["t_ms"] - t_halt) - rest) <= 15)
     return {"rest_ms": rest, "checks": ck}
 
 
-@scenario("b_emergency_stop_step", "8.1 emergency stop (STOP from 250 mm/s): 2000 mm/s2 from the first tick")
+@scenario("b_emergency_stop_step", "8.1 emergency stop (STOP from the confirmed top speed): the brake rate from the first tick")
 async def b_estop_step(c):
     ck = Checks()
     await connect(c)
@@ -507,10 +535,12 @@ async def b_estop_step(c):
     st = [s.f for s in states(c, i) if s.f["t_ms"] >= t0]
     v30 = next((s["wheel_v_mm_s"] for s in st if s["t_ms"] >= t0 + 30), None)
     rest = next((s["t_ms"] - t0 for s in st if s["wheel_v_mm_s"] == 0), None)
-    ck("8.1 at 250 mm/s with floor confirmed", v0 == TOP)
-    # a step stop from 250 mm/s takes 125 ms; within 30 ms (STOP lands within a tick) at least 20 mm/s gone
+    ck("8.1 at the confirmed top speed with floor confirmed", v0 == TOP)
+    # a step stop from TOP takes TOP / BRAKE (revision B 125 ms from 250; revision C 90 ms from 180); within 30 ms
+    # (STOP lands within a tick) at least 20 mm/s gone; at rest in the window of revision B (-5/+25 ms)
+    step_ms = 1000.0 * TOP / BRAKE
     ck("8.1 step: already slowing hard 30 ms after STOP", v30 is not None and v30 <= TOP - 20)
-    ck("8.1 at rest 120..150 ms after STOP", rest is not None and 120 <= rest <= 150)
+    ck("8.1 at rest TOP / BRAKE after STOP", rest is not None and step_ms - 5 <= rest <= step_ms + 25)
     return {"rest_ms": rest, "checks": ck}
 
 
@@ -575,7 +605,7 @@ async def b_c13(c):
     await go(c, 600, speed=FWD)
     await asyncio.sleep(0.8)
     c.mark("cliff")
-    await c.sim(cliff_mm=[131, 0, 0, 0])
+    await c.sim(cliff_mm=[131, 0, 0, 0, 0, 0])
     await asyncio.sleep(0.05)
     r1 = await c.cmd("JOINT_MOVE", mask=0x04, flags=0, duration_ms=0, ttl_ms=250, target_cdeg=[0, 0, 1000, 0, 0, 0])
     await asyncio.sleep(1.6)
@@ -650,8 +680,8 @@ async def b_stop_pulse(c):
     k = await stand(c)
     k.cancel()
     c.mark("press")
-    base = {"inputs": 0, "cliff_mm": [0, 0, 0, 0], "depth_floor_mm": 1000, "battery_mV": 11800,
-            "battery_pct": 76, "servo_temp_C": 30, "pitch_err_cdeg": 0, "roll_err_cdeg": 0}
+    base = {"inputs": 0, "cliff_mm": [0, 0, 0, 0, 0, 0], "depth_floor_mm": 1000, "battery_mV": 11800,
+            "battery_pct": 76, "servo_temp_C": 30, "pitch_err_cdeg": 0, "roll_err_cdeg": 0, "stalled": 0, "cliff_stale": 0}
     stop_bit = 1 << codec.BITFIELDS["sim_inputs"]["STOP_BUTTON"]
     c.write(codec.encode("SIM_INPUT", dict(base, inputs=stop_bit, seq=c.next_seq()), strict=False))
     await asyncio.sleep(0.015)                                       # pressed for about three ticks
@@ -747,20 +777,32 @@ async def i2(c):
 async def i3(c):
     ck = Checks()
     await connect(c)
+    # Revision C drives only standing (wheels.travel_posture_mask): the drive is made in STAND, between posture
+    # changes sit -> tall -> stand and stand -> tall -> sit (at revision B it drove in TALL).
     k = await stand(c, "TALL")
     s1 = c.last_state
     ck("I-3 sit to tall: odometry still 0", (s1["odom_x_mm"], s1["odom_y_mm"], s1["odom_heading_cdeg"]) == (0, 0, 0))
     i = len(c.frames)
+    await c.cmd("POSTURE", pose=POSE["STAND"], flags=0, ttl_ms=250)
+    await wait_ev(c, "MOTION_END", start=i, timeout=3)
+    await asyncio.sleep(LIMITS["rules"]["wheel_start_settle_ms"] / 1000.0 + 0.05)
+    s2 = c.last_state
+    ck("I-3 tall to stand: odometry still 0", (s2["odom_x_mm"], s2["odom_y_mm"], s2["odom_heading_cdeg"]) == (0, 0, 0))
+    i = len(c.frames)
     await go(c, 400)
-    e = await wait_ev(c, "MOTION_END", start=i, timeout=4)
+    e = await wait_ev(c, "MOTION_END", start=i, timeout=5)
     await asyncio.sleep(0.05)
     ck("I-3 go 400: MOTION_END a 399..401", e is not None and 399 <= e["a"] <= 401)
     ck("I-3 go 400: odom_x 399..401", 399 <= c.last_state["odom_x_mm"] <= 401)
+    i = len(c.frames)
+    await c.cmd("POSTURE", pose=POSE["TALL"], flags=0, ttl_ms=250)
+    await wait_ev(c, "MOTION_END", start=i, timeout=3)
+    await asyncio.sleep(0.1)                     # let a STATE in TALL arrive before the next command (as stand())
     k.cancel()
     i = len(c.frames)
     await c.cmd("POSTURE", pose=POSE["SIT"], flags=0, ttl_ms=250)
     await wait_ev(c, "MOTION_END", start=i, timeout=3)
-    ck("I-3 tall to sit leaves odometry", 399 <= c.last_state["odom_x_mm"] <= 401 and c.last_state["odom_y_mm"] == 0)
+    ck("I-3 stand to tall to sit leaves odometry", 399 <= c.last_state["odom_x_mm"] <= 401 and c.last_state["odom_y_mm"] == 0)
     return {"checks": ck}
 
 
@@ -800,7 +842,7 @@ async def i5(c):
     ck = Checks()
     await connect(c)
     i = len(c.frames)
-    await c.sim(cliff_mm=[131, 0, 0, 0])
+    await c.sim(cliff_mm=[131, 0, 0, 0, 0, 0])
     await asyncio.sleep(0.3)
     rf = [e.f for e in evs(c, i, "REFLEX")]
     ck("I-5 seated: one REFLEX CLIFF, mask 0, a = bow left, b = 131",
@@ -809,7 +851,7 @@ async def i5(c):
     await asyncio.sleep(0.2)
     k = await stand(c)
     j = len(c.frames)
-    await c.sim(cliff_mm=[131, 0, 140, 0])
+    await c.sim(cliff_mm=[131, 0, 140, 0, 0, 0])
     await asyncio.sleep(1.2)
     k.cancel()
     rf = [e.f for e in evs(c, j, "REFLEX")]

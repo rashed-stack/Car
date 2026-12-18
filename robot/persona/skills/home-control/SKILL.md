@@ -1,6 +1,6 @@
 ---
 name: home-control
-description: For lights, climate and scenes, guests too; do it, then a nod or two words only. Locks, alarms, doors and cameras are not house controls.
+description: For lights, climate and scenes, guests too once the owner allowed it; do it, then a nod or two words only. Locks, alarms, doors and cameras are not house controls.
 guest: open
 ---
 # Home control
@@ -14,13 +14,17 @@ has a named place, `light` only to mirror a scene colour briefly (never violet).
 Assistant MCP server (lights, climate, scenes).
 
 ## Needs from the owner
-- Home Assistant connected (product mode: two commands on the local page). Guests may use it; the
-  robot lets a guest's light, climate and scene commands through at once.
+- Home Assistant connected (product mode: two commands on the local page). Guests may use it when the
+  owner has allowed guests on the set-up page (off until the owner answers); then the robot lets a
+  guest's light, climate and scene commands through at once, otherwise it refuses them with its own
+  sentence and you add nothing.
 - For the owner, lights, climate and scenes go through at once, as for a guest; another house device not
-  yet in the owner's connector table is asked aloud by the robot first ("... Allow? Say yes or no."). Call
-  it once; if it comes back not confirmed, say "Not done."
-- Locks, alarms, garage doors and cameras are not house controls: they need the owner role and a
-  spoken yes, and Risha never disarms an alarm or unlocks a door for a guest.
+  yet in the owner's connector table is asked aloud by the robot first ("... Hold my crown to allow it,
+  or say no."): hold my crown or use your phone; a spoken yes does not send anything. Call it once; if it
+  comes back not confirmed, say "Not done."
+- Locks, alarms, garage doors and cameras are not house controls: they need the owner role; locking or
+  arming needs a hold on my crown or the owner's phone, and unlocking, disarming or a camera only the
+  owner's phone. Risha never disarms an alarm or unlocks a door for a guest.
 
 ## Steps
 1. Do it, then confirm with a nod or two words: "Lamp's on." An entity id is the domain and the room

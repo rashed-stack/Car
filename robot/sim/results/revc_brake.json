@@ -1,0 +1,107 @@
+{
+ "rows": {
+  "design_0": {
+   "mass": "design",
+   "slope_deg": 0.0,
+   "first_tail_lift_m_s2": 4.95,
+   "brake_m_s2": 2.0,
+   "margin": 2.475
+  },
+  "design_1.99": {
+   "mass": "design",
+   "slope_deg": 1.99,
+   "first_tail_lift_m_s2": 4.65,
+   "brake_m_s2": 2.0,
+   "margin": 2.325
+  },
+  "design_2": {
+   "mass": "design",
+   "slope_deg": 2.0,
+   "first_tail_lift_m_s2": 4.65,
+   "brake_m_s2": 1.8,
+   "margin": 2.583
+  },
+  "design_5": {
+   "mass": "design",
+   "slope_deg": 5.0,
+   "first_tail_lift_m_s2": 4.2,
+   "brake_m_s2": 1.8,
+   "margin": 2.333
+  },
+  "design_7": {
+   "mass": "design",
+   "slope_deg": 7,
+   "first_tail_lift_m_s2": 3.85,
+   "brake_m_s2": 1.8,
+   "margin": 2.139
+  },
+  "cap_0": {
+   "mass": "cap",
+   "slope_deg": 0.0,
+   "first_tail_lift_m_s2": 4.95,
+   "brake_m_s2": 2.0,
+   "margin": 2.475
+  },
+  "cap_1.99": {
+   "mass": "cap",
+   "slope_deg": 1.99,
+   "first_tail_lift_m_s2": 4.65,
+   "brake_m_s2": 2.0,
+   "margin": 2.325
+  },
+  "cap_2": {
+   "mass": "cap",
+   "slope_deg": 2.0,
+   "first_tail_lift_m_s2": 4.65,
+   "brake_m_s2": 1.8,
+   "margin": 2.583
+  },
+  "cap_5": {
+   "mass": "cap",
+   "slope_deg": 5.0,
+   "first_tail_lift_m_s2": 4.2,
+   "brake_m_s2": 1.8,
+   "margin": 2.333
+  },
+  "cap_7": {
+   "mass": "cap",
+   "slope_deg": 7,
+   "first_tail_lift_m_s2": 3.9,
+   "brake_m_s2": 1.8,
+   "margin": 2.167
+  }
+ },
+ "worst_margin": 2.139,
+ "rule": 2.0,
+ "pose": "stand",
+ "method": "exp_glide.pitch_over_step (step brake, tail unloaded 30 ms or more), 0.05 m/s2 grid, standing (the only travelling pose), facing down the slope; brake = the slope-mode brake at or above the threshold",
+ "wall_s": 80.1,
+ "spec_stamp": {
+  "sha256": "c6f54c9fdf54d9327c97ee8bfafe5ca254b30828634419318b0e7bf5d0d7ec6f",
+  "revision": "C",
+  "inputs": {
+   "safety_limits.wheels.speed_m_s": 0.15,
+   "safety_limits.wheels.speed_floor_confirmed_m_s": 0.18,
+   "safety_limits.wheels.reverse_m_s": 0.05,
+   "safety_limits.wheels.yaw_rate_deg_s": 50.0,
+   "safety_limits.wheels.brake_m_s2": 2.0,
+   "safety_limits.wheels.arc_rule.yaw_rate_deg_s": 30.0,
+   "safety_limits.wheels.slope_mode.speed_m_s": 0.12,
+   "safety_limits.wheels.slope_mode.brake_m_s2": 1.8,
+   "safety_limits.wheels.slope_mode.poses_allowed": [
+    "sit",
+    "stand"
+   ],
+   "safety_limits.wheels.travel_poses.poses": [
+    "stand"
+   ],
+   "safety_limits.knock.n1_cap_Nm": 0.4,
+   "safety_limits.knock.final_approach_mm": 25,
+   "safety_limits.cliff.beam.field_of_view_deg": 25,
+   "mass_rollup_g.design_mass": 2522,
+   "stability.brake_decel_m_s2": 2.0,
+   "torque_checks.wheels.assumed_tyre_friction": 0.7,
+   "safety_limits.battery.rails_off_V": 9.6
+  }
+ }
+}

@@ -3,8 +3,8 @@
  "source": {
   "file": "design/spec.json",
   "schema_version": "1.0",
-  "date": "2026-12-03",
-  "revision": "B (part 1: mechanical; part 2: dynamics, limits and conventions)"
+  "date": "2026-12-04",
+  "revision": "C"
  },
  "units": {
   "_cdeg": "0.01 degree",
@@ -235,7 +235,7 @@
    0
   ],
   "tuck_cdeg": [
-   -4000,
+   -3800,
    -2000,
    14800,
    -2000,
@@ -262,7 +262,7 @@
    7200,
    5200,
    0,
-   3200,
+   2800,
    0,
    0
   ],
@@ -279,13 +279,13 @@
   "lease_max_ms": 2000,
   "brain_lost_sit_ms": 1500,
   "idle_sit_s": 20,
-  "wheel_speed_fwd_mm_s": 200,
-  "wheel_speed_fwd_confirmed_mm_s": 250,
+  "wheel_speed_fwd_mm_s": 150,
+  "wheel_speed_fwd_confirmed_mm_s": 180,
   "floor_confirm_mm": 300,
   "wheel_speed_rev_mm_s": 50,
   "wheel_accel_mm_s2": 600,
   "wheel_brake_mm_s2": 2000,
-  "yaw_rate_dps": 65,
+  "yaw_rate_dps": 50,
   "travel_per_command_mm": 1000,
   "cliff_drop_mm": 20,
   "cliff_persist_ms": 10,
@@ -309,16 +309,16 @@
   "knock_taps_max": 5
  },
  "safety": {
-  "env_n1_min_cdeg": -4800,
+  "env_n1_min_cdeg": -4600,
   "env_n1_max_cdeg": 7300,
   "env_n2_min_cdeg": 1000,
   "env_n2_max_cdeg": 6000,
-  "env_n1_n2_sum_max_cdeg": 11000,
+  "env_n1_n2_sum_max_cdeg": 10600,
   "env_h1_min_cdeg": -14800,
   "env_h1_max_cdeg": 14800,
   "env_h2_min_cdeg": -2800,
-  "env_h2_max_base_cdeg": 3300,
-  "env_h2_per_abs_h1_permille": 200,
+  "env_h2_max_base_cdeg": 2900,
+  "env_h2_per_abs_h1_permille": 175,
   "env_h2_per_abs_h3_permille": 500,
   "env_h3_min_cdeg": -1800,
   "env_h3_max_cdeg": 1800,
@@ -328,7 +328,7 @@
   "cliff_sample_period_ms": 10,
   "cliff_confirm_readings": 2,
   "cliff_reaction_ms": 20,
-  "cliff_edge_to_brake_ms": 45,
+  "cliff_edge_to_brake_ms": 55,
   "floor_frames": 2,
   "floor_frame_age_max_ms": 100,
   "floor_tolerance_mm": 10,
@@ -339,10 +339,10 @@
   "slope_persist_ms": 500,
   "planned_stop_ramp_ms": 200,
   "knock_approach_dps": 10,
-  "knock_approach_cdeg": 400,
+  "knock_approach_cdeg": 1100,
   "knock_press_cdeg": 300,
   "knock_contact_lag_cdeg": 100,
-  "knock_n1_torque_permille": 163,
+  "knock_n1_torque_permille": 136,
   "knock_surface_min_mm": 150,
   "knock_reach_tolerance_mm": 10,
   "knock_held_force_dN": 80,
@@ -355,7 +355,7 @@
    0
   ],
   "pose_tuck_cdeg": [
-   -4000,
+   -3800,
    -2000,
    14800,
    -2000,
@@ -379,30 +379,86 @@
    7200,
    5200,
    0,
-   3200,
+   2800,
    0
   ]
  },
+ "rules": {
+  "arc_yaw_dps": 30,
+  "arc_wheel_speed_mm_s": 150,
+  "arc_boost": 0,
+  "slope_mode_on_cdeg": 200,
+  "slope_mode_on_persist_ms": 0,
+  "slope_mode_off_cdeg": 150,
+  "slope_mode_off_persist_ms": 500,
+  "slope_mode_speed_mm_s": 120,
+  "slope_mode_spin_dps": 30,
+  "slope_mode_brake_mm_s2": 1800,
+  "slope_mode_boost": 0,
+  "slope_mode_posture_mask": 3,
+  "wheel_start_settle_ms": 200,
+  "reverse_yaw_dps": 0,
+  "retrace_allowance_max_mm": 200,
+  "retrace_heading_tol_cdeg": 300,
+  "retrace_slip_permille": 100,
+  "retrace_slip_cdeg": 300,
+  "backoff_no_allowance_mm_s": 20,
+  "backoff_no_allowance_enabled": 0,
+  "travel_posture_mask": 2,
+  "backoff_sit_mm": 0,
+  "backoff_stand_mm": 20,
+  "backoff_tall_mm": 0,
+  "cliff_sensor_count": 6,
+  "cliff_floor_side_dmm": [
+   120,
+   338,
+   530
+  ],
+  "cliff_trigger_side_dmm": [
+   320,
+   538,
+   730
+  ],
+  "cliff_stale_readings": 2,
+  "cliff_stale_ms": 20,
+  "cliff_stale_fault_ms": 50,
+  "knock_surface_tolerance_mm": 10,
+  "knock_reach_below_mm": 2,
+  "knock_reach_above_mm": 10,
+  "knock_enabled": 0,
+  "loop_design_limit_ms": 7,
+  "loop_late_window_ticks": 20,
+  "loop_late_window_sum_ms": 140,
+  "max_single_gap_ms": 10,
+  "cliff_read_period_ms": 10,
+  "sit_arrive_margin_ms": 300,
+  "sit_no_progress_ms": 500,
+  "sit_give_up_ms": 10000,
+  "wheel_mismatch_mm_s": 50,
+  "wheel_mismatch_ms": 200,
+  "transmit_blocked_ms": 100,
+  "power_up_grace_ms": 500
+ },
  "wheel_modes": {
   "forward": {
-   "speed_mm_s": 200,
+   "speed_mm_s": 150,
    "accel_mm_s2": 600,
    "brake_mm_s2": 2000,
-   "yaw_rate_dps": 65
+   "yaw_rate_dps": 30
   },
   "forward_floor_confirmed": {
-   "speed_mm_s": 250,
+   "speed_mm_s": 180,
    "accel_mm_s2": 600,
    "brake_mm_s2": 2000,
-   "yaw_rate_dps": 65
+   "yaw_rate_dps": 30
   },
   "reverse": {
    "speed_mm_s": 50,
    "accel_mm_s2": 600,
    "brake_mm_s2": 2000,
-   "yaw_rate_dps": 65
+   "yaw_rate_dps": 0
   },
-  "note": "Same numbers as 'motion', grouped per mode. accel is the cap on speeding up and on the planned slowing at the end of a move; brake is the cap on every other deceleration, reached at once for an emergency stop and over safety.planned_stop_ramp_ms for a planned stop (PROTOCOL.md section 8.1). At the SLOW thermal step speed and yaw_rate are multiplied by motion.thermal_slow_pct / 100."
+  "note": "Speeds and rates from 'motion', grouped per mode. yaw_rate_dps is the cap while the wheels move in that mode: the arc rule's cap moving forward, 0 reversing (retrace only); turning on the spot keeps motion.yaw_rate_dps. accel is the cap on speeding up and on the planned slowing at the end of a move; brake is the cap on every other deceleration, reached at once for an emergency stop and over safety.planned_stop_ramp_ms for a planned stop (PROTOCOL.md section 8.1). At the SLOW thermal step speed and yaw_rate are multiplied by motion.thermal_slow_pct / 100."
  },
  "cliff_trigger_order": [
   "bow_sit",
@@ -441,8 +497,8 @@
   "hip_pose_tolerance_cdeg": 300,
   "pickup_accel_mg": 500,
   "neck_soft_torque_permille": 150,
-  "worst_case_reflex_sit_hips_ms": 1083,
-  "worst_case_reflex_sit_ms": 1283
+  "worst_case_reflex_sit_hips_ms": 1058,
+  "worst_case_reflex_sit_ms": 1300
  },
  "identity_chip": {
   "i2c_address": 80,
@@ -517,6 +573,645 @@
    }
   }
  },
+ "limits_ext": {
+  "note": "Read back with GET_LIMITS_EXT page 0 .. pages - 1 (LIMITS_EXT, PROTOCOL.md 9.5). Each value is an i32 copy of the limits.json figure at its path. limits_ext_crc32 = CRC-32 (zlib) over the 308 bytes of limits_crc32 followed by these values, in this order, as little-endian i32.",
+  "page_values": 28,
+  "pages": 6,
+  "count": 146,
+  "groups": [
+   {
+    "group": "joints",
+    "first": 0,
+    "count": 24
+   },
+   {
+    "group": "poses",
+    "first": 24,
+    "count": 32
+   },
+   {
+    "group": "bodies",
+    "first": 56,
+    "count": 2
+   },
+   {
+    "group": "reflex",
+    "first": 58,
+    "count": 12
+   },
+   {
+    "group": "link",
+    "first": 70,
+    "count": 16
+   },
+   {
+    "group": "revision C wheel rules",
+    "first": 86,
+    "count": 24
+   },
+   {
+    "group": "revision C cliff figures",
+    "first": 110,
+    "count": 16
+   },
+   {
+    "group": "revision C knock figures",
+    "first": 126,
+    "count": 8
+   },
+   {
+    "group": "firmware timing figures",
+    "first": 134,
+    "count": 12
+   }
+  ],
+  "fields": [
+   [
+    "joints[0].hard_min_cdeg",
+    -5000
+   ],
+   [
+    "joints[0].hard_max_cdeg",
+    7500
+   ],
+   [
+    "joints[0].rest_cdeg",
+    -1330
+   ],
+   [
+    "joints[1].hard_min_cdeg",
+    -4500
+   ],
+   [
+    "joints[1].hard_max_cdeg",
+    9000
+   ],
+   [
+    "joints[1].rest_cdeg",
+    2530
+   ],
+   [
+    "joints[2].hard_min_cdeg",
+    -15000
+   ],
+   [
+    "joints[2].hard_max_cdeg",
+    15000
+   ],
+   [
+    "joints[2].rest_cdeg",
+    0
+   ],
+   [
+    "joints[3].hard_min_cdeg",
+    -3000
+   ],
+   [
+    "joints[3].hard_max_cdeg",
+    3500
+   ],
+   [
+    "joints[3].rest_cdeg",
+    0
+   ],
+   [
+    "joints[4].hard_min_cdeg",
+    -2000
+   ],
+   [
+    "joints[4].hard_max_cdeg",
+    2000
+   ],
+   [
+    "joints[4].rest_cdeg",
+    0
+   ],
+   [
+    "joints[5].hard_min_cdeg",
+    -3000
+   ],
+   [
+    "joints[5].hard_max_cdeg",
+    3000
+   ],
+   [
+    "joints[5].rest_cdeg",
+    0
+   ],
+   [
+    "joints[6].hard_min_cdeg",
+    -1400
+   ],
+   [
+    "joints[6].hard_max_cdeg",
+    3500
+   ],
+   [
+    "joints[6].rest_cdeg",
+    -1010
+   ],
+   [
+    "joints[7].hard_min_cdeg",
+    -1400
+   ],
+   [
+    "joints[7].hard_max_cdeg",
+    3500
+   ],
+   [
+    "joints[7].rest_cdeg",
+    -1010
+   ],
+   [
+    "poses.hips.sit_cdeg",
+    -1010
+   ],
+   [
+    "poses.hips.stand_cdeg",
+    1350
+   ],
+   [
+    "poses.hips.tall_cdeg",
+    3300
+   ],
+   [
+    "poses.body_pitch_cdeg.sit",
+    0
+   ],
+   [
+    "poses.body_pitch_cdeg.stand",
+    701
+   ],
+   [
+    "poses.body_pitch_cdeg.tall",
+    1276
+   ],
+   [
+    "poses.neck_rest_cdeg[0]",
+    -1330
+   ],
+   [
+    "poses.neck_rest_cdeg[1]",
+    2530
+   ],
+   [
+    "poses.neck_rest_cdeg[2]",
+    0
+   ],
+   [
+    "poses.neck_rest_cdeg[3]",
+    0
+   ],
+   [
+    "poses.neck_rest_cdeg[4]",
+    0
+   ],
+   [
+    "poses.neck_rest_cdeg[5]",
+    0
+   ],
+   [
+    "poses.tuck_cdeg[0]",
+    -3800
+   ],
+   [
+    "poses.tuck_cdeg[1]",
+    -2000
+   ],
+   [
+    "poses.tuck_cdeg[2]",
+    14800
+   ],
+   [
+    "poses.tuck_cdeg[3]",
+    -2000
+   ],
+   [
+    "poses.tuck_cdeg[4]",
+    0
+   ],
+   [
+    "poses.preen_left_cdeg[0]",
+    -1600
+   ],
+   [
+    "poses.preen_left_cdeg[1]",
+    -4300
+   ],
+   [
+    "poses.preen_left_cdeg[2]",
+    12000
+   ],
+   [
+    "poses.preen_left_cdeg[3]",
+    -2800
+   ],
+   [
+    "poses.preen_left_cdeg[4]",
+    0
+   ],
+   [
+    "poses.preen_right_cdeg[0]",
+    -1600
+   ],
+   [
+    "poses.preen_right_cdeg[1]",
+    -4300
+   ],
+   [
+    "poses.preen_right_cdeg[2]",
+    -12000
+   ],
+   [
+    "poses.preen_right_cdeg[3]",
+    -2800
+   ],
+   [
+    "poses.preen_right_cdeg[4]",
+    0
+   ],
+   [
+    "poses.knock_cdeg[0]",
+    7200
+   ],
+   [
+    "poses.knock_cdeg[1]",
+    5200
+   ],
+   [
+    "poses.knock_cdeg[2]",
+    0
+   ],
+   [
+    "poses.knock_cdeg[3]",
+    2800
+   ],
+   [
+    "poses.knock_cdeg[4]",
+    0
+   ],
+   [
+    "bodies.glide.wheel_radius_um",
+    36000
+   ],
+   [
+    "bodies.glide.track_um",
+    144000
+   ],
+   [
+    "reflex.thermal_hysteresis_C",
+    3
+   ],
+   [
+    "reflex.battery_persist_ms",
+    1000
+   ],
+   [
+    "reflex.battery_low_clear_pct",
+    20
+   ],
+   [
+    "reflex.held_clear_ms",
+    1000
+   ],
+   [
+    "reflex.tilt_clear_ms",
+    1000
+   ],
+   [
+    "reflex.servo_silent_fault_ms",
+    50
+   ],
+   [
+    "reflex.motor_enable_off_after_sit_ms",
+    200
+   ],
+   [
+    "reflex.hip_pose_tolerance_cdeg",
+    300
+   ],
+   [
+    "reflex.pickup_accel_mg",
+    500
+   ],
+   [
+    "reflex.neck_soft_torque_permille",
+    150
+   ],
+   [
+    "reflex.worst_case_reflex_sit_hips_ms",
+    1058
+   ],
+   [
+    "reflex.worst_case_reflex_sit_ms",
+    1300
+   ],
+   [
+    "link.loop_period_ms",
+    5
+   ],
+   [
+    "link.servo_bus_period_ms",
+    10
+   ],
+   [
+    "link.state_period_ms",
+    10
+   ],
+   [
+    "link.sensors_period_ms",
+    100
+   ],
+   [
+    "link.ack_deadline_ms",
+    20
+   ],
+   [
+    "link.ack_timeout_ms",
+    50
+   ],
+   [
+    "link.max_retries",
+    2
+   ],
+   [
+    "link.brain_alive_low_ms",
+    20
+   ],
+   [
+    "link.heartbeat_gap_max_ms",
+    80
+   ],
+   [
+    "link.joint_move_max_ms",
+    10000
+   ],
+   [
+    "link.lights_max_ms",
+    60000
+   ],
+   [
+    "link.boot_max_ms",
+    2000
+   ],
+   [
+    "link.host_boot_ms",
+    300
+   ],
+   [
+    "link.hello_retry_ms",
+    250
+   ],
+   [
+    "link.dup_window_ms",
+    500
+   ],
+   [
+    "link.log_max_per_s",
+    10
+   ],
+   [
+    "rules.arc_yaw_dps",
+    30
+   ],
+   [
+    "rules.arc_wheel_speed_mm_s",
+    150
+   ],
+   [
+    "rules.arc_boost",
+    0
+   ],
+   [
+    "rules.slope_mode_on_cdeg",
+    200
+   ],
+   [
+    "rules.slope_mode_on_persist_ms",
+    0
+   ],
+   [
+    "rules.slope_mode_off_cdeg",
+    150
+   ],
+   [
+    "rules.slope_mode_off_persist_ms",
+    500
+   ],
+   [
+    "rules.slope_mode_speed_mm_s",
+    120
+   ],
+   [
+    "rules.slope_mode_spin_dps",
+    30
+   ],
+   [
+    "rules.slope_mode_brake_mm_s2",
+    1800
+   ],
+   [
+    "rules.slope_mode_boost",
+    0
+   ],
+   [
+    "rules.slope_mode_posture_mask",
+    3
+   ],
+   [
+    "rules.wheel_start_settle_ms",
+    200
+   ],
+   [
+    "rules.reverse_yaw_dps",
+    0
+   ],
+   [
+    "rules.retrace_allowance_max_mm",
+    200
+   ],
+   [
+    "rules.retrace_heading_tol_cdeg",
+    300
+   ],
+   [
+    "rules.retrace_slip_permille",
+    100
+   ],
+   [
+    "rules.retrace_slip_cdeg",
+    300
+   ],
+   [
+    "rules.backoff_no_allowance_mm_s",
+    20
+   ],
+   [
+    "rules.backoff_no_allowance_enabled",
+    0
+   ],
+   [
+    "rules.travel_posture_mask",
+    2
+   ],
+   [
+    "rules.backoff_sit_mm",
+    0
+   ],
+   [
+    "rules.backoff_stand_mm",
+    20
+   ],
+   [
+    "rules.backoff_tall_mm",
+    0
+   ],
+   [
+    "motion.cliff_trigger_dmm[0]",
+    440
+   ],
+   [
+    "motion.cliff_trigger_dmm[1]",
+    684
+   ],
+   [
+    "motion.cliff_trigger_dmm[2]",
+    882
+   ],
+   [
+    "motion.cliff_trigger_dmm[3]",
+    440
+   ],
+   [
+    "motion.cliff_trigger_dmm[4]",
+    418
+   ],
+   [
+    "motion.cliff_trigger_dmm[5]",
+    400
+   ],
+   [
+    "rules.cliff_trigger_side_dmm[0]",
+    320
+   ],
+   [
+    "rules.cliff_trigger_side_dmm[1]",
+    538
+   ],
+   [
+    "rules.cliff_trigger_side_dmm[2]",
+    730
+   ],
+   [
+    "rules.cliff_floor_side_dmm[0]",
+    120
+   ],
+   [
+    "rules.cliff_floor_side_dmm[1]",
+    338
+   ],
+   [
+    "rules.cliff_floor_side_dmm[2]",
+    530
+   ],
+   [
+    "rules.cliff_sensor_count",
+    6
+   ],
+   [
+    "rules.cliff_stale_readings",
+    2
+   ],
+   [
+    "rules.cliff_stale_ms",
+    20
+   ],
+   [
+    "rules.cliff_stale_fault_ms",
+    50
+   ],
+   [
+    "safety.knock_approach_cdeg",
+    1100
+   ],
+   [
+    "safety.knock_n1_torque_permille",
+    136
+   ],
+   [
+    "safety.knock_contact_lag_cdeg",
+    100
+   ],
+   [
+    "safety.knock_reach_tolerance_mm",
+    10
+   ],
+   [
+    "rules.knock_surface_tolerance_mm",
+    10
+   ],
+   [
+    "rules.knock_reach_below_mm",
+    2
+   ],
+   [
+    "rules.knock_reach_above_mm",
+    10
+   ],
+   [
+    "rules.knock_enabled",
+    0
+   ],
+   [
+    "rules.loop_design_limit_ms",
+    7
+   ],
+   [
+    "rules.loop_late_window_ticks",
+    20
+   ],
+   [
+    "rules.loop_late_window_sum_ms",
+    140
+   ],
+   [
+    "rules.max_single_gap_ms",
+    10
+   ],
+   [
+    "rules.cliff_read_period_ms",
+    10
+   ],
+   [
+    "rules.sit_arrive_margin_ms",
+    300
+   ],
+   [
+    "rules.sit_no_progress_ms",
+    500
+   ],
+   [
+    "rules.sit_give_up_ms",
+    10000
+   ],
+   [
+    "rules.wheel_mismatch_mm_s",
+    50
+   ],
+   [
+    "rules.wheel_mismatch_ms",
+    200
+   ],
+   [
+    "rules.transmit_blocked_ms",
+    100
+   ],
+   [
+    "rules.power_up_grace_ms",
+    500
+   ]
+  ]
+ },
  "decisions": [
   {
    "key": "poses.body_pitch_cdeg.sit",
@@ -568,15 +1263,23 @@
   },
   {
    "key": "safety.knock_approach_cdeg",
-   "why": "Derived, not a free choice: the final 10 mm at the tip speed limit 25 mm/s takes 0.4 s, which is 4.00 deg of N1 at 10 deg/s. The approach point is 4.00 deg of N1 short of the knock pose along the straight line from rest to the knock pose."
+   "why": "From safety_limits.knock.approach_n1_deg (11.00 deg of N1, measured on the 3D model: the bill tip 25 mm above the estimated surface). The approach point is that far short of the knock pose's N1, reached by a straight line from rest."
   },
   {
    "key": "safety.knock_n1_torque_permille",
-   "why": "Derived: 0.48 N-m / 2.94 N-m (N1 stall, actuators) = 0.1633, rounded down to 163 per mille."
+   "why": "Derived: 0.40 N-m / 2.94 N-m (N1 stall, actuators) = 0.1361, rounded down to 136 per mille."
   },
   {
    "key": "safety.slope_persist_ms",
    "why": "Spec gives 0.5 s to trigger. Decision: the slope rule also clears only after the slope has been under slope_clear_cdeg for the same 500 ms, so that it does not chatter at 6 degrees."
+  },
+  {
+   "key": "rules.backoff_no_allowance_enabled",
+   "why": "Bench gate (spec wheels.reverse_rule.reflex_backoff_without_allowance, 'disabled until bench gate'): 0 = the back-off without a retrace allowance is compiled off; the robot brakes and sits without backing off. Set to 1 only after the week-7 edge bench, by a spec change, never in the firmware alone."
+  },
+  {
+   "key": "rules.knock_enabled",
+   "why": "Bench gate (spec safety_limits.knock.bench_gate; founder decision 35, safe answer 'off until then'): 0 = real firmware refuses KNOCK with ERR_DEV_ONLY unless the build is a development build with the jumper fitted; the host build runs the knock so its tests still run. Set to 1 by a spec change after the week-7 tip bench."
   }
  ],
  "spec_inconsistencies": []

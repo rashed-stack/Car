@@ -43,7 +43,8 @@ class H:
                 seq = self.sseq
         new = self.raw(codec.encode(name, dict(f, seq=seq), strict=strict))
         resp = [x for x in new if not isinstance(x, codec.ProtocolError)
-                and x[0] in ("ACK", "HELLO_ACK", "STATUS", "JOINT_LIMITS", "MOTION_LIMITS", "SAFETY_LIMITS")]
+                and x[0] in ("ACK", "HELLO_ACK", "STATUS", "JOINT_LIMITS", "MOTION_LIMITS", "SAFETY_LIMITS",
+                             "LIMITS_EXT")]
         return resp[-1] if resp else None
 
     def ack(self, name, **f):
@@ -57,8 +58,9 @@ class H:
         assert res[0] in ("OK", "OK_CLAMPED"), (name, res)
         return res
 
-    def hello(self, major=codec.PROTO_MAJOR):
-        return self.cmd("HELLO", proto_major=major, proto_minor=0)
+    def hello(self, major=codec.PROTO_MAJOR, minor=codec.PROTO_MINOR):
+        # revision C: the spine refuses a minor below limits.json link.proto_minor_min (protocol 2.1)
+        return self.cmd("HELLO", proto_major=major, proto_minor=minor)
 
     def status(self):
         return self.cmd("GET_STATUS")[1]
@@ -114,7 +116,9 @@ class H:
             t[j] = v
         return self.ack("JOINT_MOVE", mask=mask, flags=flags, duration_ms=duration_ms, ttl_ms=ttl, target_cdeg=t)
 
-    def wheel_move(self, distance=0, turn=0, speed=200, yaw=None, flags=0, ttl=250):
+    def wheel_move(self, distance=0, turn=0, speed=None, yaw=None, flags=0, ttl=250):
+        # revision C: the level forward cap is read from limits.json (150 mm/s; revision B quoted 200)
+        speed = self.m.M["wheel_speed_fwd_mm_s"] if speed is None else speed
         yaw = self.m.M["yaw_rate_dps"] if yaw is None else yaw
         return self.ack("WHEEL_MOVE", distance_mm=distance, turn_cdeg=turn, speed_mm_s=speed,
                         yaw_rate_dps=yaw, flags=flags, ttl_ms=ttl)

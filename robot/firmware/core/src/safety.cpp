@@ -1,5 +1,7 @@
 // Safety monitor: boot, reflex rows R4 to R23, faults and their clearing, inhibit bits, posture
 // and the state table of PROTOCOL.md section 12.
+#include <math.h>
+
 #include "risha/controller.h"
 
 namespace risha {
@@ -83,7 +85,8 @@ void Controller::note_reason(uint8_t why) {
 }
 
 int32_t Controller::cliff_trigger_dmm(int row) const {
-  const int32_t* t = &lim::k_cliff_trigger_dmm[row * 3];
+  // row 0 bow, 1 stern (motion.cliff_trigger_dmm), 2 side (rules.cliff_trigger_side_dmm)
+  const int32_t* t = row == 2 ? lim::rules::cliff_trigger_side_dmm : &lim::k_cliff_trigger_dmm[row * 3];
   switch (posture_) {
     case posture::SIT: case posture::TUCK: case posture::PREEN_LEFT: case posture::PREEN_RIGHT: return t[0];
     case posture::STAND: return t[1];
@@ -175,8 +178,8 @@ void Controller::clear_faults(uint16_t named, uint16_t* still) {
       case faults::CLIFF_SENSOR: {
         ok = true;
         if (glide)
-          for (int s4 = 0; s4 < 4; ++s4)
-            if (!in_.cliff_ok[s4] || !cliff_age_valid_[s4] || now_ - cliff_age_t_[s4] >= kCliffStaleMs) ok = false;
+          for (unsigned s6 = 0; s6 < kCliffSensors; ++s6)
+            if (!in_.cliff_ok[s6] || !cliff_age_valid_[s6] || now_ - cliff_age_t_[s6] >= kCliffStaleMs) ok = false;
         break;
       }
       case faults::BATTERY_CRITICAL:
@@ -212,24 +215,27 @@ void Controller::safety_step_early() {
   if (in_.stop_button) raise_fault(faults::STOP_BUTTON, -1);
   // BODY_CHANGED
   if (in_.body_present != body_present_boot_) raise_fault(faults::BODY_CHANGED, -1);
-  // R23: silent devices. Index: 0-7 servos, 8-9 wheels, 10 IMU, 11-14 cliff sensors.
+  // R23: silent devices. Index: 0-7 servos, 8-9 wheels, 10 IMU, 11-16 cliff sensors.
   // FAULT_RAISED `b` is the joint only when exactly one joint is concerned (I-7): collect first.
   uint8_t servo_new = 0;
   bool wheel_new = false, imu_new = false, cliff_new = false;
   // P-14 (Q4): a cliff sensor that answers but whose reading number has not moved for kCliffStaleMs
   // is treated as silent. Readings come every cliff_sample_period_ms (10 ms); without this a sensor
   // stuck on its last "floor" reading would be trusted for ever.
-  bool cliff_stale[4] = {};
-  for (int s4 = 0; s4 < 4; ++s4) {
-    if (!in_.cliff_ok[s4]) { cliff_age_valid_[s4] = false; continue; }
-    if (!cliff_age_valid_[s4] || in_.cliff_seq[s4] != cliff_age_seq_[s4]) {
-      cliff_age_valid_[s4] = true;
-      cliff_age_seq_[s4] = in_.cliff_seq[s4];
-      cliff_age_t_[s4] = now_;
+  // Q8 (revision C): from kCliffStaleMs a stale sensor's reading counts as no floor (R10, safety_step); it
+  // is silent for R23 at the same moment, so CLIFF_SENSOR follows kCliffStaleFaultMs later.
+  static_assert(kCliffStaleFaultMs == (uint32_t)lim::k_servo_silent_fault_ms, "stale fault time is the silence time");
+  bool cliff_stale[kCliffSensors] = {};
+  for (unsigned s6 = 0; s6 < kCliffSensors; ++s6) {
+    if (!in_.cliff_ok[s6]) { cliff_age_valid_[s6] = false; continue; }
+    if (!cliff_age_valid_[s6] || in_.cliff_seq[s6] != cliff_age_seq_[s6]) {
+      cliff_age_valid_[s6] = true;
+      cliff_age_seq_[s6] = in_.cliff_seq[s6];
+      cliff_age_t_[s6] = now_;
     }
-    cliff_stale[s4] = now_ - cliff_age_t_[s4] >= kCliffStaleMs;
+    cliff_stale[s6] = now_ - cliff_age_t_[s6] >= kCliffStaleMs;
   }
-  for (unsigned k = 0; k < 15; ++k) {
+  for (unsigned k = 0; k < 11 + kCliffSensors; ++k) {
     bool should, ok;
     if (k < 8) {
       // Core servos (N1..T1): 50 ms without an answer while the rail is on (14.1), with no power-up
@@ -237,12 +243,20 @@ void Controller::safety_step_early() {
       // the bus goes quiet, 350 ms after boot). SPEC_ISSUES B-11: the bench must show the servos answer
       // within 50 ms of the rail switching on. The hip servos and the hub motors (below) keep a 500 ms
       // grace after MOTOR_ENABLE goes high (SPEC_ISSUES B-16, proposal Q12; test fix_p08_r23_hub_silent_and_hip_grace).
-      if (k < 6) should = out_.neck_rail;
-      else should = glide && out_.motor_enable && now_ - me_on_since_ > 500;
-      ok = in_.servo_ok[k];
+      // Q12 (revision C, spec power_up_grace): the grace is for the first answer only; a hip or hub that has
+      // answered since MOTOR_ENABLE rose is under the 50 ms rule at once.
+      if (k < 6) {
+        should = out_.neck_rail;
+        ok = in_.servo_ok[k];
+      } else {
+        ok = in_.servo_ok[k];
+        if (glide && out_.motor_enable && ok) me_answered_[k - 6] = true;
+        should = glide && out_.motor_enable && (me_answered_[k - 6] || now_ - me_on_since_ > kPowerUpGraceMs);
+      }
     } else if (k < 10) {
-      should = glide && out_.motor_enable && now_ - me_on_since_ > 500;
       ok = in_.wheel_ok[k - 8];
+      if (glide && out_.motor_enable && ok) me_answered_[k - 6] = true;
+      should = glide && out_.motor_enable && (me_answered_[k - 6] || now_ - me_on_since_ > kPowerUpGraceMs);
     } else if (k == 10) {
       should = true;
       ok = in_.imu_ok;
@@ -251,7 +265,12 @@ void Controller::safety_step_early() {
       ok = in_.cliff_ok[k - 11] && !cliff_stale[k - 11];
     }
     if (!should || ok) { silent_[k] = false; continue; }
-    if (!silent_[k]) { silent_[k] = true; silent_since_[k] = now_; }
+    if (!silent_[k]) {
+      silent_[k] = true;
+      silent_since_[k] = now_;
+      // Q12 (spec power_up_grace): a hip or hub that never answered faults when its grace ends, not 50 ms later
+      if (k >= 6 && k < 10 && !me_answered_[k - 6]) silent_since_[k] = now_ - (uint32_t)lim::k_servo_silent_fault_ms;
+    }
     if (now_ - silent_since_[k] >= (uint32_t)lim::k_servo_silent_fault_ms) {
       if (k < 8) servo_new |= (uint8_t)(1u << k);
       else if (k < 10) wheel_new = true;
@@ -330,6 +349,7 @@ void Controller::safety_step_early() {
       uint8_t stopped = abort(0xFF, reason::HELD, true);
       if (sit_.running) { sit_.running = false; sit_.pending = true; }
       estop_wheels_ = false;  // wheels off (no torque), nothing left to brake
+      retrace_clear();        // 13.4: pick-up or held detection clears the retrace allowance
       reflex(reason::HELD, stopped, cause, 0);
     } else if (held_) {
       if (any_cond) {
@@ -349,21 +369,35 @@ void Controller::safety_step_early() {
   }
 }
 
+
+// Edge reflex by pose, layer 1 (PROTOCOL.md 13.5, spec cliff.backoff_rule and cliff.stationary_trip): the
+// direction of a back-off, decided only standing. Layer 2 is the posture's figure (backoff_limit_mm).
+int Controller::edge_backoff_dir(bool moving, uint8_t rising, uint8_t now_rows) const {
+  if (posture_ != posture::STAND) return 0;
+  if (moving) return (v_c_ > 0 && (rising & (kRowBow | kRowSide)) && !(now_rows & kRowStern)) ? -1 : 0;
+  if (now_rows == kRowStern) return +1;
+  // cliff.stationary_trip: a parked bow trip backs off only with the bench-gated back-off
+  if (now_rows == kRowBow && lim::rules::backoff_no_allowance_enabled) return -1;
+  return 0;
+}
+
 void Controller::safety_step() {
   const bool glide = id_.body_type == body_type::GLIDE;
   const uint8_t prev_thermal = thermal_step_;
-  // R10, R11: cliffs (GLIDE only). Each sensor is judged on its own readings, two in a row 10 ms
-  // apart (cliff_confirm_readings); a reading is used once, in the tick it arrives.
+  // R10, R11: cliffs (GLIDE only), six sensors in three rows: bow (0, 1), stern (2, 3), side (4, 5).
+  // Each sensor is judged on its own readings, two in a row 10 ms apart (cliff_confirm_readings); a reading
+  // is used once, in the tick it arrives. Q8: a stale sensor (no new reading for kCliffStaleMs) counts as no
+  // floor at once. A side-row trip raises both CLIFF_BOW and CLIFF_STERN (compute_inhibit).
   if (glide) {
-    uint8_t meets = 0, nofloor = 0;  // sensors whose last two readings meet R10 or R11
-    for (int s = 0; s < 4; ++s) {
+    uint8_t meets = 0, nofloor = 0, stale = 0;  // sensors whose last two readings meet R10 or R11
+    for (unsigned s = 0; s < kCliffSensors; ++s) {
       if (!in_.cliff_ok[s]) { cliff_n_[s] = 0; continue; }  // not answering: R23's business
+      const int row = s < 2 ? 0 : (s < 4 ? 1 : 2);
       if (cliff_seq_valid_[s] && in_.cliff_seq[s] == cliff_seq_seen_[s]) {
         // no new reading: keep the judgement of the last one
       } else {
         cliff_seq_valid_[s] = true;
         cliff_seq_seen_[s] = in_.cliff_seq[s];
-        const int row = s < 2 ? 0 : 1;
         uint8_t cls;
         if (in_.cliff_mm[s] == 255) cls = 2;
         else cls = (int32_t)in_.cliff_mm[s] * 10 > cliff_trigger_dmm(row) ? 1 : 0;
@@ -371,6 +405,12 @@ void Controller::safety_step() {
         cliff_cls_[s][0] = cls;
         if (cliff_n_[s] < 2) ++cliff_n_[s];
         cliff_last_mm_[s] = in_.cliff_mm[s];
+      }
+      if (cliff_age_valid_[s] && now_ - cliff_age_t_[s] >= kCliffStaleMs) {
+        stale |= (uint8_t)(1u << s);
+        meets |= (uint8_t)(1u << s);
+        nofloor |= (uint8_t)(1u << s);
+        continue;
       }
       const unsigned need = (unsigned)lim::k_cliff_confirm_readings;  // 2
       bool m = cliff_n_[s] >= need && cliff_cls_[s][0] != 0 && cliff_cls_[s][1] != 0;
@@ -380,41 +420,52 @@ void Controller::safety_step() {
       }
     }
     uint8_t rows = 0;
-    if (meets & 0x03) rows |= 1;
-    if (meets & 0x0C) rows |= 2;
-    // A row bit clears when the latest reading of both its sensors is under the trigger.
+    if (meets & 0x03) rows |= kRowBow;
+    if (meets & 0x0C) rows |= kRowStern;
+    if (meets & 0x30) rows |= kRowSide;
+    // A row bit clears when the latest reading of both its sensors is under the trigger (and fresh).
     uint8_t keep = 0;
-    auto under = [&](int s) { return cliff_n_[s] >= 1 && cliff_cls_[s][0] == 0; };
-    if ((cliff_row_bits_ & 1) && !(under(0) && under(1))) keep |= 1;
-    if ((cliff_row_bits_ & 2) && !(under(2) && under(3))) keep |= 2;
+    auto under = [&](unsigned s) { return cliff_n_[s] >= 1 && cliff_cls_[s][0] == 0 && !(stale & (1u << s)); };
+    if ((cliff_row_bits_ & kRowBow) && !(under(0) && under(1))) keep |= kRowBow;
+    if ((cliff_row_bits_ & kRowStern) && !(under(2) && under(3))) keep |= kRowStern;
+    if ((cliff_row_bits_ & kRowSide) && !(under(4) && under(5))) keep |= kRowSide;
     const uint8_t now_rows = (uint8_t)(rows | keep);
     const uint8_t rising = (uint8_t)(now_rows & ~cliff_row_bits_);
     cliff_row_bits_ = now_rows;
     if (rising) {
-      uint8_t in_rising = (uint8_t)(((rising & 1) ? 0x03 : 0) | ((rising & 2) ? 0x0C : 0));
+      uint8_t in_rising = (uint8_t)(((rising & kRowBow) ? 0x03 : 0) | ((rising & kRowStern) ? 0x0C : 0) |
+                                    ((rising & kRowSide) ? 0x30 : 0));
       uint8_t sens = (uint8_t)(meets & in_rising);
       uint8_t s_cliff = (uint8_t)(sens & ~nofloor), s_nofloor = (uint8_t)(sens & nofloor);
-      uint8_t first = s_cliff ? reason::CLIFF : reason::NO_FLOOR;
+      // reason: CLIFF_SIDE when a side sensor trips on a real reading, else CLIFF, else NO_FLOOR
+      uint8_t first = (s_cliff & 0x30) ? reason::CLIFF_SIDE : (s_cliff ? reason::CLIFF : reason::NO_FLOOR);
       uint8_t stopped = 0;
       if (!seated_posture()) {
-        // Back-off only if the wheels were moving toward the row that triggered, and not both rows.
-        int dir = 0;
-        if (now_rows != 3) {
-          if ((rising & 1) && v_c_ > 0) dir = -1;
-          if ((rising & 2) && v_c_ < 0) dir = +1;
-        }
+        // Edge reflex by pose (PROTOCOL.md 13.5, spec cliff.backoff_rule and cliff.stationary_trip). The
+        // wheels move by themselves only standing. Moving forward and stopped on the bow or side row: back
+        // off inside the retrace allowance. Stopped on the stern row while moving: no back-off. Parked:
+        // a stern trip with the bow and side rows on floor drives forward away from it; a bow trip backs
+        // off only with the bench-gated no-allowance back-off; a side trip is held.
+        const int dir = edge_backoff_dir(v_c_ != 0 || w_c_ != 0, rising, now_rows);
+        edge_dir_last_ = 0;  // a new trip: start_reflex_sit records the direction it is given (CHECK-MIND M204)
         stopped = abort(kSitRes, first, true);
         start_reflex_sit(dir != 0, dir);
-        if (sit_.running) stopped |= kSitRes;
+        if (sit_.running) {
+          stopped |= kSitRes;
+          sit_.keep_retrace = true;  // 13.4: kept while seated and nothing moves
+        }
       }
       // One REFLEX per reason (I-5): `a` every sensor meeting that condition, `b` the largest reading.
-      for (int k = 0; k < 2; ++k) {
-        uint8_t set = k == 0 ? s_cliff : s_nofloor;
+      for (int k = 0; k < 3; ++k) {
+        uint8_t set = k == 0 ? (uint8_t)(s_cliff & 0x30) : (k == 1 ? (uint8_t)(s_cliff & 0x0F) : s_nofloor);
         if (!set) continue;
         int largest = 0;
-        for (int s = 0; s < 4; ++s)
-          if ((set & (1u << s)) && cliff_last_mm_[s] > largest) largest = cliff_last_mm_[s];
-        uint8_t why = k == 0 ? reason::CLIFF : reason::NO_FLOOR;
+        for (unsigned s = 0; s < kCliffSensors; ++s) {
+          // a stale sensor counts as giving no reading (255), as in the scenario scn_c_stale_cliff_reading
+          const int mm = (stale & (1u << s)) ? 255 : (int)cliff_last_mm_[s];
+          if ((set & (1u << s)) && mm > largest) largest = mm;
+        }
+        uint8_t why = k == 0 ? reason::CLIFF_SIDE : (k == 1 ? reason::CLIFF : reason::NO_FLOOR);
         reflex(why, why == first ? stopped : 0, set, largest);
       }
     }
@@ -468,9 +519,25 @@ void Controller::safety_step() {
     } else if (slope_ && cc && now_ - slope_clear_since_ >= (uint32_t)lim::k_slope_persist_ms) {
       slope_ = false;
     }
+    slope_mode_step(pe, re);
   } else {
     slope_cond_ = slope_clear_cond_ = false;  // persistence is continuous time with the condition true
+    slope_over_ = slope_under_ = false;
   }
+  // Wheel start settle (spec slope_mode.entry_rule): the wait restarts on power-up (MOTOR_ENABLE rising),
+  // a set-down (HELD cleared), a body change and every hip move, and while the slope figure is not valid.
+  {
+    const bool hip_move = seg_active_[HL] || seg_active_[HR] || sit_.running;
+    if (!in_.imu_ok || held_ || hip_move || !out_.motor_enable || (held_was_ && !held_) ||
+        (faults_ & B(faults::BODY_CHANGED))) {
+      settle_t0_ = now_;
+      settle_imu_ok_ = in_.imu_ok && !held_;
+    } else {
+      settle_imu_ok_ = true;
+    }
+    held_was_ = held_;
+  }
+  retrace_step();
   // R15: back touch, R16: hatch
   {
     bool b = in_.touch_back;
@@ -659,8 +726,9 @@ void Controller::compute_inhibit() {
   if (id_.status != identity_status::OK) v |= B32(inhibit::BODY_UNKNOWN);
   if (battery_low_) v |= B32(inhibit::BATTERY_LOW);
   if (in_.dock_power) v |= B32(inhibit::ON_PAD);
-  if (cliff_row_bits_ & 1) v |= B32(inhibit::CLIFF_BOW);
-  if (cliff_row_bits_ & 2) v |= B32(inhibit::CLIFF_STERN);
+  // a side-row trip blocks both directions (PROTOCOL.md 13.5)
+  if (cliff_row_bits_ & (kRowBow | kRowSide)) v |= B32(inhibit::CLIFF_BOW);
+  if (cliff_row_bits_ & (kRowStern | kRowSide)) v |= B32(inhibit::CLIFF_STERN);
   if (in_.bumper[0] || in_.bumper[1]) v |= B32(inhibit::BUMPER);
   if (tilt_) v |= B32(inhibit::TILT);
   if (in_.touch_back) v |= B32(inhibit::BACK_TOUCH);
@@ -671,6 +739,7 @@ void Controller::compute_inhibit() {
   if (faults_ & (uint16_t)~B(faults::STOP_BUTTON)) v |= B32(inhibit::FAULT);
   if (faults_ & B(faults::STOP_BUTTON)) v |= B32(inhibit::ESTOP);
   if (slope_) v |= B32(inhibit::SLOPE);
+  if (slope_mode_) v |= B32(inhibit::SLOPE_MODE);
   if (state_ == state::BOOT) v |= B32(inhibit::BOOTING);
   inhibit_ = v;
 }
@@ -718,6 +787,95 @@ void Controller::compute_state(bool command_caused) {
     compute_inhibit();  // BOOTING follows the state
   }
   noted_reason_ = reason::NONE;
+}
+
+// Slope mode (revision C, PROTOCOL.md 13.3, spec safety_limits.wheels.slope_mode): on from the first R24
+// reading at or over slope_mode_on_cdeg (no persistence), off once under slope_mode_off_cdeg for
+// slope_mode_off_persist_ms. While on: caps 120 mm/s, 30 deg/s, brake 1800 mm/s2, no floor boost (motion.cpp),
+// TALL refused (C9), and a robot in TALL (or rising to it) is lowered to STAND.
+void Controller::slope_mode_step(int32_t pe, int32_t re) {
+  const int64_t e2 = (int64_t)pe * pe + (int64_t)re * re;
+  const int64_t on2 = (int64_t)lim::rules::slope_mode_on_cdeg * lim::rules::slope_mode_on_cdeg;
+  const int64_t off2 = (int64_t)lim::rules::slope_mode_off_cdeg * lim::rules::slope_mode_off_cdeg;
+  if (!slope_mode_) {
+    const bool over = e2 >= on2;
+    if (over && !slope_over_) slope_over_since_ = now_;
+    slope_over_ = over;
+    if (over && now_ - slope_over_since_ >= (uint32_t)lim::rules::slope_mode_on_persist_ms) {
+      slope_mode_ = true;
+      slope_under_ = false;
+      uint8_t stopped = 0;
+      const int mi = owner_[6];
+      const bool rising_tall = mi >= 0 && mot_[mi].type == MotionType::Posture && mot_[mi].pose == pose::TALL;
+      if (!sit_.running && id_.body_type == body_type::GLIDE && out_.motor_enable &&
+          (posture_ == posture::TALL || rising_tall)) {
+        stopped = abort(kSitRes, reason::SLOPE_MODE, true);
+        start_reflex_sit(false, 0, true);
+        if (sit_.running) stopped |= kSitRes;
+      }
+      reflex(reason::SLOPE_MODE, stopped, pe, re);
+    }
+  } else {
+    const bool under = e2 < off2;
+    if (under && !slope_under_) slope_under_since_ = now_;
+    slope_under_ = under;
+    if (under && now_ - slope_under_since_ >= (uint32_t)lim::rules::slope_mode_off_persist_ms) {
+      slope_mode_ = false;
+      slope_over_ = false;
+    }
+  }
+}
+
+void Controller::retrace_clear() {
+  retrace_mm_ = 0;
+  retrace_ref_valid_ = false;
+}
+
+// Retrace allowance (revision C, PROTOCOL.md 13.4, spec wheels.reverse_rule): straight forward driving
+// builds it (wheel odometry, at most retrace_allowance_max_mm) while the inertial heading stays within
+// retrace_heading_tol_cdeg of the heading when the run began; reversing uses it up. Cleared by a turn or arc,
+// wheel slip (odometry and inertial heading differ by more than retrace_slip_cdeg), TALL, a sit (commanded,
+// idle or reflex, except a cliff reflex sit while nothing moves), HELD, MOTOR_ENABLE low, power-up and a
+// body change. Not done: the distance part of the slip rule (no inertial distance figure in the inputs).
+void Controller::retrace_step() {
+  const bool glide = id_.body_type == body_type::GLIDE;
+  if (!glide || (faults_ & B(faults::BODY_CHANGED)) || held_) { retrace_clear(); return; }
+  const float v = 0.5f * (in_.wheel_mm_s[0] + in_.wheel_mm_s[1]);
+  const float w = (in_.wheel_mm_s[1] - in_.wheel_mm_s[0]);  // rim speed difference, mm/s
+  if (!out_.motor_enable) {
+    // seated after a cliff reflex sit: kept while the wheels and the inertial heading show no movement
+    if (!sit_.keep_retrace || v != 0 || w != 0 ||
+        (retrace_ref_valid_ && iabs(in_.yaw_cdeg - retrace_yaw_ref_) > lim::rules::retrace_slip_cdeg))
+      retrace_clear();
+    return;
+  }
+  if (posture_ == posture::TALL) { retrace_clear(); return; }
+  if (sit_.running && !sit_.keep_retrace && !sit_.lower) { retrace_clear(); return; }
+  const int mi = owner_[6];
+  if (mi >= 0 && mot_[mi].type == MotionType::Posture && mot_[mi].pose != pose::STAND) { retrace_clear(); return; }
+  if (w_c_ != 0 || ((w > 1.0f || w < -1.0f) && wmode_ != WheelMode::Comp)) { retrace_clear(); return; }  // a turn or an arc
+  if (!in_.imu_ok) { retrace_clear(); return; }
+  if (!retrace_ref_valid_) {
+    retrace_ref_valid_ = true;
+    retrace_yaw_ref_ = in_.yaw_cdeg;
+    retrace_odom_h_ref_ = odom_h_;
+  }
+  const int32_t dh_imu = in_.yaw_cdeg - retrace_yaw_ref_;
+  const int32_t dh_odo = (int32_t)lroundf((odom_h_ - retrace_odom_h_ref_) * 5729.578f);
+  if (iabs(dh_imu - dh_odo) > lim::rules::retrace_slip_cdeg || iabs(dh_imu) > lim::rules::retrace_heading_tol_cdeg) {
+    retrace_clear();
+    return;
+  }
+  const bool driving = wmode_ == WheelMode::Move || wmode_ == WheelMode::Vel || wmode_ == WheelMode::Backoff ||
+                       (wmode_ == WheelMode::Brake && !comp_out_);
+  if (!driving) return;  // a wheel hold during a hip move is not travel
+  if (v > 0) {
+    retrace_mm_ += v * dti_;
+    if (retrace_mm_ > (float)lim::rules::retrace_allowance_max_mm) retrace_mm_ = (float)lim::rules::retrace_allowance_max_mm;
+  } else if (v < 0) {
+    retrace_mm_ += v * dti_;
+    if (retrace_mm_ < 0) retrace_mm_ = 0;
+  }
 }
 
 }  // namespace risha

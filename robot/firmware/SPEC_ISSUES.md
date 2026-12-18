@@ -156,3 +156,113 @@ they need are proposals Q1 to Q12 in `robot/review/mind/SPEC_CHANGES_PROPOSED.md
 - **B-19. The robot's own figures.** Wheel plausibility (Q3), cliff staleness (Q4), back-off by pose
   (Q5), hips wait for the wheels (Q6), a full transmit queue as link loss (Q11): each is a firmware
   choice the spec does not make yet.
+
+## Revision C (2026-12-16, protocol 2.1)
+
+Revision C (`design/rev-c/`) settles Q1 to Q12 and B-16 to B-19 above: each figure now comes from
+`limits.json` `rules`, which `tools/gen_headers.py` compares with `design/spec.json` before the build
+(a mismatch stops it; `gen_headers_negative.*` prove it for H2 3300, edge-to-brake 70 and single gap 15).
+New readings taken while installing it, each the safer one:
+
+- **C-1. A WHEEL_VELOCITY stream kept alive by RENEW.** RENEW renews a wheel intent, so a brain that
+  stops sending frames at 100 mm/s keeps driving until it asks for zero or stops renewing. That is
+  the protocol as written (section 7). *Taken:* the 200 ms wheel start settle (spec
+  `slope_mode.entry_rule`) applies to every start from rest, not only to the first frame of an intent:
+  a stream held at zero that asks to move again while the slope figure is missing waits too. Found by
+  `revc_wheel_start_settle_after_hip_move_and_imu_loss`; before the fix the wheels started at 18 mm/s
+  during a 40 ms IMU dropout.
+- **C-2. Back-off after a side-row stop.** Spec `cliff.backoff_rule` backs off after a forward stop on
+  the bow *or side* row. The first revision C build backed off only for the bow row (the side trip
+  braked and sat with 0 mm of back-off). *Fixed:* the back-off phase treats bow and side as the tripped
+  rows and the stern as the other row. Test: `revc_edge_reflex_by_pose` (side trip at 150 mm/s backs off
+  20.3 mm, reason CLIFF_SIDE).
+- **C-3. A side-row trip blocks every wheel command.** PROTOCOL.md 13.5 sets CLIFF_BOW and CLIFF_STERN
+  together; the spec only says the trip is held. Kept as the protocol says (stricter). The reflex
+  itself still backs off (C-2): the inhibit bits block the brain's commands, not the spine's own reflex.
+- **C-4. The loop window across a change of pace.** The 20-gap window (140 ms) also covers the
+  change from steady 5 ms ticks to a burst of 10 ms gaps: ten 10 ms gaps straight after 5 ms ticks add
+  up to 150 ms and latch INTERNAL, although ten 10 ms and ten 4 ms gaps repeated never do. The
+  firmware does exactly what the rule says. The tick-search tests therefore start each pattern at a
+  rotation the rule allows from a 5 ms history (`lead_in` in `test_revc.cpp`).
+- **C-5. The wheel hold needs a plant model.** The revision B simulator rolled the tyres with the hub
+  only, so the hold could not be seen. The simulator now moves the tyre contact at hub speed plus
+  arm radius x (hip rate + body pitch rate), the physics in spec `posture.wheel_hold`. With the hold the
+  ground travel in every hip move is under 0.5 mm; tall to sit with the hubs at rest would roll 35 mm.
+- **C-6. Q2 with a jammed hip.** A hip that cannot move turns the motors off 1,265 ms after the sit
+  began (planned arrival 957 ms + 300 ms margin, then the stall), inside the bound planned + 300 + 500 ms.
+- **C-8. ERR_POSTURE detail for TALL in slope mode.** PROTOCOL.md (C9 and the error table, 0x1A) and
+  scenario `scn_c_slope_mode_caps` say detail = the present posture (STAND, 1); `ref_codec.posture_slope_check`
+  returns the requested pose (TALL, 2). *Taken:* the text and the scenario (the first build followed the
+  reference code and failed the scenario). The protocol owner should align `posture_slope_check`.
+- **C-9. Protocol scenario windows that do not fit revision C (protocol package, not changed here). Fixed in the protocol package by the integration lane (2026-12-16, protocol SPEC_ISSUES C-8): the envelope guard scenario now starts 4 deg under the band and the stale-cliff reflex window opens at 10 ms; both pass on this build.**
+  `run_scenarios.py` (93 runs: the 31 scenarios 3 times) passes 88. Two scenarios fail, both on the
+  vector, not on the rule:
+  - `scn_b_envelope_guard_stops_two_motions` (3 of 3 runs) still commands H2 to 30.00 deg, the revision B
+    head band. Revision C lowered `env_h2_max_base_cdeg` to 2900, so the first JOINT_MOVE is refused
+    ERR_OUT_OF_ENVELOPE, as `ref_codec.envelope_violation` also says (bits 34 for that point). The
+    scenario needs a target under 29 deg.
+  - `scn_c_stale_cliff_reading` (2 of 3 runs) expects REFLEX NO_FLOOR from 20 ms after SIM_INPUT sets
+    `cliff_stale`. The rule (spec `cliff.stale_reading`, `ref_codec.cliff_evaluate`) counts from the
+    sensor's last fresh reading, which came up to one read period (10 ms) before the SIM_INPUT, so the
+    reflex comes 10 to 20 ms after it (17.5 ms measured). The window should start at 10 ms. Not loosened
+    here: the firmware keeps the earlier, safer time.
+- **C-10. STATE reported the hub speed of a wheel hold as the body's speed (fixed by the integration lane,
+  2026-12-16).** MESSAGES.md: `wheel_v_mm_s` is the "measured forward speed of the body". During a hip move the
+  wheel hold turns the hubs against the arm (spec `posture.wheel_hold`) while the body stays put, and
+  `send_state` reported the hub speed: the differential test saw a 1,800 mm/s2 "speed-up" in STATE during every
+  stand and sit, which the virtual controller (body speed about 0) did not show. `step_wheels` now records the
+  hold's share of the interval just measured (`posture_v_mm_s_`, the same intervals odometry already leaves out
+  under I-3) and `send_state` subtracts it. No output to a motor changes. Test:
+  `revc_state_speed_is_the_body_not_the_hold_hub` (largest |wheel_v_mm_s| 0 mm/s while the hubs turn 35.2 mm;
+  it fails with the subtraction removed).
+- **C-11. A timed LIGHTS pattern stayed on one tick past its duration (fixed by the integration lane,
+  2026-12-16).** The timer was checked after `hal_->write`, so the strips kept the pattern for one more 5 ms
+  tick and SIM_STATUS showed it with `light_ms_left` 0, which MESSAGES.md reads as "until replaced"; the
+  virtual controller turned it off in time (differential scenario `c_q24_every_light_pattern`). The timer is now
+  checked right after the inputs are read, before any output is computed. Test:
+  `revc_timed_lights_end_in_the_tick_their_time_runs_out` (on for 20 ticks of 5 ms = 100 ms; 21 ticks with the
+  old order).
+- **C-12. From an arc to a spin the turn jumped at the brake rate (fixed by the integration lane, 2026-12-16).**
+  The arc cap (`rules.arc_yaw_dps`) was applied to the WHEEL_VELOCITY target only while the new frame was an arc,
+  and to the output while the body moved forward. A spin frame after an arc let the internal turn target rise to
+  the spin cap while the output was still held at the arc cap, so when the forward speed reached 0 the turn
+  jumped from 29.4 to 45.4 deg/s in one 10 ms STATE (one wheel sped up at about 1,800 mm/s2 against the 600 mm/s2
+  acceleration rule of PROTOCOL.md 8.5). The arc cap now applies to the target while the body still moves
+  forward, then the turn rises at the acceleration rate. Test:
+  `revc_arc_to_spin_keeps_the_arc_cap_and_the_acceleration_rule` (largest speed-up 3 mm/s per 5 ms tick; it fails
+  with the old condition).
+- **C-13. A wheel hold's last mm/s were reported as travel when a drive came at once (fixed in the CHECK-MIND fix
+  round, 2026-12-16).** A WHEEL_MOVE or WHEEL_VELOCITY accepted in the tick a hip move ended took the wheels out
+  of the hold at once, so the hold's last few mm/s, braked out in the next tick, counted as the body's speed: one
+  STATE frame of 4 mm/s inside the wheel start settle (and about 0.04 mm in odometry). The virtual controller
+  reported 0 (CHECK-MIND M5). Now the braking out stays the posture's until the wheels are at rest; the drive
+  itself still waits `rules.wheel_start_settle_ms`. Test: `revc_wheel_move_waits_the_start_settle_after_tall_to_stand`
+  (the drive sent 0 to 3 ticks after the end, STATE frames on even and odd ticks; it fails with the old condition,
+  1 STATE frame of 4 mm/s, and when the WHEEL_MOVE settle is removed, CHECK-MIND M1). The differential scenario
+  `c_hip_move_with_the_wheels_commanded` checks the same on both controllers.
+- **C-14. Two edge rules were held by a second layer that hid the first (CHECK-MIND round 2, M102 and M103, test
+  gaps, 2026-12-16).** "No back-off in TALL" and "no back-off toward a row that has no floor" are each built in two
+  layers: the decision (`edge_backoff_dir`) and a second layer (the TALL figure 0 mm; the back-off's own stop when
+  the row it drives toward trips). With the second layer in place a wrong decision moves no wheel, so the reflex
+  could stop asking `edge_backoff_dir` (the decision written inline without the posture check), or the decision
+  could lose its row condition, with every test passing. No behaviour changed. The core now records the direction
+  the reflex decided at its last cliff trip (`Controller::last_edge_backoff_dir()`, an observer nothing in the
+  core reads; the figure cannot be raised for a test, because `BuildConfig::backoff_mm` only lowers the generated
+  figures, a rule kept). Tests: `revc_no_backoff_in_tall_each_layer` gained the whole chain (a parked trip of each
+  row in TALL decides 0 and moves under 0.5 mm; standing, a parked stern trip decides +1);
+  `revc_no_backoff_toward_a_row_with_no_floor_each_layer` (new): layer 1 by direct call and through the whole chain
+  (stern row off before the drive, then a bow trip at 150 mm/s: decided 0, reversed 0 mm; bow row off before
+  standing, then a parked stern trip: decided 0, moved 0 mm), layer 2 forward (the bow row trips as the forward
+  back-off starts: it stops after 0.4 mm of the 20). Layer 2 in reverse stays
+  `fix_p07_backoff_stops_when_the_other_row_triggers`. The virtual controller has the same observer
+  (`edge_dir_last`) and the same tests (brain `test_revc_motion.py`).
+  CHECK-MIND round 3 (M202, M204, 2026-12-16; tests and the observer only, no behaviour changed): the forward
+  back-off stops on the bow **or side** row (`other = kRowBow | kRowSide`), but only the bow row was tested; the
+  layer 2 forward case now runs for sensor 0 (bow), 4 and 5 (side): each stops after 0.38 mm of the 20. The
+  observer is now set inside `start_reflex_sit` (the direction the sit is given when a back-off is allowed, before
+  the posture's figure and before any early return; the reflex clears it at each trip), so a reflex that keeps
+  asking `edge_backoff_dir` but hands the sit some other decision shows in the tests too. `sizeof(Controller)`
+  unchanged.
+- **C-7. Not checked here.** The chip image was not linked: the pico-sdk is not in this container. The
+  portable core cross-compiles for Cortex-M33 with the knock compiled out and 0 warnings
+  (`fwlogs/knock_off_build.log` in the bundle). Nothing was run on hardware.

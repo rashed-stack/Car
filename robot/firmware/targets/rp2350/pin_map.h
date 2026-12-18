@@ -5,6 +5,8 @@
 #pragma once
 #include <stdint.h>
 
+#include "risha/stop_sense.h"
+
 namespace pins {
 // Servo bus A: Feetech, half duplex, 1 Mbps (N1, N2; HL, HR through keel pin 6). UART0 through a
 // 74LVC2G241-class buffer; DIR high = transmit.
@@ -32,12 +34,11 @@ constexpr uint8_t STOP_SENSE = 19;      // stop-button sense contact (PROTOCOL.m
 // "released" and STOP_BUTTON never latches. With RISHA_STOP_SENSE_NC 1 the contact is normally closed
 // to ground: the line reads low while released and high (pull-up) while pressed or when the wire is
 // broken, so a broken wire latches STOP_BUTTON. Choosing 1 needs the hardware contact changed (Q8).
-#ifndef RISHA_STOP_SENSE_NC
-#define RISHA_STOP_SENSE_NC 0
-#endif
-constexpr bool STOP_SENSE_NC = RISHA_STOP_SENSE_NC != 0;
+// Revision C: founder decision 25 takes the normally-closed contact (safe default); the polarity lives in
+// core/include/risha/stop_sense.h (RISHA_STOP_SENSE_NC, default 1) so the host tests check the same rule.
+constexpr bool STOP_SENSE_NC = risha::kStopSenseNormallyClosed;
 // The line level that means "pressed" (or, with the normally-closed contact, "wire broken").
-constexpr bool STOP_SENSE_PRESSED_LEVEL = STOP_SENSE_NC;
+constexpr bool STOP_SENSE_PRESSED_LEVEL = risha::stop_pressed_level(STOP_SENSE_NC);
 constexpr uint8_t BRAIN_ALIVE = 20;     // from a Pi GPIO; high = alive
 constexpr uint8_t BODY_PRESENT = 21;    // keel pin 12, tied to ground in the undercarriage; pull-up here
 constexpr uint8_t DEV_JUMPER = 22;      // fitted = low

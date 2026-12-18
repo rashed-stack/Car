@@ -27,6 +27,11 @@
    may appear only on a line that says so ("spec states", "was", "revision A",
    or a proposal id).
 
+6. Revision C: the figures read from the 3D model, simulation and package records (MEASURED) name the revision C
+   result rows; superseded revision B figures are caught by STALE; and FOUNDER_DECISIONS.md must list the spec's
+   open decisions one for one, with the spec's decide-by date and the safe answer of
+   design/rev-c/FOUNDER_DECISIONS.md (DECISIONS below).
+
 The broad scan in 1 accepts a number that occurs ANYWHERE in the spec or the
 sources, so on its own it does not prove a figure is the right one; 4 and 5
 do that for the figures they name.  test_check_docs.py plants single wrong
@@ -345,11 +350,26 @@ KEY = [
     (r"(%s)\s?mm reversing(?: and turning)?," % NUM, lambda: {float(g("safety_limits.cliff.min_axle_to_edge_mm_reversing"))}, {}),
     (r"parallel to the edge leaves %s mm \(rule: at least (%s) mm\)" % (NUM, NUM), lambda: {float(g("safety_limits.cliff.min_axle_to_edge_mm_worst_case"))}, {}),
     (r"past the edge \(rule: at least (%s) mm\)" % NUM, lambda: {float(g("safety_limits.cliff.min_axle_to_edge_mm_reversing"))}, {}),
-    (r"(%s)\s?mm (?:if|with) the depth sensor fail" % NUM, lambda: {float(g("safety_limits.cliff.min_axle_to_edge_mm_single_fault"))}, {}),
+    # revision C: the figure next to "if the depth sensor fails" may be the rule (10) or the spec's simulated worst case
+    (r"(%s)\s?mm (?:if|with) the depth sensor fail" % NUM, lambda: {float(g("safety_limits.cliff.min_axle_to_edge_mm_single_fault")),
+                                                                 float(g("stability.edge_stop_margin_mm.depth_fault_worst"))}, {}),
     (r"(?:[Tt]ilt more than|\| Tilt \| More than) (%s)\s?degrees" % NUM, lambda: {15.0}, {}),   # safety_limits.tilt is text: "More than 15 degrees ..."
     (r"[Ss]lope above (%s)\s?degrees" % NUM, lambda: {float(g("safety_limits.slope.stop_and_sit_deg"))}, {}),
+    # Revision C labelled figures (added by the docs owner at the revision C install)
+    (r"[Ee]dge to brak(?:e|ing)[^\n.|0-9]{0,30}(%s)\s?ms" % NUM, lambda: {float(g("safety_limits.cliff.worst_case_edge_to_brake_ms"))}, {}),
+    (r"[Bb]rain (?:is )?lost to seated(?: within| in)? at most (%s)\s?ms" % NUM,
+     lambda: {float(g("safety_limits.brain_heartbeat.lost_ms") + g("safety_limits.brain_heartbeat.sit_budget_ms.total"))}, {}),
+    (r"[Dd]eadline(?: of| is)? (%s)\s?ms" % NUM, lambda: {float(g("safety_limits.brain_heartbeat.sit_budget_ms.deadline"))}, {}),
+    (r"(%s)\s?mm wide over" % NUM, lambda: {float(g("envelope_mm.width"))}, {}),
+    (r"(?:[Ff]irst[- ](?:unit|robot)[^\n.|]{0,30}?budget[^\n.|0-9]{0,15}?USD (%s)|[Bb]udget[^\n.|0-9]{0,12}USD (%s) for the first robot)" % (NUM, NUM),
+     lambda: {float(g("price.prototype_first_unit_budget_usd"))}, {}),
+    (r"\b[Aa]rcs?(?: at| capped at)?[^\n.|0-9]{0,15}(%s)\s?deg/s" % NUM, lambda: {float(g("safety_limits.wheels.arc_rule.yaw_rate_deg_s"))}, {}),
+    (r"[Rr]etrac(?:e|ing)[^\n.|0-9]{0,40}at most (%s)\s?mm" % NUM, lambda: {float(g("safety_limits.wheels.reverse_rule.allowance_max_mm"))}, {}),
     (r"[Nn]eck servos(?: at)? (%s)%% of stall" % NUM, lambda: {100 * g("safety_limits.torque.neck_STS3215_fraction_of_stall")}, {}),
     (r"[Hh]ips(?: at)? (%s)%% (?:of stall )?standing" % NUM, lambda: {100 * g("safety_limits.torque.hips_standing_fraction")}, {}),
+    # revision C install: the materials row was only caught by the broad scan, which a stray 625 in another package's
+    # log let through (planted error R4); tie it to its spec field
+    (r"[Mm]aterials at 1,000 units \| USD (%s)" % NUM, lambda: {float(g("bom_production_estimate.materials_usd"))}, {}),
 ]
 
 # Rows of the BUSINESS.md unit-economics table: every number cell must equal the spec field (finding F3)
@@ -447,8 +467,10 @@ class Results:
                 "safety": len(safety), "safety_disagree": sum(1 for x in safety if x["verdict"] == "disagrees")}
 
     def sim_tests(self):
+        # the current record heads sim/VERIFICATION.md since revision C (the revision B record is kept below it), so the
+        # first count is the current one (revision B appended each run at the end and read the last count)
         m = re.findall(r"(\d+) passed, (\d+) xfailed", (ROBOT / "sim" / "VERIFICATION.md").read_text())
-        p, x = (float(v) for v in m[-1])
+        p, x = (float(v) for v in m[0])
         return p + x, p, x
 
 
@@ -462,12 +484,20 @@ SNUM = r"[-+]?(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)"
 
 # Measured figures: (doc regex, function giving the measured values in group order, what it is). The document's figure
 # must equal the result to the precision it is written with (9.3 matches 9.33; 9.4 does not).
+def _sp(path):
+    """A spec figure written the way the simulation writes it in a claim name (0.15, 50)."""
+    v = g(path)
+    return f"{v:g}"
+
+
 MEASURED = [
-    (r"Checks \(tightened after the review\): (\d+) pass, (\d+) warnings, (\d+) fail",
+    (r"Checks \(tightened after the review\): (\d+) pass, (\d+) warnings?, (\d+) fail",
      lambda: (R.cad_counts["PASS"], R.cad_counts["WARN"], R.cad_counts["FAIL"]), "cad check.py counts"),
     (r"drawings check: (\d+) passed, (\d+) failed, (\d+) warning",
      lambda: tuple(len(R.drawings[k]) for k in ("passed", "failed", "warnings")), "drawings check.py counts"),
-    (r"[Hh]ead pitch (?:is )?free only from (%s) to (%s) degrees" % (SNUM, SNUM), lambda: R.h2_free(), "CAD head sweep: H2 free span"),
+    # revision C: the head pitch joint is free over its whole range (revision B: "free only from -20 to +22.5")
+    (r"[Hh]ead pitch (?:is )?free (?:over|across) (?:its|the) whole (?:joint )?range,? (%s) to (%s) degrees" % (SNUM, SNUM),
+     lambda: R.h2_free(), "CAD head sweep: H2 free span"),
     (r"(%s) of (%s) (?:sampled )?positions blocked" % (SNUM, SNUM), lambda: R.keepout_counts(), "CAD safe-range check (keepout)"),
     (r"(\d+) of (\d+) named poses (?:are )?free", lambda: R.poses(), "CAD named poses (expressive.py)"),
     (r"[Hh]ead sweep (\d+) of (\d+)", lambda: R.head_sweep(), "CAD head sweep grid"),
@@ -477,35 +507,39 @@ MEASURED = [
     (r"(\d+) of the (\d+) safety (?:rows|checks) (?:in the simulation )?(?:disagree|fail)",
      lambda: (R.claim_counts()["safety_disagree"], R.claim_counts()["safety"]), "simulation safety rows"),
     (r"[Ss]imulation tests: (\d+) \((\d+) pass, (\d+) expected failures", lambda: R.sim_tests(), "sim pytest counts"),
-    (r"[Rr]eversing square-on in the standing pose[^\n|]{0,40}?(%s) mm" % SNUM,
-     lambda: (R.claim("Edge margin, worst case reversing at the reverse cap, stand pose"),), "sim reversing square-on, standing"),
-    (r"[Rr]eversing square-on in the tall pose[^\n|]{0,40}?(%s) mm" % SNUM,
-     lambda: (R.claim("Edge margin, worst case reversing at the reverse cap, tall pose"),), "sim reversing square-on, tall"),
-    (r"[Rr]eversing at a glancing angle[^\n|]{0,60}?(%s) mm standing and (%s) mm tall" % (SNUM, SNUM),
-     lambda: (R.claim("Edge margin, every approach angle, stand pose, reversing at the 0.05 m/s cap, 45 ms"),
-              R.claim("Edge margin, every approach angle, tall pose, reversing at the 0.05 m/s cap, 45 ms")), "sim glancing reverse"),
-    (r"[Ff]orward almost parallel to (?:the|an) edge[^\n|]{0,40}?(%s) mm" % SNUM,
-     lambda: (min(R.claim("Edge margin, every approach angle, stand pose, forward at the 0.20 m/s cliff-only cap, 45 ms"),
-                  R.claim("Edge margin, every approach angle, tall pose, forward at the 0.20 m/s cliff-only cap, 45 ms")),), "sim glancing forward"),
-    (r"[Rr]eversing in an arc[^\n|]{0,60}?(%s) mm tall" % SNUM,
-     lambda: (R.claim("Arc at the speed cap and the 65 deg/s yaw cap, reversing, tall pose"),), "sim reversing arc, tall"),
-    (r"[Tt]urning on the spot[^\n|]{0,60}?closest (%s) mm standing and (%s) mm tall" % (SNUM, SNUM),
-     lambda: (R.claim("Turn on the spot at the 65 deg/s yaw cap, stand pose"), R.claim("Turn on the spot at the 65 deg/s yaw cap, tall pose")),
-     "sim turning on the spot"),
-    (r"(%s) N on impact if the (?:surface|table|desk) is 10 mm higher" % SNUM,
-     lambda: (R.claim("Knock (rev B profile as written): impact peak in any phase"),), "sim knock, surface 10 mm higher"),
-    (r"held force (?:rises to |reaches )?(%s) N if the (?:surface|table|desk) is higher" % SNUM,
-     lambda: (R.claim("Knock (rev B profile as written): held force"),), "sim knock held force, surface error"),
+    # Revision C edge results (revision B quoted square-on and glancing reversing, the glancing forward stop at 0.20 m/s,
+    # the reversing arc and the 65 deg/s spin; revision C refuses free reversing, reversing arcs and driving tall)
+    (r"[Ff]orward at the cliff-only cap[^\n|]{0,60}?every approach angle[^\n|]{0,40}?(%s) mm" % SNUM,
+     lambda: (R.claim(f"Revision C: forward at the {_sp('safety_limits.wheels.speed_m_s')} m/s cliff-only cap, every approach angle"),),
+     "sim forward at the cliff-only cap, every approach angle (revision C)"),
+    (r"depth sensor wrongly confirm(?:s|ing) floor[^\n|]{0,60}?(%s) mm" % SNUM,
+     lambda: (R.claim(f"Revision C: depth sensor wrongly confirming floor at {_sp('safety_limits.wheels.speed_floor_confirmed_m_s')} m/s"),),
+     "sim depth-sensor single fault (revision C)"),
+    (r"[Rr]etrac(?:e|ing)[^\n|]{0,60}?closest (%s) mm" % SNUM,
+     lambda: (R.claim("Revision C: reverse by retracing"),), "sim reverse by retracing (revision C)"),
+    (r"[Uu]nrestricted revers(?:e|ing)[^\n|]{0,60}?(%s) mm" % SNUM,
+     lambda: (R.claim("Revision C (information only, refused by the rules): reverse unrestricted"),), "sim unrestricted reversing (refused)"),
+    (r"\b[Aa]rcs?\b[^\n|]{0,60}?closest (%s) mm" % SNUM,
+     lambda: (R.claim(f"Revision C: arc at {_sp('safety_limits.wheels.arc_rule.yaw_rate_deg_s')} deg/s"),), "sim arcs (revision C)"),
+    (r"[Tt]urning on the spot[^\n|]{0,60}?closest (%s) mm" % SNUM,
+     lambda: (R.claim(f"Revision C: turn on the spot at {_sp('safety_limits.wheels.yaw_rate_deg_s')} deg/s, every approach angle"),),
+     "sim turning on the spot (revision C)"),
+    (r"[Ss]helf back-off[^\n|]{0,60}?(%s) mm" % SNUM,
+     lambda: (R.claim("Revision C: back-off with no retrace allowance on a shelf"),), "sim shelf back-off (C-22)"),
+    (r"(%s) N on impact if the (?:surface|table|desk) is (?:up to )?10 mm (?:higher|off)" % SNUM,
+     lambda: (R.claim("Knock (rev C profile as written): impact peak in any phase"),), "sim knock, surface 10 mm off"),
+    (r"held force (?:rises to |reaches |is )?(%s) N if the (?:surface|table|desk) is (?:up to 10 mm )?(?:higher|off)" % SNUM,
+     lambda: (R.claim("Knock (rev C profile as written): held force"),), "sim knock held force, surface error"),
     (r"(?:margin|it) (?:is |falls to )(%s) facing down a 7 degree slope" % SNUM,
-     lambda: (R.claim("Brake margin (step) facing down the 7 deg"),), "sim brake margin on a 7 deg slope"),
+     lambda: (R.claim("Revision C: brake margin (step), standing, facing downhill"),), "sim brake margin down to the 7 deg slope (revision C)"),
     (r"slides at (%s) / (%s) / (%s) degrees" % (SNUM, SNUM, SNUM),
      lambda: tuple(R.sim["lowmu_tilt"]["first_failure"][k]["deg"] for k in ("0.5", "0.4", "0.3")), "sim held-slope first slide"),
-    (r"depth-sensor fault on a 7 degree down-slope[^\n|]{0,30}?(%s) mm" % SNUM,
-     lambda: (R.sim["edge_slope"]["rows"]["depth_fault_stand"]["by_slope_mu03"]["7"]["worst_mm"],), "sim slope plus edge"),
     (r"(%s) N held and (%s) N at impact in the model" % (SNUM, SNUM),
-     lambda: (R.claim("Knock (rev B): held force"), R.claim("Knock (rev B): impact peak at the final-approach speed")), "sim knock nominal"),
+     lambda: (R.claim("Revision C: knock held force"), R.claim("Revision C: knock impact, surface within")), "sim knock (revision C)"),
     (r"worst sensitivity case[^\n|]{0,60}?(%s) N in the model" % SNUM,
-     lambda: (R.claim("Knock (rev B): impact peak, worst of tip 3x stiffer"),), "sim knock sensitivity"),
+     lambda: (R.claim("Knock (rev C profile): impact peak, worst of tip 3x stiffer"),), "sim knock sensitivity"),
+    (r"[Ss]lope rising under (?:a|the) robot[^\n|]{0,40}?(%s) mm" % SNUM,
+     lambda: (R.claim("Revision C: slope rising under a robot"),), "sim slope rising under the robot (revision C)"),
 ]
 
 
@@ -518,19 +552,55 @@ def _src(rel, pat):
     return tuple(to_f(x) for x in m.groups())
 
 
+def _fw_suite():
+    """The firmware full-suite count STATUS.md may call "with memory-error detectors": the newest round's count in the
+    record's full-suite row, which must equal the count of the newest round in that row that says it ran
+    "Release with ASan + UBSan" (in its own bracket). A newer count without the detectors, or no round with them, fails."""
+    rel = "firmware/VERIFICATION.md"
+    p = ROBOT / rel
+    t = p.read_text() if p.exists() else ""
+    row = re.search(r"\n\| Full suite \(`ctest`\) \|[^\n]*", t)
+    if not row:
+        raise KeyError(f"{rel}: no full-suite (`ctest`) row")
+    newest = re.match(r"\n\| Full suite \(`ctest`\) \| (\d+) of (\d+) pass \(", row.group(0))
+    asan = re.search(r"(\d+) of (\d+)(?: pass)? \([^()|\n]*?Release with ASan \+ UBSan", row.group(0))
+    if not newest or not asan:
+        raise KeyError(f"{rel}: full-suite row has no newest count or no round run with ASan + UBSan")
+    if newest.groups() != asan.groups():
+        raise KeyError(f"{rel}: newest count {newest.group(1)} of {newest.group(2)} is not the count of the newest round run "
+                       f"with ASan + UBSan ({asan.group(1)} of {asan.group(2)})")
+    return tuple(to_f(x) for x in newest.groups())
+
+
+def _budgets():
+    """Counts of the design check as saved by `budgets.py --save` (design/budgets-report.txt): the check lines are
+    indented two spaces ("  [PASS] ..."); the warnings are listed again, indented four, after them."""
+    t = (ROBOT / "design" / "budgets-report.txt").read_text()
+    return tuple(len(re.findall(r"^  \[%s\] " % k, t, re.M)) for k in ("PASS", "WARN", "FAIL"))
+
+
 # Figures STATUS.md quotes from the other packages' own records: each must equal what that record says today.
 MEASURED += [
-    (r"[Pp]rotocol 2\.0 for revision B; (\d+) tests passed", lambda: _src("protocol/VERIFICATION.md", r"\n(\d+) passed in"),
+    # closing stage 2, last round (2026-12-17): the design line's counts were not read before (505 stayed after 572)
+    (r"`budgets\.py`: PASS, (\d+) checks passed, (\d+) known warnings, (\d+) failures", lambda: _budgets(),
+     "design budgets.py counts (design/budgets-report.txt)"),
+    (r"[Pp]rotocol 2\.1 for revision C; (\d+) tests passed", lambda: _src("protocol/VERIFICATION.md", r"\n(\d+) passed in"),
      "protocol test count (protocol/VERIFICATION.md)"),
-    (r"(\d+) of (\d+) tests with memory-error detectors", lambda: _src("firmware/VERIFICATION.md", r"memory-error detectors on \(ASan \+ UBSan\) \| (\d+) of (\d+) pass"),
+    # The firmware record's row is "| Full suite (`ctest`) | N of N pass (<round>, <date>: ...). Round ...: N of N (...)",
+    # newest round first: see _fw_suite (closing stage 2, 2026-12-17; last round: the newest round of the row no longer
+    # names its build, so the count must also be the count of the newest round that says ASan + UBSan).
+    (r"(\d+) of (\d+) tests with memory-error detectors", lambda: _fw_suite(),
      "firmware test count (firmware/VERIFICATION.md)"),
-    (r"brain lost to seated (%s) ms in simulation" % NUM, lambda: _src("firmware/VERIFICATION.md", r"motors off \| min ([\d,]+) ms"),
+    (r"[Bb]rain lost to seated (%s) ms in simulation" % NUM, lambda: _src("firmware/VERIFICATION.md", r"tall, parked: last heartbeat to seated, motors off: min ([\d,]+) ms"),
      "firmware brain-lost time (firmware/VERIFICATION.md)"),
-    (r"revision B, (\d+) tests passed", lambda: _src("brain/VERIFICATION.md", r"\n(\d+) passed in"), "brain test count (brain/VERIFICATION.md)"),
-    (r"(\d+) of (\d+) scenarios agree", lambda: _src("integration/REPORT.md", r"(\d+) scenarios on both controllers\. \*\*(\d+) agree")[::-1],
-     "integration differential scenarios (integration/REPORT.md)"),
+    (r"revision C, (\d+) tests passed", lambda: _src("brain/VERIFICATION.md", r"<!-- suite-count -->(\d+) passed in"), "brain test count (brain/VERIFICATION.md)"),
+    # Integration: the revision C record is integration/VERIFICATION.md section C (its newest table comes first);
+    # integration/REPORT.md is still the revision B report (closing stage 2, 2026-12-17: these two rules read it before).
+    (r"(\d+) of (\d+) scenarios agree", lambda: _src("integration/VERIFICATION.md", r"\n\| differential test \| (\d+) of (\d+) agree \|"),
+     "integration differential scenarios (integration/VERIFICATION.md, section C)"),
     (r"brain lost to seated (%s) / (%s) / (%s) ms" % (NUM, NUM, NUM),
-     lambda: _src("integration/REPORT.md", r"took ([\d.]+) / ([\d.]+) / ([\d.]+) ms"), "integration brain-lost times (integration/REPORT.md)"),
+     lambda: _src("integration/VERIFICATION.md", r"\n\| brain lost \(max standing / arcs and spins / tall\) \| passed: ([\d.]+) / ([\d.]+) / ([\d.]+) ms"),
+     "integration brain-lost times (integration/VERIFICATION.md, section C)"),
     (r"(\d+) of (\d+) scenario-trials passed", lambda: _src("persona/README.md", r"(\d+) of (\d+) scenario-trials passed"),
      "persona r7 score (persona/README.md)"),
 ]
@@ -574,12 +644,16 @@ STALE = [
     (r"\b10\.1 mm\b", "reversing worst case 10.1 mm: the simulation's closest approach is lower (P11, P12, P18)",
      lambda: R.sim["cliff"]["summary_mm"]["reversing_worst"] < 10, r"\bP1[128]\b|at rest"),
     (r"\b20\.1 mm\b", "forward worst case 20.1 mm: glancing approaches come closer (P11)",
-     lambda: R.claim("Edge margin, every approach angle, stand pose, forward at the 0.20 m/s cliff-only cap, 45 ms") < 20.1,
+     lambda: R.claim(f"Revision C: forward at the {_sp('safety_limits.wheels.speed_m_s')} m/s cliff-only cap, every approach angle") < 20.1,
      r"\bP11\b|\bP18\b|at rest|square, 45 and 70"),
+    # revision B's depth-fault resting figure 17.5 mm; live only while the spec still states 17.5 as the depth-fault worst
+    # case (revision C states 11.9, and 17.5 mm is now the revision C retrace figure)
     (r"\b17\.5 mm\b", "depth-fault worst case 17.5 mm is the resting figure (P18)",
-     lambda: R.sim["cliff"]["summary_mm"]["depth_fault_worst"] < 17.5, r"\bP1[18]\b|at rest"),
+     lambda: g("stability.edge_stop_margin_mm.depth_fault_worst") == 17.5 and R.sim["cliff"]["summary_mm"]["depth_fault_worst"] < 17.5,
+     r"\bP1[18]\b|at rest"),
     (r"\b17\.2 mm\b", "turning worst case 17.2 mm is the resting figure for the standing pose only (P11, P18)",
-     lambda: R.claim("Turn on the spot at the 65 deg/s yaw cap, tall pose") < 17.2, r"\bP1[18]\b|at rest"),
+     lambda: R.claim(f"Revision C: turn on the spot at {_sp('safety_limits.wheels.yaw_rate_deg_s')} deg/s, every approach angle") < 17.2,
+     r"\bP1[18]\b|at rest"),
     (r"\b14\.0 / 12\.0 / 10\.0\b|\b10\.0 degrees at floor friction 0\.3|slides at 10 degrees|(?:first failure|slides)[^\n]{0,12} 14(?:\.0)? degrees",
      "slope first failure 14 / 12 / 10 deg: held slopes slide lower (P13)",
      lambda: R.sim["lowmu_tilt"]["first_failure"]["0.3"]["deg"] < 10, r"\bP13\b"),
@@ -591,7 +665,7 @@ STALE = [
     (r"head pitch -30 to \+35", "head pitch -30 to +35 is the spec's range; the CAD finds it free only in part (P2)",
      lambda: R.h2_free() != R.h2_spec(), r"\bP2\b"),
     (r"6\.5 N (?:at )?impact|impact 6\.5 N", "the 6.5 N knock holds only if the surface is where the sensor says (P15)",
-     lambda: R.claim("Knock (rev B profile as written): impact peak in any phase") > 12, r"\bP15\b"),
+     lambda: R.claim("Knock (rev C profile as written): impact peak in any phase") > 12, r"\bP15\b"),
     (r"\b2\.38\b", "the 2.38 brake margin is on level ground; on a 7 degree slope it falls below 2 (P17)",
      lambda: R.claim("Brake margin (step) facing down the 7 deg") < 2, r"\bP17\b"),
     (r"[Nn]othing fell|stops on the desk in every|stopped on the desk in every|stop(?:s|ped)? on the desk in all",
@@ -601,6 +675,23 @@ STALE = [
      lambda: R.printed_parts() != 22, r"\bwas\b|before the review"),
     (r"keel screws? (?:can be|are) reached|all four keel screws", "the front keel screws cannot be reached in revision B (P1)",
      lambda: R.cad["keel_screw_access"]["status"] != "PASS", r"\bP1\b|cannot"),
+]
+# Revision B figures that revision C replaced (added at the revision C install). Live while the spec no longer states
+# them; a line may quote one only if it says it is the old figure ("revision B", "was").
+STALE += [
+    (r"\b0\.25 m/s\b", "0.25 m/s was the revision B top speed",
+     lambda: g("safety_limits.wheels.speed_floor_confirmed_m_s") != 0.25, r"revision B|\bwas\b"),
+    (r"\b65 deg/s\b", "65 deg/s was the revision B turn rate",
+     lambda: g("safety_limits.wheels.yaw_rate_deg_s") != 65, r"revision B|\bwas\b"),
+    (r"USD 1,360\.84|USD 1,565\b", "USD 1,360.84 / 1,565 were the revision B parts total and first-unit budget",
+     lambda: g("price.prototype_bom_usd") != 1360.84, r"revision B|\bwas\b"),
+    (r"\b2,505 g\b|\b2\.505 kg\b", "2,505 g was the revision B design mass",
+     lambda: g("mass_g_target") != 2505, r"revision B|\bwas\b|revision C: "),
+    (r"\b45 ms (?:from )?edge[- ]to[- ]brake|edge[- ]to[- ]brake (?:time )?(?:of |is )?45 ms",
+     "45 ms was the revision B edge-to-brake figure; the spec's worst case is now its own field",
+     lambda: g("safety_limits.cliff.worst_case_edge_to_brake_ms") != 45, r"revision B|\bwas\b|even|sampling"),
+    (r"\b1,283 ms\b", "1,283 ms was the revision B reflex-sit budget",
+     lambda: g("safety_limits.brain_heartbeat.sit_budget_ms.total") != 1283, r"revision B|\bwas\b"),
 ]
 STALE_OK = re.compile(r"spec (?:still )?(?:states|says|gives)|the spec's|[Rr]evision A|superseded|before the review", re.I)
 
@@ -660,6 +751,59 @@ def check_key(md):
     return bad, n
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# 7. Founder decisions (added at the revision C install): FOUNDER_DECISIONS.md lists every spec open decision once,
+#    with the spec's decide-by date, and the same safe answer as design/rev-c/FOUNDER_DECISIONS.md.
+# ---------------------------------------------------------------------------------------------------------------
+DECISIONS_PAGE = ROBOT / "design" / "rev-c" / "FOUNDER_DECISIONS.md"
+
+
+def _glance(path):
+    """Rows of the first table after a '## ... at a glance' heading: {number: (question, safe answer, decide by)}."""
+    rows, on = {}, False
+    for line in path.read_text().splitlines():
+        if re.match(r"##+ .*[Aa]t a glance", line):
+            on = True
+            continue
+        if on and line.startswith("## "):
+            break
+        m = re.match(r"\| (\d+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|\s*$", line) if on else None
+        if m:
+            rows[int(m.group(1))] = tuple(x.strip() for x in m.groups()[1:])
+    return rows
+
+
+def check_decisions():
+    bad, n = [], 0
+    doc = HERE / "FOUNDER_DECISIONS.md"
+    spec_by = {}
+    for i, text in enumerate(SPEC["open_decisions"], 1):
+        m = re.search(r"\[Decide (?:by )?(.+?)(?: \(|\. Owner)", text)   # "[Decide by week 3 (...)" or "[Decide before the ..."
+        spec_by[i] = m.group(1).strip() if m else None
+    if not doc.exists():
+        return ["FOUNDER_DECISIONS.md missing"], 0
+    if not DECISIONS_PAGE.exists():
+        return [f"{DECISIONS_PAGE.relative_to(ROBOT)} missing: cannot compare the safe answers"], 0
+    mine, page = _glance(doc), _glance(DECISIONS_PAGE)
+    text = doc.read_text()
+    if set(mine) != set(spec_by):
+        bad.append(f"FOUNDER_DECISIONS.md 'At a glance' lists {sorted(mine)}, the spec has 1-{len(spec_by)}")
+    if "already built" not in text:
+        bad.append("FOUNDER_DECISIONS.md does not say the safe answers are already built")
+    for k in sorted(spec_by):
+        n += 1
+        if k not in mine:
+            continue
+        q, safe, by = mine[k]
+        if spec_by[k] is None or by.lower() != spec_by[k].lower():
+            bad.append(f"FOUNDER_DECISIONS.md decision {k}: decide by '{by}', spec says '{spec_by[k]}'")
+        if k not in page or safe != page[k][1]:
+            bad.append(f"FOUNDER_DECISIONS.md decision {k}: safe answer '{safe}' differs from {DECISIONS_PAGE.name}")
+        if not re.search(r"^### %d\. " % k, text, re.M):
+            bad.append(f"FOUNDER_DECISIONS.md decision {k}: no section '### {k}. ...'")
+    return bad, n
+
+
 def main():
     docs = sorted(p for p in HERE.glob("*.md"))
     total = {"spec": 0, "source": 0, "derived": 0, "spec/source": 0, "FAIL": 0}
@@ -708,6 +852,10 @@ def main():
     elif tuple(to_f(x) for x in m.groups()) != run:
         meas_bad.append(f"STATUS.md quotes check_docs counts {m.groups()}, this run gives {run}")
     print(f"measured figures checked against the CAD, drawings, simulation and package records: {meas_n[0]}, mismatches {len(meas_bad)}")
+    dec_bad, dec_n = check_decisions()
+    print(f"founder decisions checked against the spec and the revision C decisions page: {dec_n}, mismatches {len(dec_bad)}")
+    for f in dec_bad:
+        print("FAIL decision:", f)
     for f in meas_bad:
         print("FAIL measured figure:", f)
     for f in key_bad:
@@ -718,7 +866,7 @@ def main():
         print("FAIL link:", b)
     for t in text_issues:
         print("FAIL text:", t)
-    ok = not fails and not link_bad and not text_issues and not key_bad and not meas_bad
+    ok = not fails and not link_bad and not text_issues and not key_bad and not meas_bad and not dec_bad
     print("RESULT:", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 

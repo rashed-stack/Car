@@ -1,0 +1,64 @@
+{
+ "cases": {
+  "forward": {
+   "speed_m_s": 0.15,
+   "rule_mm": 15,
+   "runs": 1344,
+   "worst": {
+    "worst_mm": 15.53,
+    "angle_deg": 51.25,
+    "start_mm": 1.0,
+    "mass": "cap",
+    "friction": 0.3,
+    "phase_ms": 2.5,
+    "fell": false,
+    "trigger_sensor": "cliff_bow_left"
+   }
+  },
+  "depth_fault": {
+   "speed_m_s": 0.18,
+   "rule_mm": 10,
+   "runs": 504,
+   "worst": {
+    "worst_mm": 12.16,
+    "angle_deg": 0.0,
+    "start_mm": 10.0,
+    "mass": "cap",
+    "friction": 0.3,
+    "phase_ms": 5.0,
+    "fell": false,
+    "trigger_sensor": "cliff_bow_left"
+   }
+  }
+ },
+ "wall_s": 245.6,
+ "method": "cliff_run from rest, start_mm -1..10, phases 0/2.5/5/7.5 ms, design and hard-cap mass, friction 0.3/0.5/0.8, cone, 60 ms",
+ "spec_stamp": {
+  "sha256": "c6f54c9fdf54d9327c97ee8bfafe5ca254b30828634419318b0e7bf5d0d7ec6f",
+  "revision": "C",
+  "inputs": {
+   "safety_limits.wheels.speed_m_s": 0.15,
+   "safety_limits.wheels.speed_floor_confirmed_m_s": 0.18,
+   "safety_limits.wheels.reverse_m_s": 0.05,
+   "safety_limits.wheels.yaw_rate_deg_s": 50.0,
+   "safety_limits.wheels.brake_m_s2": 2.0,
+   "safety_limits.wheels.arc_rule.yaw_rate_deg_s": 30.0,
+   "safety_limits.wheels.slope_mode.speed_m_s": 0.12,
+   "safety_limits.wheels.slope_mode.brake_m_s2": 1.8,
+   "safety_limits.wheels.slope_mode.poses_allowed": [
+    "sit",
+    "stand"
+   ],
+   "safety_limits.wheels.travel_poses.poses": [
+    "stand"
+   ],
+   "safety_limits.knock.n1_cap_Nm": 0.4,
+   "safety_limits.knock.final_approach_mm": 25,
+   "safety_limits.cliff.beam.field_of_view_deg": 25,
+   "mass_rollup_g.design_mass": 2522,
+   "stability.brake_decel_m_s2": 2.0,
+   "torque_checks.wheels.assumed_tyre_friction": 0.7,
+   "safety_limits.battery.rails_off_V": 9.6
+  }
+ }
+}

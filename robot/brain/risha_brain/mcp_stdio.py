@@ -19,8 +19,8 @@ so on a real robot owner mode has nothing to connect to until it does; --virtual
 Every owner-mode session counts as a remote session (review B12/S1): the owner drives it from a terminal
 or the Claude app, not from the robot. At the first tool call the robot says "Remote session from the
 owner (owner mode)", shows the violet ring in the eyes and violet light, and the camera stays off until
-a person at the robot enables it. Nothing but stop and status runs before that disclosure is confirmed.
---local-console (a keyboard and screen plugged into the robot itself) is the only way to skip it.
+a person at the robot holds the crown after the announcement. Nothing but stop and status runs before that
+disclosure is confirmed. Revision C (Q18): there is no exemption, not even for a console on the robot.
 """
 from __future__ import annotations
 
@@ -34,6 +34,7 @@ from pathlib import Path
 log = logging.getLogger("risha.mcp_stdio")
 
 SERVER_NAME = "body"
+RETENTION_CHECK_S = 3600.0   # CHECK-MIND M104: how often the server asks its audit log whether a day has passed
 
 
 def _mcp_major() -> int:
@@ -50,12 +51,13 @@ class BodyToolServer:
     REMOTE_LABEL = "the owner (owner mode)"
 
     def __init__(self, controller: str | None = None, *, virtual: bool = False, audit_path: str | None = None,
-                 skills_dir: str | None = None, local_console: bool = False):
+                 skills_dir: str | None = None):
         self.controller = controller or os.environ.get("RISHA_CONTROLLER", "tcp://127.0.0.1:27182")
         if not virtual and not str(self.controller).startswith("tcp://"):
             raise ValueError("owner mode reaches the body through bodyd's socket (tcp://...), never the serial "
                              "port itself (review S18)")
-        self.local_console = local_console
+        # revision C (Q18): every owner-mode session is a remote session, wherever the owner types from; the
+        # --local-console exemption is gone
         self.reflex = None
         self.virtual = virtual
         self.audit_path = audit_path or os.environ.get("RISHA_AUDIT",
@@ -63,6 +65,7 @@ class BodyToolServer:
         self.skills_dir = skills_dir
         self.body = self.policy = self.box = self.vserver = None
         self._lock = asyncio.Lock()
+        self._tidy_task = None
 
     async def ensure_body(self):
         async with self._lock:
@@ -81,14 +84,20 @@ class BodyToolServer:
                 Path(self.audit_path).parent.mkdir(parents=True, exist_ok=True)
                 self.body = Body(target, Devices.simulated())
                 await self.body.start(timeout=10.0)
-                self.policy = Policy(body=self.body, devices=self.body.devices, mode="owner",
-                                     audit=AuditLog(self.audit_path))
+                # the audit log keeps AuditLog's default, the app's figure (Q13, founder decision 29), and is
+                # tidied to it at start as the app's is (CHECK-MIND M4)
+                audit = AuditLog(self.audit_path)
+                try:
+                    audit.tidy()
+                except (OSError, ValueError):   # CHECK-MIND M201: a bad file never stops the server's start
+                    log.exception("audit tidy failed")
+                self.policy = Policy(body=self.body, devices=self.body.devices, mode="owner", audit=audit)
+                self._tidy_task = asyncio.create_task(self._retention_loop(audit))
                 self.box = ToolBox(self.body, self.policy, skills_dir=self.skills_dir)
                 log.info("body connected at %s", target)
-                if not self.local_console:
-                    from .reflex import Reflexes
-                    self.reflex = Reflexes(self.body, idle=False)
-                    await self.reflex.remote_session_started(self.policy, self.REMOTE_LABEL)
+                from .reflex import Reflexes
+                self.reflex = Reflexes(self.body, idle=False)
+                await self.reflex.remote_session_started(self.policy, self.REMOTE_LABEL)
 
     def tools(self):
         from mcp.types import Tool
@@ -131,7 +140,20 @@ class BodyToolServer:
             return await self.call(name, arguments or {})
         return server
 
+    @staticmethod
+    async def _retention_loop(audit):
+        """CHECK-MIND M104 (founder decision 29): the audit figure is applied at start and once a day while the
+        server runs (the server may run for weeks with the owner's client attached)."""
+        while True:
+            await asyncio.sleep(RETENTION_CHECK_S)
+            try:
+                audit.tidy_if_due()
+            except (OSError, ValueError):       # CHECK-MIND M201: nor ends its daily tidy
+                log.exception("audit tidy failed")
+
     async def close(self):
+        if self._tidy_task is not None:
+            self._tidy_task.cancel()
         if self.reflex is not None and self.policy is not None and self.policy.remote_active:
             try:
                 await self.reflex.remote_session_ended(self.policy)
@@ -147,8 +169,7 @@ class BodyToolServer:
 
 async def serve(args) -> None:
     from mcp.server.stdio import stdio_server
-    bts = BodyToolServer(args.controller, virtual=args.virtual, audit_path=args.audit, skills_dir=args.skills,
-                         local_console=args.local_console)
+    bts = BodyToolServer(args.controller, virtual=args.virtual, audit_path=args.audit, skills_dir=args.skills)
     server = bts.build()
     try:
         try:
@@ -164,8 +185,6 @@ async def serve(args) -> None:
 def main(argv=None):
     p = argparse.ArgumentParser(prog="python3 -m risha_brain.mcp_stdio", description=__doc__.splitlines()[0])
     p.add_argument("--controller", help="tcp://host:port of bodyd; default $RISHA_CONTROLLER (never a serial path)")
-    p.add_argument("--local-console", action="store_true",
-                   help="the owner sits at a keyboard on the robot itself: no remote-session disclosure")
     p.add_argument("--virtual", action="store_true", help="start an in-process virtual controller")
     p.add_argument("--audit", help="audit log path")
     p.add_argument("--skills", help="skills directory for the play tool (default ~/.claude/skills)")

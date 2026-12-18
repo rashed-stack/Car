@@ -11,13 +11,14 @@ import logging
 
 log = logging.getLogger("risha.proposals")
 
+# Revision C (APPLY.md step 8) answered Q13 (retention 90/7/30 days, messages 7, undo at least 7), Q14 (slow
+# pace fixed at 75 mm/s), Q15 (no developer switch), Q17 (owner table read-only in /var/lib/risha/policy) and
+# the camera half of Q18 (crown hold after the announcement) and Q19/Q23 (the brain plays a generated copy of
+# persona/expressions.json, scripts/gen_expressions.py); they are implemented and no longer listed.
 OPEN = {
-    "Q13": "retention: journal 365 days, forgotten notes 30 days, audit log 90 days are package choices",
-    "Q14": "slow pace is fixed when a move starts (125 mm/s) and does not follow a lower cap mid-move",
-    "Q15": "developer switch: developer tools run as the user whose environment holds the API key",
-    "Q16": "the spine's knock pose holds H2 at 32 deg, outside the revision B head pitch range -20..22.5 deg",
-    "Q17": "per-connector table: unknown outside tools are asked; where the owner edits the table is unspecified",
-    "Q18": "owner mode has no body without bodyd, and no way for the owner to enable the camera remotely",
+    "Q16": "the knock pose against the revision C head pitch range is not checked on a bench; the knock stays "
+           "off on the robot (rules.knock_enabled 0)",
+    "Q18": "owner mode has no body without bodyd on the robot",
 }
 
 

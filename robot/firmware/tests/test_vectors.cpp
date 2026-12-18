@@ -85,7 +85,7 @@ TEST(k2_frame_vectors_encode_and_decode) {
     CHECK(typed_roundtrip(v.id, f.payload, f.payload_len));
   }
   fprintf(stderr, "  %d frame vectors\n", n);
-  CHECK_EQ(n, 143);  // vectors.json counts.frame (protocol 2.0; revision A had 116)
+  CHECK_EQ(n, kVecCount_frame);  // vectors.json counts.frame, generated (protocol 2.0 had 143, revision A 116)
 }
 
 TEST(k3_error_vectors_rejected_with_named_error) {
@@ -98,7 +98,7 @@ TEST(k3_error_vectors_rejected_with_named_error) {
     if ((int)e != v.error) fprintf(stderr, "  %s: got %d want %d\n", v.name, (int)e, v.error);
     CHECK_EQ((int)e, v.error);
   }
-  CHECK_EQ(n, 21);
+  CHECK_EQ(n, kVecCount_error);  // vectors.json counts.error, generated (protocol 2.0 had 21)
 }
 
 TEST(k3_spine_answers_error_frames_as_section_3_5) {
@@ -206,7 +206,7 @@ TEST(k5_range_vectors_refused_with_detail) {
     CHECK_EQ(ack->f("detail"), v.expect_detail);
     CHECK_EQ(ack->seq, v.seq);
   }
-  CHECK_EQ(n, 19);  // vectors.json counts.range (protocol 2.0; revision A had 14)
+  CHECK_EQ(n, kVecCount_range);  // vectors.json counts.range, generated (protocol 2.0 had 19, revision A 14)
 }
 
 TEST(k6_receive_buffer_bounded_one_oversize) {
@@ -230,12 +230,16 @@ TEST(k6_receive_buffer_bounded_one_oversize) {
 
 TEST(k8_limits_crc32) {
   t::Rig g("glide");
-  CHECK_EQ(g.c.limits_crc(), 0xCC2DDD83u);  // PROTOCOL.md 9.3, 308 bytes (revision A: 0x9BA889B9)
+  // PROTOCOL.md 9.3, 308 bytes: the value gen_headers computes with zlib from limits.json (revision B 0xCC2DDD83,
+  // revision A 0x9BA889B9); the firmware computes its own from the constants it enforces.
   CHECK_EQ(g.c.limits_crc(), lim::kExpectedCrcGlide);
+  CHECK(lim::kExpectedCrcGlide != 0xCC2DDD83u);  // the table changed with revision C (a stale header would not)
+  // Q22 (protocol 2.1, PROTOCOL.md 9.5): limits_ext_crc32 over the 308 bytes and the LIMITS_EXT values
+  CHECK_EQ(g.c.limits_ext_crc(), lim::kExpectedExtCrcGlide);
   for (const char* b : {"none", "unknown", "wade"}) {
     t::Rig r(b);
-    CHECK_EQ(r.c.limits_crc(), 0x44414F60u);  // revision A: 0x76DA83AB
-    CHECK_EQ(r.c.limits_crc(), lim::kExpectedCrcNoHips);
+    CHECK_EQ(r.c.limits_crc(), lim::kExpectedCrcNoHips);  // revision B 0x44414F60, revision A 0x76DA83AB
+    CHECK_EQ(r.c.limits_ext_crc(), lim::kExpectedExtCrcNoHips);
   }
 }
 
@@ -284,7 +288,12 @@ TEST(k1_catalogue_matches_generated_layout) {
     CHECK(m.payload_max <= kMaxPayload);
     CHECK((m.id < 0x80) == (m.dir == Dir::BrainToSpine));
   }
-  CHECK_EQ(kNumMessages, 29);  // + GET_SAFETY_LIMITS 0x06 and SAFETY_LIMITS 0x85 (revision A: 27)
+  // the catalogue size by direction, read from messages.json (protocol 2.0 had 29, revision A 27)
+  int b2s = 0, s2b = 0;
+  for (const MsgInfo& m : kCatalogue) (m.dir == Dir::BrainToSpine ? b2s : s2b)++;
+  CHECK_EQ(kNumMessages, kCatMessages);
+  CHECK_EQ(b2s, kCatBrainToSpine);
+  CHECK_EQ(s2b, kCatSpineToBrain);
 }
 
 // ---------------------------------------------------------------- K9: neck and head envelope

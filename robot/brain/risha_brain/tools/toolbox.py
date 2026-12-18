@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import logging
 import math
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -24,6 +25,8 @@ from ..body.gate import motion_request
 from ..body.gestures import ClipError, GestureEngine
 from ..paths import load_data, load_spec
 from .schema import SERVER_NAME, SPEC_BY_NAME, SPECS, TOOL_NAMES, ToolRefusal, validate_args
+
+log = logging.getLogger("risha.tools")
 
 _CFG = load_data("tool_defaults.json")
 # spec body_tools express.state_map (revision B): tool name -> expression state of spec 'expression'
@@ -188,7 +191,9 @@ class ToolBox:
             return ToolResult("Nothing to do: distance and turn are both zero.", True)
         r = await self.body.go(dist_mm, turn, pace=a["pace"])
         if r.distance_mm is None:
-            hint = " Use posture stand first." if r.code == "ERR_POSTURE" else ""
+            hint = {"ERR_POSTURE": " Use posture stand first.",
+                    "ERR_REVERSE_NOT_RETRACE": " To go further back, turn around and drive forward.",
+                    "LIMITS_MISMATCH": ""}.get(r.code, "")
             return ToolResult(f"Did not move: {r.reason}.{hint}", True, data={"code": r.code})
         moved = []
         if turn:
@@ -240,7 +245,7 @@ class ToolBox:
             goal, label = (place["x_mm"], place["y_mm"]), target[6:]
             if math.hypot(goal[0] - s.x_mm, goal[1] - s.y_mm) > cfg["max_path_m"] * 1000:
                 return ToolResult(f"{label} is more than {cfg['max_path_m']:g} m away; that is too far for one trip.", True)
-        if body.state.posture not in ("stand", "tall"):
+        if body.state.posture != "stand":          # revision C: the wheels move only standing (tall too: lower first)
             owner = self.policy is not None and self.policy.role == "owner"
             up = await body.posture("stand", owner_asked=owner, dock_approach=dock)
             if not up.ok:
@@ -305,6 +310,18 @@ class ToolBox:
             img = self.body.devices.camera.capture(a["mode"])
         except ShutterClosed:
             return ToolResult("Shutter closed.", True)
+        if getattr(self.policy, "remote_active", False):
+            # revision C (Q18): each photo of a remote session is marked in the room: a shutter chime and a white
+            # flash of both eyes (the white camera light only shows that the camera has power)
+            dev = self.body.devices
+            try:
+                dev.speaker.sound("shutter")
+            except Exception:  # noqa: BLE001
+                log.exception("shutter chime failed")
+            try:
+                dev.eyes.flash("white")
+            except Exception:  # noqa: BLE001
+                log.exception("eye flash failed")
         # review S21: product mode drops photo frames from history after the turn; owner mode (Claude Code)
         # keeps them in the session's history, so the text must not promise otherwise
         if getattr(self.policy, "mode", "product") == "owner":

@@ -104,13 +104,24 @@ def install(skills_dir, state_dir, gestures, args: dict) -> tuple[str, bool]:
             return f"Refused: clip {cname} fails the dry run: {e}.", True
     root = Path(skills_dir).expanduser()
     folder = root / name
-    if folder.exists():
+    if folder.exists() and (folder / "SKILL.md").exists():
         return f"Refused: a skill called {name} already exists.", True
-    (folder / "moves").mkdir(parents=True)
-    (folder / "SKILL.md").write_text(f"---\nname: {name}\ndescription: {json.dumps(desc, ensure_ascii=False)}\n"
-                                     f"---\n\n{body}\n", encoding="utf-8")
+    from ..policy import _atomic_write
+    if folder.exists():
+        # CHECK-MIND M406: a folder without SKILL.md is no skill (it is not listed): an install a power cut stopped.
+        # The name is free; the clips and temp files that install left are removed so none of them comes back.
+        for old in (folder / "moves").glob("*") if (folder / "moves").is_dir() else ():
+            if old.is_file() and (old.suffix == ".json" or ".tmp" in old.name):
+                old.unlink()
+        for old in folder.glob(".SKILL.md.tmp*"):
+            old.unlink()
+    (folder / "moves").mkdir(parents=True, exist_ok=True)
+    # CHECK-MIND round 4 (same fault class as M301): each file is written whole and renamed into place, the clips
+    # first and SKILL.md last, so a power cut leaves no half-written skill (a folder without SKILL.md is no skill)
     for cname, doc in clips.items():
-        (folder / "moves" / f"{cname}.json").write_text(json.dumps(doc), encoding="utf-8")
+        _atomic_write(folder / "moves" / f"{cname}.json", json.dumps(doc), mode=0o644)
+    _atomic_write(folder / "SKILL.md", f"---\nname: {name}\ndescription: {json.dumps(desc, ensure_ascii=False)}\n"
+                                       f"---\n\n{body}\n", mode=0o644)
     approve(state_dir, folder, by="install_skill (owner confirmed)")
     return f"Installed skill {name} with {len(clips)} clip{'s' if len(clips) != 1 else ''}; it is listed from the next session.", False
 

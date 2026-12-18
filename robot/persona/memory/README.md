@@ -48,12 +48,15 @@ under the recipient (review S20, 2026-12-04).
 - Ask: "What do you remember about me?" Risha summarises in two or three sentences and offers the
   file on the phone.
 - Read and edit: the memory book on the local page shows each file; edits take effect on the next
-  turn. Over SSH the files are ordinary text.
+  turn. Over SSH the files are ordinary text. Save them as UTF-8: a line saved in another text format (for
+  example Latin-1, where "café" keeps its accent as one byte) cannot be read; Risha then moves that line to the
+  undo copy of the day (`.forgotten/`, kept 7 days, written escaped) and leaves the owner a notice naming the
+  file, so it can be saved again as UTF-8 and copied back (CHECK-MIND M602).
 - "Forget that": Risha calls `forget` for the last thing it stored. The robot asks the owner aloud first
   (review B08: forget is "confirm" in the connector table) and deletes only after a spoken yes; the
   match is on whole words of 3 or more letters, and several matches are listed, not deleted. Only then
   does Risha say "Forgotten."; after a no it says in a few words that nothing was removed. A deleted
-  line is kept as an undo copy for 30 days, then removed. One journal line "forgot one item on request"
+  line is kept as an undo copy for 7 days, then removed. One journal line "forgot one item on request"
   (never the item itself).
 - Access is not a memory note: a request such as "let my friend read my calendar" is never stored.
   Who may use what is set only by the owner's unlock and connector table.
@@ -68,13 +71,14 @@ under the recipient (review S20, 2026-12-04).
 
 ## Guests and remote sessions
 
-- Today a guest (anyone while the owner is not unlocked) cannot use the memory tools at all: the brain's
-  policy refuses every `mcp__memory__*` call for a guest. So a guest cannot hear what Risha remembers about
-  them, cannot say "forget me" (the owner can remove it), and a note a guest asks Risha to pass on is not
-  kept. Which memory calls a guest should have is an open question for the spec owners (proposal Q31 in
-  `review/mind/SPEC_CHANGES_PROPOSED.md`, review S20).
+- A guest (anyone while the owner is not unlocked) has exactly two memory calls (revision C, Q31; founder
+  decision 31, the safe default in force): `leave_message` (a message for a named person, kept outside the
+  prompt and read out word for word to whoever says that name, deleted once delivered and after 7 days)
+  and `forget_me` (notes under the name the guest gives move to the undo copies for 7 days; the owner gets
+  a notice; never the owner's name). The brain's policy refuses every other `mcp__memory__*` call for a
+  guest, so a guest cannot hear what Risha remembers about anyone or write notes about anyone.
 - A waiting message is given to whoever next says the recipient's name; names are not checked by face or
-  voice. Risha tells the sender so when asked; it is not a private channel.
+  voice. The robot tells the sender so when the message is left; it is not a private channel.
 - A guest's request to remember something about another person is refused politely ("That's for
   the owner to decide").
 - In a remote session the owner has the same rights as at home. The person at the robot can hear

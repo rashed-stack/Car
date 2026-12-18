@@ -47,7 +47,7 @@ bool Mpr121::read(uint16_t* touched) {
 
 bool CliffArray::init() {
   bool all = true;
-  for (uint8_t ch = 0; ch < 4; ++ch) {
+  for (uint8_t ch = 0; ch < 6; ++ch) {
     uint8_t sel = (uint8_t)(1u << ch);
     if (!wr(i2c, mux_addr, &sel, 1)) { all = false; continue; }
     all &= wr_reg16_u8(i2c, tof_addr, 0x0207, 0x01);  // VL6180X: mandatory private settings omitted here
@@ -57,15 +57,17 @@ bool CliffArray::init() {
   return all;
 }
 
-void CliffArray::read(uint8_t mm[4], bool ok[4]) {
-  for (uint8_t ch = 0; ch < 4; ++ch) {
+void CliffArray::read(uint8_t mm[6], bool ok[6], uint16_t seq[6]) {
+  for (uint8_t ch = 0; ch < 6; ++ch) {
     uint8_t sel = (uint8_t)(1u << ch);
-    uint8_t status = 0, range = 0;
-    ok[ch] = wr(i2c, mux_addr, &sel, 1) && rd_reg16(i2c, tof_addr, 0x004D, &status, 1) &&
-             rd_reg16(i2c, tof_addr, 0x0062, &range, 1);
+    uint8_t status = 0, range = 0, irq = 0;
+    ok[ch] = wr(i2c, mux_addr, &sel, 1) && rd_reg16(i2c, tof_addr, 0x004F, &irq, 1) &&
+             rd_reg16(i2c, tof_addr, 0x004D, &status, 1) && rd_reg16(i2c, tof_addr, 0x0062, &range, 1);
     if (!ok[ch]) { mm[ch] = 255; continue; }
+    if (!(irq & 0x04)) continue;  // RESULT__INTERRUPT_STATUS_GPIO: no new range since the last read (stale)
     uint8_t err = status >> 4;  // RESULT__RANGE_STATUS error code; 0 = valid
     mm[ch] = err ? 255 : (range > 254 ? 254 : range);
+    ++seq[ch];
     wr_reg16_u8(i2c, tof_addr, 0x0015, 0x07);  // clear interrupts
   }
 }

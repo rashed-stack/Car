@@ -88,12 +88,21 @@ def test_bounded_buffer_one_oversize_for_endless_garbage():
     assert r.feed(b"\x00" + codec.encode("HEARTBEAT", {"seq": 2}))[0][0] == "HEARTBEAT"
 
 
+_HELLO = {v["name"]: v["fields"] for v in VECTORS if v.get("message") == "HELLO_ACK"}
+CRC_GLIDE = _HELLO["hello_ack_glide"]["limits_crc32"]                   # revision C: read from the vectors
+CRC_OTHER = _HELLO["hello_ack_unknown_body_host_build"]["limits_crc32"]
+
+
 def test_limits_crc32_matches_protocol_document():
-    # protocol 2.0 (PROTOCOL.md 9.3): JOINT_LIMITS x8 + MOTION_LIMITS + SAFETY_LIMITS, 308 bytes
+    # protocol 2.1 (PROTOCOL.md 9.3): JOINT_LIMITS x8 + MOTION_LIMITS + SAFETY_LIMITS, 308 bytes; the figures
+    # are those of the regenerated HELLO_ACK vectors (revision B quoted 0xCC2DDD83 and 0x44414F60)
     limits = load_limits()
-    assert codec.limits_crc32(limits, 1) == 0xCC2DDD83
+    assert codec.limits_crc32(limits, 1) == CRC_GLIDE
     for body in (0, 2, 255):
-        assert codec.limits_crc32(limits, body) == 0x44414F60
+        assert codec.limits_crc32(limits, body) == CRC_OTHER
+    # Q22: limits_ext_crc32 continues the CRC over the 146 limits_ext values
+    assert codec.limits_ext_crc32(limits, 1) == _HELLO["hello_ack_glide"]["limits_ext_crc32"]
+    assert codec.limits_ext_crc32(limits, 2) == _HELLO["hello_ack_unknown_body_host_build"]["limits_ext_crc32"]
 
 
 def test_safety_limits_payload_is_112_bytes_and_in_the_crc():
@@ -103,9 +112,9 @@ def test_safety_limits_payload_is_112_bytes_and_in_the_crc():
     joints = [codec.joint_limits_fields(limits, j, 1) for j in range(8)]
     motion = codec.motion_limits_fields(limits)
     safety = codec.safety_limits_fields(limits)
-    assert codec.reported_limits_crc32(joints, motion, safety) == 0xCC2DDD83
+    assert codec.reported_limits_crc32(joints, motion, safety) == CRC_GLIDE
     changed = dict(safety, slope_stop_cdeg=safety["slope_stop_cdeg"] + 1)
-    assert codec.reported_limits_crc32(joints, motion, changed) != 0xCC2DDD83
+    assert codec.reported_limits_crc32(joints, motion, changed) != CRC_GLIDE
 
 
 @pytest.mark.parametrize("v", _of("envelope"))
@@ -160,7 +169,8 @@ def test_every_message_round_trips_at_range_ends():
 
 
 def test_single_bit_errors_never_decode_to_a_different_frame():
-    wire = codec.encode("WHEEL_MOVE", {"seq": 9, "distance_mm": 600, "turn_cdeg": 0, "speed_mm_s": 200,
+    wire = codec.encode("WHEEL_MOVE", {"seq": 9, "distance_mm": 600, "turn_cdeg": 0,
+                                       "speed_mm_s": load_limits()["motion"]["wheel_speed_fwd_mm_s"],
                                        "yaw_rate_dps": load_limits()["motion"]["yaw_rate_dps"], "flags": 0, "ttl_ms": 250})
     good = codec.decode(wire)
     for i in range(len(wire) - 1):

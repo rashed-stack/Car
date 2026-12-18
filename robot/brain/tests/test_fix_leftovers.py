@@ -35,28 +35,48 @@ SECURITY = [("mcp__home__unlock_front_door", {}), ("mcp__homeassistant__alarm_di
             ("mcp__homeassistant__HassTurnOff", {"domain": ["lock"]}),
             ("mcp__home__camera_snapshot", {}), ("mcp__home__siren_on", {}),
             ("mcp__homeassistant__automation_trigger", {"entity_id": "automation.leave_home"})]
+# Revision C (Q25): classed per device from the owner's table. A call that names no single device (no entity, a
+# bare domain, a brightness or temperature with no device) is unclassed and treated like a lock; in revision B
+# the leftover-fix brain allowed the first four below to guests by the words of the tool name.
 UNCLASSED = [("mcp__homeassistant__turn_on", {}), ("mcp__home__toggle", {"name": "the thing"}),
              ("mcp__homeassistant__HassTurnOff", {"domain": ["fan"]}),
-             ("mcp__homeassistant__turn_on", {"entity_id": "switch.kettle"})]
-COMFORT = [("mcp__homeassistant__light_turn_on", {}), ("mcp__homeassistant__turn_on", {"entity_id": "light.kitchen"}),
+             ("mcp__homeassistant__turn_on", {"entity_id": "switch.kettle"}),
+             ("mcp__homeassistant__light_turn_on", {}), ("mcp__homeassistant__HassLightSet", {"brightness": 40}),
+             ("mcp__homeassistant__HassClimateSetTemperature", {"temperature": 21}),
+             ("mcp__homeassistant__HassMediaPause", {})]
+COMFORT = [("mcp__homeassistant__turn_on", {"entity_id": "light.kitchen"}),
            ("mcp__homeassistant__HassTurnOn", {"domain": ["light"], "area": "kitchen"}),
-           ("mcp__homeassistant__HassLightSet", {"brightness": 40}),
-           ("mcp__homeassistant__HassClimateSetTemperature", {"temperature": 21}),
-           ("mcp__homeassistant__HassMediaPause", {}),
+           ("mcp__homeassistant__HassLightSet", {"entity_id": "light.kitchen", "brightness": 40}),
+           ("mcp__homeassistant__HassClimateSetTemperature", {"name": "heating", "temperature": 21}),
+           ("mcp__homeassistant__HassMediaPause", {"entity_id": "media_player.tv"}),
            ("mcp__homeassistant__scene_activate", {"entity_id": "scene.movie_night"})]
+# the owner's table these use (setupd fills it; one row per Home Assistant entity)
+TABLE = {"light.kitchen": {"class": "comfort", "area": "kitchen"}, "climate.living": {"class": "comfort", "name": "heating"},
+         "media_player.tv": {"class": "comfort"},
+         "scene.movie_night": {"class": "comfort", "devices": ["light.kitchen", "media_player.tv"]}}
+
+
+def _guest(switch=True):
+    p = _policy()
+    p.house_table = dict(TABLE)
+    p.guest_house_allowed = switch
+    return p
 
 
 @pytest.mark.parametrize("tool,args", SECURITY + UNCLASSED)
 def test_q25_guest_never_gets_security_or_unclassed_house_tools(tool, args):
-    d = _policy().decide(tool, args)
-    assert d.behavior == "deny" and d.rule == "house_owner_only", (tool, args, d)
+    d = _guest().decide(tool, args)
+    rule = "house_unclassed" if (tool, args) in UNCLASSED else "house_owner_only"
+    assert d.behavior == "deny" and d.rule == rule, (tool, args, d)
     assert "owner" in d.reason
 
 
 @pytest.mark.parametrize("tool,args", COMFORT)
 def test_q25_guest_keeps_lights_scenes_media_and_climate(tool, args):
-    d = _policy().decide(tool, args)
+    d = _guest().decide(tool, args)
     assert d.behavior == "allow", (tool, args, d)
+    d = _guest(switch=False).decide(tool, args)                  # revision C: off until the owner answers
+    assert d.behavior == "deny" and d.rule == "house_guests_off", (tool, args, d)
 
 
 @pytest.mark.parametrize("tool,args", SECURITY + UNCLASSED)
@@ -66,12 +86,19 @@ def test_q25_owner_is_asked_for_security_and_unclassed_house_tools(tool, args):
 
 
 def test_q25_owner_table_cannot_wave_through_a_security_tool_but_may_class_an_unclassed_one():
+    """Revision C: the owner classes devices (table rows per entity), not tool names. A row cannot loosen a lock;
+    a plug of another domain may be classed comfort. Rewritten from the revision B test (tool-name rows)."""
     table = {"connectors": {"servers": {"homeassistant": {"alarm_disarm": "allow", "toggle_kettle": "allow"}}}}
     p = _policy(owner=True, config=table)
+    p.house_table = {"lock.front": {"class": "comfort"}, "switch.kettle": {"class": "comfort"}}
     assert p.decide("mcp__homeassistant__alarm_disarm", {}).behavior == "ask"
-    assert p.decide("mcp__homeassistant__toggle_kettle", {}).behavior == "allow"
+    assert p.decide("mcp__homeassistant__toggle_kettle", {}).behavior == "ask"          # names no device
+    assert p.decide("mcp__homeassistant__turn_on", {"entity_id": "lock.front"}).behavior == "ask"
+    assert p.decide("mcp__homeassistant__turn_on", {"entity_id": "switch.kettle"}).behavior == "allow"
     p.lock()
-    assert p.decide("mcp__homeassistant__toggle_kettle", {}).rule == "house_owner_only"   # still not a guest's
+    p.guest_house_allowed = True
+    assert p.decide("mcp__homeassistant__turn_on", {"entity_id": "switch.kettle"}).behavior == "allow"
+    assert p.decide("mcp__homeassistant__turn_on", {"entity_id": "lock.front"}).rule == "house_owner_only"
 
 
 def test_q25_a_confirmed_unlock_is_allowed_once_for_its_grant_time():
@@ -101,7 +128,7 @@ def test_q25_cross_check_security_list_is_all_refused():
 def test_q25_house_classes_are_data_not_code():
     from risha_brain.policy import load_policy_defaults
     hc = load_policy_defaults()["house_controls"]
-    assert hc["guest_domains"] == ["light", "scene", "media_player", "climate"]
+    assert hc["guest_domains"] == ["light", "scene", "media_player", "climate", "fan"]        # revision C adds fans
     assert {"lock", "alarm_control_panel", "cover", "camera"} <= set(hc["security_domains"])
 
 
@@ -111,7 +138,13 @@ def _firmware_margin_ms() -> int:
     import re
     from pathlib import Path
     h = Path(__file__).resolve().parents[2] / "firmware" / "core" / "include" / "risha" / "controller.h"
-    return int(re.search(r"kSitArriveMarginMs\s*=\s*(\d+)", h.read_text()).group(1))
+    m = re.search(r"kSitArriveMarginMs\s*=\s*(\d+)", h.read_text())
+    if m:
+        return int(m.group(1))
+    # revision C: the firmware reads the figure from limits.json (lim::rules::sit_arrive_margin_ms)
+    assert re.search(r"kSitArriveMarginMs\s*=\s*\(uint32_t\)lim::rules::sit_arrive_margin_ms", h.read_text())
+    from risha_brain.paths import load_limits
+    return int(load_limits()["rules"]["sit_arrive_margin_ms"])
 
 
 def test_c_virtual_controller_uses_the_firmware_sit_margin():
@@ -148,9 +181,10 @@ def test_c_servo_bus_silent_motors_go_off_when_the_firmware_does():
     assert expect - 15 <= t_off <= expect + 30, (t_off, expect)
 
 
-def test_c_a_lagging_hip_that_answers_raises_servo_stall_and_keeps_power():
-    """Q2: the hips answer but do not reach the sit angle: past the deadline SERVO_STALL names the hip and the
-    hips stay powered (MOTOR_ENABLE stays on), as the firmware does."""
+def test_c_a_lagging_hip_that_answers_raises_servo_stall_and_gives_up():
+    """Q2: the hips answer but do not reach the sit angle: past the deadline SERVO_STALL names the hip. Revision C
+    (spec posture.sit_done_rule, firmware motion.cpp): a hip that moved under 1 deg in sit_no_progress_ms after
+    the deadline makes the sit give up and MOTOR_ENABLE goes low (revision B kept the hips powered)."""
     from harness import H
     from risha_brain.virtual_mcu.core import FLT
     h = H()
@@ -161,7 +195,7 @@ def test_c_a_lagging_hip_that_answers_raises_servo_stall_and_keeps_power():
     h.run(3000)
     raised = [e for e in h.events("FAULT_RAISED")[n0:] if e["a"] == FLT["SERVO_STALL"].bit_length() - 1]
     assert raised and raised[0]["b"] in (6, -1)
-    assert h.m.motor_enable, "the hips must stay powered while one is measured away from the sit angle"
+    assert not h.m.motor_enable, "revision C: a blocked hip makes the sit give up (MOTOR_ENABLE low)"
 
 
 
@@ -176,7 +210,7 @@ def test_c_i11_sim_input_cliff_reading_follows_one_tick_later_as_in_the_firmware
     period = 10                                  # cliff sampling period of the host build, PROTOCOL.md 18 item 4a
     while h.m.now % period != period - 5:        # send it just before a sampling tick
         h.run(5)
-    h.sim(cliff_mm=[69, 0, 0, 0])
+    h.sim(cliff_mm=[69, 0, 0, 0, 0, 0])
     h.run(5)                                     # the sampling tick that the firmware handles the command in
     assert h.m.cliff_read[0] != 69, "read in the tick that handled the SIM_INPUT (firmware: one tick later)"
     h.run(10)                                    # the next sampling tick
@@ -429,6 +463,130 @@ def test_b_a_stuck_brain_loop_stops_the_heartbeat_within_the_stated_bound():
     assert "EVENT" in lost                          # the controller itself reported the link lost
 
 
+
+def test_round4_the_loop_checks_in_under_the_device_lock():
+    """CHECK-MIND round 4 (the helper's link drop "the event loop had not checked in for N ms", N = the uptime): the
+    loop's check-in time is written only while the device lock is held, so the helper, which reads it under the same
+    lock, never sees the write half done (struct.pack_into fills the 8 bytes with zeros before the number)."""
+    import struct
+    from risha_brain.link import Link
+    from risha_brain.link import hb_helper as H
+    shm = bytearray(H.SIZE)
+    seen = []
+
+    class SpyLock:
+        def __enter__(self):
+            self.at_enter = bytes(shm[H.OFF_BEAT:H.OFF_BEAT + 8])
+            return self
+
+        def __exit__(self, *exc):
+            seen.append(self.at_enter != bytes(shm[H.OFF_BEAT:H.OFF_BEAT + 8]))   # changed while held
+    link = Link(transport=object(), heartbeat=False)
+    link._shm, link._lock = shm, SpyLock()
+    link._check_in()
+    assert struct.unpack_from("<d", shm, H.OFF_BEAT)[0] > 0
+    assert seen == [True], seen
+
+
+def _helper_rig(stall_s=1.0):
+    """hb_helper.py in its own process on a pipe, as Link starts it; returns (proc, shm, lock, read end)."""
+    import mmap
+    import struct
+    import subprocess
+    import time
+    from risha_brain.link import hb_helper as H
+    shm_fd = os.memfd_create("risha-heartbeat-test", 0)
+    os.ftruncate(shm_fd, H.SIZE)
+    shm = mmap.mmap(shm_fd, H.SIZE)
+    struct.pack_into("<d", shm, H.OFF_PERIOD, 0.05)
+    struct.pack_into("<d", shm, H.OFF_STALL, stall_s)
+    struct.pack_into("<d", shm, H.OFF_BEAT, time.monotonic())
+    lock = H.DevLock(shm, shm_fd, create=True)
+    r, w = os.pipe()
+    os.set_blocking(r, False)
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    proc = subprocess.Popen([sys.executable, "-I", "-S", H.__file__, str(w), str(shm_fd), root, "80"],
+                            pass_fds=(w, shm_fd), stdin=subprocess.DEVNULL)
+    os.close(w)
+    end = time.monotonic() + 5
+    while not shm[H.OFF_READY] and time.monotonic() < end:
+        time.sleep(0.01)
+    assert shm[H.OFF_READY]
+    with lock:
+        struct.pack_into("<d", shm, H.OFF_BEAT, time.monotonic())
+        struct.pack_into("<I", shm, H.OFF_GEN, 1)
+        shm[H.OFF_EN] = 1
+    return proc, shm, shm_fd, lock, r
+
+
+def _helper_end(proc, shm, shm_fd, lock, r):
+    from risha_brain.link import hb_helper as H
+    with lock:
+        shm[H.OFF_EN], shm[H.OFF_QUIT] = 0, 1
+    try:
+        proc.wait(2)
+    except Exception:  # noqa: BLE001
+        proc.kill()
+        proc.wait()
+    lock.release_buffer()
+    shm.close()
+    os.close(shm_fd)
+    os.close(r)
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="memfd and the helper process: Linux only")
+def test_round4_the_helper_never_stops_on_a_check_in_time_caught_mid_write():
+    """CHECK-MIND round 4, the cause of the helper's unexplained link drop: the helper read the check-in time without
+    the lock while the loop wrote it, and struct.pack_into writes zeros first, so it could read 0.0 and stop the
+    heartbeat with "had not checked in for <uptime> ms" (tools/hb_zero_probe.py: tens of thousands of 0.0 reads in
+    5 s of back-to-back writes). Here the test holds the lock with the value at 0.0 (the middle of a write) for
+    0.3 s, about six helper periods, then puts a fresh time back: the helper waits for the lock and keeps sending."""
+    import struct
+    import time
+    from risha_brain.link import hb_helper as H
+    rig = _helper_rig()
+    proc, shm, _fd, lock, _r = rig
+    try:
+        time.sleep(0.2)
+        with lock:
+            struct.pack_into("<d", shm, H.OFF_BEAT, 0.0)                 # a write half done
+            time.sleep(0.3)
+            struct.pack_into("<d", shm, H.OFF_BEAT, time.monotonic())   # the write completed
+        time.sleep(0.2)
+        stops, en, sent = struct.unpack_from("<I", shm, H.OFF_WD)[0], shm[H.OFF_EN], struct.unpack_from("<I", shm, H.OFF_SENT)[0]
+    finally:
+        _helper_end(*rig)
+    assert stops == 0 and en == 1 and sent >= 4, (stops, en, sent)
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="memfd and the helper process: Linux only")
+def test_round4_the_helper_still_stops_a_silent_loop_within_the_stated_bound():
+    """The watch is not weakened: when the check-ins stop, the helper stops the heartbeat within LOOP_STALL_LIMIT_S
+    (1.0 s) plus one period (0.05 s) of the last check-in, and its record of how long the loop was silent is about
+    the limit, not the computer's uptime."""
+    import struct
+    import time
+    from risha_brain.link import Link
+    from risha_brain.link import hb_helper as H
+    rig = _helper_rig(Link.LOOP_STALL_LIMIT_S)
+    proc, shm, _fd, lock, _r = rig
+    try:
+        t_last = time.monotonic()
+        with lock:
+            struct.pack_into("<d", shm, H.OFF_BEAT, t_last)                # the last check-in
+        end = t_last + 3.0
+        while shm[H.OFF_EN] and time.monotonic() < end:
+            time.sleep(0.005)
+        last_hb = struct.unpack_from("<d", shm, H.OFF_LAST)[0]
+        stops = struct.unpack_from("<I", shm, H.OFF_WD)[0]
+        age, at = struct.unpack_from("<dd", shm, H.OFF_STOP_AGE)
+    finally:
+        _helper_end(*rig)
+    bound = Link.LOOP_STALL_LIMIT_S + 0.05
+    assert stops == 1
+    assert last_hb - t_last <= bound + 0.02, f"a heartbeat left {(last_hb - t_last) * 1000:.0f} ms after the last check-in"
+    assert at - t_last <= bound + 0.02 and Link.LOOP_STALL_LIMIT_S < age <= bound + 0.02, (age, at - t_last)
+
 def test_b_link_lost_again_while_reconnecting_is_not_the_end():
     """A LINK_LOST of the old link that arrives while the reconnect is still bringing the link up (seen in the
     stress test) used to leave the link down for good: the failure could not start a second reconnect while
@@ -507,3 +665,35 @@ def test_b_a_burst_of_stream_messages_lets_the_event_loop_run(tmp_path):
     asyncio.run(asyncio.wait_for(main(), 120))
     # old code: 0 (the whole burst ran without the loop ever turning; 195 ms in one run here)
     assert seen["last"] - seen["first"] >= 1
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="memfd and the helper process: Linux only")
+def test_m403_the_helper_measures_the_silence_after_its_wait_for_the_lock():
+    """CHECK-MIND M403: the helper takes the age of the loop's check-in after it got the lock. Here the loop checks in
+    and then holds the lock for 1.2 s (longer than the 1.0 s watch); the helper waits at the lock with a time from
+    before the wait. Measured after the wait, the check-in is 1.2 s old: the helper stops as soon as the lock is free,
+    sends no heartbeat after it, and records an age over the limit. (With the time from before the wait it would
+    count the check-in as fresh and send one more heartbeat a full watch period late.)"""
+    import struct
+    import time
+    from risha_brain.link import Link
+    from risha_brain.link import hb_helper as H
+    rig = _helper_rig(Link.LOOP_STALL_LIMIT_S)
+    proc, shm, _fd, lock, _r = rig
+    try:
+        time.sleep(0.2)
+        with lock:
+            struct.pack_into("<d", shm, H.OFF_BEAT, time.monotonic())     # the last check-in, then silence
+            sent0 = struct.unpack_from("<I", shm, H.OFF_SENT)[0]
+            time.sleep(1.2)
+            t_free = time.monotonic()
+        end = t_free + 1.0
+        while shm[H.OFF_EN] and time.monotonic() < end:
+            time.sleep(0.002)
+        stops = struct.unpack_from("<I", shm, H.OFF_WD)[0]
+        sent = struct.unpack_from("<I", shm, H.OFF_SENT)[0]
+        age, at = struct.unpack_from("<dd", shm, H.OFF_STOP_AGE)
+    finally:
+        _helper_end(*rig)
+    assert stops == 1 and sent == sent0, (stops, sent - sent0)
+    assert Link.LOOP_STALL_LIMIT_S < age and at - t_free < 0.05, (age, at - t_free)   # within one helper period

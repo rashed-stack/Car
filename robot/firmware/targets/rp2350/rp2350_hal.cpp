@@ -135,17 +135,12 @@ void SpineHal::read(Inputs& in) {
   in.pitch_cdeg = imu_.pitch_cdeg;
   in.roll_cdeg = imu_.roll_cdeg;
   in.accel_mg = imu_.accel_mg;
-  // Cliff sensors: one reading of each every cliff_sample_period_ms (10 ms, every other tick), numbered
-  // so that the core can apply the two-reading rule to readings, not ticks.
-  if (tick_ % 2 == 0) {
-    cliffs_.read(cliff_mm_, cliff_ok_);
-    // P-14: a reading is numbered only if it was read. A failed read keeps the old number, so the
-    // core's staleness rule (Q4) and R23 see it. Still open: the driver should number a reading only
-    // when the sensor flags a new sample, so that a sensor repeating a latched value is caught too.
-    for (int i = 0; i < 4; ++i)
-      if (cliff_ok_[i]) ++cliff_seq_[i];
-  }
-  for (int i = 0; i < 4; ++i) {
+  // Cliff sensors (revision C): six, read on the 10 ms time base (cliff_schedule.h): each read on the first
+  // tick at or after its mark, not every other tick, so a late tick never moves the marks (final audit F1).
+  // The driver numbers a reading only when the sensor flags a new range (spec cliff.stale_reading driver
+  // contract): a sensor that answers with a latched value is stale and counts as no floor in the core.
+  if (cliff_sched_.due(time_us_32() / 1000u)) cliffs_.read(cliff_mm_, cliff_ok_, cliff_seq_);
+  for (unsigned i = 0; i < risha::kCliffSensors; ++i) {
     in.cliff_mm[i] = cliff_mm_[i];
     in.cliff_ok[i] = cliff_ok_[i];
     in.cliff_seq[i] = cliff_seq_[i];
@@ -178,7 +173,7 @@ void SpineHal::read(Inputs& in) {
   // pressed now, or pressed at any moment since the last read (the edge latch)
   const bool edge = g_stop_edge;
   g_stop_edge = false;
-  in.stop_button = gpio_get(pins::STOP_SENSE) == pins::STOP_SENSE_PRESSED_LEVEL || edge;
+  in.stop_button = risha::stop_pressed(gpio_get(pins::STOP_SENSE), edge);
   in.brain_alive = gpio_get(pins::BRAIN_ALIVE);
   in.body_present = !gpio_get(pins::BODY_PRESENT);
   in.dev_jumper = !gpio_get(pins::DEV_JUMPER);

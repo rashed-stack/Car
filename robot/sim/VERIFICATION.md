@@ -1,11 +1,165 @@
-# Verification log (sim, revision B, after the body review)
+# Verification log (sim, revision C)
+
+Run on 2026-12-16 in a private copy of the repository (Linux x86-64, 4 shared cores, no GPU, EGL software rendering), in the
+provided Python environment (mujoco 4.0.1, numpy, scipy, matplotlib, pytest), against `design/spec.json` revision C
+(sha256 `7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059`). Heavy jobs ran under `nice -n 19`, one at a
+time. **Nothing was tested on hardware.** Every figure in README.md and SIM_REPORT.md is from this run. The revision B log
+follows below as the record ("Revision B record").
+
+## 0. Report text only, second round (close5-body lane, 2026-12-17; the current record)
+
+The body re-check (B104) found four wording slips in the new explanations, every figure right: rows 4 and 5 printed "(18 mm
+stern lead for every pose)" as a fact (the result says "the spec states"); rows 16 to 18 said "sitting and standing first
+slide at" the standing figure, but sitting slides later (`results/lowmu_tilt.json`, `held`: 10.25 / 13.00 / 15.00 degrees at
+friction 0.3 / 0.4 / 0.5); rows 28 and 30 said "4.93 mm less than the starting 15 mm" (the robot is placed 14.99 mm from
+the edge, `results/revc_pose_change.json`). `report_text.py` now says "the spec states an 18 mm stern lead", "standing first
+slides at ... and sitting later, at ...", and "placed 14.99 mm from the edge behind, moves ... towards it". The simulation
+was **not** re-run: `make_report.py` rewrote the report from the same stamped results (sha256 of all 69 files in `results/`
+the same before and after). Only those 7 rows of SIM_REPORT.md changed. New test:
+`test_b104_explanations_say_what_the_results_say` (4 tests in `tests/test_report_explanations.py`).
+
+```
+$ nice -n 19 python make_report.py
+revc_claims: 143 rows, 1 safety rows disagree
+wrote SIM_REPORT.md: {'agrees (exceeds rating)': 1, 'agrees': 214, 'disagrees': 32, 'not comparable': 25}; safety rows
+  disagreeing: 1 listed with a proposal, 0 unlisted; stale list entries: 0; missing results: none
+spec stamp: 0 of 52 results run with other spec values or unstamped
+$ nice -n 19 python -m pytest -q -p no:cacheprovider tests
+52 passed, 2 xfailed in 14.34s
+```
+
+## 0a. Report text only (close-body lane, 2026-12-17)
+
+The body check (B4) found 24 of the 32 disagreeing rows of SIM_REPORT.md marked "No explanation written yet", and "In
+short" quoting the older sweeps' refused cases (tall reversing 5.3 mm, a reversing arc 4.8 mm) and the older brake margins
+(2.50 / 2.22). `report_text.py` now builds one explanation per information-only row from the row itself, its source and
+the spec rule that refuses or changes the move (`explain_row`), and "In short" from the Revision C rows
+(`results/revc_*.json`). The simulation was **not** re-run: the results are the stamped results of the run below
+(sha256 of every file in `results/` the same before and after). New tests: `tests/test_report_explanations.py` (3).
+
+```
+$ nice -n 19 python make_report.py
+revc_claims: 143 rows, 1 safety rows disagree
+wrote SIM_REPORT.md: {'agrees (exceeds rating)': 1, 'agrees': 214, 'disagrees': 32, 'not comparable': 25}; safety rows
+  disagreeing: 1 listed with a proposal, 0 unlisted; stale list entries: 0; missing results: none
+spec stamp: 0 of 52 results run with other spec values or unstamped
+$ nice -n 19 python -m pytest -q -p no:cacheprovider tests
+51 passed, 2 xfailed in 10.46s
+$ grep -c "No explanation written yet" SIM_REPORT.md
+0
+```
+
+The same 32 rows with the same figures; the claims table and every section other than "In short" and "All 32
+disagreements" are byte-identical to the 2026-12-16 report. Each new test fails when its part of the fix is removed
+(mutations: explanations removed, one generic sentence for every row, the old "In short").
+
+## 1. Code: the five revision C diffs, in the order of APPLY.md step 4
+
+```
+$ patch -p2 --dry-run < design/rev-c/proposals/dyn_sim.diff       # 12 "checking file sim/..." lines, rc 0
+$ patch -p2 < design/rev-c/proposals/dyn_sim.diff                 # rc 0
+$ patch -p2 < design/rev-c/proposals/auditfix_sim.diff            # dry run rc 0 (6 files), apply rc 0
+$ patch -p2 < design/rev-c/proposals/closeout_sim.diff            # dry run rc 0 (4 files), apply rc 0
+$ patch -p2 < design/rev-c/proposals/finalfix_sim.diff            # dry run rc 0 (1 file), apply rc 0
+$ patch -p2 < design/rev-c/proposals/recheck_sim.diff             # dry run rc 0 (2 files: exp_glide.py, report_text.py), apply rc 0
+```
+
+Each dry run was made only after the diff before it was applied. Then this install's own changes (all text, none an
+input of a result): `media.py` (clips follow the spec: see section 5), `report_text.py` (the report's title and first
+heading name the spec revision instead of a typed "revision B"; one "In short" line on the revision C motion rules; the
+media list), `plot_revc.py` (see section 4), README.md, SPEC_ISSUES.md, this file.
+
+## 2. Full run from empty results
+
+```
+$ cd sim && rm -rf results && mkdir results && nice -n 19 ./run_all.sh      # rc 0, 9,665 s (2 h 41 min)
+wrote models/risha_glide.xml          total_mass_g 2522.0; com_error_mm [0.04, 0.05, -0.0]; com_standing_mm [6.29, -0.05, 88.8]
+wrote models/risha_glide_rollup.xml   total_mass_g 2379.0
+wrote models/risha_wade.xml           total_mass_g 2639.9999; com z 200.29 mm (spec 201.0)
+== sit_stand 3.0 s | glide20 0.8 | glide25 1.0 | turn 1.0 | brake 31.1 | thresholds 20.8 | tilt 18.6 | cliff 118.6
+== edge_sweep 1822.9 s | edge_turn 924.0 | edge_cone 42.6 | edge_slope 32.7 | spin_edge 15.6 | lowmu_cliff 49.5
+== lowmu_tilt 201.1 s | neck 1.1 | knock 15.7 | static 0.4 | Wade: ready 0.3 | squat 0.8 | rig 0.4 | tilt 2.2
+exp_revc.py (straight 1,753 s, retrace, arcs, spin, slopes, slope entry, pose changes, back-off, brake, hold, knock pose)
+revc_claims: 143 rows, 1 safety rows disagree
+wrote SIM_REPORT.md: {'agrees (exceeds rating)': 1, 'agrees': 214, 'disagrees': 32, 'not comparable': 25}; safety rows
+  disagreeing: 1 listed with a proposal, 0 unlisted; stale list entries: 0; missing results: none
+spec stamp: 0 of 52 results run with other spec values or unstamped
+48 passed, 2 xfailed in 9.33s
+$ nice -n 19 python derive_dyn.py results/derived_dyn.json     # rc 0, 156 numeric values
+$ nice -n 19 python plot_revc.py results/edge_margins.png results/spin.png   # rc 0 (with the two revision B inputs, section 4)
+```
+
+Revision C lines from the log (closest approach of a wheel centre, worst over mass, friction 0.3 / 0.5 / 0.8, phase):
+
+```
+straight forward      stand  worst 16.2 mm at 51.25 deg (rule 15)      straight depth_rule  stand 16.2 mm at 52.5 deg (rule 15)
+straight depth_fault  stand  worst 12.8 mm at 0 deg (rule 10)          (finer grid, derive_dyn: forward 15.5, depth fault 12.2)
+straight info_reverse_unrestricted 6.1 mm, info_forward_tall 12.7 mm   (cases revision C refuses; information only)
+retrace (reverse back along the path), worst 17.5 mm                   arcs 17.9 mm (17.5 on slopes); spin 15.2 level, 13.0 slopes
+```
+
+## 3. Comparison with the expected figures of APPLY.md step 4 and with the final-fix lane
+
+Every expected figure of APPLY step 4 was met: report 214 / 32 / 25 / 1 exceeds; safety rows 1 listed (C-22 back-off,
+8.6 mm against 10), 0 unlisted; stamp 0 of 52; `revc_claims.py` 143 rows; pytest 48 passed, 2 xfailed; models 2522 / 2379 /
+2640 g; `derive_dyn.py` 156 values, of the audit-fix lane's 83: 63 identical, 20 different, all knock rows (held 7.74 N,
+impact 8.39 N); forward 15.5, depth rule 16.2, depth fault 12.2, retrace 17.5, arcs 17.9 (17.5 slopes), spin 15.2 / 13.0,
+brake margin 2.48 level / 2.14 at 7 degrees, held slope 14.0 / 12.0 / 9.25 degrees, pose changes on 6.9 degrees 7.84 / 8.94 /
+12.76 mm, no falls, rising slope 16.66 mm. Differences: none (0.0 mm). `grep -c "spec's 45 ms\|spec assumes 45" SIM_REPORT.md`
+prints 0. The G1 sentence ("45 ms edge-to-brake (the even-loop sampling figure; the 60 ms runs cover the spec's 55 ms worst
+case)") is on line 16, not 15, because this install added one "In short" line above it.
+
+All 52 result files against the final-fix lane's run (`scratchpad/revc/final-fix/robot/sim/results`), every JSON leaf
+compared: 42,892 leaves, 37 differ: 30 run times and 7 texts (the G1 wording of `edge_sweep.json`); 0 numbers. The model
+is deterministic. `results/spin.png` is byte-identical to that lane's.
+
+## 4. The revision B curves of `edge_margins.png` (found and fixed in this install)
+
+`plot_revc.py` drew `results/edge_sweep.json` as "rev B: 0.20 m/s, thin ray". After revision C is installed that file is the
+revision C run (0.15 m/s, six sensors), so the orange curves were not revision B (forward 24 to 32 mm instead of revision B's
+12.5 to 26). The final-fix lane's PNG has the same fault (identical bytes). Fixed: the script reads the revision B sweep from
+`results/edge_sweep_revB.json` (or `RISHA_REVB_EDGE_SWEEP`), takes the speed in the label from that file, and stops (exit 1)
+if the file is stamped with another revision; tested both ways. Re-plotted with the official revision B `edge_sweep.json`.
+Checked by eye: every revision C point is above the dashed 15 mm line (lowest about 16.3 mm) and every retrace point above
+the 10 mm line; the revision B curve falls to 12.5 mm at 88.75 degrees forward and below zero reversing near 76 degrees.
+
+## 5. Media (2026-12-16)
+
+```
+$ MUJOCO_GL=egl nice -n 19 python media.py glide turn cliff spin_edge reverse_glancing knock threshold    # rc 0, 183 s
+stand_and_glide.mp4      180 frames 192,822 bytes   floor-confirmed top speed from the spec (0.18 m/s), standing
+turn_on_the_spot.mp4     240 frames 260,007 bytes   50 deg/s, standing
+desk_edge_stop.mp4       101 frames  70,420 bytes   cliff-only cap from the spec (0.15 m/s; was a typed 0.20), standing, 25 deg cone
+spin_at_desk_edge.mp4    189 frames 178,916 bytes   50 deg/s, edge 115 mm, cone: closest 19.0 mm, stopped by cliff_stern_right
+reverse_glancing_edge.mp4 272 frames 139,001 bytes  revision C retrace at 102.5 deg: forward leg 23.2 mm, back 23.0 mm, no fall
+knock_half_speed.mp4     255 frames  93,921 bytes   spec knock pose (H2 28) and profile: held 7.73 N
+threshold_6mm_square.mp4 107 frames 102,886 bytes   6 mm square edge at the spec's top speed (0.18 m/s; was a typed 0.20)
+$ MUJOCO_GL=egl nice -n 19 python media.py stills    # rc 0, 10 s (6 PNG)
+```
+
+Free reversing at a glancing edge (the revision B clip) is refused in revision C, so `reverse_glancing_edge.mp4` now shows the
+nearest revision C case: the robot drives almost alongside the edge, stops and retraces its path. The revision B clip stays
+available as `python media.py reverse_glancing_revb` (written as `reverse_glancing_edge_revB.mp4`, not run by default).
+`wade_squat_sim.mp4` was not re-rendered (Wade is unchanged). Every clip is under 400 KB. I looked at three frames of each
+of the six clips the report shows: the robot travels standing in all of them, the edge clips stop on the desk.
+
+## 6. Not done or not verified
+
+- Nothing on hardware. The cliff timing (55 ms worst case), the cone beam and every hub-motor figure are assumptions until
+  the week-7 edge bench and gate G0.
+- The older experiments (`edge_sweep`, `edge_turn`, `edge_slope`, `edge_cone`, `lowmu_cliff`, `brake`) still also run
+  the cases revision C refuses (tall travel, free reversing, arcs reversing); their rows are information only. They were
+  not removed (no test or case was deleted).
+- The desk-edge clip ends at the stop; the back-off and sit that follow in revision C are not shown.
+
+# Revision B record (sim, after the body review, 2026-12-04)
 
 Everything below was run in this container (Linux x86-64, 4 shared cores, no GPU, EGL software rendering) on 2026-12-04,
 in the provided Python environment (mujoco 4.0.1, numpy, scipy, matplotlib, pytest), against `design/spec.json` revision B.
 Heavy jobs ran under `nice -n 19`, one at a time. Output is trimmed. **Nothing was tested on hardware.** This log
 replaces the 2026-12-03 log: every figure in README.md, SIM_REPORT.md and SPEC_ISSUES.md R1 to R10 is from the run below.
 
-## 1. Full run (run 3)
+### 1. Full run (run 3)
 
 ```
 $ nohup nice -n 19 sh -c 'echo START $(date +%s); sh run_all.sh; echo EXIT $?; echo END $(date +%s)' > run3.log
@@ -50,7 +204,7 @@ brake margin (step, worst of tall and hard-cap mass): level 2.38, 5 deg down 2.0
 Wall times for the sweeps are over 40 minutes, so `RISHA_SIM_QUICK=1` gives a quick mode and the tests use a cut-down
 case set; `run_all.sh` runs the full sweeps.
 
-## 2. One numerical warning, traced
+### 2. One numerical warning, traced
 
 MuJoCo logged one "Nan, Inf or huge value in QACC at DOF 18" warning (sim time 13.421 s) in every run, inside `lowmu_tilt`.
 `python checks/instab.py .` re-runs the held-slope bisections with a counter: the only unstable run is in friction 0.3,
@@ -58,7 +212,7 @@ tall, nose-down; that bisection's trials are 20 deg (fails), **12 deg (slid 36 m
 (holds), 10 (fails), 9 (holds), 9.5 (fails), 9.25 (holds). The unstable trial fails by any measure and is far above the
 threshold; no reported figure depends on it.
 
-## 3. Extra checks quoted in the proposals
+### 3. Extra checks quoted in the proposals
 
 ```
 $ python checks/lead.py .        # stern sensor spot behind the tail-wheel centre, settled model
@@ -71,7 +225,7 @@ all triggered, none fell                                                    (27 
 (A first version of `slowrev.py` used the spec's fixed 0.40 m edge; at 0.03 m/s and below the robot did not reach it in
 the 8 s run, so those figures were meaningless and were discarded. The placed edge fixes that.)
 
-## 4. Copy into the repository and re-test
+### 4. Copy into the repository and re-test
 
 ```
 $ cd scratchpad/revc/simfix/robot/sim && tar cf - --exclude=__pycache__ --exclude=.pytest_cache --exclude=MUJOCO_LOG.TXT . \
@@ -89,7 +243,7 @@ reversing at a glancing angle (P11), knock with the surface 10 mm high (P15), he
 reversing at low friction against 10 mm (P12/P18). If one of them starts passing, the test fails, so the list has to be
 updated.
 
-## 5. Checks that changed (none loosened to make a result pass)
+### 5. Checks that changed (none loosened to make a result pass)
 
 - A safety row with a direction has no tolerance band (before, 9.3 mm against the 10 mm rule read "agrees" under the
   general 15 percent band). Stricter.
@@ -101,7 +255,7 @@ updated.
   against the spec figures; the old "every claim in three experiments agrees" test is replaced by the known-conflict check
   over every safety row in every experiment.
 
-## 6. Media
+### 6. Media
 
 ```
 $ MUJOCO_GL=egl nice -n 19 python media.py reverse_glancing      (24 s)
@@ -115,7 +269,7 @@ Seen from above at half speed with a tracking camera: the duck reverses in the s
 tyre friction 0.5, sampling phase 6.7 ms); the sweep's worst at 77.5 deg is 0.8 mm. The first render (fixed camera) cut
 the robot off at the top of the frame and was replaced. I looked at the poster and a frame at 1 s.
 
-### Clips rendered on 2026-12-03 (unchanged)
+#### Clips rendered on 2026-12-03 (unchanged)
 
 ```
 $ MUJOCO_GL=egl python media.py           (then media.py spin_edge after changing its camera and geometry)
@@ -142,7 +296,7 @@ I looked at a 3 x 3 frame sheet from every clip: wheels and pads stay on the sur
 edge; stopping before the desk edge; the tail swinging towards the edge and stopping; the Wade squat), and
 nothing comes apart. Stills: six PNGs, re-rendered at revision B. `media/` is 1.8 MB, `results/` 1.0 MB.
 
-## 7. Not done or not verified
+### 7. Not done or not verified
 
 - Nothing tested on hardware; every servo and hub-motor dynamic figure is a placeholder (see `gen_mjcf.ASSUMED`,
   SPEC_ISSUES.md item 9). The cliff-sensor beam, the edge-to-brake time and floor friction are assumptions.

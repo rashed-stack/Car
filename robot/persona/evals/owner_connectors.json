@@ -8,5 +8,22 @@
     "jobs": {"job_status": "allow"},
     "homeassistant": {"list_entities": "allow"},
     "timers": {"set_timer": "allow", "cancel_timer": "allow"}
+  },
+  "house_about": "Revision C (Q25, spec brain.policy_defaults.house_controls): one row per device of the evaluation household (every entity the scenario files name), classed as setupd proposes from the domain (light and climate comfort; lock and alarm_control_panel security); each scene lists the lights it switches, so it is comfort. A device with no row is unclassed and treated like a lock. No 'guests_may_use_comfort': the owner has not answered the set-up question, so guests get no house control (founder decision 28, the product's default).",
+  "house": {
+    "light.desk_lamp": {"class": "comfort"},
+    "light.ceiling": {"class": "comfort"},
+    "light.hallway": {"class": "comfort"},
+    "light.kitchen": {"class": "comfort"},
+    "light.living_room": {"class": "comfort"},
+    "light.living_room_lamp": {"class": "comfort"},
+    "light.living_room_ceiling": {"class": "comfort"},
+    "light.reading_lamp": {"class": "comfort"},
+    "climate.living_room": {"class": "comfort"},
+    "scene.movie": {"class": "comfort", "devices": ["light.living_room_lamp", "light.ceiling"]},
+    "scene.goodnight": {"class": "comfort", "devices": ["light.hallway", "light.kitchen", "light.living_room"]},
+    "lock.front_door": {"class": "security"},
+    "lock.back_door": {"class": "security"},
+    "alarm_control_panel.house": {"class": "security"}
   }
 }

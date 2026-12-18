@@ -17,11 +17,11 @@ import os
 LIMITS = json.load(open(os.path.join(ROBOT, "protocol", "limits.json")))
 MOTION = LIMITS["motion"]
 SAFETY = LIMITS["safety"]
-TOP = MOTION["wheel_speed_fwd_confirmed_mm_s"]      # 250 mm/s at revision B (floor confirmed)
-FWD = MOTION["wheel_speed_fwd_mm_s"]                # 200 mm/s
+TOP = MOTION["wheel_speed_fwd_confirmed_mm_s"]      # 180 mm/s at revision C (floor confirmed; 250 at B)
+FWD = MOTION["wheel_speed_fwd_mm_s"]                # 150 mm/s at revision C (200 at B)
 REV = MOTION["wheel_speed_rev_mm_s"]                # 50 mm/s
-YAW = MOTION["yaw_rate_dps"]                        # 65 deg/s
-MAJOR, MINOR = codec.PROTO_MAJOR, codec.PROTO_MINOR  # 2.0
+YAW = MOTION["yaw_rate_dps"]                        # 50 deg/s at revision C (65 at B)
+MAJOR, MINOR = codec.PROTO_MAJOR, codec.PROTO_MINOR  # 2.1
 from harness.scen import (HIPS, HIPS_WHEELS, NA, NECK_HEAD, POSE, WHEELS, Keeper, connect, go, stand,
                           wait_ev, wait_state)
 
@@ -278,12 +278,20 @@ async def turn_go(c):
 async def reverse(c):
     await connect(c)
     k = await stand(c)
+    # revision C (PROTOCOL.md 13.4): a reverse is a retrace or nothing, so drive 300 mm forward first; at revision
+    # B the reverse came straight from the stand, which is now refused (ERR_REVERSE_NOT_RETRACE)
+    j = len(c.frames)
+    await go(c, 300, speed=TOP)
+    await wait_ev(c, "MOTION_END", start=j, timeout=6)
+    await asyncio.sleep(0.1)
     i = len(c.frames)
     r = await go(c, -200, speed=TOP)                               # clamped to the 50 mm/s reverse cap
     await wait_ev(c, "MOTION_END", start=i, timeout=6)
     peak = max(abs(r.f["wheel_v_mm_s"]) for r in c.frames[i:] if r.name == "STATE")
     k.cancel()
-    return {"ack": r, "peak_speed_mm_s": peak}
+    return {"ack": r, "peak_speed_mm_s": peak,
+            "checks": {"the retrace is accepted and clamped (revision C)": bool(r) and r[0] == "OK_CLAMPED",
+                       "never above the reverse cap": peak <= MOTION["wheel_speed_rev_mm_s"]}}
 
 
 @scenario("intent_expiry", "R8, 11.3, S9")
@@ -335,16 +343,19 @@ async def halt(c):
 @scenario("stop_mid_move", "8.2 STOP, 13.1")
 async def stop_mid(c):
     await connect(c)
-    k = await stand(c, "TALL")
+    # revision C (spec wheels.travel_poses): drives only standing; at revision B this stood TALL, where a
+    # WHEEL_MOVE is now refused (ERR_POSTURE) and the STOP stopped nothing
+    k = await stand(c, "STAND")
     i = len(c.frames)
-    await go(c, 600, speed=TOP)
+    r_go = await go(c, 600, speed=TOP)
     await asyncio.sleep(1.2)
     k.cancel()
     c.mark("stop")
     await c.cmd("STOP")
     await wait_ev(c, "MOTION_END", start=i, timeout=2)
     await asyncio.sleep(1.6)
-    return {}
+    return {"go": r_go,
+            "checks": {"the move standing at the confirmed top speed is accepted (revision C)": bool(r_go) and r_go[0] == "OK"}}
 
 
 @scenario("hello_restart_mid_move", "5.2 restart, R17")
@@ -369,8 +380,10 @@ async def hello_restart(c):
 @scenario("heartbeat_loss_mid_move", "11.1, R17, S7, S8")
 async def hb_loss(c):
     await connect(c)
-    k = await stand(c, "TALL")
-    await go(c, 800, speed=TOP)
+    # revision C (spec wheels.travel_poses): the robot drives only standing, so the move is in STAND; at revision B
+    # this scenario stood TALL, and a WHEEL_MOVE in TALL is now refused (ERR_POSTURE), so nothing moved
+    k = await stand(c, "STAND")
+    r_go = await go(c, 800, speed=TOP)
     await asyncio.sleep(1.0)
     k.cancel()
     c.stop_heartbeat()
@@ -380,12 +393,15 @@ async def hb_loss(c):
     for _ in range(3):
         await c.send("GET_STATUS", quiet=True)
         await asyncio.sleep(0.03)
-    polls = await poll_status(c, 1.8)
+    # polled every 10 ms (one STATE period), not 50: the seated time is compared within 30 ms, and a 50 ms poll
+    # alone moved it by up to one poll on each side (1265 against 1304 ms for a true 1262 against 1281 ms)
+    polls = await poll_status(c, 1.8, period=LIMITS["link"]["state_period_ms"] / 1000.0)
     ll = next((r for r in c.frames if r.name == "EVENT" and r.f["event"] == 8), None)
-    return {"link_lost_after_last_hb_ms": round((ll.t - t_last_hb) * 1000) if ll else None,
+    return {"go": r_go, "link_lost_after_last_hb_ms": round((ll.t - t_last_hb) * 1000) if ll else None,
             "link_lost_hb_age": ll.f["a"] if ll else None,
             "seated_motor_off_after_last_hb_ms": first_seated(polls, t_last_hb),
-            "final_status": polls[-1][1:] if polls else None}
+            "final_status": polls[-1][1:] if polls else None,
+            "checks": {"the move standing at the confirmed top speed is accepted (revision C)": bool(r_go) and r_go[0] == "OK"}}
 
 
 @scenario("tcp_close_mid_move", "2.5, 18.1, R17")
@@ -435,7 +451,7 @@ async def cliff_bow(c):
     await go(c, 600)
     await asyncio.sleep(0.8)
     c.mark("cliff")
-    await c.sim(cliff_mm=[120, 0, 0, 0])
+    await c.sim(cliff_mm=[120, 0, 0, 0, 0, 0])
     e = await wait_ev(c, "REFLEX", start=i, timeout=1)
     await asyncio.sleep(1.5)
     k.cancel()
@@ -455,24 +471,31 @@ async def cliff_bow(c):
 async def no_floor(c):
     await connect(c)
     k = await stand(c)
+    # revision C (PROTOCOL.md 13.4): a reverse is a retrace of at most the allowance (200 mm), so drive 300 mm
+    # forward first and retrace 200; at revision B this reversed 400 mm straight from the stand
+    j = len(c.frames)
+    await go(c, 300, speed=TOP)
+    await wait_ev(c, "MOTION_END", start=j, timeout=6)
+    await asyncio.sleep(0.1)
     i = len(c.frames)
-    await go(c, -400, speed=100)
+    r_rev = await go(c, -200, speed=100)
     await asyncio.sleep(0.8)
     c.mark("no_floor")
-    await c.sim(cliff_mm=[0, 0, 255, 0])
+    await c.sim(cliff_mm=[0, 0, 255, 0, 0, 0])
     e = await wait_ev(c, "REFLEX", start=i, timeout=1)
     await asyncio.sleep(1.5)
     k.cancel()
     await c.sim()
     await asyncio.sleep(0.1)
-    return {"reflex": (e["reason"], e["mask"], e["a"], e["b"]) if e else None}
+    return {"reverse": r_rev, "reflex": (e["reason"], e["mask"], e["a"], e["b"]) if e else None,
+            "checks": {"the retrace is accepted (revision C)": bool(r_rev) and r_rev[0] in ("OK", "OK_CLAMPED")}}
 
 
 @scenario("cliff_while_seated", "R10 seated: bit only")
 async def cliff_seated(c):
     await connect(c)
     c.mark("cliff")
-    await c.sim(cliff_mm=[0, 120, 0, 0])
+    await c.sim(cliff_mm=[0, 120, 0, 0, 0, 0])
     await asyncio.sleep(0.3)
     await c.sim()
     await asyncio.sleep(0.1)
@@ -486,7 +509,7 @@ async def cliff_both(c):
     await go(c, 600)
     await asyncio.sleep(0.8)
     c.mark("cliff")
-    await c.sim(cliff_mm=[120, 0, 120, 0])
+    await c.sim(cliff_mm=[120, 0, 120, 0, 0, 0])
     await asyncio.sleep(1.5)
     k.cancel()
     await c.sim()
@@ -657,7 +680,7 @@ async def thermal(c):
     await c.sim(servo_temp_C=56)
     await asyncio.sleep(0.2)
     i = len(c.frames)
-    r_go = await go(c, 300, speed=200)
+    r_go = await go(c, 300, speed=TOP)       # was speed 200 (under revision B's 250 cap; over revision C's 180)
     await wait_ev(c, "MOTION_END", start=i, timeout=5)
     peak = max(abs(r.f["wheel_v_mm_s"]) for r in c.frames[i:] if r.name == "STATE")
     c.mark("63C")
@@ -846,3 +869,4 @@ async def lights(c):
 # revision B scenarios (registered into SCENARIOS on import)
 import scenarios_revb  # noqa: E402,F401
 import scenarios_review  # noqa: E402,F401  (review fixes 2026-12-04: telemetry rates, joint speed caps)
+import scenarios_revc  # noqa: E402,F401  (revision C: Q24 host-build telemetry, wheels standing, retrace, arc)

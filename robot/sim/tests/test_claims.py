@@ -36,7 +36,8 @@ def claims():
 def test_safety_rows_exist(claims):
     R, c = claims
     names = {x["source"] for x in c if x.get("safety")}
-    for need in ("cliff", "edge_sweep", "edge_turn", "edge_cone", "edge_slope", "spin_edge", "lowmu_cliff", "lowmu_tilt", "knock", "brake", "sit_stand"):
+    for need in ("cliff", "edge_sweep", "edge_turn", "edge_cone", "edge_slope", "spin_edge", "lowmu_cliff", "lowmu_tilt", "knock", "brake", "sit_stand") + (
+            ("revc_claims",) if E.RETRACE_ONLY else ()):
         assert need in names, "no safety row from %s" % need
 
 
@@ -105,7 +106,12 @@ def test_edge_sweep_quick_mode_runs(monkeypatch):
     monkeypatch.setattr(E, "save", lambda *a, **k: None)
     res = E.edge_sweep()
     rv = res["sweeps"]["reverse_stand"]
-    assert rv["worst"]["angle_deg"] == 77.5 and rv["worst"]["worst_mm"] < CLIFF["min_axle_to_edge_mm_reversing"]
+    if E.RETRACE_ONLY:
+        # revision C refuses reversing into floor not driven over: the sweep still runs and reports it, as information only
+        rows = [c for c in res["claims"] if "reversing at the" in c["claim"] and "45 ms" in c["claim"]]
+        assert rows and all(not c["safety"] and c["claim"].startswith("Refused by the spec's motion rules") for c in rows)
+    else:
+        assert rv["worst"]["angle_deg"] == 77.5 and rv["worst"]["worst_mm"] < CLIFF["min_axle_to_edge_mm_reversing"]
     assert res["sweeps"]["forward_stand"]["points"][0]["by_delay"]["45"]["worst_mm"] >= CLIFF["min_axle_to_edge_mm_worst_case"]
 
 
@@ -129,14 +135,23 @@ def test_reverse_tall_square_edge_stop_physics():
     assert r["min_over_run_mm"] >= CLIFF["min_axle_to_edge_mm_reversing"]
 
 
-@pytest.mark.xfail(strict=True, reason="known conflict D1 / proposal P11: reversing at a glancing angle, the wheel reaches the edge first")
+_SIDE_CLIFF = any(s["name"].startswith("cliff_side") for s in E.SPEC["sensors"])
+
+
+@pytest.mark.xfail(not _SIDE_CLIFF, strict=True, reason="known conflict D1 / proposal P11: reversing at a glancing angle, the wheel reaches the edge first "
+                                                       "(revision C's side cliff sensors close it in this thin-ray case)")
 def test_reverse_glancing_edge_stop_physics():
     r = E.cliff_run(SL["wheels"]["reverse_m_s"], "stand", 77.5, True, mass="cap", mu=0.5, phase_ms=6.7, start_mm=E.start_for(0.05, 77.5))
     assert r["min_over_run_mm"] >= CLIFF["min_axle_to_edge_mm_reversing"]
 
 
+_REVC_KNOCK = "measured contact" in KN.get("profile", "")
+
+
 def _tap(**kw):
     a = dict(n1_cap=KN["n1_cap_Nm"], lift_mm=KN["final_approach_mm"], press_deg=KN["press_past_contact_deg"])
+    if _REVC_KNOCK:     # revision C profile: N1 capped for the whole descent, press from the measured contact
+        a.update(cap_whole_descent=True, press_from_contact=True)
     a.update(kw)
     return E.knock_tap(KN["final_approach_n1_deg_s"], k_tip=A["tip_stiffness_soft_cap_N_m"], zeta=A["tip_dampratio"], **a)
 
@@ -147,7 +162,7 @@ def test_knock_nominal_surface_physics():
     assert r["steady_N"] <= KN["held_force_max_N"]
 
 
-@pytest.mark.xfail(strict=True, reason="known conflict D5 / proposal P15: a surface 10 mm high is hit during the fast move")
+@pytest.mark.xfail(not _REVC_KNOCK, strict=True, reason="known conflict D5 / proposal P15: a surface 10 mm high is hit during the fast move (fixed by the revision C profile)")
 def test_knock_surface_10mm_high_physics():
     r = _tap(surface_mm=10.0)
     assert r["peak_N"] <= KN["impact_force_max_N"]
@@ -185,7 +200,7 @@ def test_make_report_fails_on_an_unlisted_safety_conflict(claims, monkeypatch):
 def test_every_listed_conflict_names_a_proposal():
     import re
     for k in KNOWN_CONFLICTS:
-        assert re.fullmatch(r"P1[1-8](, P1[1-8])*", k["proposal"]), k
+        assert re.fullmatch(r"(P1[1-8]|C-\d+)(, (P1[1-8]|C-\d+))*", k["proposal"]), k     # C-n: a revision C change (CHANGES.md)
         assert k["plain"] and k["findings"]
 
 

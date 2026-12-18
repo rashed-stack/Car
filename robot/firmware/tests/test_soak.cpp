@@ -58,7 +58,7 @@ TEST(soak_one_hour_random_valid_commands) {
     // ---- brain: hazards, a few per minute, each cleared after 50 to 400 ms
     if (hazard_end >= 0 && tk >= hazard_end) {
       r.hal.sim_bits &= (1u << sim_inputs::DOCK_POWER);
-      for (int i = 0; i < 4; ++i) r.hal.cliff_mm[i] = 0;
+      for (unsigned i = 0; i < kCliffSensors; ++i) r.hal.cliff_mm[i] = 0;
       r.hal.pitch_err_cdeg = 0;
       r.hal.roll_err_cdeg = 0;
       r.hal.depth_floor_mm = (uint16_t)kSimDefaultDepthFloorMm;
@@ -70,7 +70,7 @@ TEST(soak_one_hour_random_valid_commands) {
       long len = rnd(10, 80);
       switch (rnd(0, 11)) {
         case 0: r.hal.sim_bits |= 1u << sim_inputs::BUMPER_LEFT; break;
-        case 1: r.hal.cliff_mm[rnd(0, 3)] = (uint8_t)rnd(100, 255); break;
+        case 1: r.hal.cliff_mm[rnd(0, (int)kCliffSensors - 1)] = (uint8_t)rnd(100, 255); break;  // revision C: six
         case 2: r.hal.pitch_err_cdeg = (int16_t)(rnd(0, 1) ? 2000 : -2000); break;
         case 3: r.hal.sim_bits |= 1u << sim_inputs::GRIP_LEFT; break;
         case 4: r.hal.sim_bits |= 1u << sim_inputs::TOUCH_BACK; break;
@@ -93,8 +93,10 @@ TEST(soak_one_hour_random_valid_commands) {
     if (tk >= next_action && r.c.link_up()) {
       next_action = tk + rnd(100, 800);
       int pick = rnd(0, 11);
-      // a driving behaviour on a seated robot stands up first
-      if (pick >= 3 && pick <= 5 && (r.c.posture() == posture::SIT || r.c.posture() == posture::TUCK)) pick = 0;
+      // a driving behaviour on a robot that is not standing stands up first (revision C: the wheels move only
+      // standing, rules.travel_posture_mask; revision B also drove in TALL)
+      bool to_stand = false;
+      if (pick >= 3 && pick <= 5 && r.c.posture() != posture::STAND) { pick = 0; to_stand = true; }
       uint8_t mask = 0;
       int res = -1;
       if (pick <= 2) {
@@ -102,7 +104,7 @@ TEST(soak_one_hour_random_valid_commands) {
         r.lease(mask);
         Posture p;
         // revision B: 0..7 (TUCK, PREEN_LEFT and PREEN_RIGHT are spine-owned; 4 and 5 are refused)
-        p.pose = (uint8_t)(pick == 0 ? rnd(1, 2) : rnd(0, 7));
+        p.pose = (uint8_t)(to_stand ? pose::STAND : (pick == 0 ? rnd(1, 2) : rnd(0, 7)));
         if (p.pose >= pose::TUCK) { mask = 0xFF; r.lease(mask); }
         p.ttl_ms = 250;
         p.flags = dock_until >= 0 ? 1 : 0;
@@ -113,6 +115,13 @@ TEST(soak_one_hour_random_valid_commands) {
         WheelMove wm;
         wm.distance_mm = (int16_t)rnd(-400, 800);
         wm.turn_cdeg = (int16_t)(rnd(0, 2) ? 0 : rnd(-18000, 18000));
+        // revision C (PROTOCOL.md 13.4): a reverse is a straight retrace inside the allowance the spine reports
+        // (SIM_STATUS); with none left the brain drives forward instead
+        if (wm.distance_mm < 0) {
+          const int allow = (int)r.c.retrace_allowance_mm();
+          wm.turn_cdeg = 0;
+          wm.distance_mm = (int16_t)(allow >= 1 ? -rnd(1, allow) : -wm.distance_mm);
+        }
         wm.speed_mm_s = (uint16_t)rnd(1, lim::k_wheel_speed_fwd_confirmed_mm_s);  // revision A: 350
         wm.yaw_rate_dps = (uint8_t)rnd(1, lim::k_yaw_rate_dps);
         wm.ttl_ms = 250;
@@ -123,6 +132,11 @@ TEST(soak_one_hour_random_valid_commands) {
         vel_run = true;
         vel_v = (int16_t)rnd(-lim::k_wheel_speed_rev_mm_s, lim::k_wheel_speed_fwd_confirmed_mm_s);  // revision A: -100 to 350
         vel_w = (int16_t)rnd(-lim::k_yaw_rate_dps * 100, lim::k_yaw_rate_dps * 100);  // revision A: 9000
+        if (vel_v < 0 && (vel_w != 0 || r.c.retrace_allowance_mm() < 1.0f)) {
+          // revision C: reversing only straight and with a retrace allowance left
+          if (r.c.retrace_allowance_mm() >= 1.0f) vel_w = 0;
+          else vel_v = (int16_t)-vel_v;
+        }
         res = 0;
       } else if (pick <= 8) {
         mask = (uint8_t)rnd(1, 63);

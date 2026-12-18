@@ -9,6 +9,8 @@ namespace risha {
 constexpr unsigned kJoints = 8;      // N1 N2 H1 H2 H3 T1 HL HR
 constexpr unsigned kCoreJoints = 6;  // N1..T1
 constexpr int16_t kNoValue16 = 32767;
+// Revision C: six cliff sensors (bow L, bow R, stern L, stern R, side L, side R; cliff_sensors bits 0 to 5).
+constexpr unsigned kCliffSensors = 6;
 
 struct Identity {
   bool present = false;      // BODY_PRESENT pin grounded
@@ -55,10 +57,14 @@ struct Inputs {
   int16_t pitch_cdeg = 0;              // positive chest up
   int16_t roll_cdeg = 0;               // positive left side up
   uint16_t accel_mg = 1000;            // magnitude of measured acceleration
-  // Cliff sensors (bow L, bow R, stern L, stern R) and depth sensor
-  bool cliff_ok[4] = {};
-  uint8_t cliff_mm[4] = {};            // latest reading; 254 = 254 or more, 255 = no reading
-  uint16_t cliff_seq[4] = {};          // +1 per new reading (one every cliff_sample_period_ms)
+  // Revision C (wheels.reverse_rule): the inertial yaw, continuous (not wrapped), positive turning left.
+  // The retrace rule holds the heading on it and compares it with wheel odometry (slip).
+  int32_t yaw_cdeg = 0;
+  // Cliff sensors (bow L, bow R, stern L, stern R, side L, side R) and depth sensor
+  bool cliff_ok[kCliffSensors] = {};
+  uint8_t cliff_mm[kCliffSensors] = {};   // latest reading; 254 = 254 or more, 255 = no reading
+  uint16_t cliff_seq[kCliffSensors] = {}; // +1 per new range the sensor delivered (spec cliff.stale_reading
+                                          // driver contract); read on the 10 ms time base (cliff_schedule.h)
   DepthFrame depth;                    // latest depth frame
   // Switches and lines (true = active)
   bool bumper[2] = {};

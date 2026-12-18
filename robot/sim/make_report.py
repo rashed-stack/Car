@@ -11,8 +11,13 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-ORDER = ["sit_stand", "glide_020", "glide_025", "turn", "brake", "thresholds", "tilt", "cliff", "edge_sweep", "edge_turn", "edge_cone", "edge_slope", "spin_edge",
-         "lowmu_cliff", "lowmu_tilt", "neck_while_gliding", "knock", "static_torques", "wade_ready", "wade_squat_double", "wade_squat_rig", "wade_tilt"]
+# prove-sim: the floor-confirmed glide result is named after the spec's floor-confirmed cap (exp_glide glide25 runs at that cap), and
+# the revision C motion-rule rows (revc_claims.py, from exp_revc.py) are required when the spec has the revision C reverse rule.
+_SPEC = json.loads((HERE.parent / "design" / "spec.json").read_text())
+_GLIDE_CONF = "glide_%03d" % int(round(_SPEC["safety_limits"]["wheels"]["speed_floor_confirmed_m_s"] * 100))
+_REVC = (_SPEC["safety_limits"]["wheels"].get("reverse_rule") or {}).get("mode") == "retrace"
+ORDER = ["sit_stand", "glide_020", _GLIDE_CONF, "turn", "brake", "thresholds", "tilt", "cliff", "edge_sweep", "edge_turn", "edge_cone", "edge_slope", "spin_edge",
+         "lowmu_cliff", "lowmu_tilt", "neck_while_gliding", "knock", "static_torques", "wade_ready", "wade_squat_double", "wade_squat_rig", "wade_tilt"] + (["revc_claims"] if _REVC else [])
 VERDICTS = ("agrees (exceeds rating)", "agrees", "disagrees", "not comparable")
 
 
@@ -75,7 +80,31 @@ def table_md(claims, missing):
     return "\n".join(["| Claim | Spec | Simulated | Difference | Verdict | Notes and source |", "|---|---|---|---|---|---|"] + rows)
 
 
+def stale_results(R):
+    """Revision C (audit-fix, A6): names of the results this report reads whose spec stamp differs from the current spec's
+    simulation inputs (or that carry no stamp): they were run with other spec values and must be run again."""
+    from simlib import spec_stamp
+    sha, summ = spec_stamp()
+    out = []
+    for name in [n for n in ORDER if n in R] + sorted(n for n in R if n.startswith("revc_") and n not in ORDER):
+        st = R[name].get("spec_stamp") if isinstance(R[name], dict) else None
+        if not st:
+            out.append((name, "no spec stamp"))
+        elif st.get("sha256") != sha:
+            diff = ["%s %s -> %s" % (k, st.get("inputs", {}).get(k), v) for k, v in summ.items() if st.get("inputs", {}).get(k) != v]
+            out.append((name, "run with other spec values" + (": " + "; ".join(diff) if diff else " (outside the summary fields)")))
+    return out
+
+
 def main():
+    if _REVC:
+        # Revision C (audit-fix, A6): rebuild the revision C rows against the spec as it is now (they compare the spec's
+        # quoted margins with the results), instead of reading a revc_claims.json written earlier
+        import revc_claims
+        try:
+            revc_claims.main()
+        except FileNotFoundError as e:          # exp_revc.py not run: the missing results are reported below
+            print("revc_claims: not rebuilt (%s)" % e)
     R = load_results()
     claims, missing = collect_claims(R)
     counts = {v: sum(1 for c in claims if c["verdict"] == v) for v in VERDICTS}
@@ -89,7 +118,11 @@ def main():
         print("UNLISTED SAFETY DISAGREEMENT:", c["claim"], "spec", c["spec"], "sim", c["sim"])
     for k in stale:
         print("STALE known_conflicts entry (no disagreeing row matches):", k["match"])
-    return 1 if (unlisted or stale or missing) else 0
+    old = stale_results(R)
+    for n, why in old:
+        print("STALE RESULT results/%s.json: %s" % (n, why))
+    print("spec stamp: %d of %d results run with other spec values or unstamped" % (len(old), len([n for n in R if n in ORDER or n.startswith("revc_")])))
+    return 1 if (unlisted or stale or missing or old) else 0
 
 
 if __name__ == "__main__":
