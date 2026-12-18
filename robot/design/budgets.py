@@ -144,7 +144,11 @@ def _spec_shape_problems(spec):
     if "confirmation_valid_s" in pd and not isnum(pd["confirmation_valid_s"]):
         bad.append("brain.policy_defaults.confirmation_valid_s %r must be a number" % (pd["confirmation_valid_s"],))
     ret = brain.get("retention")
-    if isinstance(ret, dict) and ret:
+    # Round 6 fix round (review Q04): retention written as something other than a record (for example as text) stopped
+    # the later retention checks with a Python error; it is now a spec-field FAIL like the others.
+    if "retention" in brain and not isinstance(ret, dict):
+        bad.append("brain.retention must be a record, is %s" % type(ret).__name__)
+    if isinstance(ret, dict):
         for k in ("journal_days", "forgotten_note_undo_days", "audit_days", "undelivered_message_days"):
             if k not in ret:
                 bad.append("brain.retention.%s is missing" % k)

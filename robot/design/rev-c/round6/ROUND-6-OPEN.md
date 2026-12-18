@@ -16,7 +16,7 @@ or `round6/` (= `design/rev-c/round6/`).
   are unchanged. No file under `firmware/`, `brain/`, `persona/`, `integration/` or `docs/` was changed by this lane.
 - The things worth knowing: the safety controller's real chip image now builds here (113,548 bytes, no warnings, its
   safety check of the image passes); the denser map of where the neck and head may not go was re-made on revision C,
-  and all 1,872 neck-and-head positions the safety controller allows are free of collision; installing the tools
+  and all 1,872 sampled positions inside the allowed range are free of collision (a sample, not every position: see Q03 below); installing the tools
   from the internet works (60 packages, the 3D model, drawings and simulation checks pass with them); the design
   check now prints a clear failure line instead of a Python error for six kinds of typing mistake in the spec.
 - One new small finding: drawing sheet 03 shows "0.2" where the spec says 0.175 (one number in the head-pitch rule,
@@ -185,3 +185,36 @@ All commands ran on 2026-12-18 between 11:23 and 12:05 UTC, niced, one heavy job
 made with `tar` or `git archive` (the unseen sets left out). Scripts, logs and the progress file are in the round 6
 scratch folder `open/`; small evidence is in `round6/evidence-open/`. No git command that changes the repository was
 run; no paid model call was made (USD 0); no background job is left running; scratch copies and builds were deleted.
+
+## Fix round (2026-12-18, after the review `round6/CHECK-OPEN-6.md`, verdict "ready after fixes")
+
+Written by the open-lane fix round. Each finding was checked again before acting. No limit, speed, time budget, spec,
+limits file, safety-controller code, frozen set or hash a check reads was changed; no paid call (USD 0). Scripts and logs:
+round 6 scratch folder `openfix/`.
+
+- **Q01 (minor), fixed.** Checked: `landing/paid1/run_all.log` lines 104 and 173 (`tall_then_tuck`,
+  `c_wheels_refused_in_tall`, both controllers agree) and `protocol/vectors.json` `scn_c_wheels_refused_in_tall` (wheel
+  commands sent in TALL, expected refused) among the 31 scenario runs. Z01 now says the model-driven runs were never
+  tall, and that the free steps did put the controller in TALL, two of them checking the wheel refusal:
+  `AFTER-LANDING.md` line 40 and lines 128-129, `landing/PAID-CHECK-1.md` row (c), line 66 (156 and 88 lines, as before);
+  a note added at the end of `round6/SECOND-READ.md`.
+- **Q02 (minor), left for the records engineer, as planned.** Checked: `docs/check_docs.py` exits 1 with one failure only,
+  "FAIL measured figure: STATUS.md: 'revision C, 1377 tests passed': brain test count (brain/VERIFICATION.md) is 1540 in
+  the result files"; `test_check_docs.py` 67 passed, 1 failed (`test_clean_copy_passes`, on the same line). `docs/` was not
+  touched by this lane. Row 11's "1,491" was the brain record's count when written.
+- **Q03 (nit), fixed.** Checked: the map's head pitch grid is -28 / 0 / +33 (only -28 and 0 inside the allowed range) and
+  its neck grid misses the edges N1 -46 and N2 +10. "For the founder" (line 19) now says "all 1,872 sampled positions
+  inside the allowed range".
+- **Q04 (nit), fixed.** `design/budgets.py`: retention written as anything but a record is now one spec-field FAIL
+  ("brain.retention must be a record, is str"), and an empty record names its four missing fields. Planted in a private
+  copy: before, text and a list each stopped the script with a Python error; after, 1 FAIL line each, exit 1; empty
+  record 4 FAIL lines; missing retention 10 ordinary FAIL lines (unchanged, accepted by the review). On the real spec
+  the output equals `budgets-report.txt` byte for byte (583 PASS, 5 warnings). `design/rev-c/budgets.py` is unchanged.
+- **Q05 (nit), no change.** Checked: `apply/docs/REPORT.md` line 5 says in its own brackets that it was added in round 6.
+- **G01 (films, nit), not done here; for the lead.** Checked: both adopted Arabic films have 0.128 at 2.00 s (about
+  3 ms), a quarter of the English burst; the credits page's "no burst of the kind" says too much. No film was re-made;
+  what needs doing (reword the credits page, add 2.00 s to the listening check) is written under "Response" in
+  `CHECK-films-2.md`.
+
+After these edits: design check "RESULT: PASS (no failures; 5 warnings listed above)", 583 PASS; founder page
+`--check` exit 0; documents check fails only at the brain count line above; spec `7c9fa276...`, limits `9dc2e59b...`.

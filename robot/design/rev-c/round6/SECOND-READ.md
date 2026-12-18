@@ -19,3 +19,10 @@ changed by this read; this page is its only output.
 **Result:** 8 of 8 corrections read true. No difference found. Two cannot be taken further on this computer within the
 round's rules (Z02, and the paid-check-2 half of N05), because the evidence sits in a folder that only the examiner of
 the unseen sets may open.
+
+**Later correction (round 6 fix round, 2026-12-18).** The independent review `round6/CHECK-OPEN-6.md` (finding Q01) found
+that this read missed one over-statement in Z01: "the only tall runs were the 10 brain-lost timing runs" was too strong,
+because paid check 1's free steps also put the controller in TALL (the differential test's `tall_then_tuck` and
+`c_wheels_refused_in_tall`, `landing/paid1/run_all.log` lines 104 and 173, and the protocol scenario
+`scn_c_wheels_refused_in_tall` among the 31 scenario runs). So Z01 is true only in its first half. The sentence is now
+corrected in `AFTER-LANDING.md` (line 40 and lines 128-129) and `landing/PAID-CHECK-1.md` (row (c), line 66).

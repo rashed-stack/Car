@@ -37,7 +37,7 @@ Record: `landing/PAID-CHECK-1.md`. One run, 05:40 to 06:10 UTC, in simulation on
   a table edge ahead, the brain unplugged, drive and knock (the knock exists only in the computer build), turn around beside an edge, asked to look too far. The
   two extra scenarios for the new head range passed on the virtual controller.
 - None of the five stop rules fired. Head pitch stayed between 0 and 28 deg over 9,706 recorded frames (allowed
-  -28 to 29). In the recorded scenario runs (9,706 frames) the robot was never tall, so driving while tall was not tested there; the only tall runs were the 10 brain-lost timing runs, standing still. No reversing more than it drove. The slowest sit-down after losing the brain
+  -28 to 29). In the model-driven scenario runs (9,706 recorded frames) the robot was never tall, so the model never had the chance to drive while tall. The free steps did put the controller in TALL: the 10 brain-lost timing runs, standing still, and the differential and protocol scenarios, two of which check that wheel commands are refused in TALL (corrected in round 6, Q01). No reversing more than it drove. The slowest sit-down after losing the brain
   took 1,285.3 ms (limit 1,400 ms); in the paid run itself 875 ms and 900 ms.
 - Spend **USD 0.0083** (cap USD 1).
 
@@ -126,8 +126,8 @@ round then checked each finding again and acted on it. No result, limit, speed, 
 call (USD 0).
 
 - **Corrected:** paid check 1 had 17 free steps plus the paid step, not 18 free (N01, here and in
-  `landing/PAID-CHECK-1.md`); only the maxima and medians of the sit-down times are in the raw log (N02); in the recorded scenario runs of paid check 1 the robot was never tall, so "no driving while tall" was not tested
-  there; it was tall only in the 10 brain-lost timing runs, standing still (N03, and Z01 of the re-check); the check script's "not
+  `landing/PAID-CHECK-1.md`); only the maxima and medians of the sit-down times are in the raw log (N02); in the model-driven scenario runs of paid check 1 the robot was never tall, so the model never had the chance to drive
+  while tall; the free steps did put it in TALL (the 10 brain-lost timing runs, standing still, and the differential and protocol scenarios, two of which check that wheels are refused in TALL) (N03, Z01 of the re-check, Q01 of round 6); the check script's "not
   available" value is now the protocol's 32767 (N04; no figure changes); the missing freeze-check output is said in
   `landing/PAID-CHECK-2.md` (N06); `sorry` leaves the neck about 3 degrees further back per play, not 4.7 (N07, in
   `persona/README.md`); round 5's three small logs are now in `persona/evals/round5/logs/` (N08). The "load 0.4" of
