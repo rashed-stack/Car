@@ -44,7 +44,7 @@ came out as promised; the only failures were again one named 5 ms speed test in 
 whole-robot check (5.27 ms), each of which then passed 5 times out of 5 alone.
 
 **What it costs.** USD 0 for landing. Two paid checks with the real language model come after it; your yes of 2026-12-18
-allows them (`../ADOPTION.md`), and they are run after the landing (about USD 2 to 3 in all, step 14).
+allows them (`../ADOPTION.md`), and they are run after the landing (about USD 2 to 3 in all, step 14). *Update 2026-12-18, after the landing:* both paid checks have run on revision C, and no stop rule fired in either; records `../landing/PAID-CHECK-1.md` and `../landing/PAID-CHECK-2.md`.
 
 **What it does not settle.** Revision C has never run on hardware. Section "What stays open after landing" lists what
 is left.
@@ -239,7 +239,7 @@ backups removed. Then commit the branch with every log.
 
 `LANDING-MIND.md`, "The paid checks after landing": the brain app end to end with the real model (about USD 0.01, then
 a few cents), then one run of the unseen character set (about USD 2), each with its stop rules. Never run as part of
-landing.
+landing. *Update 2026-12-18, after the landing:* both paid checks have run on revision C, and no stop rule fired in either; records `../landing/PAID-CHECK-1.md` and `../landing/PAID-CHECK-2.md`.
 
 ## Known timing misses on this test machine
 
@@ -280,7 +280,7 @@ counts; never widen its limit, never re-run the whole suite until it passes. See
 ## What stays open after landing
 
 - **Never tested on hardware.** Every figure comes from simulation, the 3D model or tests on the host computer.
-- **The paid checks** (step 14) had not run on revision C when it was landed; the founder's yes allows them and they run after the landing, each with its own record.
+- **The paid checks** (step 14) had not run on revision C when it was landed; the founder's yes allows them and they run after the landing, each with its own record. *Update 2026-12-18, after the landing:* both paid checks have run on revision C, and no stop rule fired in either; records `../landing/PAID-CHECK-1.md` and `../landing/PAID-CHECK-2.md`.
 - **The founder decisions:** 38 open, each with its safe answer in the spec (`../FOUNDER_DECISIONS.md`); budgets keeps
   its 5 warnings until decision 19 and the bench results come.
 - **The knock is bench-gated:** compiled off until the week-7 tip bench measures the bill tip (decision 35).

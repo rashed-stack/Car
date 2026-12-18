@@ -24,3 +24,15 @@ model and tests on a computer.
 
 **How to go back.** The landing is made as commits of its own on the working branch. The commit that adds this page
 is the last one before the landing: going back to it brings every official file back as it was under revision B.
+
+## What followed (added 2026-12-18)
+
+- **The landing** ran the same day, steps 0 to 13, USD 0: `landing/LANDING-RECORD.md`. Two independent checks say
+  "landed" (`landing/CHECK-TWIN.md`, `landing/CHECK-AUDIT.md`); the re-check of the fix round says "landed after fixes"
+  (`landing/CHECK-FIX.md`).
+- **Paid check 1**, the brain end to end with the real model: passed, no stop rule fired, USD 0.0083:
+  `landing/PAID-CHECK-1.md`.
+- **Character round 5** (reviewed "READY"): `landing/ROUND-5.md`, `landing/CHECK-ROUND-5.md`.
+- **Paid check 2**, one run of the unseen character set: 58 of 121 passed, no stop rule fired, USD 2.31:
+  `landing/PAID-CHECK-2.md`.
+- One page for the founder on all of this, with what stays open: `AFTER-LANDING.md`.
