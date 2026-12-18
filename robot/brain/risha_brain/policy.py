@@ -859,9 +859,12 @@ class Policy:
 
     # -------------------------------------------------- house controls (Q25)
 
-    def is_house_tool(self, tool_name: str) -> bool:
+    def is_house_tool(self, tool_name: str, tool_input: dict | None = None) -> bool:
+        """Fix round 3 (W05): a house server's tool whatever the case of the server's name, or any server's tool
+        whose entity field names a device of a security domain (house_rule.is_house_call, the same test the spoken
+        question uses)."""
         hc = self.config.get("house_controls") or {}
-        return any(fnmatch.fnmatchcase(tool_name, p) for p in hc.get("patterns", ()))
+        return house_rule.is_house_call(tool_name, tool_input or {}, hc.get("patterns", ()))
 
     @staticmethod
     def _input_strings(v, out: list, depth: int = 0):
@@ -908,26 +911,71 @@ class Policy:
         return "comfort"
 
     def _resolve_entities(self, tool_input: dict) -> tuple[set, bool]:
-        """The entity ids a call names, and whether a name or area named no single row."""
+        """The entity ids a call names, and whether a name or area named no single row (an area call never does)."""
+        ents, unresolved, areas = self._resolve_selectors(tool_input)
+        return ents, unresolved or bool(areas)
+
+    def _resolve_selectors(self, tool_input: dict) -> tuple[set, bool, list]:
+        """(entity ids named, a name named no single row, areas selected). Fix round 3 (W02): a name is matched to the
+        rows' own names; an area key, or a name that is only an area's, selects an area (house_rule.area_reach)."""
         texts: list[str] = []
         self._input_strings(tool_input or {}, texts)
         ents = set()
         for t in texts:
             for m in re.finditer(r"\b([a-z_]+\.[a-z0-9_]+)\b", t):
                 ents.add(m.group(1))
-        unresolved = False
-        for key in ("name", "area", "device", "entity_name", "room"):
-            v = (tool_input or {}).get(key)
-            if not isinstance(v, str) or "." in v:
+        unresolved, areas = False, []
+        pairs: list = []
+
+        def walk(v, depth=0):              # fix round 3: a name or area at any depth (in target or data) counts too
+            if depth > 6:
+                return
+            if isinstance(v, dict):
+                for k, x in v.items():
+                    k2 = str(k).strip().lower()
+                    if k2 in house_rule.NAME_KEYS:
+                        for y in (x if isinstance(x, (list, tuple)) else [x]):
+                            pairs.append((k2, y))
+                    walk(x, depth + 1)
+            elif isinstance(v, (list, tuple)):
+                for x in v:
+                    walk(x, depth + 1)
+        walk(tool_input or {})
+        for key, v in pairs:
+            if v is None:
+                continue
+            if not isinstance(v, str):
+                unresolved = True                     # a name or area that is not text names no single row
+                continue
+            if "." in v:
                 continue
             want = v.strip().lower()
-            rows = [e for e, r in self.house_table.items()
-                    if want in (str(r.get("name", "")).lower(), str(r.get("area", "")).lower())]
-            if len(rows) == 1:
+            rows, area_here = house_rule.name_or_area(want, self.house_table, key)
+            if area_here:
+                areas.append(want)
+            elif len(rows) == 1:
                 ents.add(rows[0])
             else:
                 unresolved = True
-        return ents, unresolved
+        return ents, unresolved, areas
+
+    @staticmethod
+    def _filter_fields(v, out: dict, depth: int = 0, key: str | None = None):
+        """Fix round 3 (W01): every value of a domain or device_class field, at any depth; a value that is not text
+        is recorded as unreadable."""
+        if depth > 6:
+            return
+        if isinstance(v, dict):
+            for k, x in v.items():
+                Policy._filter_fields(x, out, depth + 1, str(k).strip().lower())
+        elif isinstance(v, (list, tuple)):
+            for x in v:
+                Policy._filter_fields(x, out, depth + 1, key)
+        elif key in ("domain", "device_class"):
+            if isinstance(v, str):
+                out[key].append(v.strip().lower())
+            else:
+                out["bad"].append(key)
 
     def house_class(self, tool_name: str, tool_input: dict | None = None) -> tuple[str, str]:
         """Revision C (Q25): ('comfort' | 'security' | 'unclassed', why) for a house-control call, classed by
@@ -941,7 +989,7 @@ class Policy:
         words, joined = self.name_words(short)
         sec_w = set(hc.get("security_words", ()))
         cover_w = set(hc.get("cover_words", ()))
-        ents, unresolved = self._resolve_entities(tool_input or {})
+        ents, unresolved, areas = self._resolve_selectors(tool_input or {})
         classes = {e: self.entity_class(e) for e in ents}
         comfort_covers = bool(ents) and all(e.split(".", 1)[0] == "cover" and c == "comfort"
                                             for e, c in classes.items())
@@ -962,6 +1010,37 @@ class Policy:
         if "security" in classes.values():
             e = sorted(k for k, c in classes.items() if c == "security")[0]
             return "security", f"{e} is a security device"
+        # fix round 3 (W01): a domain or device-class field decides which devices the house system reaches. A
+        # security domain, or a device class that is not a comfort cover's, can reach a security device; a field
+        # that disagrees with the device named makes the call unreadable.
+        filt = {"domain": [], "device_class": [], "bad": []}
+        self._filter_fields(tool_input or {}, filt)
+        if filt["bad"]:
+            return "unclassed", "a domain or device class field that is not a name"
+        sec_domains = set(hc.get("security_domains", ())) | set(house_rule.STRICT_DOMAINS)
+        if any(d in sec_domains for d in filt["domain"]) or any(
+                dc not in COMFORT_COVER_CLASSES for dc in filt["device_class"]):
+            return "security", "the call names a security domain or device class"
+        for e in sorted(ents):
+            row = self.house_table.get(e) or {}
+            if any(d != e.split(".", 1)[0] for d in filt["domain"]) or any(
+                    dc != str(row.get("device_class") or "").lower() for dc in filt["device_class"]):
+                return "unclassed", f"a domain or device class field that is not {e}'s own"
+        # fix round 3 (W02): an area call reaches every device the house system has in that area, and the brain sees
+        # only its table. It is comfort only when a domain field limits it to the comfort domains (every light,
+        # climate, fan and media player is comfort by the spec unless the owner moved its row), no row of those
+        # domains that is there, or whose area the table does not record, is anything but comfort, and at least one
+        # row is recorded in each area named. Otherwise it names no single device: unclassed, whatever the area
+        # holds (so that a guest's refusal does not tell which areas hold a security device).
+        if areas:
+            exact, reach = house_rule.area_reach(areas, filt["domain"], self.house_table)
+            if not filt["domain"] or not set(filt["domain"]) <= set(house_rule.COMFORT_FILTER_DOMAINS):
+                return "unclassed", "an area call that may reach any kind of device"
+            if any(not house_rule.area_reach([a], filt["domain"], self.house_table)[0] for a in areas) or any(
+                    self.entity_class(e) != "comfort" for e in reach):
+                return "unclassed", "the table does not show every device in that area"
+            if not ents and not unresolved:
+                return "comfort", "lights, climate, fans or media players in one area"
         if not ents or unresolved:
             return "unclassed", f"{short} names no single device"
         if "unclassed" in classes.values():
@@ -1001,8 +1080,17 @@ class Policy:
         # closing, a read of a device that is not a camera, a plain switch of a row that is security only for its
         # domain, a read-only list). Every other verb, value, shape or argument answers "phone".
         reading = house_rule.read_call(tool_name.split("__")[-1], tool_input or {}, self.house_table)
-        by, _why = house_rule.confirm_by(reading, self.entity_class, self._house_plain_words(texts))
+        by, _why = house_rule.confirm_by(reading, self.entity_class, self._house_plain_words(texts),
+                                         self.house_table, self._row_words_ok)
         return by
+
+    def _row_words_ok(self, entity: str) -> bool:
+        """Rule (e), fix round 3 (W07): False when the row's own entity id, name or area holds a word of the spec's
+        security class (house_line.SECURITY_WORDS, the list the [house] line already leaves such rows out by: it
+        holds cctv, cam and the Arabic words): a plug named "Porch CCTV power" feeds a camera, and switching it off
+        needs the paired phone."""
+        from .app.house_line import _security_hint
+        return not _security_hint(entity, self.house_table.get(entity) or {})
 
     def _house_plain_words(self, texts: list) -> bool:
         """Rule (e) of house_rule: True when no security word or phrase of the existing lists (policy_defaults
@@ -1089,7 +1177,7 @@ class Policy:
                 return Decision("allow", rule="guest_skill_open")
             return Decision("deny", "that skill is for the owner; the owner has to unlock first",
                             rule="guest_skill_closed")
-        if self.is_house_tool(tool_name):                 # revision C, Q25 (owner table per entity)
+        if self.is_house_tool(tool_name, tool_input):     # revision C, Q25 (owner table per entity)
             klass, why = self.house_class(tool_name, tool_input)
             if role == "guest":
                 if klass != "comfort":

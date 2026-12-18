@@ -211,6 +211,8 @@ def expected_crown(e, tool, args, meaning) -> bool:
     """The closed list applied to what the call is known to do (its meaning, given by construction)."""
     if meaning in ("unreadable", "missing", "no_device", "other"):
         return False
+    if "'area'" in repr(args):
+        return False         # fix round 3 (W02): an area call names no single device (the house may hold more there)
     if isinstance(meaning, tuple) and meaning[0] == "pair":
         return on_list(e, meaning[1]) and on_list("lock.back_door", meaning[1])
     if meaning == "read":
@@ -220,6 +222,9 @@ def expected_crown(e, tool, args, meaning) -> bool:
     given = [x for x in (args.get("domain"), svc.split(".", 1)[0] if "." in svc else None) if x]
     if any(g not in ("homeassistant", d) for g in given):
         return False                                   # a service of another domain: cannot be read
+    # fix round 3 (W01): the domain field must be every named device's own, the comfort light's too
+    if any(g != "homeassistant" for g in given) and "light.kitchen" in repr(args):
+        return False
     if d == "switch":
         return meaning in CLOSED_LIST["switch"] and not front_word(tool, args)
     return on_list(e, meaning)

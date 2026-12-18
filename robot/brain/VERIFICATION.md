@@ -15,7 +15,7 @@ protocol and firmware installs applied. One heavy job at a time, `nice -n 19`, 4
 
 | Check | Command | Result |
 |---|---|---|
-| Full suite | `python3 -m pytest -q -p no:cacheprovider tests` | <!-- suite-count -->1594 passed in 519 s (2026-12-18)<!-- /suite-count -->, 0 failed, 0 skipped |
+| Full suite | `python3 -m pytest -q -p no:cacheprovider tests` | <!-- suite-count -->1696 passed in 509 s (2026-12-18)<!-- /suite-count -->, 0 failed, 0 skipped |
 | Before the brain work (after the step 8 patches) | same | 408 failed, 858 passed (1266) |
 | Revision B base | same | 1223 passed |
 | Quickstart on the virtual controller | `examples/quickstart.py` | exit 0: stands, turns 90 deg and glides 40 cm, rises to tall, `go` refused in tall (no motion), sits |
@@ -92,6 +92,20 @@ of a short closed list (locking, arming, closing, a read of a device that is not
 that is security only for its domain, a read-only list of devices); `risha_brain/house_rule.py`. No limit, speed, time
 budget or safety-controller behaviour changed.
 
+### Round 6, fix round 3: house commands (2026-12-18), after the third review in `design/rev-c/round6/CHECK-MIND-6.md`
+
+| Check | Result |
+|---|---|
+| Full suite | 1696 passed in 509 s, 0 failed, 0 skipped (1594 before), inside `integration/run_all.sh` (ALL PASSED) |
+| New tests | 102 in `test_round6_housefix3.py` (findings W01 to W08: a comfort device named with a security domain or device class in another field, 17,304 combinations; calls by area, 14,160; switches that name no device, "all" or an unknown name, 128; reads with no device and camera reads; house servers in any case and a lock maker's server, 1,092; a camera with a plain name; plugs whose name says what they feed; the wording points; and 2,400 further combinations from a seeded generator). On the tree the review read (commit `a6b61ad`): 76 fail, 26 pass (the 26 guard what must keep working, or catch a planted fault) |
+| Changed tests | 2 expectations in `test_round6_housefix2.py::expected_crown`, both stricter: a call that carries an `area` field no longer expects a crown hold (W02), and a call that names the comfort light next to a lock with a domain field that is not the light's no longer expects one (W01) |
+| Planted faults | 17 faults planted in the new rule, one at a time: 15 caught; the 2 not caught (a security domain or device-class field no longer making the call security, which the check that every field fits every named device still refuses; a list of the cameras on the crown, which the word "camera" in the call still refuses) are harmless alone |
+
+Stricter only: an area names no single device; a domain or device-class field must be every named device's own; one
+test of a house call for the policy and the spoken question (server names in any case); a plug whose own name says
+camera, gate, door or the like needs the phone; a switch the brain cannot place is spoken with the warning that it
+may unlock, disarm or open something. No limit, speed, time budget or safety-controller behaviour changed.
+
 ## 0a. Review fixes, 2026-12-04
 
 Run in the project container (Linux x86-64, 4 cores shared with background CAD and simulation jobs),
@@ -127,7 +141,7 @@ Nothing was run on hardware.
 
 ## 1. The test suite
 
-Latest run: <!-- suite-count -->1594 passed in 519 s (2026-12-18)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
+Latest run: <!-- suite-count -->1696 passed in 509 s (2026-12-18)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
 
 ```
 $ cd robot/brain && python3 -m pytest tests -q
