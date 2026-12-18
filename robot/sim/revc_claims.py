@@ -253,7 +253,7 @@ def main():
                            None, t["worst"]["toward_mm"], comparable=False, reason="edge normal %g deg; the stop-then-pose rows above are the rule check" % t["worst"]["edge_normal_deg"]))
         for g_ in pc["grid"]:
             C.append(claim("Revision C (information only): %s at %g deg/s, wheel hold %s, nearest wheel 15 mm from an edge, closest (mm)" % (
-                g_["change"], g_["rate_deg_s"], "on" if g_["wheel_hold"] else "off (revision C candidate)"), RULE_FWD, g_["worst"]["closest_mm"],
+                g_["change"], g_["rate_deg_s"], "on" if g_["wheel_hold"] else "off (earlier revision C draft)"), RULE_FWD, g_["worst"]["closest_mm"],
                 direction="sim>=spec", reason="moved %.2f mm toward the edge (normal %g deg)" % (g_["worst"]["toward_mm"], g_["worst"]["edge_normal_deg"])))
     # audit-fix A2: entering slope mode
     if (R / "revc_slope_entry.json").exists():

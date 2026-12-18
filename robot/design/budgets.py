@@ -122,6 +122,49 @@ def fmt(v):
 R = Report()
 
 # --------------------------------------------------------------------------
+# Round 6 (body re-check B206): a typing mistake in the spec (a number written as text, a missing field, a part without
+# its group) stopped this script with a Python error. These checks run before any figure is computed. On a spec that is
+# right they print nothing and count nothing, so the report is unchanged; on a wrong one each problem is a FAIL line that
+# names the field, and the script stops with exit 1 (the other checks are not run on a spec that cannot be read).
+def _spec_shape_problems(spec):
+    isnum = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool)
+    bad = []
+    need = ("name", "group", "assembly", "mass_g", "material", "bbox_mm", "position_mm")
+    for i, q in enumerate(spec.get("parts", [])):
+        if not isinstance(q, dict):
+            bad.append("parts[%d] is not a record" % i)
+            continue
+        miss = [k for k in need if k not in q]
+        if miss:
+            bad.append("parts[%d] (%s) has no %s" % (i, q.get("name", "no name"), ", ".join(miss)))
+        elif not isnum(q["mass_g"]):
+            bad.append("parts[%d] (%s).mass_g %r must be a number" % (i, q["name"], q["mass_g"]))
+    brain = spec.get("brain", {}) if isinstance(spec.get("brain"), dict) else {}
+    pd = brain.get("policy_defaults", {}) if isinstance(brain.get("policy_defaults"), dict) else {}
+    if "confirmation_valid_s" in pd and not isnum(pd["confirmation_valid_s"]):
+        bad.append("brain.policy_defaults.confirmation_valid_s %r must be a number" % (pd["confirmation_valid_s"],))
+    ret = brain.get("retention")
+    if isinstance(ret, dict) and ret:
+        for k in ("journal_days", "forgotten_note_undo_days", "audit_days", "undelivered_message_days"):
+            if k not in ret:
+                bad.append("brain.retention.%s is missing" % k)
+            elif not isnum(ret[k]):
+                bad.append("brain.retention.%s %r must be a number" % (k, ret[k]))
+    for i, d in enumerate(spec.get("open_decisions", [])):
+        if not isinstance(d, str):
+            bad.append("open_decisions[%d] must be text, is %s" % (i, type(d).__name__))
+    return bad
+
+
+_shape = _spec_shape_problems(S)
+if _shape:
+    sys.stdout.write("Risha master specification: budgets report\n")
+    for _b in _shape:
+        sys.stdout.write("  [FAIL] spec field: %s\n" % _b)
+    sys.stdout.write("  RESULT: FAIL (%d failures: the spec has wrong types or missing fields, so no other check was run)\n" % len(_shape))
+    sys.exit(1)
+
+# --------------------------------------------------------------------------
 # Common data
 PARTS = S["parts"]
 WADE = S["undercarriages"]["wade"]

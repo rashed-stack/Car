@@ -137,7 +137,7 @@ Every figure equals the guide's expected figure. Run times differ (the machine w
 - Hardware: nothing was printed, machined, assembled or measured. Every fit, clearance and mass figure comes from the model.
 - The H2 end stops: the CAD's free range with the 2-degree margin is -36 to +41 deg, but the final audit's gap map puts the pitch and roll servo bodies 0.44 mm apart at -30 and touching at +35. Commanded pitch is held to -28 to +29 deg (decision 26). Open for the mechanical owner (`SPEC_ISSUES.md` C1).
 - The low-profile fan's cooling, the smaller speaker's loudness and the 56 mm microphone board's beam-forming: not measured (CHANGES.md C-4, C-8, C-9).
-- `keepout.py map` (the denser map used to set the safe range) was not re-run.
+- `keepout.py map` (the denser map used to set the safe range) was not re-run. Update 2026-12-18 (round 6): re-run on revision C in a scratch copy (a fresh `build.py`, 103 s, then `keepout.py map`, 722 s): 210 neck cells x 45 head settings = 9,450 tests. Of them, the 1,872 with both the neck cell (72) and the head setting (26) inside the spine's envelope (`safety_limits.neck_head_keepout`) are all free; every blocked test lies outside the envelope. Map and logs: `design/rev-c/round6/evidence-open/keepout-map.json`, `keepout_map_*.log`; `cad/out/` is unchanged.
 - The STEP files were re-imported only with the kernel that wrote them; no slicer was run.
 
 

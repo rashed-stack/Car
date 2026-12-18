@@ -19,7 +19,7 @@ All paths are relative to `robot/`. "Py-cad" is the Python environment with CadQ
 ```sh
 patch -p1 --dry-run < design/rev-c/apply/drawings/drawings.diff   # 8 "checking file drawings/..." lines, exit 0
 patch -p1           < design/rev-c/apply/drawings/drawings.diff   # 8 "patching file" lines, exit 0
-grep -n '"revision"' drawings/layout.json                         # 9:   "revision": "C",
+grep -n '"revision"' drawings/layout.json                         # 9: "revision": "C"
 ```
 
 Expected: exit 0, no `.rej` or `.orig`. Afterwards `sha256sum drawings/layout.json` = `484d095f1fb4822b6673a52597d331b213729751f932b3c94b419a6432d2dff8`, `drawings/risha_draw/s06_keel.py` = `44d63d26b4037ed0f49a064f0e80cec31f9e3d87a15c00e10f7f0529d5ce6bbb`. Tested on a fresh copy of the base with the design step applied: `logs/bundle_test.log`.

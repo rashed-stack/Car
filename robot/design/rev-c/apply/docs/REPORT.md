@@ -2,7 +2,7 @@
 
 ## For the founder
 
-**Update 2026-12-17 (last fix round):** the design check now counts 583 passed checks (was 572); the status page and its test follow it (`docs.diff` `31e37215...`). See the last section, "2026-12-17: closing stage 2, last fix round (close5-fix-body lane)".
+**Update 2026-12-17 (seal):** the bundle is `docs.diff` `3cff3594...` (23 files); the status page now follows 1,377 brain tests (was 1,370). See the last section, "2026-12-17: closing stage 2, seal of the last round (close5-seal lane)". (Added in round 6 on this line, so the line numbers other records point to stay valid.) **Update 2026-12-17 (last fix round):** the design check now counts 583 passed checks (was 572); the status page and its test follow it (`docs.diff` `31e37215...`). See the last section, "2026-12-17: closing stage 2, last fix round (close5-fix-body lane)".
 
 **Update 2026-12-17 (closing stage 2, last round):** the status page now also follows the last brain, design and simulation bundles (572 design checks, 1,370 brain tests, 54 simulation tests), the checker now reads the design check's counts too, and the bundle passed its checks at the end of a full landing on a fresh copy. See the section "2026-12-17: closing stage 2, last round (close5-guide lane)".
 

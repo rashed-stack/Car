@@ -223,6 +223,8 @@ def explain_row(c, claims, R):
         g_ = next((g for g in R.get("revc_pose_change", {}).get("grid", []) if g.get("change") == chg and "%g" % g.get("rate_deg_s", -1) == rate
                    and g.get("wheel_hold") == (hold == "on")), None)
         fell = bool(g_ and g_.get("worst", {}).get("fell"))
+        # round 6 (body re-check B203): the simulated figure is the closest approach; the result also holds where the wheel ends
+        end_of = lambda g: (" (it ends %s mm from it)" % _n(g["worst"]["end_mm"], "%.2f")) if g and "end_mm" in g.get("worst", {}) else ""
         fs = _c(claims, "Revision C: forward cliff stop, reflex back-off and sit")
         rs = _c(claims, "Revision C: retrace (reverse) stop, back-off and sit")
         rules = ("A robot that stopped at an edge by itself is checked by the rule rows: after a forward stop, back-off and sit, then stand, tall "
@@ -235,20 +237,22 @@ def explain_row(c, claims, R):
             on = _c(claims, "Revision C (information only): %s at %s deg/s, wheel hold on" % (chg, rate))
             with_hold = ""
             if on:
-                with_hold = "; with the hold the same change moves %s mm and ends %s mm away (the 'wheel hold on' row)" % (
-                    _n(_num(r"moved ([\d.]+) mm", on.get("reason")), "%.2f"), _n(on["sim"], "%.2f"))
-            return ("%s Without the wheel hold the tyres roll as the swing arms move, so the robot moves %s mm towards the edge and ends %s mm "
-                    "from it%s. This was the revision C candidate's behaviour before audit A1; the spec now requires the hold "
+                g_on = next((g for g in R.get("revc_pose_change", {}).get("grid", []) if g.get("change") == chg
+                             and "%g" % g.get("rate_deg_s", -1) == rate and g.get("wheel_hold") is True), None)
+                with_hold = "; with the hold the same change moves %s mm and comes within %s mm%s (the 'wheel hold on' row)" % (
+                    _n(_num(r"moved ([\d.]+) mm", on.get("reason")), "%.2f"), _n(on["sim"], "%.2f"), end_of(g_on).replace(" from it)", ")"))
+            return ("%s Without the wheel hold the tyres roll as the swing arms move, so the robot moves %s mm towards the edge and comes within %s mm "
+                    "of it%s%s. This was the behaviour of the earlier revision C draft before audit A1; the spec now requires the hold "
                     "(safety_limits.posture.wheel_hold: during every hip move the spine holds each drive wheel's angle in the world)%s. %s "
                     "Information only: the hold-off case is no longer allowed."
-                    % (start, _n(tw, "%.2f"), _n(sim, "%.2f"), (" (the wheel centre is past the edge line; %s)" % (
+                    % (start, _n(tw, "%.2f"), _n(sim, "%.2f"), end_of(g_), (" (the wheel centre is past the edge line; %s)" % (
                         "the robot fell" if fell else "the robot did not fall in this run")) if sim < 0 else "", with_hold, rules))
         return ("%s With the wheel hold the drive wheels do not roll, but the tail contact still moves with the body (stability.pose_change_edge_mm): "
-                "the nearest wheel centre, placed %s mm from %s, moves %s mm towards it and ends %s mm from it, on the desk; no rule sets a margin "
+                "the nearest wheel centre, placed %s mm from %s, moves %s mm towards it and comes within %s mm of it%s, on the desk; no rule sets a margin "
                 "for a parked robot. If its stern row then reads the edge, the parked-edge trip applies (safety_limits.cliff.stationary_trip); "
                 "that is not simulated. %s Information only."
                 % (start, _n(g_["worst"]["start_mm"], "%.2f") if g_ and "start_mm" in g_.get("worst", {}) else "-", side.replace("an edge", "the edge"),
-                   _n(tw, "%.2f"), _n(sim, "%.2f"), rules))
+                   _n(tw, "%.2f"), _n(sim, "%.2f"), end_of(g_), rules))
     return None
 
 

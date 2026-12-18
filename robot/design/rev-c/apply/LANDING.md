@@ -110,7 +110,7 @@ names):
 On a clean checkout (no `__pycache__` or `.pytest_cache` folders, which version control does not keep) two lists
 also print lines for those caches, all ending "FAILED open or read" (with "No such file or directory" warnings): the
 design list names 24 cache files (`design/rev-b/...` and `design/rev-c/tools/__pycache__/...`), the sim list 4
-(`sim/.pytest_cache/...`). They are not install inputs; ignore them (the protocol line of `LANDING-MIND.md` step 0
+(`sim/.pytest_cache/...`). On a copy made from version control the design list also prints 203 lines for the revision B outputs under `design/rev-b/cad/out` (172), `design/rev-b/sim/results` (27) and `design/rev-b/sim/models` (4), which `design/rev-b/.gitignore` keeps out of version control (round 6, T01). They are not install inputs; ignore them (the protocol line of `LANDING-MIND.md` step 0
 filters them out the same way). Anything else printed means that file changed after the bundles were made: stop and
 look at it.
 

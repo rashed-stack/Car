@@ -307,3 +307,23 @@ nothing comes apart. Stills: six PNGs, re-rendered at revision B. `media/` is 1.
 - Waddle and bank gestures, docking, cable crossing and rugs were not simulated.
 - Wade: no walking, no stepping; no policy was trained.
 - The knock impact depends on the assumed reflected rotor inertia (0.028 kg m2) and contact stiffness.
+
+## Update 2026-12-18 (round 6): report wording B203 and the "candidate" rows
+
+- `report_text.py`: the pose-change rows beside an edge now say the robot "comes within X mm" of the edge (the
+  simulated figure, the closest approach) and add "(it ends Y mm from it)" from the same result
+  (`results/revc_pose_change.json`, `worst.end_mm`); "the revision C candidate's behaviour" is now "the behaviour of the
+  earlier revision C draft". `revc_claims.py`: the row label "off (revision C candidate)" is now "off (earlier
+  revision C draft)". No simulation was re-run.
+- `make_report.py` re-wrote `SIM_REPORT.md` and `results/revc_claims.json` from the stored results: "revc_claims: 143
+  rows", counts agrees 214, disagrees 32, not comparable 25, agrees (exceeds rating) 1; "spec stamp: 0 of 52 results
+  run with other spec values or unstamped". `tests`: 52 passed, 2 xfailed.
+- Every figure of the old report is still in the new one (2,815 numbers, none missing); the 14 added are the end
+  distances from the results. "revision C candidate" now appears 0 times in `SIM_REPORT.md` (was 12). Six rows of
+  `revc_claims.json` changed, in their label only.
+- Not changed: spec decision 36 and the pages written from it (`docs/FOUNDER_DECISIONS.md` line 162,
+  `docs/SAFETY_AND_COMPLIANCE.md` line 103, `design/MASTER_SPEC.md`) keep "ends 8.94 mm", because the spec may not
+  change this round. The closest approach is 8.94 mm and the robot ends 9.35 mm from the edge.
+- These two files now differ from the kept archive `design/rev-c/apply/sim/sim-outputs-revC-close5.tar.gz` and its hash
+  list `design/rev-c/apply/sim/logs/sim_generated.sha256`, which stay as the record of what was landed:
+  `SIM_REPORT.md` sha256 `ae4fdef7...` (was `214767d5...`), `results/revc_claims.json` `db429b24...` (was `1c9eae20...`).

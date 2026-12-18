@@ -91,7 +91,7 @@ cd design && python3 budgets.py --save && cd ..
 **Expected (run, `logs/step1_*.log`):**
 - `merge_master.py` exits 0. With the label "C" it writes the adopted heading, introduction and header itself, then the brain-side edits (step 6 of the tool, the three `*_master_spec_edits.md` files folded in), and its own check that each brain-side text is present. The grep prints nothing.
 - spec sha256 `7c9fa276...` (label C).
-- `RESULT: PASS (no failures; 5 warnings)`: 505 PASS, 5 WARN, 0 FAIL (457 before the close-body lane's privacy guard and owner maximum of 2026-12-17, body check B1 and B2; 438 before the install lead's 19 new checks, CHANGES.md K-22 and K-23: the approved privacy and security wording and the tail swing margin; 428 before the final-fix lane's ten, K-18 to K-20). The warnings:
+- `RESULT: PASS (no failures; 5 warnings)`: 583 PASS (505 when this guide was written), 5 WARN, 0 FAIL (457 before the close-body lane's privacy guard and owner maximum of 2026-12-17, body check B1 and B2; 438 before the install lead's 19 new checks, CHANGES.md K-22 and K-23: the approved privacy and security wording and the tail swing margin; 428 before the final-fix lane's ten, K-18 to K-20). The warnings:
   1. Wade over brief 02's 2.5 kg guidance (2640 g, 140 g over).
   2. STS3250 at 12.6 V unconfirmed.
   3. The bill hides the camera's view below 12 degrees.
@@ -323,7 +323,7 @@ In each package's `SPEC_ISSUES.md`, mark each entry resolved by revision C with 
 ## 12. Finish (owner: the lead)
 
 ```sh
-cd design && python3 budgets.py && cd ..          # still PASS (505 PASS); 5 warnings, or 4 once decision 19 is recorded
+cd design && python3 budgets.py && cd ..          # still PASS (583 PASS); 5 warnings, or 4 once decision 19 is recorded
 rm design/spec.revB.json design/MASTER_SPEC.revB.md design/budgets.revB.py protocol/limits.revB.json
 ```
 
@@ -348,7 +348,7 @@ python3 budgets.py --save
 python3 tools/make_founder_page.py spec.json FOUNDER_DECISIONS.md && python3 tools/make_founder_page.py --check spec.json FOUNDER_DECISIONS.md
 ```
 
-A change to a privacy or security value is a founder or security-lane decision. `budgets.py` pins every value under the 45 privacy and security parts of the spec it lists in `PRIVACY_PARTS` (since 2026-12-17, body check B1; before, 15 texts): change `APPROVED_PRIVACY_TEXT` (the 15 texts of CHANGES.md K-22) or `APPROVED_PRIVACY_VALUES` (every other value) in the same change, or budgets fails. A new part of the spec must be added to `PRIVACY_PARTS` or, with its reason, to `PRIVACY_NOT_COVERED`. Decision 29's owner maximum is also tied to `APPROVED_OWNER_LONGEST_DAYS` (365 / 30 / 90 days; B2). Details: `apply/design/REPORT.md`, section of 2026-12-17.
+A change to a privacy or security value is a founder or security-lane decision. `budgets.py` pins every value under the 120 privacy and security parts of the spec it lists in `PRIVACY_PARTS` (since 2026-12-17, body check B1; before, 15 texts): change `APPROVED_PRIVACY_TEXT` (the 15 texts of CHANGES.md K-22) or `APPROVED_PRIVACY_VALUES` (every other value) in the same change, or budgets fails. A new part of the spec must be added to `PRIVACY_PARTS` or, with its reason, to `PRIVACY_NOT_COVERED`. Decision 29's owner maximum is also tied to `APPROVED_OWNER_LONGEST_DAYS` (365 / 30 / 90 days; B2). Details: `apply/design/REPORT.md`, section of 2026-12-17.
 
 The tools that build the patches:
 - `tools/build_merge_patch.py` (merge lane), `tools/build_reconcile_patch.py` and `tools/add_derived.py` (reconcile), `tools/build_auditfix_patch.py` (audit fix), `tools/build_closeout_patch.py` (close-out);

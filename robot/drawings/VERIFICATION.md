@@ -69,7 +69,7 @@ Looked at (as 2000 px wide reductions of the 3000 px PNG):
 
 What changed on the sheets (every `<text>` of each revision C sheet compared with the revision B sheet; the dates differ on every sheet because the spec date changed): 01 width 204, masses and centre of mass; 02b fenders 21.5 g and roll-up 2379 g; 03 joint origins (H2 (34, 0, 240), T1 z 109.5) and the neck envelope (N1 -46 to +73); 04 CAD check results (speaker chamber 64.1 cc net); 05 six cliff sensors and the side sensor; 06 the front screw spacing 16; 07 and 08 six cliff sensors, the eye-board radio note and the normally closed stop button; 09 microphone and depth-sensor positions and the six-sensor cliff rule; 11 the dock contacts; 13 and 13b printed sizes. On 02, 10 and 12 only the title-block date changed.
 
-Not re-done in this run: the 67-value hand spot check below (its figures are revision B), the negative test, and a print on paper.
+Not re-done in this run: the 67-value hand spot check below (its figures are revision B), the negative test, and a print on paper. (Round 6, 2026-12-18, re-did the hand spot check and the negative test for revision C: see the last section.)
 
 ## Revision B record: run after the engineering review fixes (M5, M9, M10), 2026-12-03
 
@@ -326,3 +326,122 @@ These are drawn as the spec states them. None has been measured on a real part:
 - The Wade walking-carriage heights (406 / 392 mm) are still revision A figures, marked on sheet 12 (SPEC_ISSUES B2).
 - The head cradle and wrist bracket have no part rows (SPEC_ISSUES 12).
 - There are no per-sheet PDF files; thumbnails are in `png/thumbs/`.
+
+
+## Revision C hand spot check, negative test and repeat test (round 6, 2026-12-18)
+
+Run on 2026-12-18 on a scratch copy of `drawings/`, `cad/` (with the official `cad/out/`) and `design/spec.json`
+(sha256 `7c9fa276...`); nothing in the package was changed by these runs.
+
+**Hand spot check (the same 67 rows as the revision B table above, revision C values).** A script read each spec value
+by its path from `design/spec.json` (rows 30 and 66 from `cad/out/check-report.json` and `cad/out/parts.json`), not
+from the sheet's own `data-expr`; I wrote the text each sheet should show from that value; a second script only
+confirmed the text is on the sheet's SVG. Result: **66 of 67 agree** (11 as part of a longer text, 1 wrapping over two
+text lines). Eight rows have a revision C value that differs from the revision B table (last column).
+
+**One row differs (row 29), a finding:** sheet 03's table of the neck and head envelope shows "H2 up to 29 - 0.2 \|H1\|
+- 0.5 \|H3\|", but the spec says `H2_per_abs_H1` = 0.175. The sheet's number formatter rounds to one decimal
+(`risha_draw/s03_joints.py` line 120, `fnum`, `data-nd="1"`), and `check.py` evaluates the same expression with the same
+rounding, so it reports no difference. The sheet is stricter than the spec (it shows less head pitch allowed when the
+head is turned), so it is not unsafe, but it is wrong. Not changed in round 6: fixing it re-makes the sheets; it is left
+for the next drawings bundle (show 0.175, or two decimals for that cell).
+
+| Row | Sheet | Spec path | Spec value | Text on the sheet (written by hand) | Result | Changed in revision C |
+|---|---|---|---|---|---|---|
+| 1 | 01 | `envelope_mm.height` | 309.0 | 309 | agrees | - |
+| 2 | 01 | `envelope_mm.notes.height_sitting_crest_flat` | 290 | 290 crest flat | agrees | - |
+| 3 | 01 | `envelope_mm.notes.height_standing_crest_up` | 316.0 | 316 | agrees | - |
+| 4 | 01 | `envelope_mm.notes.height_tall_pose_crest_up` | 318.2 | 318.2 | agrees | - |
+| 5 | 01 | `stability.rise_at_collar_mm.tall` | 28.3 | collar +28.3 | agrees | - |
+| 6 | 01 | `joints HL poses_deg.tall` | 33.0 | hip 33 deg | agrees | - |
+| 7 | 01 | `stability.tall_pitch_deg` | 12.76 | pitch 12.8 deg | agrees | - |
+| 8 | 01 | `stability.wheelbase_sitting_mm` | 160.9 | 160.9 wheel to tail wheel, sitting | agrees | - |
+| 9 | 01 | `mass_rollup_g.design_mass` | 2522 | 2522 | agrees | C (was 2505) |
+| 10 | 01 | `mass_rollup_g.rollup` | 2379 | 2379 | agrees | C (was 2360) |
+| 11 | 01 | `centre_of_mass_mm.sitting` | [13.5, -0.1, 79.8] | (13.5, -0.1, 79.8) | agrees | C (was 13.1, -0.1, 80.1) |
+| 12 | 01 | `joints N1 zero ('neutral S-pose is -13.3')` | neutral S-pose is -13.3 | (N1 -13.3, N2 +25.3) | agrees (wraps over two text lines) | - |
+| 13 | 02 | `parts.camera_bridge_board.mass_g` | 5 | 5 | agrees | - |
+| 14 | 02 | `parts.head_shell.mass_g` | 70 | 70 | agrees | - |
+| 15 | 02b | `parts.hub_motor_left.mass_g` | 260 | 260 | agrees | - |
+| 16 | 02b | `parts.bill.material` | ... bonded silicone cap (Shore 30A, 4 mm thick over the tip) | bonded silicone cap (Shore 30A, 4 mm thick over the tip) | agrees (substring of a longer text) | - |
+| 17 | 02b | `sum of parts mass_g` | 2379.0 | 2379 | agrees | C (was 2360) |
+| 18 | 03 | `joints N2 origin_mm` | [23.6, 0, 173.9] | (23.6, 0, 173.9) | agrees | - |
+| 19 | 03 | `joints N1 origin_mm` | [38, 0, 113] | (38, 0, 113) | agrees | - |
+| 20 | 03 | `joints N1 range_deg` | [-50, 75] | N1 -50 to +75 deg | agrees | - |
+| 21 | 03 | `joints N2 range_deg` | [-45, 90] | N2 -45 to +90 deg | agrees | - |
+| 22 | 03 | `joints H2 range_deg` | [-30, 35] | H2 -30 to +35 deg | agrees | - |
+| 23 | 03 | `joints H3 range_deg` | [-20, 20] | -20 to +20 | agrees | - |
+| 24 | 03 | `joints HL range_deg` | [-14, 35] | HL/HR hips -14 to +35 deg | agrees | - |
+| 25 | 03 | `joints HL speed_cap_deg_s` | 60 | 60 deg/s | agrees | - |
+| 26 | 03 | `joints DL speed_cap_m_s / speed_cap_floor_confirmed_m_s` | 0.15 / 0.18 | 0.15 / 0.18 | agrees | C (was 0.2 / 0.25) |
+| 27 | 03 | `joints C1 origin_mm` | [6, 0, 287] | (6, 0, 287) | agrees | - |
+| 28 | 03 | `safety_limits.neck_head_keepout.envelope_deg.N2` | [10, 60] | +10 to +60 | agrees | - |
+| 29 | 03 | `safety_limits.neck_head_keepout.envelope_deg H2 rule` | H2_max_base 29, H2_per_abs_H1 0.175, H2_per_abs_H3 0.5 | 29 - 0.175 \|H1\| - 0.5 \|H3\| | NOT ON SHEET | C (was 33 - 0.2 \|H1\| - 0.5 \|H3\|) |
+| 30 | 04 | `cad/out/check-report.json speaker_chamber` | 64.1 cc after the driver | 64.1 cc after the driver, against | agrees (substring of a longer text) | C (was 61.4) |
+| 31 | 05 | `parts.stern_skeg.clearance_mm.standing` | 11.36 | 11.4 | agrees | - |
+| 32 | 05 | `parts.stern_skeg.clearance_mm.tall` | 13.28 | 13.3 | agrees | - |
+| 33 | 05 | `stability.track_mm` | 144.0 | track 144 | agrees | - |
+| 34 | 05 | `joints HL origin_mm[0]` | 13.6 | 13.6 | agrees | - |
+| 35 | 05 | `power pack_name / cells / capacity_Wh` | L pack, 3S1P, 54.0 | L pack 3S1P 54 Wh | agrees | - |
+| 36 | 05 | `safety_limits.slope.stop_and_sit_deg` | 7 | above 7 degrees for 0.5 s | agrees (substring of a longer text) | - |
+| 37 | 06 | `keel_interface.mechanical.numbers.dowel_x_mm[0]` | 30 | 30 | agrees | - |
+| 38 | 06 | `keel_interface.mechanical.numbers.dowel_d_mm` | 4 | Ø4 dowel, round hole x = +30 | agrees | - |
+| 39 | 06 | `keel_interface.connector_layout.pitch_mm` | 3.0 | 3 pitch | agrees | - |
+| 40 | 06 | `keel_interface.connector_layout.pin_1_mm[0]` | 9.0 | pin 1 x = 9 | agrees | - |
+| 41 | 06 | `keel_interface.connector_layout.pin_1_mm[1]` | 24.5 | row 1, y = 24.5 | agrees | - |
+| 42 | 06 | `keel_interface.connector_layout.pin_8_mm[1]` | 27.5 | row 2, y = 27.5 | agrees | - |
+| 43 | 06 | `keel_interface.mechanical.numbers.core_plate_t_mm` | 4 | 4 | agrees | - |
+| 44 | 06 | `keel_interface.identity_chip.contents[5]` | CRC-32 | CRC-32 | agrees (substring of a longer text) | - |
+| 45 | 07 | `realtime_controller.pin_map_rp2350_proposed.charger_power_good` | 7 | 7 charger power good | agrees (substring of a longer text) | - |
+| 46 | 07 | `sensors.cliff_bow_left.part` | VL6180X class behind a TCA9548A | VL6180X class, TCA9548A | agrees | - |
+| 47 | 08 | `electronics.block_diagram[0]` | ... spine GPIO 7 (DOCK_POWER) | GPIO 7 (DOCK_POWER) | agrees | - |
+| 48 | 08 | `power.rails 5V1_PI V / A` | 5.1 V, 5 A | 5.1 V, 5 A | agrees | - |
+| 49 | 08 | `power.budget_W.moving` | 19.2 | 19.2 | agrees | - |
+| 50 | 09 | `sensors.camera.fov_deg` | 80 x 60 | FOV 80 x 60 deg | agrees (substring of a longer text) | - |
+| 51 | 09 | `sensors.depth_8x8.fov_deg` | 45 x 45 | FOV 45 x 45 deg | agrees (substring of a longer text) | - |
+| 52 | 09 | `safety_limits.cliff.expected_floor_distance_mm.bow.tall` | 68.2 | 68.2 | agrees | - |
+| 53 | 09 | `safety_limits.cliff.expected_floor_distance_mm.stern.standing` | 21.8 | 21.8 | agrees | - |
+| 54 | 09 | `sensors.camera.position_mm` | [89, 0, 255] | (89, 0, 255) | agrees | - |
+| 55 | 10 | `joints C1 blade_mm` | 40 / 12 / 4 | Blade 40 long, 12 tall at the root, 4 at the tip | agrees (substring of a longer text) | - |
+| 56 | 10 | `landmarks Head note` | Smooth egg 130 long, 98 wide, 88 tall | egg 130 x 88 | agrees (substring of a longer text) | - |
+| 57 | 10 | `landmarks Crest z` | 287; tip at 309.4 when up | Tip z = 309.4 when up | agrees (substring of a longer text) | - |
+| 58 | 11 | `dock.profile.rim_ramp_deg` | 16 | rim ramp 16 deg | agrees | - |
+| 59 | 11 | `dock.profile.flat_top_to_radius_mm` | 105.6 | flat top to R105.6 | agrees | - |
+| 60 | 11 | `dock.size_mm.diameter` | 260 | Ø260 | agrees | - |
+| 61 | 11 | `dock.wheel_groove.radius_mm` | 96 | R96 | agrees | - |
+| 62 | 12 | `undercarriages.wade.envelope_with_duck_mm.height_ready_stance` | 465.0 | 465 ready stance | agrees | - |
+| 63 | 12 | `undercarriages.wade.envelope_with_duck_mm.height_ready_stance_crest_flat` | 446.0 | 446 mm | agrees | - |
+| 64 | 12 | `undercarriages.wade.mass_g.design_mass_with_duck` | 2640 | 2640 g | agrees | - |
+| 65 | 12 | `undercarriages.wade.mass_g.kit` | 1372.0 | 1372 g | agrees | - |
+| 66 | 13 | `cad/out/parts.json head_shell_upper bbox size x` | 130.0 | 130 | agrees | - |
+| 67 | 13 | `parts.bill.material (cap note on bill_tip)` | bonded silicone cap | After printing: bonded silicone cap | agrees (substring of a longer text) | - |
+
+**Negative test (revision C).** A scratch spec with three changes (height 310, `camera_bridge_board` renamed
+`camera_bridge_board_renamed`, revision "D"); the sheets not regenerated:
+
+```
+$ RISHA_SPEC=<scratch>/spec_mut.json python3 check.py -v     exit status 1
+check.py: 136 passed, 21 failed, 0 warnings
+  FAIL 01: title block revision ['C'] matches the spec revision D      (and the same for the other 14 sheets)
+  FAIL 01: text '309' != '310' from S["envelope_mm"]["height"]
+  FAIL 02: text '5': expression P("camera_bridge_board")["mass_g"] no longer evaluates (KeyError: 'parts camera_bridge_board')
+  FAIL layout.json revision C = spec revision D
+  FAIL spec value texts: 407 checked, 2 differ
+  FAIL parts list holds all 62 spec parts (missing: camera_bridge_board_renamed)
+  FAIL geometry overall height: spec 310, CAD 308.76
+```
+
+Before and after it, `check.py` on the real spec: 155 passed, 0 failed, 0 warnings (exit 0); its `check-report.json`
+equals the official one byte for byte.
+
+**Repeat test (are the outputs the same bytes on a second run?).** `make_all.py` was run four times in the scratch
+copy (each ending "check.py: 155 passed, 0 failed, 0 warnings", exit 0) and the sha256 of all 79 files compared:
+- Two runs with the same inputs: 78 of 79 files are identical (all 15 SVG, all PNG and thumbnails, `index.html`,
+  `check-report.json`, the part views). Only `risha-drawing-set.pdf` differs: 10 bytes, its CreationDate and ModDate
+  (same size, 2,574,693 bytes).
+- When the part views are made again (`gen_views.py`), `views/partviews.json.gz` differs only in the time stamp in its
+  gzip header; the unzipped content is identical.
+- The official tree against the first scratch run: only the PDF differs (its dates).
+- The same runs show the guide fix T02a: with `cad/out/parts.json` dated 2026-12-16 (as `tar -xf` leaves it) the
+  first `make_all.py` printed no `gen_views` line; with the file dated today (as `tar -xmf` leaves it) it printed
+  "gen_views: 67 parts, 16 s".

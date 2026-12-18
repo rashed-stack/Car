@@ -92,7 +92,7 @@ In the private copy: `scratchpad/revc/install-body/robot/cad/out/` (with `CHECK_
 IB=/tmp/claude-0/-home-user-Car/17058b82-b0e6-5d34-857b-4fbe13b3edd3/scratchpad/revc/install-body/robot
 sed 's/^[0-9a-f]\{64\}  //' design/rev-c/apply/cad/logs/cad_generated.sha256 > /tmp/cad_files.txt     # the 155 paths
 wc -l < /tmp/cad_files.txt                                                                           # 155
-tar -C "$IB" -cf - -T /tmp/cad_files.txt | tar -xf -                                                 # exit 0
+tar -C "$IB" -cf - -T /tmp/cad_files.txt | tar -xmf -                                                # exit 0; -m gives the files today's date, so step 8 re-makes the part views (round 6, T02a)
 sha256sum -c design/rev-c/apply/cad/logs/cad_generated.sha256 | grep -v ': OK$'                      # prints nothing
 rm /tmp/cad_files.txt
 ```

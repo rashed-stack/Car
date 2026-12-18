@@ -1,0 +1,6 @@
+map: N1 14 values -48..73, N2 15 values -43..88, 210 cells x 45 head settings = 9450 tests, 719 s
+envelope (spec, read only): N1 [-46, 73], N2 [10, 60], N1+N2 <= 106, H1 [-148, 148], H3 [-18, 18], H2 from -28 to min(29, 29 - 0.175|H1| - 0.5|H3|)
+cells inside the neck envelope: 72 of 210; head settings inside the envelope: 26 of 45
+cells outside the neck envelope with any blocked head setting: 138; cells inside with any blocked head setting (any head): 72
+tests inside the envelope (neck cell and head setting both inside): 1872; blocked among them: 0
+RESULT: every cell inside the envelope is free for every head setting inside it

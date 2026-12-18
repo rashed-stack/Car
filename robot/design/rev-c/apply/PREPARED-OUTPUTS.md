@@ -219,3 +219,10 @@ for byte. A trace of every file the run opened shows 0 opens under `scratchpad/c
 output folders. Script and log: `scratchpad/revc/keep-outputs/fix/scripts/fix_proof.sh`, `.../fix/logs/fix_proof.log`.
 
 No other file of steps 7 to 10 was read from a temporary folder (the cad, drawings and sim code holds no such path).
+
+**Update 2026-12-18 (round 6, B203).** From round 6 on, two files of the official `sim/` differ from the kept archive
+`sim/sim-outputs-revC-close5.tar.gz` and its hash list `sim/logs/sim_generated.sha256`, which stay as the record of what
+was landed: `sim/SIM_REPORT.md` (sha256 `ae4fdef70898ea8e...`) and `sim/results/revc_claims.json` (`db429b24e0bcfe22...`);
+only their wording changed (`sim/VERIFICATION.md`, update of 2026-12-18). Step 10 above still works as written: the hash
+check runs right after unpacking, and its `make_report.py` line then writes both files again from the stored results
+with the round 6 code. The desk-edge clip (`sim/media/desk_edge_stop.mp4` and `.jpg`) was not changed in round 6.

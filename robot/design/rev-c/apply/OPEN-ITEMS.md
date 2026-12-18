@@ -221,7 +221,7 @@ order of steps, see `LANDING.md` in this folder.
   (2 + 5 + 14); how many the unseen set holds is not known, because nobody has opened it (`persona/REPORT.md`
   "Evaluation impact of Q25").
 - **The production chip image** for the safety controller was not built (its toolkit is not installed here); the
-  controller code was compiled and tested on the computer (`firmware/REPORT.md` "What is not done").
+  controller code was compiled and tested on the computer (`firmware/REPORT.md` "What is not done"). Update 2026-12-18 (round 6): the image was built on this computer in a scratch folder (pico-sdk tag 2.1.1, arm-none-eabi-gcc 13.2.1, `-DPICO_BOARD=pico2`, Release): exit 0, 0 compiler warnings, "check_image: no USB reset path, no test-only handler", 113,548 bytes of flash, `risha_spine.uf2` sha256 `8f9707a0...`. It has never run on a chip (`../round6/ROUND-6-OPEN.md`, P9).
 - **The 2 h 45 min simulation sweep** was last really run on 2026-12-16, 03:41 to 06:22 UTC (9,665 s), on the
   revision C spec labelled "C" (`7c9fa276...`, candidate `9c21c9eb...`), in the body lane's private copy
   (`sim/logs/sim_chain.txt`, `sim/REPORT.md`). Every later round checked its 97 output files against the bundle's
@@ -236,17 +236,17 @@ order of steps, see `LANDING.md` in this folder.
   times; in the three assembly files also the order of the colour records), with the same figures
   (`PREPARED-OUTPUTS.md`, "The remaining risk"). A landing no longer needs a rebuild; after a spec change the hash
   list must be made again from the rebuilt files. Whether the drawings' PNG and PDF are byte-identical between runs
-  was not tested (`drawings/REPORT.md` "Not done").
+  was not tested (`drawings/REPORT.md` "Not done"). Update 2026-12-18 (round 6): measured; between two runs only the PDF differs (its two dates); see `drawings/VERIFICATION.md`, last section.
 - **Installing the Python tools from the internet** (60 packages, about 501 MB download, 1.8 GB on disk) was not
   tested; only an install from this machine's package cache was (`PREPARED-OUTPUTS.md`, "Tools a landing team must
-  install").
+  install"). Update 2026-12-18 (round 6): tested with an empty package cache: 60 packages installed, `uv pip freeze` equals the list, and the cad, drawings and simulation checks passed with it (`../round6/ROUND-6-OPEN.md`, P16).
 - **The denser keepout map** (`keepout.py map`), which set the safety controller's safe head range, was not re-run
-  on revision C (`cad/REPORT.md` "Not done").
+  on revision C (`cad/REPORT.md` "Not done"). Update 2026-12-18 (round 6): re-run; 1,872 tests inside the envelope, all free (`cad/VERIFICATION.md`; `../round6/ROUND-6-OPEN.md`, P14).
 - **The phone-pairing set-up program** (setupd) is not built, and the systemd unit and polkit rule for servers the
   owner adds are not built or tested (`docs/REPORT.md` section 6, items 5 and "Pairing guide").
 - **The desk-edge film clip** of the simulation does not show the back-off and sit after the stop
   (`sim/REPORT.md` "Not done").
-- **The three 5 ms speed tests:** see "Checks and tests". The decision owed is the brain owners'.
+- **The three 5 ms speed tests:** see "Checks and tests". The decision owed is the brain owners'. Update 2026-12-18 (round 6): decided by the lead, option B (`../round6/ROUND-6-OPEN.md`, P17).
 
 ## Decisions that are yours
 
