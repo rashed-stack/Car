@@ -15,7 +15,7 @@ protocol and firmware installs applied. One heavy job at a time, `nice -n 19`, 4
 
 | Check | Command | Result |
 |---|---|---|
-| Full suite | `python3 -m pytest -q -p no:cacheprovider tests` | <!-- suite-count -->1491 passed in 506 s (2026-12-18)<!-- /suite-count -->, 0 failed, 0 skipped |
+| Full suite | `python3 -m pytest -q -p no:cacheprovider tests` | <!-- suite-count -->1540 passed in 554 s (2026-12-18)<!-- /suite-count -->, 0 failed, 0 skipped |
 | Before the brain work (after the step 8 patches) | same | 408 failed, 858 passed (1266) |
 | Revision B base | same | 1223 passed |
 | Quickstart on the virtual controller | `examples/quickstart.py` | exit 0: stands, turns 90 deg and glides 40 cm, rises to tall, `go` refused in tall (no motion), sits |
@@ -66,6 +66,18 @@ the expression fix (G4): after its last frame `sorry` moves the joints it played
 `sleepy` (N2, H2) start those joints from rest, so repeats do not add up. A halt during or after the last frame
 sends no move back. None deleted, skipped or marked xfail.
 
+### Round 6 fix round (2026-12-18), after `design/rev-c/round6/CHECK-MIND-6.md`
+
+| Check | Result |
+|---|---|
+| Full suite | 1540 passed in 554 s, 0 failed, 0 skipped (1491 before; the three named 5 ms speed tests passed in this run) |
+| New tests | 49 in `test_round6_fixround.py`: the role wall during a running owner turn (M01), what a house call will do and every argument on the phone (M02), an unlock or a disarm by "turn off" needs the phone (M03), a file is the item (M05), scripts and scenes (M06), the Arabic as reworded (M09), the six faults the review planted that no test caught (M07), the listing filter (M08), small points (M12). 31 of them fail on the tree the review read; the other 18 catch the review's planted faults R03 to R07 (7 plants, all caught) or guard the fixes |
+| Changed tests | `test_round6_question.py::test_q_deep_by_language` expects the reworded Arabic ("يحتاج إلى"); same check |
+
+No limit, speed, time budget or safety-controller behaviour changed. The one policy change makes `turn_off` or
+`toggle` on a lock or an alarm panel (and a switch-off naming no single device) need the paired phone, as spec leaf
+`house_controls.owner_rule` already says; it only makes the brain stricter.
+
 ## 0a. Review fixes, 2026-12-04
 
 Run in the project container (Linux x86-64, 4 cores shared with background CAD and simulation jobs),
@@ -101,7 +113,7 @@ Nothing was run on hardware.
 
 ## 1. The test suite
 
-Latest run: <!-- suite-count -->1491 passed in 506 s (2026-12-18)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
+Latest run: <!-- suite-count -->1540 passed in 554 s (2026-12-18)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
 
 ```
 $ cd robot/brain && python3 -m pytest tests -q

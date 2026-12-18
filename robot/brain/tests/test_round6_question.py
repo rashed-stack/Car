@@ -223,7 +223,8 @@ def test_q_text_table_has_twins_with_the_same_placeholders():
 def test_q_deep_by_language():
     en, ar = CT.deep_question_text("en"), CT.deep_question_text("ar")
     assert en == "That needs my bigger model, which costs more, and it can't be undone. " + CROWN_EN
-    assert ar == "هذا يحتاج نموذجي الأكبر، وتكلفته أعلى، ولا يمكن التراجع عن ذلك. " + CROWN_AR
+    # fix round (review M09): "يحتاج إلى" as the review reworded it; the same check, the new wording
+    assert ar == "هذا يحتاج إلى نموذجي الأكبر، وتكلفته أعلى، ولا يمكن التراجع عن ذلك. " + CROWN_AR
 
 
 def test_q_spoken_yes_still_only_for_forget():

@@ -232,6 +232,23 @@ def test_guest_house_controls_fail_when_the_switch_starts_on(cc, monkeypatch):
     assert any("guest switch starts" in t for s, c, t in mod.RESULTS if s == "FAIL"), mod.RESULTS
 
 
+def test_guest_house_controls_fail_when_the_guests_off_line_names_devices(cc, monkeypatch):
+    """Round 6 fix round (M07, plant R12): with the guest switch off the [house] line must name no device; a line that
+    lists ids then is a FAIL of this check, so the check must look at the switch-off line too."""
+    mod, _ = cc
+    from risha_brain.app import house_line as H
+    real = H.build_house_line
+
+    def leaky(policy, is_connected=None):
+        if getattr(policy, "role", "guest") != "owner" and not getattr(policy, "guest_house_allowed", False):
+            return "[house] devices you may switch now, by entity id: light.kitchen"
+        return real(policy, is_connected)
+    monkeypatch.setattr(H, "build_house_line", leaky)
+    mod.check_guest_house_controls()
+    assert "FAIL" in _status(mod, "guest_house_controls"), mod.RESULTS
+    assert any("guest switch off: the [house] line names devices" in t for s, c, t in mod.RESULTS if s == "FAIL")
+
+
 def test_guest_house_controls_fail_on_a_refusal_that_is_not_the_spec_line(cc, monkeypatch):
     mod, _ = cc
     from risha_brain.policy import Decision, Policy

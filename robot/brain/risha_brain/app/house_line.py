@@ -31,7 +31,8 @@ KINDS = {"light": ("light",), "climate": ("climate",), "fan": ("fan",), "media":
 # still be switched by its id, which the policy decides; only its listing is dropped).
 SECURITY_WORDS = ("lock", "locks", "alarm", "alarms", "garage", "gate", "gates", "door", "doors", "window", "windows",
                   "camera", "cameras", "siren", "sirens", "safe", "keypad", "code", "codes", "intercom", "doorbell",
-                  "valve", "valves", "water", "gas", "security")
+                  "valve", "valves", "water", "gas", "security",
+                  "cctv", "cam", "cams")                       # fix round (M08): hints a camera
 SECURITY_WORDS_AR = ("قفل", "إنذار", "انذار", "كراج", "جراج", "مرآب", "بوابة", "باب", "نافذة", "شباك", "كاميرا",
                      "صفارة", "سارينة", "خزنة", "لوحة المفاتيح", "رمز", "انتركم", "إنتركم", "جرس", "صمام", "ماء",
                      "مياه", "غاز", "أمن")
@@ -147,9 +148,11 @@ def house_devices_result(policy, args: dict | None) -> tuple[str, bool]:
     if getattr(policy, "role", "guest") != "owner" and not getattr(policy, "guest_house_allowed", False):
         return policy.house_refusal("guests_off"), True
     rows = usable_rows(policy)
-    kind = str(args.get("kind") or "").lower()
+    kind = str(args.get("kind") or "").strip().lower()
     if kind in KINDS:
         rows = [(e, n) for e, n in rows if e.split(".", 1)[0] in KINDS[kind]]
+    elif kind:
+        rows = []                         # fix round (M12): a kind outside the list matches nothing, not every row
     want = set(_words(args.get("words") or "")) - {"the", "a", "an", "on", "off", "turn", "switch", "please"}
     if want:
         scored = []

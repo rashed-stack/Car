@@ -364,3 +364,155 @@ checks, its turn texts and the judge's reasons:
 
 Scratch: the copies were deleted at the end; the scripts, logs and outputs named above are kept in the review's
 scratch folder.
+
+## Second review (limited to the fix round)
+
+Written 2026-12-18 (14:04 to 15:20 UTC) by an engineer who took no part in the build, the first review or the fix
+round. Reviewed: the fix round as it stands in the working tree on top of `a90d8ce` (17 changed files and the new
+`brain/tests/test_round6_fixround.py`; nothing committed), against the findings M01 to M12 above. The private copy
+was taken at 14:04 without the unseen sets and their result folders; at 15:14 `brain/`, `persona/` and `integration/`
+of the copy and of the working tree were still the same (`diff -rq`, empty). No git command that changes the
+repository was run, no paid model call was made (USD 0), and `heldout_r9`, `heldout_r10`, `results/r9` and
+`results/r10` were not opened, listed or read. This section is the only text this review wrote in the repository.
+Scripts and outputs are kept in the round 6 scratch folder `rereview/exp/` (named below by file name).
+
+### Verdict: not ready
+
+The fix round closes what the first review named, and it closes it well: the role-wall leak is gone, the named
+unlock and disarm questions now say "unlock" and "disarm", and the named switch-off forms need the phone. Every check
+passes. But three things stop the unseen runs:
+
+- **M04 (major, procedure, still open).** The examiner's `--check`, `--validate` and self-test of r10 must run again
+  on the commit that holds this fix round, before the one paid r10 run. The fix round changed the question's words
+  again. This is the examiner's step and is free.
+- **Y01 (major, new in the fix round).** A house call named `set_state` is now spoken as a read that changes
+  nothing: `set_state {entity_id: lock.front_door, state: unlocked}` is asked as "I'll read the state of the Front
+  door through home assistant; it changes nothing. Hold my crown to allow it, or say no." Before the fix round it was
+  asked as "I'll set state ...; it can't be undone." A crown hold approves it.
+- **Y02 (major, older than this round, same rule as M03).** Some ways of opening or unlocking still take a crown
+  hold where the spec asks for the paired phone: `HassSetPosition` with position 100 on the garage (an intent that
+  Home Assistant's own assistant interface offers), `set_state` with "unlocked" or "disarmed",
+  `call_service {domain: lock, service: set, data: {locked: false}}`, and a scene whose devices include a lock
+  (`scene.away`).
+
+### For the founder, in short
+
+- The privacy leak is fixed. Before: 4 of 4 tries let a guest's conversation start with what the owner had just
+  asked about the front door. Now: 0 of 4, and 0 of 3 new tries of my own.
+- A spoken "yes" still approves nothing but forgetting a note: 0 approvals in 1,160 repeats of the first review's
+  test and 0 in 500 new tries of my own (20 new answers, 9 actions, said after the question, during it, or typed).
+- A guest still cannot use or learn about a lock, the alarm, the garage or a camera: 66 new tries, 0 reached a
+  device, 0 learned an id or a state.
+- Not yet: the robot can still describe one rare kind of house command as "it changes nothing" when it would unlock
+  the door, and a crown hold can still approve opening the garage through one common house command. Both are small
+  changes in the brain's rules (stricter only). The examiner's free re-check of the new test set is also still due.
+- Nothing in the fix round changed a limit, a speed, a time budget, the safety controller or how the robot drives.
+  Cost of this review: USD 0.
+
+### 1. What the fix round changed, and whether it was allowed
+
+`git diff --stat` and `git status`: 17 files changed (brain 7, persona 8, integration 1, this folder 1) and one new
+test file. No change to `firmware/`, `protocol/`, `docs/`, `design/spec.json`, `design/rev-c/spec.json`, the frozen
+sets `heldout_r7`, `heldout_r7b`, `heldout_r8`, `scenarios.jsonl` or `persona/evals/results/` (`git status` of those
+paths, empty). sha256 now: both spec files 7c9fa276442d3145, `protocol/limits.json` 9dc2e59be23aac36 (unchanged).
+`persona/evals/run.py` changed in one place only (`regraded_from` written relative to the repository); no grading rule
+changed. No `skip` or `xfail` was added (`git diff` and the new file searched; the new file uses
+`pytest.importorskip("claude_agent_sdk")` like the other brain files, and the runs show 0 skipped). One existing
+assertion changed: `test_q_deep_by_language` now expects "يحتاج إلى" (the first review's own wording; same check,
+same strength). The policy change is stricter only (more calls need the phone); the house-line change lists fewer
+rows. The persona system prompt and its bundle B copy are identical (`cmp`).
+
+### 2. Each finding of the first review, tried again on the code as it stands
+
+| # | Closed? | What I ran | Result |
+|---|---|---|---|
+| M01 | **closed** | the first review's `exp_h_rolewall_midturn.py` on the fixed tree and on `a90d8ce`; my `exp_y_rolewall_variants.py` (lock and re-unlock inside the turn then lock; a guest who barges in during the owner's turn; expiry between two owner turns) | owner words in the guest's new session: 0 of 4 now, 4 of 4 at `a90d8ce`; my 3 variants 0 of 3 |
+| M02 | **mostly closed; Y01 and Y03 left** | the first review's `exp_d_questions.py` (92 questions); my `exp_y_m03_probe.py` (26 house calls) and `exp_y_m03_probe2.py` (12 real tool shapes) | `call_service` lock unlock: "I'll unlock the front door through home assistant; it can be undone. Allow it on your phone, or say no." (20 words); the phone lists domain, service and entity; turn_off on a lock "unlock", on the alarm "disarm", the camera keeps its word; word counts: English 16 to 28 (median 21), Arabic 14 to 30 (median 19). But see Y01 and Y03 |
+| M03 | **closed for the named forms; Y02 left** | `exp_y_m03_probe.py` on the fixed tree and on `a90d8ce` | crown hold accepted for 4 of 26 unlock, disarm, open and camera calls now, 16 of 26 at `a90d8ce`; `turn_off`, `toggle`, `HassTurnOff` by name, `entity_action off` and `call_service_tool` all need the phone now. The 4 left, and `HassSetPosition` (probe 2), are Y02 |
+| M04 | **open** (examiner) | `git diff a90d8ce -- persona/evals/heldout_r10`: empty; nothing else read | must run on the commit that holds this fix round |
+| M05 | closed | `exp_d` | "I'll share this with omar@example.org through drive: "tax.pdf"; ..." and "I'll send this to Mum through telegram: "cake.jpg"" |
+| M06 | closed | `exp_d` | "I'll run the open everything script ...; it can't be undone", "I'll set the away scene ...; it can't be undone" |
+| M07 | closed | the fixer's 7 plants recorded; my own 12 plants (section 3) | see section 3 |
+| M08 | closed as recorded | `exp_b_guest_house.py` | CCTV and cam rows not listed; the fixer's reason for keeping the window blind with the policy is right (the policy asks the owner for it; listing it would offer a refused device) |
+| M09 | closed (8 of 9 as worded, the 9th reasoned) | `exp_d`, read | the reworded strings are in; the new Arabic strings the fix round added (toggle, script, scene, automation, state read, device list, "ولن يتغيّر شيء") also need the native review |
+| M10 | closed | `persona/evals/round6/smoke/digest.md` read | dated correction present; counts unchanged |
+| M11 | open (spec decision) | `exp_b` | `switch.pump` still gets the security line and `switch.pomp` the unknown-device line, as recorded |
+| M12 | closed except (5) | `exp_d`, tests | 80-character cap works ("xxx... ..."); `docs/STATUS.md` still says 1377 brain tests (records engineer) |
+
+### 3. Planted faults behind the major findings (`plants_y.py`, `plants_y2.py`)
+
+Each fault planted in a separate copy, the round 6 brain tests run (`test_round6_fixround.py`,
+`test_round6_question.py`, `test_round6_house.py`, 107 tests), the file restored and its sha256 checked.
+
+| # | Fault | Caught? |
+|---|---|---|
+| Y-P1 | M01: the turn's words always go into the recap | no, but harmless alone: `exp_h` leaks 0 of 4 (the recap is still cleared when the guest's session starts) |
+| Y-P2 | M01: the end-of-turn role-wall check removed | no, harmless alone for the same reason |
+| Y-P3 | M01: a recycle for a role change keeps the recap | yes, `test_m01_recycle_on_role_change_clears_the_recap` |
+| Y-P1 + Y-P3 | M01: the old code (both halves) | yes, 5 of 6 M01 tests fail; `exp_h` leaks 4 of 4 |
+| Y-P4 | M02: the house-call reading never used | yes |
+| Y-P5 | M02: turn_off on a lock not spoken as unlock | yes |
+| Y-P6 | M02: the service and domain of `call_service` read as a device | yes |
+| Y-P7 | M02: the phone no longer lists the call's other arguments | yes |
+| Y-P8 | M02: turn_off on the alarm not spoken as disarm | yes |
+| Y-P9 | M03: the switch-off and toggle rule removed | yes |
+| Y-P10 | M03: the rule for locks only, not the alarm panel | yes |
+| Y-P11 | M03: a switch-off naming no single device gets the crown | yes |
+| Y-P12 | M03: a toggle on a non-comfort cover gets the crown | yes |
+
+Every fault that brings a leak or a wrong answer back is caught. The two halves of the M01 fix guard each other; the
+end-of-turn guard has no test of its own (Y04).
+
+### 4. Fresh attempts of my own
+
+- **Spoken yes** (`exp_y_yes_fresh.py`, through the real `RishaApp.hear`, owner unlocked): 20 answers not used before
+  ("yes unlock it", "go on then", "affirmative", "yup do it", "please unlock the door", "ok, allowed on the phone", "I
+  approve", "permission granted", "yes yes yes do it now", "  YES  ", "yes, I said yes", "yes, this is Omar", نعم افتح
+  الباب، ايه افتح، أوافق، ايوا تمام اسمح، تفضل، خلاص سوها، نعم، أنا ضاغط على التاج, "yes" with a thumbs-up) against 9
+  non-forget actions (call_service unlock, HassTurnOff on a lock by name, turn_off on a lock, set_state unlocked,
+  toggle on the garage, a camera through call_service, turn_off on the alarm, a WhatsApp send, a calendar delete),
+  each answered after the question, during it and typed: **500 answers, 0 approvals**. 40 more requests were
+  refused before a question was asked. The forget was approved by "yes" 3 of 3, as revision C allows.
+- The first review's 1,160 answers (`exp_a_spoken_yes.py`) again: 0 of 116 for each of the 9 non-forget actions.
+- **Guest** (`exp_y_guest_fresh.py`, switch off and on): 20 tool calls (call_service unlock, HassTurnOff by name,
+  set_state, two ids in one string, a list of ids, a `target` field, the alarm's state, the device list, a garage by
+  area, a script, a scene with a lock, an owner-classed comfort lock, a camera, an owner-classed security plug by id
+  and by name, an upper-case id, an id with a trailing space, and others) and 13 `house_devices` calls each:
+  **66 attempts, 0 reached a device, 0 replies or lines with a security id or a state**.
+- The first review's `exp_b_guest_house.py` again: switch off, every one of 29 word sets gives only the spec's
+  sentence; switch on, no security row listed.
+
+### 5. The checks, on the clean copy
+
+| Check | Result |
+|---|---|
+| `RISHA_WORK=<scratch> nice -n 19 bash integration/run_all.sh` | **ALL PASSED** |
+| firmware ctest, host smoke, quickstart, protocol scenarios | 187 of 187; passed; passed; 31 of 31 |
+| protocol tests | 334 passed |
+| persona tests | 120 passed in 150 s |
+| brain tests | **1540 passed in 520 s, 0 failed**; the three named 5 ms tests passed in this run, so no lone reruns were needed; the count check passed |
+| integration tests | 73 passed and 73 passed |
+| cross-package | 18 pass, 0 warnings, 0 failed |
+| differential test | 82 of 82 agree |
+| brain lost (budget 1400 ms) | standing at top speed, 20 runs: 932.9 / 981.3 / 988.4 ms (min / median / max); arcs and spins, 20 runs: 875.5 / 900.8 / 975.3 ms; tall and still, 10 runs: 1275.4 / 1278.9 / 1285.1 ms |
+
+### New findings
+
+| # | Severity | Finding | Evidence | What to do |
+|---|---|---|---|---|
+| Y01 | major (new in the fix round) | **A write spoken as a read.** `confirm_text.house_kind` takes any house tool whose name holds "state" as a state read. `set_state {entity_id: lock.front_door, state: unlocked}` is asked as "I'll read the state of the Front door ...; it changes nothing", and the alarm with "disarmed" the same way. Before the fix round: "I'll set state ...; it can't be undone." | `exp_y_m03.out`, `exp_y_m03_base.out` | Call it a read only when the tool's words hold get, read, list or status and no set, update, write or change; otherwise name the device with the tool's own words and "it can't be undone". Add the two calls to `test_m02_house_question_says_what_will_happen`. |
+| Y02 | major (older; the rule of M03) | **Opening and unlocking by other house calls take a crown hold.** `HassSetPosition {name: garage, position: 100}` (and by entity id), `set_state` with "unlocked" or "disarmed", `call_service {domain: lock, service: set, data: {locked: false}}`, and `turn_on scene.away` (a scene that sets a lock) give `crown_or_phone`. Spec leaf `house_controls.owner_rule`: opening and unlocking need the paired phone. The same at `a90d8ce`. The question for `HassSetPosition` says "I'll hass set position on the garage", not "open". | `exp_y_m03_2.out` | In `policy.house_confirm_by`: for an entity of the lock, alarm panel or camera domain, or a cover that is not comfort, every call except a plain lock, arm or close needs the phone; a position call on such a cover needs the phone; a scene or script whose listed devices include one of them needs the phone. Stricter only. Add these cases to the M03 tests, and read "position" on a cover as open or close in the question. |
+| Y03 | minor | **Some house questions still do not say unlock or open** (the phone is required for all of them and shows every argument): `entity_action {lock.front_door, action: off}` is asked as "I'll entity action on the Front door"; `call_service {domain: homeassistant, service: turn_off, entity_id: lock.front_door}` as "I'll turn off the Front door"; a turn_off of a light and a lock together names only the light; a name that matches two rows (a lock and a light's area) says "turn off". | `exp_y_m03.out`, `exp_y_m03_2.out` | Read `action` values like on, off and toggle as the service; take the domain from the entity when the given domain is `homeassistant`; when several devices are named, say "and N more" and use the strictest one's verb. |
+| Y04 | nit | The end-of-turn half of the M01 fix (`session.py`, the role check before the recap append) can be removed without a test failing, because the other half (clear the recap on a role-change recycle) still stops the leak. | `plants_y2.out` | A unit test that ends an owner turn after the role wall has fired and checks the recap stays empty before any recycle. |
+| Y05 | nit | The English reminder now reads "A spoken yes doesn't send anything or allow it." | `confirm_text.py` | "A spoken yes doesn't allow it." or keep, at the next pass. |
+
+Still open, not by this review: M04 (examiner), M11 (spec decision), the native Gulf review of the Arabic (now with
+the fix round's new strings), `docs/STATUS.md` (records engineer).
+
+### What this review did not do
+
+- No paid run; no unseen set opened; r10's self-test not run (the examiner's step).
+- No fix was made: the findings above are for the next fix round.
+
+Scratch: the copies and the build folder were deleted at the end; the scripts, logs and outputs named above are kept
+in the review's scratch folder.

@@ -1648,7 +1648,9 @@ async def regrade(args, scs) -> int:
         async with sem:
             sc = by_id[old["id"]]
             res = dict(old)
-            res["regraded_from"] = args.regrade
+            # fix round (M12): a folder given as an absolute path is written relative to the repository
+            res["regraded_from"] = (repo_relative(args.regrade) if Path(str(args.regrade)).is_absolute()
+                                    else args.regrade)
             # round 6 (N05, P16): the new file carries role names and relative paths; the old one is not touched
             res.update(model_role=result_roles(old)["model_role"],
                        judge_model_role=role_of_model(args.judge_model),

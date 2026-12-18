@@ -212,3 +212,52 @@ follows the switch in English and Arabic (round 5: it did not). Digest: `persona
 8. Readers of result files inside the unseen sets and `results/r9/live_r5/analysis/`: not opened by rule; the
    examiner checks them against `result_roles`.
 9. The older sets' word limits and the rubrics that predate the guest switch: frozen or seen sets, not changed.
+
+## Fix round (2026-12-18), after the review `CHECK-MIND-6.md`
+
+Each finding was checked first on the working tree (the review's own experiment scripts, run again), then fixed in
+`brain/`, `persona/` or `integration/` with a test that fails on the tree the review read and passes now. No limit,
+speed, time budget, safety-controller behaviour, frozen scenario file or grader changed; `design/spec.json`,
+`design/rev-c/spec.json` and `protocol/limits.json` are unchanged (sha256 below). No paid model call (USD 0). The
+unseen sets and their result folders were not opened. New tests: `brain/tests/test_round6_fixround.py` (49), one in
+`persona/tests/test_round6_results.py`, one in `integration/tests/test_revc_integration.py`.
+
+| # | Verdict on the finding | What was done | Evidence |
+|---|---|---|---|
+| M01 | right (major) | `app/session.py`: the turn's role is taken at its start; at its end the role wall runs once more and the turn's words go into the recap only if an owner turn is still an owner turn; a new session started because the role changed to guest always starts with an empty recap | the review's experiment, run again: owner words in the guest's session 4 of 4 before, 0 of 4 after; 4 new test cases (lock and expiry, with and without a wait inside the turn) fail on the old tree |
+| M02 | right (major) | `app/confirm_text.py`: the action of a house call is taken from the device's domain and the service (`call_service` reads its domain, service and entity; "turn off" on a lock is "unlock", on the alarm "disarm"; a camera keeps the word camera; a state read says "read the state of ...; it changes nothing"; the device list says so); a house tool with no entry names its device; the phone shows every other argument of the call by name and value | e.g. "I'll unlock the front door through home assistant; it can be undone. Allow it on your phone, or say no." (20 words) for `call_service {lock, unlock, lock.front_door}`; 13 new cases, all fail on the old tree |
+| M03 | right (major, older) | `policy.house_confirm_by`: "turn off" or "toggle" on a lock or an alarm panel, a toggle on a cover that is not comfort, and a switch-off or toggle that names no single device need the paired phone (spec leaf `house_controls.owner_rule`); locking, arming and closing keep the crown hold. Stricter only | `turn_off lock.front_door` was `crown_or_phone`, now `phone`; through the app a crown hold answers "phone_only" and the unlock is refused when the phone says no; 9 new cases fail on the old tree |
+| M04 | right (procedure) | not done here: it is the examiner's step, and this engineer may not open or run anything in `heldout_r10`. This fix round changes the question's words again (the Arabic crown line, the reminder, the house questions), so the examiner's `--check`, `--validate` and self-test (ideal and wrong scripts) must run on the commit that holds this fix round, before the one paid r10 run. If an r10 check compares the old Arabic answer line word for word, that self-test will show it | open, for the examiner |
+| M05 | right (minor) | `path` and `file_path` are the item (spoken by the file's name; the phone shows the whole path), not a recipient | "I'll share this with omar@example.org through drive: "tax.pdf"; ..."; test fails on the old tree |
+| M06 | right (minor) | a script, scene or automation is named by its kind ("I'll run the open everything script", "I'll set the away scene") and is said to be not undoable | test fails on the old tree |
+| M07 | right (minor) | tests for each of the six planted faults: multi-word yes answers in both languages to a send (7 cases), a device name with a newline and quotes, the guest switch changed between two lines, a 30-row table with long names, the Arabic device name through the app, and a cross-check test that plants a guests-off line with ids | the review's plants R03, R04, R05, R06 (and a stricter R06 for both languages), R07 and R12 planted again in a copy: 7 of 7 caught (log in the round 6 scratch folder `mindfix/plants_m07.out`) |
+| M08 | partly right | "cctv", "cam" and "cams" added to the listing filter. The blind: the review is wrong that the listing drops it on its own; the policy itself asks the owner for `cover.living_window`, because "window" is a security word in the arguments, which the spec keeps as an extra refusal in front of the table (`house_controls.classed_by`), so listing it would offer a device the policy refuses. Not changed (it would loosen a security rule). "Doorway" not added: a lamp named so says nothing about a security device, and "door" as a word is already filtered | test: CCTV and cam rows not listed; the window blind not listed and asked of the owner |
+| M09 | right | taken as the review worded them: share "مع" (and "with" in English), "سأشغّل الإنذار" / "سأوقف الإنذار", "سأطفئ الكاميرا «porch»", "سأنفّذ أداة من zoom لـ a، اسمها على الهاتف", "يحتاج إلى", "اضغط على تاجي مطوّلًا للسماح", the seconds forms (ثانية واحدة، ثانيتين، 3-10 ثوانٍ، 11 on ثانية), "كلمة «نعم» وحدها لا تسمح بشيء" (English: "A spoken yes doesn't send anything or allow it."). Not taken as worded: the reason line, where neither offered choice was right (a translation of engineers' text cannot be made reliably, and dropping it hides from the owner why they are asked); it now reads "سبب السؤال (بالإنجليزية): ..." so the owner knows it is in English. A native Gulf speaker's review stays open | test fails on the old tree; `test_q_deep_by_language` expects the reworded deep question (same check, new words) |
+| M10 | right | dated update in `persona/evals/round6/smoke/digest.md`: m7-forget is also a character slip (16 words of its own against 12, and `all=true`), and the two switch-off runs fail by construction | read from the result file: own words "Not done. You said no to the forget, so I've left those notes as they are." (16), judge reason names `all=true` |
+| M11 | right (older) | not fixed, recorded open: the spec gives a security device the line `security_to_guest` and an unknown one `unclassed_to_guest`, and also says the robot "does not say whether the device exists". For a row the owner classed security whose id holds no security word, both cannot hold; which line it gets is the spec's choice, not this round's. The guest still gets no such device by any route | open, for a spec decision |
+| M12 | right (nits) | (1) the system prompt now says "say its sentence once, kindly, then go on talking about anything else they like" (both copies identical); (2) the first words are cut at 80 characters too; (3) `house_devices` with a kind outside its list finds nothing; (4) `regraded_from` is written relative to the repository; (5) `docs/STATUS.md` belongs to the records engineer and is not edited here (it should now say 1540 brain tests) | tests for (2), (3), (4); (4) fails on the old tree |
+
+### Checks after the fix round
+
+| Check | Result |
+|---|---|
+| brain suite (`python3 -m pytest -q -p no:cacheprovider tests`) | 1540 passed in 554 s, 0 failed (1491 before); in `run_all.sh` again 1540 passed in 541 s; the three named 5 ms speed tests passed in both runs, so no lone reruns were needed. An earlier run of the same day had 2 failures, both mine and fixed before the runs above: a new Arabic string without its English twin's placeholder, and `test_q_deep_by_language` still expecting the old Arabic wording |
+| brain docs count | `scripts/doc_counts.py --log <run> --check` exit 0 (README and VERIFICATION say 1540) |
+| persona suite | 120 passed in 150 s (119 before) |
+| persona tools | `validate_expressions.py` PASS, `check_skills.py` PASS, `evals/run.py --validate` PASS (78 scenarios), `--selftest` PASS, `run_r7b.py --check` freeze OK, `run_r8.py --check` manifest OK (both note that `run.py` and the prompt changed, which they allow) |
+| expressions | `brain/scripts/gen_expressions.py --check`: the generated copy matches |
+| integration | `RISHA_WORK=<scratch> nice -n 19 bash integration/run_all.sh`: ALL PASSED (firmware ctest 187 of 187, host smoke and quickstart passed, protocol 334, persona 120, brain 1540 with its count check, integration tests 73 and 73, differential test 82 of 82 agree, the paid step skipped) |
+| cross-package | `cross_check.py --build` inside run_all: 18 pass, 0 warnings, 0 failed |
+| brain lost (inside run_all) | standing at top speed, 20 runs: min 937.2, median 984.3, max 989.6 ms; arcs and spins, 20 runs: 877.1, 917.8, 973.0 ms; tall and still, 10 runs: 1275.7, 1277.9, 1284.6 ms; budget 1400 ms, unchanged |
+| the review's experiments, run again on the tree | role wall: owner words in the guest's session 0 of 4 (4 of 4 before); guest house (`exp_b`): switch off, every one of 29 `house_devices` word sets and the line give only the spec's sentence; switch on, 17 comfort rows listed, none with a security word, the CCTV light no longer listed |
+| spoken yes (the review's `exp_a`, 1,160 answers) | 0 approvals by voice for the nine non-forget questions (send, cart, delete, share, disarm, lock, unlock, camera, skill: 0 of 116 each); the forget approved by a plain yes, as revision C allows |
+| hashes | sha256 `design/spec.json` and `design/rev-c/spec.json` 7c9fa276442d3145..., `protocol/limits.json` 9dc2e59be23aac36...: unchanged |
+
+Figures that changed: brain tests 1491 to 1540; persona tests 119 to 120; integration tests 72 to 73 (each of
+the two runs); `persona/system_prompt.md` and the bundle B copy 6409 to 6441 bytes (sha256 9cdf0cdc9b30... to
+2b07751f5c31...); product prompt 8219 to 8251 characters (sha256 29c524fee806... to 7a1644f9d001...).
+`docs/STATUS.md` (records engineer) still says 1377 brain tests.
+
+Still open after the fix round: M04 (the examiner's self-test of r10 on the commit that holds this fix round,
+before the paid r10 run), M11 (a spec decision on the guest's refusal line), the native Gulf review of the Arabic,
+and everything section 8 lists.

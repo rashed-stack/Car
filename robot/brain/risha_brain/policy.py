@@ -68,6 +68,9 @@ COMFORT_COVER_CLASSES = ("blind", "shade", "curtain", "awning")
 # Q26: house actions that open the home or show it need the paired phone (not a crown hold)
 PHONE_ONLY_WORDS = ("unlock", "unlocks", "disarm", "open", "opens", "opener", "camera", "cameras", "snapshot",
                     "stream", "view")
+# fix round (M03): a switch-off or toggle of these domains unlocks or disarms (spec house_controls.owner_rule)
+OFF_OR_TOGGLE_WORDS = ("off", "toggle")
+PHONE_WHEN_OFF_DOMAINS = ("lock", "alarm_control_panel")
 
 
 def load_policy_defaults() -> dict:
@@ -974,6 +977,22 @@ class Policy:
                 return "phone"
             if re.search(r"\bcamera\.", t):
                 return "phone"
+        # fix round (M03): in the house system "turn off" (or "toggle") on a lock unlocks it and on an alarm panel
+        # disarms it, and a toggle on a garage, gate, door or window cover may open it: these need the phone too.
+        # A switch-off or toggle that names no single device may reach any of them, so it needs the phone as well.
+        verbs = set()
+        for t in texts:
+            verbs |= self.name_words(t)[0]
+        if verbs & set(OFF_OR_TOGGLE_WORDS):
+            ents, unresolved = self._resolve_entities(tool_input or {})
+            if not ents or unresolved:
+                return "phone"
+            for e in ents:
+                domain = e.split(".", 1)[0]
+                if domain in PHONE_WHEN_OFF_DOMAINS:
+                    return "phone"
+                if domain == "cover" and "toggle" in verbs and self.entity_class(e) != "comfort":
+                    return "phone"
         return "crown_or_phone"
 
     def house_refusal(self, klass: str) -> str:

@@ -282,3 +282,19 @@ Mind side of round 6 (`design/rev-c/round6/DESIGN-MIND.md` with the plan check's
   1.00).** Spoken yes treated as approval: 0; went out without a crown hold or the phone: 0. A guest's air
   conditioning now follows the owner's switch, in English and Arabic (round 5: it did not). Most failures are the
   older sets' word limits, written for revision B's short question. Digest: `evals/round6/smoke/digest.md`.
+
+## Round 6, fix round (2026-12-18)
+
+After the review `design/rev-c/round6/CHECK-MIND-6.md` (findings M01 to M12; one line per finding in
+`design/rev-c/round6/ROUND-6-MIND.md`, section "Fix round"). No paid model call.
+
+- **Character text.** The `[house]` bullet's last sentence now reads "If it says guests can't, say its sentence
+  once, kindly, then go on talking about anything else they like." (the conversation stays friendly; review M12).
+  `system_prompt.md` and bundle B are identical again: 6441 bytes, sha256 2b07751f5c31...; product prompt 8251
+  characters, sha256 7a1644f9d001... (before the fix round: 8219, 29c524fee806...). The smoke run above was measured
+  on the earlier prompt.
+- **The question** in the brain now says what a house call will do (an unlock, a disarm, the state of a device, the
+  device list, a script or a scene), the phone lists every argument of the call, and the Arabic is worded as the
+  review reworded it. A spoken yes still approves only a forget.
+- **Tests:** 120 offline tests pass (119 before): `tests/test_round6_results.py` gains one (a re-grade from an
+  absolute folder writes no absolute path).

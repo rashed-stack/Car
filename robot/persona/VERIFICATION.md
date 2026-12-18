@@ -45,6 +45,7 @@ valid; the check logic on a hand-made transcript; both shipped clips play throug
 tool on the virtual controller ("Played ..."); no model identifier outside `evals/config.json`.
 
 Update 2026-12-18: the persona suite now runs 119 tests (`cd persona && python3 -m pytest -q tests`).
+Update 2026-12-18 (round 6 fix round): the persona suite now runs 120 tests; last run 120 passed in 150 s.
 
 Also run directly: `go_to pad` in the evaluation world reached the pad ("On the pad and charging;
 moved 44 cm"), and the brain's offline grammar was probed (SPEC_ISSUES.md B2).

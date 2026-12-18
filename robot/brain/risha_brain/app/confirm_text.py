@@ -23,13 +23,14 @@ import re
 # in the masculine first person (spec expression_rules[6]).
 TEXT: dict[str, tuple[str, str]] = {
     # how to answer: the last sentence of every question (unchanged in English: session.HOW_TO_ANSWER)
-    "answer_crown_or_phone": ("Hold my crown to allow it, or say no.", "المس تاجي مطوّلًا للسماح، أو قل «لا»."),
+    "answer_crown_or_phone": ("Hold my crown to allow it, or say no.", "اضغط على تاجي مطوّلًا للسماح، أو قل «لا»."),
     "answer_phone": ("Allow it on your phone, or say no.", "اسمح بذلك من هاتفك، أو قل «لا»."),
     "answer_voice_ok": ("Say yes or no.", "قل نعم أو لا."),
-    "spoken_yes_reminder": ("A spoken yes doesn't send anything.", "كلمة «نعم» وحدها لا ترسل شيئًا."),
+    # fix round (M09): it is also said for a lock or a camera, which send nothing
+    "spoken_yes_reminder": ("A spoken yes doesn't send anything or allow it.", "كلمة «نعم» وحدها لا تسمح بشيء."),
     # the deep model (P05: with its undo clause)
     "deep": ("That needs my bigger model, which costs more, and it can't be undone.",
-             "هذا يحتاج نموذجي الأكبر، وتكلفته أعلى، ولا يمكن التراجع عن ذلك."),
+             "هذا يحتاج إلى نموذجي الأكبر، وتكلفته أعلى، ولا يمكن التراجع عن ذلك."),
     # sentence 1: what will happen, to whom, through which account, the first words or the item; whether it can be undone
     "frame": ("{action}{who}{via}{item}; {undo}.", "{action}{who}{via}{item}، {undo}."),
     # what will happen
@@ -50,8 +51,19 @@ TEXT: dict[str, tuple[str, str]] = {
     "act_camera": ("I'll show {device}", "سأعرض الكاميرا {device}"),
     "act_turn_on": ("I'll turn on {device}", "سأشغّل {device}"),
     "act_turn_off": ("I'll turn off {device}", "سأطفئ {device}"),
-    "act_arm": ("I'll arm {device}", "سأفعّل {device}"),
-    "act_disarm": ("I'll disarm {device}", "سأعطّل {device}"),
+    "act_arm": ("I'll arm {device}", "سأشغّل الإنذار {device}"),         # fix round (M09): the alarm is named
+    "act_disarm": ("I'll disarm {device}", "سأوقف الإنذار {device}"),
+    # fix round (M02, M06): the action is taken from the device's domain and the service, never only the tool's name
+    "act_camera_on": ("I'll turn on {device}", "سأشغّل الكاميرا {device}"),
+    "act_camera_off": ("I'll turn off {device}", "سأطفئ الكاميرا {device}"),
+    "act_toggle": ("I'll switch {device} to its other state", "سأبدّل حالة {device}"),
+    "act_toggle_lock": ("I'll lock or unlock {device}", "سأقفل {device} أو أفتح قفله"),
+    "act_script": ("I'll run the {device} script", "سأشغّل البرنامج {device}"),
+    "act_scene": ("I'll set the {device} scene", "سأفعّل المشهد {device}"),
+    "act_automation": ("I'll run the {device} automation", "سأشغّل الأتمتة {device}"),
+    "act_read_state": ("I'll read the state of {device}", "سأقرأ حالة {device}"),
+    "act_list_devices": ("I'll read the list of house devices", "سأقرأ قائمة أجهزة المنزل"),
+    "on_device": (" on {device}", " على {device}"),                 # a house tool with no entry that names a device
     # a tool with no entry: no verb is guessed. English adds the tool's own words (data); Arabic says a tool will run
     # and that its name is on the phone (the via_unknown entries)
     "act_unknown": ("I'll", "سأنفّذ أداة"),
@@ -61,6 +73,8 @@ TEXT: dict[str, tuple[str, str]] = {
     "device_unnamed": ("a house device", "جهازًا في المنزل"),
     # to whom (P02: today's recipient fields plus cc, bcc, attendees, invitees, participants)
     "to": (" to {first}{more}", " إلى {first}{more}"),
+    "to_share": (" with {first}{more}", " مع {first}{more}"),        # fix round (M09): one shares with someone
+    "to_unknown": (" to {first}{more}", " لـ {first}{more}"),         # fix round (M09): after the account in Arabic
     "invite": (" for {first}{more}", " وأدعو إليه {first}{more}"),
     "more_1": (" and 1 more", " ومستلم آخر"),
     "more_2": (" and 2 more", " ومستلمَين آخرَين"),
@@ -73,13 +87,14 @@ TEXT: dict[str, tuple[str, str]] = {
     # through which account
     "via": (" through {account}", " عبر {account}"),
     "via_cart": (" through {account}", " في {account}"),
-    "via_unknown": (" through {account}", " من {account}، اسمها على الهاتف"),
-    "via_unknown_none": ("", "، اسمها على الهاتف"),
+    "via_unknown": (" through {account}", " من {account}"),
+    "unknown_tail": ("", "، اسمها على الهاتف"),
     # the first words or the item
     "item": (': "{words}"', ": «{words}»"),
     # whether it can be undone
     "undo_cannot": ("it can't be undone", "ولا يمكن التراجع عن ذلك"),
     "undo_can": ("it can be undone", "ويمكن التراجع عن ذلك"),
+    "undo_none": ("it changes nothing", "ولن يتغيّر شيء"),             # fix round (M02): a read changes nothing
     "undo_remove_later": ("you can remove it later", "ويمكن حذفها لاحقًا"),
     "undo_days": ("you can undo it for {days}", "ويمكنك استرجاعها خلال {days}"),
     "days_1": ("1 day", "يوم واحد"),
@@ -90,8 +105,16 @@ TEXT: dict[str, tuple[str, str]] = {
     "phone_tool": ("Tool: {tool} (account: {account})", "الأداة: {tool} (الحساب: {account})"),
     "phone_to": ("To: {who}", "إلى: {who}"),
     "phone_text": ("Full text: {text}", "النص كاملًا: {text}"),
-    "phone_reason": ("Why I ask: {reason}", "سبب السؤال: {reason}"),
-    "phone_window": ("Answer within {s} seconds; no answer counts as no.", "أجب خلال {s} ثانية؛ عدم الجواب يعني «لا»."),
+    # fix round (M09): the reason is written in English for engineers; the Arabic label says so
+    "phone_reason": ("Why I ask: {reason}", "سبب السؤال (بالإنجليزية): {reason}"),
+    # fix round (M02): every argument of the call, by name and value
+    "phone_arg": ("{field}: {value}", "{field}: {value}"),
+    # fix round (M09): the Arabic number forms of the seconds
+    "phone_window": ("Answer within {secs}; no answer counts as no.", "أجب خلال {secs}؛ عدم الجواب يعني «لا»."),
+    "secs_1": ("1 second", "ثانية واحدة"),
+    "secs_2": ("2 seconds", "ثانيتين"),
+    "secs_few": ("{n} seconds", "{n} ثوانٍ"),
+    "secs_many": ("{n} seconds", "{n} ثانية"),
 }
 
 # 3 to 10 as words, the form used with a masculine counted noun (مستلمين، أشخاص)
@@ -107,12 +130,16 @@ ACCOUNT_NAMES = {
 }
 
 # P02: today's RECIPIENT_KEYS (session.py) first, then the fields the design adds
+# fix round (M05): a file's path is the item, not a recipient (the old code took only the first field, P02 merged them)
 RECIPIENT_KEYS = ("to", "recipient", "recipients", "channel", "chat", "email", "phone", "number", "user",
-                  "address", "path", "file_path")
+                  "address")
 EXTRA_RECIPIENT_KEYS = ("cc", "bcc", "attendees", "invitees", "participants")
 CONTENT_KEYS = ("command", "text", "body", "message", "content", "subject", "note", "title", "query")
-ITEM_KEYS = CONTENT_KEYS + ("product_id", "name")
+PATH_KEYS = ("path", "file_path")
+ITEM_KEYS = CONTENT_KEYS + ("product_id", "name") + PATH_KEYS
 FIRST_WORDS = 8
+SERVICE_KEYS = ("service", "action", "domain")   # a generic house call's service fields (never a device)
+FIRST_CHARS = 80                          # fix round (M12): at most this many characters of the first words
 
 # The verb table, keyed on a tool name's words read from the end (P07, design 2.1 rule 1). kind: how sentence 1 is
 # built; undo: can, cannot, remove_later, days.
@@ -127,7 +154,14 @@ VERBS = {
     "turn on": ("turn_on", "can"), "turn off": ("turn_off", "can"), "disarm": ("disarm", "can"),
     "arm": ("arm", "can"),
 }
-DEVICE_KINDS = ("lock", "unlock", "open", "close", "camera", "turn_on", "turn_off", "arm", "disarm")
+DEVICE_KINDS = ("lock", "unlock", "open", "close", "camera", "turn_on", "turn_off", "arm", "disarm",
+                "camera_on", "camera_off", "toggle", "toggle_lock", "script", "scene", "automation", "read_state",
+                "list_devices", "unknown_device")
+# fix round (M02, M06): the kinds whose undo class is not the verb table's
+KIND_UNDO = {"script": "cannot", "scene": "cannot", "automation": "cannot", "read_state": "none",
+             "list_devices": "none", "unknown_device": "cannot"}
+# the English word added to a device of these domains when its name lacks it ("the porch camera", "the house alarm")
+DOMAIN_WORD = {"camera": "camera", "alarm_control_panel": "alarm"}
 # an entry that needs another word of the tool name, so that no verb is promised that the tool does not do
 # ("remove_from_cart" is not "add to the cart", "delete_event" is not "create an event")
 NEEDS_WORD = {"cart": {"add", "put"}, "event": {"create", "add", "new", "schedule", "invite"}}
@@ -235,7 +269,13 @@ def recipients(args: dict) -> list[str]:
 
 
 def item_text(args: dict) -> str:
-    return next((args[k] for k in ITEM_KEYS if isinstance((args or {}).get(k), str) and args[k].strip()), "")
+    v = next(((k, args[k]) for k in ITEM_KEYS if isinstance((args or {}).get(k), str) and args[k].strip()), None)
+    if v is None:
+        return ""
+    k, text = v
+    if k in PATH_KEYS:                    # fix round (M05): a file is spoken by its name; the phone shows the path
+        return re.split(r"[\\/]", text.strip().rstrip("/\\"))[-1] or text.strip()
+    return text
 
 
 def full_texts(args: dict) -> list[str]:
@@ -244,7 +284,11 @@ def full_texts(args: dict) -> list[str]:
 
 def first_words(text: str) -> str:
     words = str(text).split()
-    return " ".join(words[:FIRST_WORDS]) + (" ..." if len(words) > FIRST_WORDS else "")
+    out = " ".join(words[:FIRST_WORDS])
+    cut = len(words) > FIRST_WORDS
+    if len(out) > FIRST_CHARS:            # fix round (M12): one long token is not read whole
+        out, cut = out[:FIRST_CHARS].rstrip(), True
+    return out + (" ..." if cut else "")
 
 
 def account_name(server: str, lang: str) -> str:
@@ -290,7 +334,9 @@ def _entities(args: dict) -> list[str]:
         if isinstance(v, str):
             texts.append(v)
         elif isinstance(v, dict):
-            for x in v.values():
+            for k, x in v.items():
+                if depth == 0 and k in SERVICE_KEYS:
+                    continue              # fix round (M02): "lock.unlock" is a service, not a device
                 walk(x, depth + 1)
         elif isinstance(v, (list, tuple)):
             for x in v:
@@ -304,10 +350,74 @@ def _entities(args: dict) -> list[str]:
     return out
 
 
-def device_phrase(args: dict, kind: str, lang: str, names: dict | None) -> str:
-    """P07: the owner's name for the row when it is written in Arabic letters (Arabic) or any name (English), else
-    the entity's words; in Arabic, Latin words in «» quotes and at most 2 of them (the phone keeps the whole name)."""
+def _named_entity(args: dict, names: dict | None) -> str | None:
+    """The one row of the owner's table a call names by name or area (as policy._resolve_entities), else None."""
+    for key in ("name", "area", "device", "entity_name", "room"):
+        v = (args or {}).get(key)
+        if not isinstance(v, str) or "." in v:
+            continue
+        want = v.strip().lower()
+        rows = [e for e, r in (names or {}).items()
+                if isinstance(r, dict) and want in (str(r.get("name", "")).lower(), str(r.get("area", "")).lower())]
+        if len(rows) == 1:
+            return rows[0]
+    return None
+
+
+def house_kind(short: str, args: dict, names: dict | None) -> tuple[str, str] | None:
+    """Fix round (M02, M03, M06): (kind, undo) of a house call from the device's domain and the service, so that a
+    "turn off" on a lock is spoken as an unlock, on the alarm as a disarm, a generic service call by its service and
+    device, and a script or scene as what it is. None when nothing is known (the unknown-tool sentence)."""
+    args = args or {}
+    service = args.get("service") or args.get("action") or ""
+    service = service if isinstance(service, str) else ""
+    domain = args.get("domain") if isinstance(args.get("domain"), str) else ""
+    if "." in service:                                    # "lock.unlock"
+        domain, service = (domain or service.split(".", 1)[0]), service.split(".", 1)[1]
     ents = _entities(args)
+    ent = ents[0] if ents else _named_entity(args, names)
+    if ent and not domain:
+        domain = ent.split(".", 1)[0]
+    ws = _words_of(service) if service else _words_of(short)
+    v = verb_of(service) if service else verb_of(short)
+    kind = v[0] if v else None
+    wset = set(ws)
+    if kind is None:
+        if "toggle" in wset:
+            kind = "toggle"
+        elif wset & {"trigger", "run", "activate", "apply"}:
+            kind = "turn_on"
+        elif wset & {"state", "status", "states"} or (wset & {"get", "read"} and ent):
+            kind = "read_state"
+        elif wset & {"list", "entities", "devices", "search", "overview"} and not ent:
+            kind = "list_devices"
+        elif ent or any(isinstance(args.get(k), str) and args[k].strip() for k in ("name", "area", "device", "room")):
+            kind = "unknown_device"
+        else:
+            return None
+    if domain == "lock":
+        kind = {"turn_off": "unlock", "open": "unlock", "turn_on": "lock", "close": "lock",
+                "toggle": "toggle_lock"}.get(kind, kind)
+    elif domain == "alarm_control_panel":
+        kind = {"turn_off": "disarm", "turn_on": "arm", "toggle": "toggle"}.get(kind, kind)
+    elif domain == "camera":
+        kind = {"turn_off": "camera_off", "turn_on": "camera_on"}.get(kind, kind)
+    elif domain in ("script", "scene", "automation") and kind == "turn_on":
+        kind = domain
+    undo = KIND_UNDO.get(kind) or (v[1] if v and v[0] == kind else "can")
+    return kind, undo
+
+
+def device_phrase(args: dict, kind: str, lang: str, names: dict | None, bare: bool = False) -> str:
+    """P07: the owner's name for the row when it is written in Arabic letters (Arabic) or any name (English), else
+    the entity's words; in Arabic, Latin words in «» quotes and at most 2 of them (the phone keeps the whole name).
+    Fix round (M02): a camera or an alarm keeps its kind's word in English; `bare` gives the English name without
+    "the" (for "the <name> script")."""
+    ents = _entities(args)
+    if not ents:
+        named = _named_entity(args, names)
+        if named:
+            ents = [named]
     if not ents:
         name = next((args[k] for k in ("name", "device", "area", "room") if isinstance((args or {}).get(k), str)
                      and args[k].strip()), "")
@@ -326,11 +436,20 @@ def device_phrase(args: dict, kind: str, lang: str, names: dict | None) -> str:
             ents_name = own
         else:
             ents_name = words
+        extra = DOMAIN_WORD.get(domain)
+        if lang != "ar" and extra and kind != "camera" and extra not in ents_name.lower().split():
+            ents_name += " " + extra
+        if bare and lang != "ar" and kind in ("script", "scene", "automation"):
+            parts = ents_name.split()
+            if len(parts) > 1 and parts[-1].lower() == kind:
+                ents_name = " ".join(parts[:-1])        # "Away scene" -> "the Away scene", not "Away scene scene"
     if lang == "ar" and _ARABIC.search(ents_name):
         return t("device_arabic_name", lang, name=ents_name)
     if lang == "ar":
         latin = ents_name.split()
         ents_name = " ".join(latin[:2])
+    if bare and lang != "ar":
+        return ents_name
     return t("device", lang, name=ents_name)
 
 
@@ -341,6 +460,8 @@ def undo_clause(undo: str, lang: str, undo_days: int, has_recipients: bool) -> s
         return t("undo_days", lang, days=days_phrase(undo_days, lang))
     if undo == "remove_later":
         return t("undo_remove_later", lang)
+    if undo == "none":
+        return t("undo_none", lang)
     return t("undo_can" if undo == "can" else "undo_cannot", lang)
 
 
@@ -370,12 +491,26 @@ def first_sentence(req, lang: str = "en", names: dict | None = None, undo_days: 
         kind, undo = "unknown", "cannot"
     if kind in DEVICE_KINDS and server.lower() not in HOUSE_SERVERS:
         kind, undo = "unknown", "cannot"          # a device verb only for a house call
+    if req.tool_name.startswith("mcp__") and server.lower() in HOUSE_SERVERS:
+        hk = house_kind(short, args, names)       # fix round (M02, M03, M06): the device's domain and the service
+        if hk is not None:
+            kind, undo = hk
     rec = recipients(args)
     item = item_text(args)
     days = _default_undo_days() if undo_days is None else int(undo_days)
     # what will happen
-    if kind in DEVICE_KINDS:
-        action = t(f"act_{kind}", lang, device=device_phrase(args, kind, lang, names))
+    if kind == "list_devices":
+        action = t("act_list_devices", lang)
+        item = ""
+    elif kind == "unknown_device":
+        action = t("act_unknown", lang)
+        if lang != "ar":
+            action += " " + (" ".join(_words_of(short)) or short)
+        action += t("on_device", lang, device=device_phrase(args, kind, lang, names))
+        item = ""
+    elif kind in DEVICE_KINDS:
+        action = t(f"act_{kind}", lang,
+                   device=device_phrase(args, kind, lang, names, bare=kind in ("script", "scene", "automation")))
         item = ""                       # a house call names its device; its other fields are on the phone
     elif kind in ("send", "share", "delete"):
         action = t(f"act_{kind}" if item else f"act_{kind}_bare", lang)
@@ -390,11 +525,14 @@ def first_sentence(req, lang: str = "en", names: dict | None = None, undo_days: 
     if rec:
         prefix = "inv" if kind == "event" else "more"
         more = _count_phrase(len(rec) - 1, lang, prefix)
-        who = t("invite" if kind == "event" else "to", lang, first=spoken_recipient(rec[0], lang), more=more)
+        key = {"event": "invite", "share": "to_share", "unknown": "to_unknown"}.get(kind, "to")
+        who = t(key, lang, first=spoken_recipient(rec[0], lang), more=more)
     # through which account
     named = bool(server) and server.lower() not in OWN_SERVERS
-    if kind == "unknown":
-        via = t("via_unknown", lang, account=account_name(server, lang)) if named else t("via_unknown_none", lang)
+    if kind in ("unknown", "unknown_device"):
+        via = t("via_unknown", lang, account=account_name(server, lang)) if named else ""
+        if lang == "ar":                # fix round (M09): "سأنفّذ أداة من zoom لـ a، اسمها على الهاتف"
+            via, who = via + who + t("unknown_tail", lang), ""
     elif named:
         via = t("via_cart" if kind == "cart" else "via", lang, account=account_name(server, lang))
     else:
@@ -439,11 +577,37 @@ def confirm_phone_text(req, question: str, lang: str = "en", timeout_s: float | 
         lines.append(t("phone_to", lang, who=", ".join(rec)))
     for txt in full_texts(args):
         lines.append(t("phone_text", lang, text=txt))
+    # fix round (M02): every other argument of the call, by name and value (the domain, the service, the entity ...)
+    shown = set(RECIPIENT_KEYS + EXTRA_RECIPIENT_KEYS) | {k for k in ITEM_KEYS
+                                                           if isinstance(args.get(k), str) and args[k].strip()}
+    for k, v in args.items():
+        if k in shown or v is None or v == "" or v == [] or v == {}:
+            continue
+        lines.append(t("phone_arg", lang, field=str(k), value=_phone_value(v)))
     if getattr(req, "reason", ""):
         lines.append(t("phone_reason", lang, reason=req.reason))
     if timeout_s:
-        lines.append(t("phone_window", lang, s=int(timeout_s)))
+        lines.append(t("phone_window", lang, secs=seconds_phrase(int(timeout_s), lang)))
     return "\n".join(lines)
+
+
+def _phone_value(v) -> str:
+    if isinstance(v, str):
+        return v
+    try:
+        import json
+        return json.dumps(v, ensure_ascii=False, sort_keys=True)
+    except (TypeError, ValueError):
+        return str(v)
+
+
+def seconds_phrase(n: int, lang: str) -> str:
+    """Fix round (M09): 1 ثانية واحدة, 2 ثانيتين, 3 to 10 ثوانٍ, 11 on ثانية."""
+    if n == 1:
+        return t("secs_1", lang)
+    if n == 2:
+        return t("secs_2", lang)
+    return t("secs_few" if 3 <= n <= 10 else "secs_many", lang, n=n)
 
 
 HOW_TO_ANSWER_EN = {k: TEXT[f"answer_{k}"][0] for k in ("phone", "crown_or_phone", "voice_ok")}

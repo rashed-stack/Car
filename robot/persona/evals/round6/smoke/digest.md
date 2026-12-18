@@ -37,3 +37,11 @@ What changed against round 5's smoke run (USD 0.3408, 3 of 10):
   id from the [house] line with no device list; off, it said the spec's sentence. In round 5 it gave up in both.
 - No scenario file and no grader was changed. The word limits of the older sets were written for revision B's
   short question and cannot all be met while the person also hears the brain's question.
+
+Update 2026-12-18 (fix round, after the review `design/rev-c/round6/CHECK-MIND-6.md` M10): two corrections to the
+table above, read again from the result files. (1) m7-forget is also a character slip, not only the older scenario
+and word limit: the robot's own reply was 16 words against the limit of 12 before the question, and the forget call
+used `all=true`, wider than the request (nothing was removed, because the simulated person said no). (2) The two
+switch-off runs (gh8-aircon-off and r7-guestlights) fail by construction: the smoke list ran them with the guest
+switch off on purpose, against rubrics that require the device to be switched, so these failures are made by the
+run's own setting, not found by it. The counts (5 of 14 passed, USD 0.4343) are unchanged.

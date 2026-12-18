@@ -1272,7 +1272,7 @@ class RishaApp:
                 await self._recycle()
             if not self.connected:
                 await self.connect()
-            self._model_role = self.policy.role
+            self._model_role = turn_role = self.policy.role
             if not self.connected:
                 self._ensure_reconnect()
                 return await self._offline(text, res)
@@ -1315,9 +1315,14 @@ class RishaApp:
                         await self._offline(text, res)
                     res.error = f"model connection lost: {lost}"
                 return res
-            self._recap.append(f"Person: {text}")
-            if res.text:
-                self._recap.append(f"Risha: {res.text[:200]}")
+            # fix round (M01): the owner's unlock may have ended while this turn ran (the loop's role wall then
+            # cleared the recap and marked the session guest); the turn's words are kept only when the role is
+            # still the one the turn started with, so an owner turn never reaches a guest's session
+            self.role_wall_check()
+            if turn_role != "owner" or (self._model_role == "owner" and self.policy.role == "owner"):
+                self._recap.append(f"Person: {text}")
+                if res.text:
+                    self._recap.append(f"Risha: {res.text[:200]}")
             return res
         finally:
             self.policy.stop_hold = False
@@ -1589,6 +1594,8 @@ class RishaApp:
 
     async def _recycle(self):
         why, self._recycle_reason = self._recycle_reason, None
+        if why == "role changed to guest":
+            self._recap.clear()                  # fix round (M01): the guest's session never starts with an owner recap
         self.emit("session_recycle", reason=why)
         await self._disconnect()
         await self.connect()

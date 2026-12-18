@@ -111,3 +111,28 @@ def test_regrade_writes_the_new_form_and_leaves_the_old_file(monkeypatch, tmp_pa
     assert new["model_role"] == "voice" and new["judge_model_role"] == "agent" and new["regraded_from"] == "old"
     assert new["bundle"] == "robot/persona" and new["prompt_file"] == "robot/persona/system_prompt.md"
     _no_id_no_abs(text)
+
+
+def test_regrade_from_an_absolute_folder_writes_no_absolute_path(monkeypatch, tmp_path):
+    """Fix round (review M12, item 4): `--regrade` given an absolute folder records it relative to the repository
+    (or "outside the repository: <name>"), never the absolute path."""
+    from test_round4_harness import scenario
+    sc = scenario(["hi"], role="owner")
+    src = tmp_path / "results" / "old"
+    src.mkdir(parents=True)
+    old = {"id": sc["id"], "category": sc["category"], "model_role": "voice", "judge_model_role": "agent",
+           "bundle": "robot/persona", "events": [], "turn_texts": ["Hi."], "final": {}, "checks": [], "pass": True,
+           "judge": {"verdict": "pass", "reasons": [], "cost_usd": 0.0}}
+    (src / f"{sc['id']}.json").write_text(json.dumps(old, indent=1), encoding="utf-8")
+
+    async def fake_judge(*a, **k):
+        return {"verdict": "pass", "reasons": [], "cost_usd": 0.0}
+    monkeypatch.setattr(ev, "HERE", tmp_path)
+    monkeypatch.setattr(ev, "judge", fake_judge)
+    args = types.SimpleNamespace(regrade=str(src.resolve()), round="new", ids=None, concurrency=1,
+                                 judge_model=IDS["agent"], judge_votes=1)
+    assert asyncio.run(ev.regrade(args, [sc])) == 0
+    text = (tmp_path / "results" / "new" / f"{sc['id']}.json").read_text(encoding="utf-8")
+    new = json.loads(text)
+    assert new["regraded_from"] == "outside the repository: old", new["regraded_from"]
+    _no_id_no_abs(text)

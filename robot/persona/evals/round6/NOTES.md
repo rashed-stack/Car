@@ -51,3 +51,7 @@ failure is the product's.
 - The older sets' word limits and the rubrics that predate the guest switch were not changed (frozen or seen sets).
 - Readers of result files inside `heldout_r9`, `heldout_r10` and `results/r9/live_r5/analysis/` were not opened;
   the examiner checks them against `result_roles`.
+
+Update 2026-12-18 (fix round after `design/rev-c/round6/CHECK-MIND-6.md`): the `[house]` bullet now ends "say its
+sentence once, kindly, then go on talking about anything else they like." (was "and nothing more"); both copies
+6441 bytes, sha256 2b07751f5c31...; product prompt 8251 characters, sha256 7a1644f9d001...
