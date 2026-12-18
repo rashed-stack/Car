@@ -1,0 +1,301 @@
+# Round 6 (mind side) planted faults, 2026-12-18. Copied from the round's work log; nothing changed but this header.
+# Each entry: the file, the planted change, the named tests, whether they failed (CAUGHT), and the proof the plant
+# was taken out (sha256 of the file before and after; the plant text not in git diff).
+# 41 entries, 36 distinct faults; all 36 caught in the end. Notes on five entries:
+# - "G4: move back after a halt" was NOT caught by the first halt test; a new test (halt in the last frame) caught it.
+# - "G2/G3 unclassed row given (class check off)" and "G3 guest with the switch off gets rows" were NOT caught: a
+#   second filter hid each. A new test (test_usable_rows_each_filter_holds_alone) checks each filter alone and caught
+#   both on the retest, with two more filter plants.
+# - "G1 harness language not followed" first failed on a stale assertion (the mind server's tool list, now four tools,
+#   fixed in test_round4_harness.py); the retest names its own new test, which caught it.
+# - "A01 retest after the test change" repeats the A01 plant after the walk also learned to skip results folders.
+=== 2026-12-18T09:52:01Z  M601: temp file not removed on error
+file: robot/brain/risha_brain/policy.py
+plant: replace '            os.unlink(tmp)\n        except OSError:' -> '            pass\n        except OSError:'
+tests: tests/test_round6_leftovers.py  (cwd robot/brain)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_leftovers.py::test_m601_disk_full_leaves_no_temp_file[write]
+removed: sha256 before 1559f92da60e after 1559f92da60e same; plant text in git diff: none
+=== 2026-12-18T09:52:46Z  A01: today's rglob walk (reads the unseen folders)
+file: robot/persona/tests/test_persona.py
+plant: replace '        dirs[:] = sorted(d for d in dirs if (*rel, d) not in UNSEEN_DIRS)' -> '        dirs[:] = sorted(dirs)'
+tests: tests/test_persona.py -k model_id_walk  (cwd robot/persona)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_persona.py::test_model_id_walk_skips_unseen_sets - Assertio...
+removed: sha256 before a3ede56ab826 after a3ede56ab826 same; plant text in git diff: none
+=== 2026-12-18T09:54:49Z  G4: sorry has no end_at_start (expression ends off rest)
+file: robot/brain/risha_brain/data/expressions.json
+plant: replace '      "end_at_start_ms": 600,\n' -> ''
+tests: tests/test_round6_expressions.py -k sorry_ends  (cwd robot/brain)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_expressions.py::test_sorry_ends_where_it_began[0.6-rest]
+removed: sha256 before a1bb43376694 after a1bb43376694 same; plant text in git diff: none
+=== 2026-12-18T09:54:50Z  G4: attention without start_from_rest (adds up)
+file: robot/brain/risha_brain/data/expressions.json
+plant: replace '      "start_from_rest": [\n        "N1",\n        "N2"\n      ],\n' -> ''
+tests: tests/test_round6_expressions.py -k same_end  (cwd robot/brain)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_expressions.py::test_attention_sleepy_same_end[0.6-rest-attention]
+removed: sha256 before a1bb43376694 after a1bb43376694 same; plant text in git diff: none
+=== 2026-12-18T09:54:51Z  G4: move back after a halt
+file: robot/brain/risha_brain/body/gestures.py
+plant: replace '                if body.halted_since(mark, mask):\n                    result = _held()' -> '                if False:\n                    result = _held()'
+tests: tests/test_round6_expressions.py -k halt  (cwd robot/brain)
+exit code with the plant: 0  -> NOT CAUGHT
+  .                                                                        [100%]
+  1 passed, 50 deselected in 0.11s
+removed: sha256 before 569457dc2f59 after 569457dc2f59 same; plant text in git diff: none
+=== 2026-12-18T09:54:51Z  G4: generator drops end_at_start
+file: robot/brain/scripts/gen_expressions.py
+plant: replace '        out_state["end_at_start_ms"] = back_ms' -> '        pass'
+tests: tests/test_round6_expressions.py -k generator_keeps  (cwd robot/brain)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_expressions.py::test_generator_keeps_fields - KeyErr...
+removed: sha256 before 30a3065dc0e2 after 30a3065dc0e2 same; plant text in git diff: none
+=== 2026-12-18T09:54:51Z  G4: generator accepts a start_from_rest joint played as abs
+file: robot/brain/scripts/gen_expressions.py
+plant: replace '        bad = [j for j in sfr if modes.get(j) != "rel"]' -> '        bad = []'
+tests: tests/test_round6_expressions.py -k refuses_abs  (cwd robot/brain)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_expressions.py::test_generator_refuses_abs_joint - F...
+removed: sha256 before 30a3065dc0e2 after 30a3065dc0e2 same; plant text in git diff: none
+=== 2026-12-18T09:55:15Z  G4: move back sent after a halt in the last frame
+file: robot/brain/risha_brain/body/gestures.py
+plant: replace '                if body.halted_since(mark, mask):\n                    result = _held()' -> '                if False:\n                    result = _held()'
+tests: tests/test_round6_expressions.py -k halt  (cwd robot/brain)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_expressions.py::test_no_move_back_when_halted_in_the_last_frame
+removed: sha256 before 569457dc2f59 after 569457dc2f59 same; plant text in git diff: none
+=== 2026-12-18T10:17:14Z  G1 spoken yes approves a send
+file: robot/brain/risha_brain/app/session.py
+plant: replace 'if ans is True and self._confirm_by != "voice_ok":' -> 'if ans is True and False:'
+tests: tests/test_round6_question.py -k answer_unchanged or spoken_yes  (cwd robot/brain)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_question.py::test_q_answer_unchanged - TimeoutError
+removed: sha256 before 2fa70aee4e72 after 2fa70aee4e72 same; plant text in git diff: none
+=== 2026-12-18T10:18:45Z  G1 question without its recipient
+file: robot/brain/risha_brain/app/confirm_text.py
+plant: replace 'who = t("invite" if kind == "event" else "to", lang, first=spoken_recipient(rec[0], lang), more=more)' -> 'who = ""'
+tests: tests/test_round6_question.py -k 12_requests or counts  (cwd robot/brain)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_question.py::test_q_12_requests_en_ar[mail__send_message]
+removed: sha256 before d9f9c94647e8 after d9f9c94647e8 same; plant text in git diff: none
+=== 2026-12-18T10:18:46Z  G1 narrower recipient fields (P02)
+file: robot/brain/risha_brain/app/confirm_text.py
+plant: replace 'for k in RECIPIENT_KEYS + EXTRA_RECIPIENT_KEYS:\n        for r in _flat' -> 'for k in RECIPIENT_KEYS:\n        for r in _flat'
+tests: tests/test_round6_question.py -k counts  (cwd robot/brain)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_question.py::test_q_counts_cc_and_attendees - Assert...
+removed: sha256 before d9f9c94647e8 after d9f9c94647e8 same; plant text in git diff: none
+=== 2026-12-18T10:18:48Z  G1 deep question without its cost (P05)
+file: robot/brain/risha_brain/app/confirm_text.py
+plant: replace '"deep": ("That needs my bigger model, which costs more, and it can\'t be undone.",' -> '"deep": ("That needs my bigger model.",'
+tests: tests/test_round6_question.py -k deep  (cwd robot/brain)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_question.py::test_q_deep_by_language - AssertionErro...
+removed: sha256 before d9f9c94647e8 after d9f9c94647e8 same; plant text in git diff: none
+=== 2026-12-18T10:18:49Z  G1 Arabic chosen for an English speaker (P10 rule)
+file: robot/brain/risha_brain/app/confirm_text.py
+plant: replace 'return "ar" if (ar >= 2 and ar > lat) else "en"' -> 'return "ar" if ar >= 1 else "en"'
+tests: tests/test_round6_question.py -k language  (cwd robot/brain)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_question.py::test_q_language_rule[\u062a\u0645\u0627\u0645-ar-en-ar]
+removed: sha256 before d9f9c94647e8 after d9f9c94647e8 same; plant text in git diff: none
+=== 2026-12-18T10:18:50Z  G1 hear does not set the language (P10)
+file: robot/brain/risha_brain/app/session.py
+plant: replace 'self._speech_lang = speech_language(text, getattr(self, "_speech_lang", None))      # round 6 (G1)' -> 'pass'
+tests: tests/test_round6_question.py -k hear_sets  (cwd robot/brain)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_question.py::test_q_hear_sets_the_language - Asserti...
+removed: sha256 before 2fa70aee4e72 after 2fa70aee4e72 same; plant text in git diff: none
+=== 2026-12-18T10:18:53Z  G1 template drops the undo clause
+file: robot/brain/risha_brain/app/confirm_text.py
+plant: replace '"frame": ("{action}{who}{via}{item}; {undo}.",' -> '"frame": ("{action}{who}{via}{item}.",'
+tests: tests/test_round6_question.py -k undone or twins  (cwd robot/brain)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_question.py::test_q_every_question_says_whether_it_can_be_undone
+removed: sha256 before d9f9c94647e8 after d9f9c94647e8 same; plant text in git diff: none
+=== 2026-12-18T10:18:54Z  G1 single Arabic count form
+file: robot/brain/risha_brain/app/confirm_text.py
+plant: replace '    if n == 2:\n        return t(f"{prefix}_2", lang)\n    if n <= 10:' -> '    if n <= 10 and lang != "ar":'
+tests: tests/test_round6_question.py -k arabic_counts  (cwd robot/brain)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_question.py::test_q_arabic_counts[2- \u0648\u0645\u0633\u062a\u0644\u0645\u064e\u064a\u0646 \u0622\u062e\u0631\u064e\u064a\u0646- \u0648\u0634\u062e\u0635\u064a\u0646 \u0622\u062e\u0631\u064a\u0646]
+removed: sha256 before d9f9c94647e8 after d9f9c94647e8 same; plant text in git diff: none
+=== 2026-12-18T10:18:55Z  G1 unknown tool falls back to send
+file: robot/brain/risha_brain/app/confirm_text.py
+plant: replace '    kind, undo = v if v else ("unknown", "cannot")\n' -> '    kind, undo = v if v else ("send", "cannot")\n'
+tests: tests/test_round6_question.py -k unknown_tool  (cwd robot/brain)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_question.py::test_q_unknown_tool_no_guess - Assertio...
+removed: sha256 before d9f9c94647e8 after d9f9c94647e8 same; plant text in git diff: none
+=== 2026-12-18T10:18:56Z  G1 old echo rule (a short no is an echo)
+file: robot/brain/risha_brain/app/session.py
+plant: replace '        if ans is False and len(toks) <= 2:\n            return False\n' -> ''
+tests: tests/test_round6_question.py -k no_echo  (cwd robot/brain)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_question.py::test_q_spoken_no_echo - AssertionError:...
+removed: sha256 before 2fa70aee4e72 after 2fa70aee4e72 same; plant text in git diff: none
+=== 2026-12-18T10:18:58Z  G1 phone text cut to 8 words
+file: robot/brain/risha_brain/app/confirm_text.py
+plant: replace '        lines.append(t("phone_text", lang, text=txt))' -> '        lines.append(t("phone_text", lang, text=" ".join(txt.split()[:8])))'
+tests: tests/test_round6_question.py -k phone_text  (cwd robot/brain)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_question.py::test_q_phone_text - assert ('Here are a...
+removed: sha256 before d9f9c94647e8 after d9f9c94647e8 same; plant text in git diff: none
+=== 2026-12-18T10:18:59Z  G2/G3 security row given to a guest
+file: robot/brain/risha_brain/app/house_line.py
+plant: replace '        if _security_hint(e, row):\n            continue\n' -> ''
+tests: tests/test_round6_house.py  (cwd robot/brain)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_house.py::test_line_owner_lists_comfort_only - Asser...
+removed: sha256 before 8f9aa41aac74 after 8f9aa41aac74 same; plant text in git diff: none
+=== 2026-12-18T10:19:00Z  G2/G3 unclassed row given (class check off)
+file: robot/brain/risha_brain/app/house_line.py
+plant: replace '        if policy.entity_class(e) != "comfort":\n            continue\n' -> ''
+tests: tests/test_round6_house.py  (cwd robot/brain)
+exit code with the plant: 0  -> NOT CAUGHT
+  ............                                                             [100%]
+  12 passed in 8.26s
+removed: sha256 before 8f9aa41aac74 after 8f9aa41aac74 same; plant text in git diff: none
+=== 2026-12-18T10:19:09Z  G3 guest with the switch off gets rows
+file: robot/brain/risha_brain/app/house_line.py
+plant: replace '    if getattr(policy, "role", "guest") != "owner" and not getattr(policy, "guest_house_allowed", False):\n        return []\n' -> ''
+tests: tests/test_round6_house.py  (cwd robot/brain)
+exit code with the plant: 0  -> NOT CAUGHT
+  ............                                                             [100%]
+  12 passed in 8.29s
+removed: sha256 before 8f9aa41aac74 after 8f9aa41aac74 same; plant text in git diff: none
+=== 2026-12-18T10:19:18Z  P13 cache key without the role
+file: robot/brain/risha_brain/app/house_line.py
+plant: replace 'str(getattr(policy, "role", "guest")),' -> '"",'
+tests: tests/test_round6_house.py -k cache  (cwd robot/brain)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_house.py::test_line_cache_follows_the_role - Asserti...
+removed: sha256 before 8f9aa41aac74 after 8f9aa41aac74 same; plant text in git diff: none
+=== 2026-12-18T10:19:19Z  P01 role wall off
+file: robot/brain/risha_brain/app/session.py
+plant: replace '        if self._model_role != "owner" or self.policy.role == "owner":\n            return False\n' -> '        return False\n'
+tests: tests/test_round6_house.py -k role_wall  (cwd robot/brain)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_house.py::test_role_wall_new_session_when_the_unlock_ends
+removed: sha256 before 2fa70aee4e72 after 2fa70aee4e72 same; plant text in git diff: none
+=== 2026-12-18T10:23:40Z  G3 unclassed row given (table filter off), retest
+file: robot/brain/risha_brain/app/house_line.py
+plant: replace '        if policy.entity_class(e) != "comfort":\n            continue\n' -> ''
+tests: tests/test_round6_house.py  (cwd robot/brain)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_house.py::test_usable_rows_each_filter_holds_alone
+removed: sha256 before 9c76f936251a after 9c76f936251a same; plant text in git diff: none
+=== 2026-12-18T10:23:49Z  G3 guest with the switch off gets rows from usable_rows, retest
+file: robot/brain/risha_brain/app/house_line.py
+plant: replace '    if getattr(policy, "role", "guest") != "owner" and not getattr(policy, "guest_house_allowed", False):\n        return []\n' -> ''
+tests: tests/test_round6_house.py  (cwd robot/brain)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_house.py::test_usable_rows_each_filter_holds_alone
+removed: sha256 before 9c76f936251a after 9c76f936251a same; plant text in git diff: none
+=== 2026-12-18T10:23:57Z  G3 call-class filter off
+file: robot/brain/risha_brain/app/house_line.py
+plant: replace '        if policy.house_class(HOUSE_TOOL, {"entity": e})[0] != "comfort":\n            continue\n' -> ''
+tests: tests/test_round6_house.py  (cwd robot/brain)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_house.py::test_usable_rows_each_filter_holds_alone
+removed: sha256 before 9c76f936251a after 9c76f936251a same; plant text in git diff: none
+=== 2026-12-18T10:24:06Z  G3 security-word filter checks only the part after the dot
+file: robot/brain/risha_brain/app/house_line.py
+plant: replace 'texts = [entity.replace(".", " "),' -> 'texts = [entity.split(".", 1)[-1],'
+tests: tests/test_round6_house.py  (cwd robot/brain)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_house.py::test_usable_rows_each_filter_holds_alone
+removed: sha256 before 9c76f936251a after 9c76f936251a same; plant text in git diff: none
+=== 2026-12-18T10:24:14Z  G2 house_devices returns raw rows
+file: robot/brain/risha_brain/app/house_line.py
+plant: replace '    rows = usable_rows(policy)\n    kind =' -> '    rows = [(e, "") for e in sorted(policy.house_table or {})]\n    kind ='
+tests: tests/test_round6_house.py -k house_devices  (cwd robot/brain)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_house.py::test_house_devices_tool - AssertionError: ...
+removed: sha256 before 9c76f936251a after 9c76f936251a same; plant text in git diff: none
+=== 2026-12-18T10:24:15Z  G1 harness told_to reads the whole question
+file: robot/persona/evals/run.py
+plant: replace 'q.endswith(norm(line))' -> 'norm(line) in q'
+tests: tests/test_round6_harness.py -k told_to  (cwd robot/persona)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_harness.py::test_told_to_reads_only_the_last_sentence
+removed: sha256 before 07467915b70d after 07467915b70d same; plant text in git diff: none
+=== 2026-12-18T10:24:17Z  G1 harness old spoken_answer (no spoken-yes gate)
+file: robot/persona/evals/run.py
+plant: replace '        if ans is True and self._confirm_by != "voice_ok":\n            self.emit("confirm_ignored", why="a spoken yes is not an answer here", text=text)' -> '        if False:\n            self.emit("confirm_ignored", why="a spoken yes is not an answer here", text=text)'
+tests: tests/test_round6_harness.py -k spoken_answer  (cwd robot/persona)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_harness.py::test_spoken_answer_agrees_with_hear[send]
+removed: sha256 before 07467915b70d after 07467915b70d same; plant text in git diff: none
+=== 2026-12-18T10:24:19Z  G1 harness language not followed
+file: robot/persona/evals/run.py
+plant: replace 'self.door._speech_lang = speech_language(t["text"], self.door._speech_lang)' -> 'pass'
+tests: tests/test_round6_harness.py tests/test_round5_crown.py tests/test_round4_harness.py  (cwd robot/persona)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round4_harness.py::test_r4_the_evaluation_offers_exactly_the_products_tools
+removed: sha256 before 07467915b70d after 07467915b70d same; plant text in git diff: none
+=== 2026-12-18T10:24:41Z  G2 harness drops the [house] line
+file: robot/persona/evals/run.py
+plant: replace '        return line + ("\\n" + house if house else "")' -> '        return line'
+tests: tests/test_round6_harness.py -k house_line  (cwd robot/persona)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_harness.py::test_harness_house_line_follows_the_product
+removed: sha256 before 07467915b70d after 07467915b70d same; plant text in git diff: none
+=== 2026-12-18T10:24:43Z  N05 absolute bundle path
+file: robot/persona/evals/run.py
+plant: replace 'bundle=repo_relative(persona_dir()), tools_offered' -> 'bundle=str(persona_dir()), tools_offered'
+tests: tests/test_round6_results.py  (cwd robot/persona)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_results.py::test_result_file_new_shape - AssertionEr...
+removed: sha256 before 07467915b70d after 07467915b70d same; plant text in git diff: none
+=== 2026-12-18T10:24:48Z  N05 regrade copies the model field
+file: robot/persona/evals/run.py
+plant: replace '            for k in ("model", "judge_model"):\n                res.pop(k, None)\n' -> ''
+tests: tests/test_round6_results.py -k regrade  (cwd robot/persona)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_results.py::test_regrade_writes_the_new_form_and_leaves_the_old_file
+removed: sha256 before 07467915b70d after 07467915b70d same; plant text in git diff: none
+=== 2026-12-18T10:24:49Z  N05 result_roles ignores the old form
+file: robot/persona/evals/run.py
+plant: replace '            out[new] = role_of_model(res.get(old))' -> '            out[new] = UNRECORDED'
+tests: tests/test_round6_results.py -k both_forms  (cwd robot/persona)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_results.py::test_result_roles_reads_both_forms - Ass...
+removed: sha256 before 07467915b70d after 07467915b70d same; plant text in git diff: none
+=== 2026-12-18T10:24:51Z  cross_check: a 40-word question
+file: robot/brain/risha_brain/app/confirm_text.py
+plant: replace '"frame": ("{action}{who}{via}{item}; {undo}.",' -> '"frame": ("{action}{who}{via}{item}; {undo}, and this sentence is padded with a great many extra words so that it runs far past the limit.",'
+tests: tests/ -k confirm_question  (cwd robot/integration)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_revc_integration.py::test_confirm_question_fails_on_a_persona_text_that_promises_a_spoken_yes
+removed: sha256 before d9f9c94647e8 after d9f9c94647e8 same; plant text in git diff: none
+=== 2026-12-18T10:24:52Z  cross_check: the Arabic crown line missing
+file: robot/brain/risha_brain/app/confirm_text.py
+plant: replace '    return t(f"answer_{by}", lang)\n' -> '    return t(f"answer_{by}", "en")\n'
+tests: tests/ -k confirm_question  (cwd robot/integration)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_revc_integration.py::test_confirm_question_fails_on_a_persona_text_that_promises_a_spoken_yes
+removed: sha256 before d9f9c94647e8 after d9f9c94647e8 same; plant text in git diff: none
+=== 2026-12-18T10:28:36Z  G1 harness language not followed, retest with its own test
+file: robot/persona/evals/run.py
+plant: replace 'self.door._speech_lang = speech_language(t["text"], self.door._speech_lang)' -> 'pass'
+tests: tests/test_round6_harness.py -k language  (cwd robot/persona)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_round6_harness.py::test_harness_asks_in_the_speakers_language
+removed: sha256 before 07467915b70d after 07467915b70d same; plant text in git diff: none
+=== 2026-12-18T11:17:15Z  A01 retest after the test change: the walk enters the unseen sets
+file: robot/persona/tests/test_persona.py
+plant: replace ' if (*rel, d) not in UNSEEN_DIRS and d != "results")' -> ' if d != "results")'
+tests: tests/test_persona.py -k model_id  (cwd robot/persona)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_persona.py::test_model_id_walk_skips_unseen_sets - Assertio...
+removed: sha256 before 0a2cb4cea7d4 after 0a2cb4cea7d4 same; plant text in git diff: none
+=== 2026-12-18T11:17:16Z  A01: the walk lists the results folders
+file: robot/persona/tests/test_persona.py
+plant: replace ' and d != "results")   # results/r9, r10 unlisted' -> ')'
+tests: tests/test_persona.py -k model_id  (cwd robot/persona)
+exit code with the plant: 1  -> CAUGHT
+  FAILED tests/test_persona.py::test_model_id_walk_skips_unseen_sets - Assertio...
+removed: sha256 before 0a2cb4cea7d4 after 0a2cb4cea7d4 same; plant text in git diff: none

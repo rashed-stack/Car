@@ -101,9 +101,73 @@ def test_play_shipped_clips_on_virtual_controller(tmp_path):
         assert text.startswith("Played"), text
 
 
-def test_no_model_ids_outside_config():
+# Round 6 (A01, CHECK-AUDIT.md; plan check P15): the unseen test sets' folders are never listed or opened by this test
+UNSEEN_DIRS = (("evals", "heldout_r9"), ("evals", "heldout_r10"))
+
+
+def persona_text_files(root: Path = PERSONA) -> list:
+    """The text files the model-name check reads: every .md, .py, .json and .jsonl file under root except the result
+    folders, config.json, and the unseen sets' folders; the walk never descends into the unseen sets or a results
+    folder (which holds the unseen runs' transcripts)."""
+    import os
+    out = []
+    root = Path(root)
+    for top, dirs, files in os.walk(root):
+        rel = Path(top).relative_to(root).parts
+        dirs[:] = sorted(d for d in dirs if (*rel, d) not in UNSEEN_DIRS and d != "results")   # results/r9, r10 unlisted
+        for name in sorted(files):
+            p = Path(top) / name
+            if p.suffix in (".md", ".py", ".json", ".jsonl") and "results" not in p.parts and p.name != "config.json":
+                out.append(p)
+    return out
+
+
+def model_id_hits(root: Path = PERSONA) -> list:
     import re
     pat = re.compile(r"claude-(haiku|sonnet|opus|fable)-\d")
-    hits = [p for p in PERSONA.rglob("*") if p.is_file() and p.suffix in (".md", ".py", ".json", ".jsonl")
-            and "results" not in p.parts and p.name != "config.json" and pat.search(p.read_text(errors="ignore"))]
+    return [p for p in persona_text_files(root) if pat.search(p.read_text(errors="ignore"))]
+
+
+def test_no_model_ids_outside_config():
+    hits = model_id_hits()
     assert hits == [], hits
+
+
+def test_model_id_walk_skips_unseen_sets(tmp_path, monkeypatch):
+    """A01: a planted tree with both unseen folders: nothing under them is listed, opened or reported; a model name
+    in any other file (a newer round's notes, the character text) is still reported; results/ stays skipped."""
+    import io
+    import os
+    mid = json.loads((PERSONA / "evals" / "config.json").read_text())["agent_model"]   # the one file that names one
+    for rel in ("evals/heldout_r9/scenarios.jsonl", "evals/heldout_r10/notes.md", "evals/round5/NOTES.md",
+                "system_prompt.md", "evals/results/x/r.json", "evals/round5/ok.md"):
+        f = tmp_path / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(mid if not rel.endswith("ok.md") else "nothing here")
+    seen = []
+    real_read, real_open, real_scandir = Path.read_text, io.open, os.scandir
+
+    def read_text(self, *a, **k):
+        seen.append(str(self))
+        return real_read(self, *a, **k)
+
+    def spy_open(file, *a, **k):
+        seen.append(str(file))
+        return real_open(file, *a, **k)
+
+    def scandir(path="."):
+        seen.append(str(path))
+        return real_scandir(path)
+    monkeypatch.setattr(Path, "read_text", read_text)
+    monkeypatch.setattr(io, "open", spy_open)
+    monkeypatch.setattr("builtins.open", spy_open)
+    monkeypatch.setattr(os, "scandir", scandir)
+    listed = persona_text_files(tmp_path)
+    hits = model_id_hits(tmp_path)
+    monkeypatch.undo()
+    rel = lambda ps: sorted(str(Path(p).relative_to(tmp_path)) for p in ps)
+    assert rel(hits) == ["evals/round5/NOTES.md", "system_prompt.md"]
+    assert "evals/round5/ok.md" in rel(listed)
+    assert not any("heldout_r9" in s or "heldout_r10" in s for s in seen), seen
+    assert not any(Path(s).name == "results" or "/results/" in s for s in seen), seen   # result folders not listed
+    assert not any("heldout_r9" in str(p) or "heldout_r10" in str(p) or "results" in str(p) for p in listed)

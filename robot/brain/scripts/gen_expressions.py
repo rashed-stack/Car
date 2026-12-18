@@ -66,10 +66,26 @@ def convert_state(name: str, state: dict, emap: dict, rest: dict, max_ms: int) -
         frames.append(out)
     while frames and set(frames[-1]) == {"ms"}:     # holds at the end are dropped
         frames.pop()
-    total = sum(f["ms"] for f in frames)
+    out_state = {"frames": frames}
+    # round 6 (G4): start_from_rest joints play their offsets from the rest pose; end_at_start moves the played
+    # joints back to where the gesture began. Both only for joints played as offsets ('rel').
+    sfr = fr.get("start_from_rest", {}).get(name)
+    if sfr is not None:
+        bad = [j for j in sfr if modes.get(j) != "rel"]
+        if bad:
+            raise GenError(f"{name}: start_from_rest names joints not played as offsets ('rel'): {bad}")
+        out_state["start_from_rest"] = list(sfr)
+    back_ms = fr.get("end_at_start", {}).get(name)
+    if back_ms is not None:
+        if not isinstance(back_ms, int) or isinstance(back_ms, bool) or back_ms <= 0:
+            raise GenError(f"{name}: end_at_start must be a whole number of ms above 0")
+        if not any("rel" in f for f in frames):
+            raise GenError(f"{name}: end_at_start but no joint is played as an offset ('rel')")
+        out_state["end_at_start_ms"] = back_ms
+    total = sum(f["ms"] for f in frames) + int(back_ms or 0)
     if total > max_ms:
         raise GenError(f"{name}: {total} ms, over the express tool's {max_ms} ms")
-    return {"frames": frames}
+    return out_state
 
 
 def convert_light(state: dict):

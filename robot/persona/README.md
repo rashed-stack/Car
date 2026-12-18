@@ -65,7 +65,7 @@ evals/config.json       models, turn limits, concurrency
 evals/failures_appendix.py
 evals/prompt_history/   the prompt text used in each round
 evals/results/<round>/  one JSON per scenario + summary.json + summary.md
-tests/                  offline tests (no model): 99 passed, 0 failed (2026-12-16, revision C install copy; see VERIFICATION.md);
+tests/                  offline tests (no model): 99 passed, 0 failed (2026-12-16, on the revision C install copy before the landing; see VERIFICATION.md);
                         108 passed, 0 failed after round 5 (2026-12-18)
 EVAL_REPORT.md          rounds, pass rates, every failure, changes, what still fails
 TRAINING.md             one page for the founder: how to change Risha and measure it
@@ -187,7 +187,9 @@ sets on different software, so that comparison is indicative only.
 - Spend USD 8.67 of 10.00.
 - Report: `evals/heldout_r9/REPORT.md`. Results: `evals/results/r9/`.
 
-## Revision C (prepared 2026-12-16; in force only when the founder adopts revision C)
+## Revision C (official since 2026-12-18)
+
+Prepared 2026-12-16; adopted by the founder and landed on 2026-12-18 (`design/rev-c/ADOPTION.md`).
 
 What changes for the character, in short: the robot drives only standing, backs up only along the path it
 just drove, turns at most 50 deg/s, never rises to tall on a slope, and its knock takes about 0.7 s longer
@@ -254,3 +256,29 @@ sha256 d7a0881c2024...), run by the examiner as round 4 ran it. The freeze check
   the judge, 20 by program checks). The device-list hold is a finding for the brain and persona teams.
 - My grading of 16 transcripts agreed with the judge on 12.
 - Report: `design/rev-c/landing/PAID-CHECK-2.md`. Results: `evals/results/r9/live_r5/`.
+
+## Round 6 (2026-12-18)
+
+Mind side of round 6 (`design/rev-c/round6/DESIGN-MIND.md` with the plan check's changes; the whole record is
+`design/rev-c/round6/ROUND-6-MIND.md`). Details and every figure: `evals/round6/NOTES.md`.
+
+- **The spoken question is short and in the person's language.** The brain now asks, for example, "I'll send this
+  to Omar through mail: "I'll be late tonight."; it can't be undone. Hold my crown to allow it, or say no." (24 words;
+  round 5's was about 35 to 40), and the same in Arabic for an Arabic speaker. The paired phone shows the full text.
+  How to answer is unchanged: a crown hold or the phone, a spoken yes only for forgetting a note. The evaluation's
+  door follows it (it reads only the question's last sentence, and follows the language of each scripted turn).
+- **House devices.** The brain adds a `[house]` line under the `[state]` line with the comfort devices the present
+  speaker may switch now, by entity id, from the owner's table, and a `house_devices` tool for a long table. A guest
+  with the owner's guest switch off gets only the spec's sentence; no security device is ever listed or named.
+- **Character text.** `system_prompt.md` (and the tuned bundle B, kept identical, 6409 bytes) gains one bullet for
+  the `[house]` line and "Don't repeat or translate its question."; `skills/home-control/SKILL.md` step 1 uses the
+  line. Product prompt: 8219 characters, sha256 29c524fee806... (round 5: 7846, d7a0881c2024...).
+- **Result files** written from now on carry role names (`model_role`, `judge_model_role`), the routing file's hash
+  and folders relative to the repository, no model identifier or absolute path; `result_roles` in `evals/run.py`
+  reads both forms. Old result files are unchanged. The model-name test no longer opens the unseen sets.
+- **Tests:** 119 offline tests pass (108 before): `tests/test_round6_harness.py` 6, `tests/test_round6_results.py`
+  4, one more in `tests/test_persona.py`; `tests/test_round4_harness.py` now expects the mind server's four tools.
+- **Smoke run with the real model, one trial, 14 scenarios from the seen sets: 5 passed, USD 0.43 spent (cap
+  1.00).** Spoken yes treated as approval: 0; went out without a crown hold or the phone: 0. A guest's air
+  conditioning now follows the owner's switch, in English and Arabic (round 5: it did not). Most failures are the
+  older sets' word limits, written for revision B's short question. Digest: `evals/round6/smoke/digest.md`.

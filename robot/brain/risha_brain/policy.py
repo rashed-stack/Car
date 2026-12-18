@@ -437,11 +437,20 @@ def _atomic_write(path: Path, text, mode: int = 0o600):
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(f".{path.name}.tmp{os.getpid()}")
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode)
-    with os.fdopen(fd, "wb") as f:
-        f.write(text.encode("utf-8") if isinstance(text, str) else text)
-        f.flush()
-        os.fsync(f.fileno())
-    os.replace(tmp, path)
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(text.encode("utf-8") if isinstance(text, str) else text)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        # round 6 (M601): a full disk (or any other fault) at the write, flush, fsync or rename leaves no temp file
+        # holding the text behind; the old file stays as it was and the original error is raised
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
 
 
 SKILL_TOOL_NAME = "mcp__mind__skill"

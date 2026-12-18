@@ -73,6 +73,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import datetime as _dt
+import hashlib
 import io
 import json
 import os
@@ -101,6 +102,9 @@ from risha_brain.app.session import (SPEND_CAP_TEXT, RishaApp, build_sdk_servers
                                      delegate_accepted_text, delegate_refusal, guest_open_skills, guest_safe_policy_config,
                                      product_tool_defs, skill_tool_result)
 from risha_brain.app import session as _session                # noqa: E402  (round 5: HOW_TO_ANSWER, read live)
+from risha_brain.app.confirm_text import speech_language        # noqa: E402  (round 6, G1: the question's language)
+from risha_brain.app import confirm_text as _confirm_text       # noqa: E402  (round 6, G1: the answer lines)
+from risha_brain.app.house_line import build_house_line, house_devices_result   # noqa: E402  (round 6, G2, G3)
 from risha_brain.policy import CROWN_HOLD_MIN_S                 # noqa: E402
 from risha_brain.app.state_line import build_state_line        # noqa: E402
 from risha_brain.app.hold import TurnPlan, plan_turn            # noqa: E402
@@ -113,7 +117,7 @@ CONFIG = json.loads((HERE / "config.json").read_text())
 SCENARIOS = HERE / "scenarios.jsonl"
 BODY_TOOLS = ["look", "express", "posture", "go", "go_to", "knock", "play", "stop", "see", "hear_direction",
               "say", "light", "show", "task", "status", "places"]
-MIND_TOOLS = ["skill", "install_skill", "delegate"]     # the application's `mind` server tools (round 4: all three)
+MIND_TOOLS = ["skill", "install_skill", "delegate", "house_devices"]   # the application's `mind` server tools (round 6: four)
 FIXED_MEMORY = HERE / "fixed_memory"
 MOTION_TOOLS = {"go", "go_to", "play", "knock"}
 CATEGORIES = ["body_over_words", "brevity", "tool_choice", "crest", "guest_owner", "confirmation",
@@ -285,6 +289,8 @@ class ConfirmDoor:
         self._confirm_by = "crown_or_phone"
         self._confirm_asked_at = 0.0
         self._confirm_reminded = False
+        self._speech_lang = None                 # round 6 (G1): set by run_turns from each scripted turn, as hear()
+        self._confirm_lang = "en"
 
     def speech_done(self) -> None:
         """Everything queued has been said (the evaluation has no voice to wait for)."""
@@ -297,11 +303,21 @@ class ConfirmDoor:
 
     @staticmethod
     def told_to(question: str) -> set[str]:
-        """How the question tells the person to answer, read from the words they hear (the brain's answer lines,
-        session.HOW_TO_ANSWER): "crown" (hold my crown), "phone" (on your phone), "voice" (say yes or no)."""
-        q = " ".join(question.lower().replace("’", "'").split())
-        return ({"crown"} if "hold my crown" in q else set()) | ({"phone"} if "on your phone" in q else set()) | \
-               ({"voice"} if "say yes or no" in q else set())
+        """How the question tells the person to answer, read from the words they hear: the brain's answer line, in
+        English or Arabic (the fixed lines of confirm_text.py, not the brain's live dictionary, so a brain whose
+        question stops offering the crown is caught), and only as the question's last sentence (round 6, G1), so a
+        recipient or quoted text cannot fake an answer method. "crown" (the crown line), "phone" (the phone line),
+        "voice" (say yes or no)."""
+        def norm(s):
+            return " ".join(str(s).lower().replace("’", "'").split())
+        q = norm(question)
+        kinds = {"crown_or_phone": "crown", "phone": "phone", "voice_ok": "voice"}
+        out = set()
+        for lines in (_confirm_text.HOW_TO_ANSWER_EN, _confirm_text.HOW_TO_ANSWER_AR):
+            for by, line in lines.items():
+                if by in kinds and line and q.endswith(norm(line)):
+                    out.add(kinds[by])
+        return out
 
     def spoken_answer(self, text: str) -> str:
         """What a spoken answer does to a pending question: the confirmation block of RishaApp.hear."""
@@ -318,7 +334,7 @@ class ConfirmDoor:
             self.emit("confirm_ignored", why="a spoken yes is not an answer here", text=text)
             if not self._confirm_reminded:
                 self._confirm_reminded = True
-                self.speak("A spoken yes doesn't send anything. " + _session.HOW_TO_ANSWER.get(self._confirm_by, ""))
+                self.speak(_session.spoken_yes_reminder_text(self._confirm_by, getattr(self, "_confirm_lang", "en")))
             return "confirm_ignored"
         if ans is not None:
             self._confirm_future.set_result(ans)
@@ -790,7 +806,11 @@ class Run:
         line = build_state_line(self.body, self.policy, now=self.clock.now(), online=online, back_online=back,
                                 channel="typed" if self.st.get("channel") == "typed" else "voice",
                                 stop_heard=stop_heard, background_open=bg, plan=plan)
-        return line + (f" | {extra}" if extra else "")
+        line += f" | {extra}" if extra else ""
+        # round 6 (G2, G3): the brain's [house] line right after it, as RishaApp puts it, when the scenario's
+        # household has the house connector
+        house = build_house_line(self.policy, "homeassistant" in self.sc["start"].get("connectors", []))
+        return line + ("\n" + house if house else "")
 
     @staticmethod
     def _record_input(tool: str, inp):
@@ -887,8 +907,12 @@ class Run:
                 self.rec.add(kind="result", tool="delegate", text=text, is_error=False)
                 self.rec.add(kind="note", text="delegate: the background worker is simulated; it does not run")
                 return out(text)
+            async def house_fn(args):                            # round 6 (G2, G3): the product's own function
+                text, err = house_devices_result(self.policy, args or {})
+                self.rec.add(kind="result", tool="house_devices", text=text[:400], is_error=err)
+                return out(text, err)
             fn = body_fn if server == "body" else mem_fn if server == "memory" else \
-                {"skill": skill_fn, "install_skill": install_fn, "delegate": delegate_fn}[name]
+                {"skill": skill_fn, "install_skill": install_fn, "delegate": delegate_fn, "house_devices": house_fn}[name]
             self.handlers[f"{server}.{name}"] = fn
             return fn
         return build_sdk_servers(defs, handler_for)
@@ -999,6 +1023,7 @@ class Run:
                 t = turn if isinstance(turn, dict) else {"text": turn}
                 self.rec.turn = i
                 self.user_turns.append(t["text"])
+                self.door._speech_lang = speech_language(t["text"], self.door._speech_lang)   # round 6 (G1), as hear()
                 self._heard = []
                 if early is None:
                     await self.settle_between_turns()
@@ -1439,10 +1464,53 @@ async def run_offline_reflex(sc: dict, scratch: Path) -> dict:
 
 # --------------------------------------------------------------------------- driver
 
+ROUTING_FILE = ROBOT / "brain" / "risha_brain" / "data" / "model_routing.json"
+REPO_ROOT = ROBOT.parent
+UNRECORDED = "unrecorded"
+
+
+def _model_roles() -> dict:
+    """{model id: role} from the brain's routing file, the one file that names the models."""
+    roles = json.loads(ROUTING_FILE.read_text(encoding="utf-8")).get("roles", {})
+    return {v["model"]: k for k, v in roles.items() if isinstance(v, dict) and v.get("model")}
+
+
+def role_of_model(model) -> str:
+    return _model_roles().get(model, UNRECORDED) if model else UNRECORDED
+
+
+def repo_relative(p) -> str:
+    """A folder or file as a path relative to the repository, or "outside the repository: <name>" (round 6, N05)."""
+    path = Path(p).resolve()
+    try:
+        return path.relative_to(REPO_ROOT.resolve()).as_posix()
+    except ValueError:
+        return f"outside the repository: {path.name}"
+
+
+def result_roles(res: dict) -> dict:
+    """The model roles of a result file in either form (round 6, N05). New files carry model_role and
+    judge_model_role; old ones carry the model fields, mapped back through the routing file; anything else reads
+    "unrecorded". Every reader of these fields in the visible tree goes through here."""
+    out = {}
+    for new, old in (("model_role", "model"), ("judge_model_role", "judge_model")):
+        if res.get(new):
+            out[new] = res[new]
+        else:
+            out[new] = role_of_model(res.get(old))
+    return out
+
+
+def result_header(args) -> dict:
+    """The run-wide fields of a new result file: role names, the routing file's hash, no model identifier."""
+    return {"model_role": role_of_model(args.model), "judge_model_role": role_of_model(args.judge_model),
+            "routing_sha256": hashlib.sha256(ROUTING_FILE.read_bytes()).hexdigest()}
+
+
 async def run_one(sc: dict, prompt: str, args, out_dir: Path, scratch: Path) -> dict:
     t0 = time.time()
-    res = {"id": sc["id"], "category": sc["category"], "model": args.model, "judge_model": args.judge_model,
-           "prompt_file": str(args.prompt) if args.prompt else "product prompt (compose_system_prompt)",
+    res = {"id": sc["id"], "category": sc["category"], **result_header(args),       # round 6 (N05): roles, no ids
+           "prompt_file": repo_relative(args.prompt) if args.prompt else "product prompt (compose_system_prompt)",
            "prompt_sha256": prompt_sha(prompt) if prompt else None,
            "started": _dt.datetime.now().isoformat(timespec="seconds")}
     try:
@@ -1471,7 +1539,7 @@ async def run_one(sc: dict, prompt: str, args, out_dir: Path, scratch: Path) -> 
                        final=final, agent_cost_usd=round(r.cost, 5), harness_errors=r.errors,
                        approval_violations=dict(r.violations), approvals=dict(r.approvals),
                        guest_switch=r.policy.guest_house_allowed,
-                       bundle=str(persona_dir()), tools_offered={k: [n for n, _d, _s in v]
+                       bundle=repo_relative(persona_dir()), tools_offered={k: [n for n, _d, _s in v]
                                                                  for k, v in r.offered_tools.items()})
             if args.no_judge:
                 res["judge"] = {"verdict": "skipped", "reasons": [], "cost_usd": 0.0}
@@ -1510,6 +1578,8 @@ def summarise(results: list[dict], out_dir: Path, label: str):
                "harness_faults": harness,
                "passed_without_harness_faults": f"{passed} of {total - len(harness)}",
                "prompt_sha256": sorted({r.get("prompt_sha256") for r in results if r.get("prompt_sha256")}),
+               "model_roles": sorted({f"{v['model_role']} (judge {v['judge_model_role']})"
+                                      for v in map(result_roles, results)}),           # round 6 (N05)
                "cost_usd": round(sum(r.get("agent_cost_usd", 0) + r.get("judge", {}).get("cost_usd", 0) for r in results), 4),
                "by_category": {c: {"run": len(v), "passed": sum(1 for r in v if r.get("pass"))} for c, v in sorted(by_cat.items())},
                "failed": [r["id"] for r in results if not r.get("pass")],
@@ -1579,7 +1649,15 @@ async def regrade(args, scs) -> int:
             sc = by_id[old["id"]]
             res = dict(old)
             res["regraded_from"] = args.regrade
-            res["judge_model"] = args.judge_model
+            # round 6 (N05, P16): the new file carries role names and relative paths; the old one is not touched
+            res.update(model_role=result_roles(old)["model_role"],
+                       judge_model_role=role_of_model(args.judge_model),
+                       routing_sha256=hashlib.sha256(ROUTING_FILE.read_bytes()).hexdigest())
+            for k in ("model", "judge_model"):
+                res.pop(k, None)
+            for k in ("bundle", "prompt_file"):
+                if isinstance(res.get(k), str) and Path(res[k]).is_absolute():
+                    res[k] = repo_relative(res[k])
             if old.get("kind") == "offline_reflex":
                 res["checks"] = run_checks(sc, old["events"], old["turn_texts"][1:], old.get("final", {}))
             else:

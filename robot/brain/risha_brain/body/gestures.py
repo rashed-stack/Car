@@ -11,7 +11,7 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-from ..paths import load_data
+from ..paths import load_data, load_limits
 from ..link.codec import ENVELOPE_JOINTS, envelope_violation, mask_of
 from .body import CORE_JOINTS, H2_SAFE, JOINTS, Body, MotionResult
 from .gate import motion_request
@@ -60,8 +60,19 @@ def _gesture_mask(frames) -> int:
     return (mask_of("joint_mask", {j: 0 for j in joints}) if joints else 0) or 0xFF
 
 
+def _rest_pose() -> dict:
+    """The rest pose (protocol/limits.json poses.neck_rest_cdeg, read, not edited), in degrees per joint."""
+    lim = load_limits()
+    return {j: c / 100.0 for j, c in zip(lim["joint_order"], lim["poses"]["neck_rest_cdeg"])}
+
+
+_REST = _rest_pose()
+
+
 def expression_duration_s(name: str) -> float:
-    return sum(f["ms"] for f in EXPRESSIONS[name]["frames"]) / 1000.0
+    """The whole gesture: its frames, plus the move back to where it began for an end_at_start expression."""
+    g = EXPRESSIONS[name]
+    return (sum(f["ms"] for f in g["frames"]) + int(g.get("end_at_start_ms") or 0)) / 1000.0
 
 
 class GestureEngine:
@@ -94,12 +105,19 @@ class GestureEngine:
             r = await body.lights(pattern, colour, brightness_pct=int(brightness * max(0.3, intensity) / 0.7),
                                   duration_ms=ms)
             shown["light"] = f"{pattern.lower()} {colour.lower()}" if r.ok else None
-        start = body.state.joints_deg
+        start = dict(body.state.joints_deg)
+        # round 6 (G4): the joints an expression lists under start_from_rest play their offsets from the rest pose,
+        # not from where the head is, so the end pose is the same every time and repeats do not add up
+        base = {j: (start.get(j) or 0.0) for j in start}
+        for j in g.get("start_from_rest") or ():
+            base[j] = _REST[j]
         result = MotionResult(True, "done", "DONE")
+        played_rel: set = set()
         for frame in g["frames"]:
             targets = {}
             for j, off in frame.get("rel", {}).items():
-                targets[j] = (start.get(j) or 0.0) + off * intensity
+                targets[j] = base.get(j, 0.0) + off * intensity
+                played_rel.add(j)
             for j, deg in frame.get("abs", {}).items():
                 targets[j] = deg * intensity
             if not targets:
@@ -116,6 +134,18 @@ class GestureEngine:
             if not r.ok and r.code != "SPEAKING":
                 result = r
                 break
+        else:
+            # round 6 (G4): an end_at_start expression (sorry) moves the joints it played back to where they were
+            # when it began, as yes and no do; never after a stop or a hold during the gesture
+            back_ms = int(g.get("end_at_start_ms") or 0)
+            if back_ms and played_rel:
+                if body.halted_since(mark, mask):
+                    result = _held()
+                else:
+                    back = {j: (start.get(j) or 0.0) for j in sorted(played_rel)}
+                    r = await body.move_joints(back, duration_ms=back_ms, driver=driver, name=f"express {name}")
+                    if not r.ok and r.code != "SPEAKING":
+                        result = r
         return result, shown
 
     # ------------------------------------------------------------ clips

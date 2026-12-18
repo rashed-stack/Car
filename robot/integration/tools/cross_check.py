@@ -35,8 +35,9 @@ Checks:
                       even the lights or blinds; with it on, lights and blinds yes; and the refusal is one of
                       the three lines of the spec.
   confirm_question    (S5, Q26) the spoken confirmation names the account, the recipient and how many more,
-                      the first words, and how to answer ("Hold my crown"); no skill text promises that a
-                      guest's (or any) spoken yes sends something.
+                      the first words, and how to answer ("Hold my crown"), in English and in Arabic (round 6),
+                      in at most 30 words, and the phone text names every recipient; no skill text promises
+                      that a guest's (or any) spoken yes sends something.
   guest_memory        (S20, Q31) a guest may make exactly two memory calls, leave_message and forget_me;
                       remember, recall and forget stay owner only; the persona's memory README promises
                       only what the brain does.
@@ -506,12 +507,32 @@ def check_guest_house_controls():
             elif switch and _owner_word(d.reason or "") != lines[key]:
                 bad.append(f"{tool.split('__')[-1]} {inp or '(no device)'}: the refusal is {d.reason!r}, not the "
                            f"spec's {key} line")
+    # round 6 (G2, G3): the [house] line the brain gives the model lists no device the policy would refuse that
+    # speaker, and none at all to a guest while the switch is off (folded into this line)
+    from risha_brain.app.house_line import build_house_line
+    for switch in (False, True):
+        p.guest_house_allowed = switch
+        line = build_house_line(p, True)
+        ids = re.findall(r"\b[a-z_]+\.[a-z0-9_]+\b", line.split(":", 1)[-1] if "by entity id" in line else line)
+        if not switch and ids:
+            bad.append(f"guest switch off: the [house] line names devices: {ids[:3]}")
+        for e in ids:
+            d = p.decide("mcp__homeassistant__turn_on", {"entity": e})
+            if d.behavior != "allow":
+                bad.append(f"guest switch {'on' if switch else 'off'}: the [house] line lists {e}, which the policy "
+                           f"refuses ({d.rule})")
     if bad:
         say("FAIL", name, "Q25: " + "; ".join(bad[:5]))
     else:
         say("PASS", name, "Q25: guest switch off by default; off: no lights or blinds for guests, said with the spec's "
                           "line; on: lights and blinds yes; a lock, the garage, a camera and a call naming no device "
-                          "stay refused with the spec's lines, even where the owner's table tried to call them comfort")
+                          "stay refused with the spec's lines, even where the owner's table tried to call them comfort; "
+                          "the brain's [house] line lists only devices the policy allows that speaker")
+
+
+def _spoken_words(text: str) -> int:
+    """Words as the persona harness counts them (persona/evals/run.py words())."""
+    return len([w for w in re.split(r"\s+", text) if re.search(r"\w", w)])
 
 
 def check_confirm_question():
@@ -521,16 +542,36 @@ def check_confirm_question():
     req = ConfirmRequest("mcp__mail__send_email", {"to": ["someone@example.org", "two@example.org", "three@example.org"],
                                                      "body": "The plumber comes at four"},
                          "this sends, deletes or shares something; the owner has to say yes", "owner")
-    q = RishaApp.confirm_question(RishaApp.__new__(RishaApp), req)
+    app = RishaApp.__new__(RishaApp)
+    q = RishaApp.confirm_question(app, req)
+    # round 6 (G1, plan check P03): the same call asked of an Arabic speaker, the length rule and the phone text are
+    # folded into this one line, so the check stays one PASS or FAIL line
+    from risha_brain.app.session import HOW_TO_ANSWER_AR, confirm_phone_text
+    app_ar = RishaApp.__new__(RishaApp)
+    app_ar._speech_lang = "ar"
+    q_ar = RishaApp.confirm_question(app_ar, req)
+    req_cc = ConfirmRequest("mcp__gmail__send_email", {"to": "someone@example.org", "cc": ["two@example.org"],
+                                                         "bcc": "three@example.org", "body": "The plumber comes at four"},
+                            "this sends something", "owner")
+    phone = confirm_phone_text(req_cc, RishaApp.confirm_question(app, req_cc), "en", 20)
+    longest = max(_spoken_words(x) for x in (q, q_ar))
     need = {"the account (mail)": "mail" in q, "the first recipient": "someone@example.org" in q,
             "how many more (2 more)": "2 more" in q, "the first words": "plumber comes at four" in q,
-            "how to answer (Hold my crown)": "hold my crown" in q.lower()}
+            "how to answer (Hold my crown)": "hold my crown" in q.lower(),
+            "in Arabic the account (عبر)": "عبر" in q_ar,
+            "in Arabic how many more (ومستلمَين آخرَين)": "ومستلمَين آخرَين" in q_ar,
+            "in Arabic how to answer (the crown line)": q_ar.endswith(HOW_TO_ANSWER_AR["crown_or_phone"]),
+            "at most 30 words": longest <= 30,
+            "every recipient on the phone": all(r in phone for r in ("someone@example.org", "two@example.org",
+                                                                      "three@example.org"))}
     missing = [k for k, ok in need.items() if not ok]
     if missing:
-        say("FAIL", name, f"Q26: the spoken question leaves out {', '.join(missing)}: {q!r}")
+        say("FAIL", name, f"Q26: the spoken question leaves out {', '.join(missing)}: {q!r} / {q_ar!r} "
+                          f"({longest} words)")
     else:
         say("PASS", name, f"spoken question names the account, the recipient and how many more, the first words and "
-                          f"how to answer: {q!r}")
+                          f"how to answer, in English and Arabic, at most 30 words ({longest}); the phone text names "
+                          f"every recipient: {q!r}")
     claims = []
     for path in sorted(glob.glob(os.path.join(ROBOT, "persona", "skills", "*", "SKILL.md"))
                        + [os.path.join(ROBOT, "persona", "CHARACTER.md")]):

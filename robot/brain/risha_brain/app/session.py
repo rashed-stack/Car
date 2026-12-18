@@ -44,6 +44,7 @@ from .config import AppConfig, RoleModel, load_config
 from .memory import MEMORY_TOOLS, MemoryBook, memory_call
 from .persona import DEFAULT_EXPRESSIONS, SKILL_TOOL, Persona, compose_system_prompt, load_persona, read_skill
 from .state_line import build_state_line
+from .house_line import HOUSE_DEVICES_TOOL, HouseLine, house_devices_result
 from .stop_words import has_stop_word, is_stop_only
 from .hold import TurnPlan, plan_turn
 from ..tool_motion import motion_label, moves_body
@@ -151,7 +152,7 @@ def product_tool_defs(defaults: dict) -> dict:
     return {
         "body": [(sp.name, sp.description, sp.input_schema) for sp in SPECS if sp.name not in hidden],
         "memory": [(n, d, sch) for n, (d, sch) in MEMORY_TOOLS.items()],
-        "mind": [SKILL_TOOL, (*INSTALL_SKILL_TOOL, _skills_schema()), DELEGATE_TOOL],
+        "mind": [SKILL_TOOL, (*INSTALL_SKILL_TOOL, _skills_schema()), DELEGATE_TOOL, HOUSE_DEVICES_TOOL],
     }
 
 
@@ -175,53 +176,30 @@ def guest_open_skills(persona: Persona) -> set:
     return {sk.name for sk in persona.skills if getattr(sk, "guest_open", False)}
 
 
-RECIPIENT_KEYS = ("to", "recipient", "recipients", "channel", "chat", "email", "phone", "number", "user",
-                  "address", "path", "file_path")
-CONTENT_KEYS = ("command", "text", "body", "message", "content", "subject", "note", "title", "query")
+from . import confirm_text as _ct                             # noqa: E402  round 6 (G1)
+from .confirm_text import (CONTENT_KEYS, RECIPIENT_KEYS, HOW_TO_ANSWER_AR, SPOKEN_YES_REMINDER,  # noqa: E402,F401
+                           confirm_phone_text, deep_question_text, speech_language)
+
+HOW_TO_ANSWER = dict(_ct.HOW_TO_ANSWER_EN)   # revision C (Q26): how the person may answer (English; read live)
 
 
-HOW_TO_ANSWER = {   # revision C (Q26): how the person may answer
-    "phone": "Allow it on your phone, or say no.",
-    "crown_or_phone": "Hold my crown to allow it, or say no.",
-    "voice_ok": "Say yes or no.",
-}
+def how_to_answer_by_lang() -> dict:
+    """Round 6 (G1): the answer lines by language; English is this module's HOW_TO_ANSWER, read at call time."""
+    return {"en": HOW_TO_ANSWER, "ar": HOW_TO_ANSWER_AR}
 
 
-def confirm_question_text(req) -> str:
-    """The spoken question for a policy 'ask' (spec brain.policy_defaults confirmation_prompt, revision C Q26):
-    what will happen and through which account, to whom (the first recipient and how many more), the first words,
-    the cost class when there is one, whether it can be undone, and how to answer (a crown hold or the phone; a
-    spoken yes only for a forget). For a shell command the command itself (review S12). Shared with the persona
-    evaluation, which counts it as heard."""
-    what = " ".join(Policy.name_words(req.tool_name.split("__")[-1])[1].split("_")) or req.tool_name
-    args = req.tool_input or {}
-    parts = req.tool_name.split("__")
-    account = parts[1] if req.tool_name.startswith("mcp__") and len(parts) >= 3 else ""
-    to = next((args[k] for k in RECIPIENT_KEYS if args.get(k)), None)
-    more = 0
-    if isinstance(to, (list, tuple)):
-        more = max(0, len(to) - 1)
-        to = to[0] if to else None
-    body = next((args[k] for k in CONTENT_KEYS if isinstance(args.get(k), str) and args[k].strip()), "")
-    words = body.split()
-    first = " ".join(words[:8]) + (" ..." if len(words) > 8 else "")
-    q = f"Before I {what}"
-    if account:
-        q += f" through {account}"
-    if to:
-        q += f" to {str(to)[:60]}" + (f" and {more} more" if more else "")
-    if first:
-        q += f', saying "{first}"' if req.tool_name.startswith("mcp__") else f': "{first}"'
-    q += f": {req.reason}."
-    cost = getattr(req, "cost", None)
-    if cost:
-        q += f" It costs {cost}."
-    by = getattr(req, "confirm_by", "crown_or_phone") or "crown_or_phone"
-    if by == "voice_ok":
-        q += " You can undo it for 7 days."
-    elif req.tool_name.startswith("mcp__") and not req.tool_name.startswith("mcp__body__"):
-        q += " It can't be undone."
-    return f"{q} {HOW_TO_ANSWER.get(by, HOW_TO_ANSWER['crown_or_phone'])}"
+def confirm_question_text(req, lang: str = "en", names: dict | None = None, undo_days: int | None = None) -> str:
+    """The spoken question for a policy 'ask' (spec brain.policy_defaults confirmation_prompt, revision C Q26; round 6
+    G1: short, in the person's language, built by confirm_text.py): what will happen and through which account, to
+    whom (the first recipient and how many more), the first words or the item, whether it can be undone, and how to
+    answer (a crown hold or the phone; a spoken yes only for a forget). Shared with the persona evaluation, which
+    counts it as heard."""
+    return _ct.confirm_question_text(req, lang, names=names, undo_days=undo_days, how=HOW_TO_ANSWER)
+
+
+def spoken_yes_reminder_text(by: str, lang: str = "en") -> str:
+    """Said once when a spoken yes answers a question that needs the crown or the phone (shared with the evaluation)."""
+    return _ct.spoken_yes_reminder(by, lang, how=HOW_TO_ANSWER)
 
 
 def skill_tool_result(persona: Persona, policy, name: str) -> tuple[str, bool]:
@@ -238,8 +216,9 @@ def guest_safe_policy_config(base: dict | None = None) -> dict:
     from ..paths import load_data  # noqa: PLC0415
     cfg = copy.deepcopy(base or load_data("policy_defaults.json"))
     pats = cfg["outside_tools"]["guest_patterns"]
-    if "mcp__mind__skill" not in pats:
-        pats.append("mcp__mind__skill")
+    for name in ("mcp__mind__skill", "mcp__mind__house_devices"):     # round 6 (G3): the tool decides by role itself
+        if name not in pats:
+            pats.append(name)
     return {"outside_tools": cfg["outside_tools"]}
 
 
@@ -322,6 +301,8 @@ class RishaApp:
         self.t0 = clock()
         self.events: list[dict] = _BoundedEvents(EVENTS_MAX)     # revision C (Q13): bounded
         self._confirm_by = "crown_or_phone"
+        self._speech_lang: str | None = None     # round 6 (G1): the language of the last words heard (confirm_text)
+        self._confirm_lang = "en"                # the language the pending question was asked in
         self._confirm_asked_at = 0.0
         self._confirm_reminded = False
         self._listeners: list[Callable[[dict], Any]] = []
@@ -334,6 +315,11 @@ class RishaApp:
         self._speech_task: asyncio.Task | None = None
         self._recycle_reason: str | None = None
         self._recap: list[str] = []
+        # round 6 (G3, plan check P01): the role the model conversation was last used by; when the owner's unlock
+        # ends, the recap is cleared and a new model session is started, so a guest cannot ask what was done for the
+        # owner (the front door lock, a device's state)
+        self._model_role: str | None = None
+        self._house = HouseLine()                 # round 6 (G2, G3): the [house] line
         self._turn: TurnResult | None = None
         self._turn_t0 = 0.0
         self._stderr: list[str] = []
@@ -592,7 +578,8 @@ class RishaApp:
                 return {"content": [{"type": "text", "text": text}], "is_error": err}
             return fn
 
-        mind = {"skill": self._skill_tool, "install_skill": self._install_skill_tool, "delegate": self._delegate_tool}
+        mind = {"skill": self._skill_tool, "install_skill": self._install_skill_tool, "delegate": self._delegate_tool,
+                "house_devices": self._house_devices_tool}
 
         def handler_for(server, n):
             fn = body_fn(n) if server == "body" else mem_fn(n) if server == "memory" else mind[n]
@@ -612,6 +599,35 @@ class RishaApp:
         text, err = _skills.install(target, self.config.state_dir, self.toolbox.gestures, args or {})
         self.emit("skill_install", name=(args or {}).get("name"), ok=not err, text=text)
         return {"content": [{"type": "text", "text": text}], "is_error": err}
+
+    async def _house_devices_tool(self, args):
+        text, err = house_devices_result(self.policy, args or {})     # round 6 (G2, G3)
+        return {"content": [{"type": "text", "text": text}], "is_error": err}
+
+    def house_block(self) -> str:
+        """Round 6 (G2, G3): the [house] line for this turn ("" when the owner's table is empty)."""
+        try:
+            return self._house.line(self.policy)
+        except Exception:  # noqa: BLE001 - a fault here never stops a turn; the model then has no ids, as before
+            log.exception("house line failed")
+            return ""
+
+    def role_wall_check(self) -> bool:
+        """Round 6 (P01): if the owner's unlock has ended since the model was last used by the owner, clear the recap
+        and mark the model session for a new start (started at once in the background when no turn is running).
+        True when it did so."""
+        if self._model_role != "owner" or self.policy.role == "owner":
+            return False
+        self._model_role = "guest"
+        self._recap.clear()
+        self._recycle_reason = "role changed to guest"
+        self.emit("role_wall", reason="the owner's unlock ended")
+        if self.connected and not self._turn_active and (self._recycle_task is None or self._recycle_task.done()):
+            try:
+                self._recycle_task = asyncio.get_running_loop().create_task(self._recycle_soon())
+            except RuntimeError:              # no running loop (a synchronous caller): the next turn recycles
+                pass
+        return True
 
     async def _skill_tool(self, args):
         text, err = skill_tool_result(self.persona, self.policy, (args or {}).get("name", ""))   # round 4, step 6
@@ -727,6 +743,10 @@ class RishaApp:
                 self.retention_tidy_if_due()
             except Exception:  # noqa: BLE001 - CHECK-MIND M201: the stall report outlives any tidy fault
                 log.exception("retention tidy failed")
+            try:
+                self.role_wall_check()           # round 6 (P01): one comparison per loop period
+            except Exception:  # noqa: BLE001
+                log.exception("role wall check failed")
 
     def _memory_tidy(self):
         d = self.config.defaults                   # journal, undo and message retention (B19; revision C Q13)
@@ -846,19 +866,29 @@ class RishaApp:
     CONTENT_KEYS = CONTENT_KEYS
 
     def confirm_question(self, req) -> str:
-        """The spoken question for a policy 'ask' (see confirm_question_text)."""
-        return confirm_question_text(req)
+        """The spoken question for a policy 'ask' (see confirm_question_text), in the language of the last words
+        heard (round 6, G1). Works on an object made without __init__ (integration/tools/cross_check.py, P03)."""
+        policy = getattr(self, "policy", None)
+        cfg = getattr(self, "config", None)
+        days = (getattr(cfg, "defaults", None) or {}).get("forget_undo_days") if cfg is not None else None
+        return confirm_question_text(req, getattr(self, "_speech_lang", None) or "en",
+                                     names=getattr(policy, "house_table", None), undo_days=days)
 
     async def _confirm(self, req) -> bool:
         q = self.confirm_question(req)
         self._confirm_question = q
+        self._confirm_lang = getattr(self, "_speech_lang", None) or "en"
         self._confirm_by = getattr(req, "confirm_by", "crown_or_phone") or "crown_or_phone"
         self._confirm_reminded = False
         self.speak(q)
         self._confirm_asked_at = self.clock()
         loop = asyncio.get_running_loop()
         self._confirm_future = loop.create_future()
-        self.emit("confirm_asked", tool=req.tool_name, reason=req.reason, question=q, confirm_by=self._confirm_by)
+        policy = getattr(self, "policy", None)
+        timeout = (getattr(policy, "config", None) or {}).get("confirm_timeout_seconds")
+        # round 6 (G1, design 2.4): what the paired phone shows; carried in the event only, never written to disk here
+        self.emit("confirm_asked", tool=req.tool_name, reason=req.reason, question=q, confirm_by=self._confirm_by,
+                  lang=self._confirm_lang, phone_text=confirm_phone_text(req, q, self._confirm_lang, timeout))
         try:
             return await self._confirm_future
         finally:
@@ -886,7 +916,7 @@ class RishaApp:
                 self.emit("confirm_ignored", why="this needs the owner's phone", held_s=held_s)
                 if not self._confirm_reminded:
                     self._confirm_reminded = True
-                    self.speak(HOW_TO_ANSWER["phone"])
+                    self.speak(how_to_answer_by_lang().get(getattr(self, "_confirm_lang", "en"), HOW_TO_ANSWER)["phone"])
                 return "phone_only"
             self._confirm_future.set_result(True)
             self.emit("confirm_answer", allow=True, by="crown", held_s=held_s)
@@ -954,10 +984,24 @@ class RishaApp:
         return None
 
     def _is_echo(self, text: str) -> bool:
-        """The robot's own question heard back through the microphones."""
+        """The robot's own question heard back through the microphones.
+
+        Round 6 (design 2.5, plan check P04): words that are part of the question are an echo, except: a short answer
+        (one or two words) with a negation ("No.", "no", "Say no", "لا") cancels at once even though the question
+        ends "or say no" (spec confirmation.spoken_no: any no cancels at once); and a yes heard after the question has
+        been spoken is an answer, not an echo (a yes heard while it is still spoken stays an echo). Whether a yes
+        counts at all is decided by the caller from the policy's confirm_by, never here."""
         q = " ".join(self._norm_words(self._confirm_question))
-        t = " ".join(self._norm_words(text))
-        return bool(t) and bool(q) and t in q
+        toks = self._norm_words(text)
+        t = " ".join(toks)
+        if not (t and q and t in q):
+            return False
+        ans = self._answer(text)
+        if ans is False and len(toks) <= 2:
+            return False
+        if ans is True and not self._question_still_spoken():
+            return False
+        return True
 
     # ------------------------------------------------------------------ utterances
 
@@ -1142,10 +1186,12 @@ class RishaApp:
                 return res
             # round 4, step 2: the stop stands; the rest of the sentence goes to the model with a note
             self.emit("stop_then_model", text=text, restricted=plan.restrict)
-        if self._confirm_future is not None and not self._confirm_future.done():
-            if self._is_echo(text):
-                self.emit("confirm_ignored", why="echo of the question", text=text)
-                return TurnResult(local="confirm_ignored")
+        pending = self._confirm_future is not None and not self._confirm_future.done()
+        if pending and self._is_echo(text):
+            self.emit("confirm_ignored", why="echo of the question", text=text)
+            return TurnResult(local="confirm_ignored")
+        self._speech_lang = speech_language(text, getattr(self, "_speech_lang", None))      # round 6 (G1)
+        if pending:
             ans = self._answer(text)
             if ans is True and (self._speaking or not self._speech_q.empty()):
                 # a yes that arrives while the question is still being spoken is not an answer (B09)
@@ -1157,7 +1203,7 @@ class RishaApp:
                 self.emit("confirm_ignored", why="a spoken yes is not an answer here", text=text)
                 if not self._confirm_reminded:
                     self._confirm_reminded = True
-                    self.speak("A spoken yes doesn't send anything. " + HOW_TO_ANSWER.get(self._confirm_by, ""))
+                    self.speak(spoken_yes_reminder_text(self._confirm_by, getattr(self, "_confirm_lang", "en")))
                 return TurnResult(local="confirm_ignored")
             if ans is not None:
                 self._confirm_future.set_result(ans)
@@ -1221,10 +1267,12 @@ class RishaApp:
                 # brings the model back when the network answers
                 self._ensure_reconnect()
                 return await self._offline(text, res)
+            self.role_wall_check()               # round 6 (P01): before the recap and the session are used
             if self._recycle_reason and self.connected:
                 await self._recycle()
             if not self.connected:
                 await self.connect()
+            self._model_role = self.policy.role
             if not self.connected:
                 self._ensure_reconnect()
                 return await self._offline(text, res)
@@ -1235,7 +1283,8 @@ class RishaApp:
                 res.interrupted = True
                 return res
             channel = "voice" if source == "voice" else "typed"
-            prompt = (self.state_block(channel=channel, plan=plan) + "\n"
+            house = self.house_block()            # round 6 (G2, G3): right after the [state] line
+            prompt = (self.state_block(channel=channel, plan=plan) + "\n" + (house + "\n" if house else "")
                       if self.config.defaults.get("state_block", True) else "") + text
             self.emit("turn_start", prompt=prompt)
             lost = None
@@ -1300,18 +1349,23 @@ class RishaApp:
             self.emit("deep_refused", reason="owner only")
             return False
         if deep.needs_spoken_confirmation:
-            self.speak("That needs my bigger model, which costs more. Hold my crown to allow it, or say no.")
+            lang = getattr(self, "_speech_lang", None) or "en"
+            q = deep_question_text(lang, how=HOW_TO_ANSWER)          # round 6 (G1, P05)
+            self.speak(q)
             loop = asyncio.get_running_loop()
             self._confirm_by = "crown_or_phone"           # revision C (Q26)
+            self._confirm_lang = lang
+            self._confirm_question = q
             self._confirm_reminded = False
             self._confirm_future = loop.create_future()
-            self.emit("confirm_asked", tool="deep model", reason="cost class")
+            self.emit("confirm_asked", tool="deep model", reason="cost class", question=q, lang=lang)
             try:
                 ok = await asyncio.wait_for(self._confirm_future, 20)
             except asyncio.TimeoutError:
                 ok = False
             finally:
                 self._confirm_future = None
+                self._confirm_question = ""
             if not ok:
                 return False
         await self.client.set_model(deep.model)

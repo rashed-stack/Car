@@ -15,13 +15,13 @@ protocol and firmware installs applied. One heavy job at a time, `nice -n 19`, 4
 
 | Check | Command | Result |
 |---|---|---|
-| Full suite | `python3 -m pytest -q -p no:cacheprovider tests` | <!-- suite-count -->1377 passed in 528 s (2026-12-17)<!-- /suite-count -->, 0 failed, 0 skipped |
+| Full suite | `python3 -m pytest -q -p no:cacheprovider tests` | <!-- suite-count -->1491 passed in 506 s (2026-12-18)<!-- /suite-count -->, 0 failed, 0 skipped |
 | Before the brain work (after the step 8 patches) | same | 408 failed, 858 passed (1266) |
 | Revision B base | same | 1223 passed |
 | Quickstart on the virtual controller | `examples/quickstart.py` | exit 0: stands, turns 90 deg and glides 40 cm, rises to tall, `go` refused in tall (no motion), sits |
 | Quickstart on the C++ host build | `risha_mcu_host --port P` and `examples/quickstart.py tcp://127.0.0.1:P` | exit 0, the same six answers; HELLO protocol 2.1, `limits_ok` and `limits_ext_ok` True; host 1808 ticks, worst tick 431 us |
 | Mutation proof | 68 revision C rules removed one at a time, the named test run each time (37, plus 10 from the CHECK-MIND fix round, plus 11 from round 2: M48 to M58, plus 10 from round 3: M59 to M68) | 68 of 68 caught (table in `design/rev-c/apply/brain/REPORT.md`) |
-| Expressions from the persona file (Q19/Q23) | `python3 scripts/gen_expressions.py --check` | exit 0: `risha_brain/data/expressions.json` is the generated copy of `persona/expressions.json` (13 expressions, 9169 bytes) |
+| Expressions from the persona file (Q19/Q23) | `python3 scripts/gen_expressions.py --check` | exit 0: `risha_brain/data/expressions.json` is the generated copy of `persona/expressions.json` (13 expressions, 9495 bytes since round 6; 9169 before) |
 | STOP_DESIGN figures | `PYTHONPATH=.:tests python3 scripts/stop_design_figures.py` | HALT from 180 mm/s: 22.8 mm by formula, 21.9 mm on the virtual controller; from 150 mm/s: 17.3 / 16.6 mm |
 
 Tests: 463 test functions (413 in revision B): 351 unchanged, 53 rewritten (each with a comment naming the
@@ -48,6 +48,23 @@ CHECK-MIND round 3, 2026-12-16: 6 new tests for the torn audit line and the tidy
 tidy that raises). Rewritten: `test_m104_the_app_applies_the_retention_figures_once_a_day_while_running`
 now counts the tidies (exactly one; M203); `test_backoff_stops_when_the_row_it_drives_toward_trips_layer_2` also
 trips each side sensor (M202). None deleted, skipped or marked xfail.
+
+## 0r6. Round 6, mind side, 2026-12-18
+
+Built from `design/rev-c/round6/DESIGN-MIND.md` with the changes of `CHECK-PLAN.md` (P01 to P20). The whole record,
+goal by goal, is `design/rev-c/round6/ROUND-6-MIND.md`.
+
+| Check | Result |
+|---|---|
+| Full suite | 1491 passed in 506 s, 0 failed, 0 skipped (1377 before; the three named 5 ms speed tests passed in this run) |
+| New tests | 114: `test_round6_question.py` 45 (the spoken question, English and Arabic, the language rule, the phone text, the echo rule), `test_round6_house.py` 13 (the [house] line, `house_devices`, the role wall), `test_round6_expressions.py` 52 (sorry ends at rest, attention and sleepy do not add up, every pose in the head range), `test_round6_leftovers.py` 4 (no temp file left when the disk fills) |
+| Planted faults | 36 distinct faults over brain, persona harness and cross-check, all caught; 3 were first hidden by a second check and caught after a new test (log: `persona/evals/round6/logs/mutations.log`) |
+| Expressions | `scripts/gen_expressions.py --check` exit 0; brain copy 9495 bytes (9169 before); `persona/expressions.json` unchanged |
+
+Nothing in this round changes a limit, a speed, a time budget or the safety controller. The one movement change is
+the expression fix (G4): after its last frame `sorry` moves the joints it played back to where they were, in a 600 ms move; `attention` (N1, N2) and
+`sleepy` (N2, H2) start those joints from rest, so repeats do not add up. A halt during or after the last frame
+sends no move back. None deleted, skipped or marked xfail.
 
 ## 0a. Review fixes, 2026-12-04
 
@@ -84,7 +101,7 @@ Nothing was run on hardware.
 
 ## 1. The test suite
 
-Latest run: <!-- suite-count -->1377 passed in 528 s (2026-12-17)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
+Latest run: <!-- suite-count -->1491 passed in 506 s (2026-12-18)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
 
 ```
 $ cd robot/brain && python3 -m pytest tests -q

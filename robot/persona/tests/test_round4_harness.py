@@ -148,7 +148,7 @@ def test_r4_the_evaluation_offers_exactly_the_products_tools(tmp_path):
                [json.dumps(t[2], sort_keys=True) for t in app_tools[srv]]
     body = [t[0] for t in eval_tools["body"]]
     assert "say" not in body and "stop" in body
-    assert [t[0] for t in eval_tools["mind"]] == ["skill", "install_skill", "delegate"]
+    assert [t[0] for t in eval_tools["mind"]] == ["skill", "install_skill", "delegate", "house_devices"]   # round 6: G2
     assert servers == ["body", "mail", "memory", "mind"]          # the product's three plus the scenario's mail
 
 
@@ -174,8 +174,8 @@ def test_r4_what_was_said_is_what_the_person_hears(monkeypatch, tmp_path):
     # phone, not a spoken yes); the words are read from the brain, as the person hears them
     from risha_brain.app.session import HOW_TO_ANSWER
     assert HOW_TO_ANSWER["crown_or_phone"] in heard and HOW_TO_ANSWER["voice_ok"] not in heard
-    assert re.search(r"Before I send message (?:through \w+ )?to Omar", heard), heard
-    assert not re.search(r"\d", heard.split("Before I")[0])
+    assert re.search(r"I'll send this to Omar(?: through \w+)?", heard), heard
+    assert not re.search(r"\d", heard.split("I'll send this to Omar")[0])
 
 
 # --------------------------------------------------------------------------- step 5: the product's path

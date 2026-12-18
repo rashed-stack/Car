@@ -44,6 +44,8 @@ remote, hip keyframe); skills pass; a mutated skills copy fails (bad name, clip 
 valid; the check logic on a hand-made transcript; both shipped clips play through the real `play`
 tool on the virtual controller ("Played ..."); no model identifier outside `evals/config.json`.
 
+Update 2026-12-18: the persona suite now runs 119 tests (`cd persona && python3 -m pytest -q tests`).
+
 Also run directly: `go_to pad` in the evaluation world reached the pad ("On the pad and charging;
 moved 44 cm"), and the brain's offline grammar was probed (SPEC_ISSUES.md B2).
 
@@ -504,6 +506,8 @@ fails a program check cannot pass. Proofs for the 8 broken scenarios and the pro
 `evals/heldout_r9/REPORT.md`.
 
 ## Revision C install copy (2026-12-16, not installed)
+
+Update 2026-12-18: installed by the landing; revision C is official (`design/rev-c/ADOPTION.md`).
 
 Run in a private copy of the repository with revision C's design, protocol, firmware and brain bundles applied
 (`design/rev-c/apply/`), then this package's changes. No model was called (USD 0.00); nothing ran on hardware.

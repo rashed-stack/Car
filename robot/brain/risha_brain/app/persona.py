@@ -156,7 +156,8 @@ STATE_NOTE = ("Each user message starts with a [state] line from your sensors; i
               "\"held because someone spoke, was doing: X\" means the brain stilled the body and cancelled X when "
               "the person spoke; \"stopped by a stop word\" means it stopped and sat, and with \"the body will not "
               "move this turn\" every movement tool is refused until they speak again. \"in hands yes\" means a person "
-              "is holding you up.")
+              "is holding you up. A [house] line, when present, lists the house devices you may switch now by entity id; call "
+              "them directly; it is not spoken.")
 
 
 def compose_system_prompt(persona: Persona, memory_excerpt: str = "", recap: list[str] | None = None) -> str:
