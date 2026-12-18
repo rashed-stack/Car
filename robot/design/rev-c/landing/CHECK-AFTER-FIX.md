@@ -46,14 +46,15 @@ N05 (deferred): I count 243 result files with a model field and 242 with an abso
   finding: N01-N03, N09 and X03 (`PAID-CHECK-1.md`, `AFTER-LANDING.md`, `ADOPTION.md`, `apply/OPEN-ITEMS.md`,
   `apply/LANDING.md`, `apply/LANDING-MIND.md`); N04 (`paid1/stop_rules.py`); N06 (`PAID-CHECK-2.md`); N07
   (`persona/README.md`); N08 (`round5/NOTES.md`, `round5/logs/`); X01-X02 (`docs/STATUS.md`); X05 (`docs/bom.py`,
-  `docs/BOM.md`); X07 (`tools/make_founder_page.py`, `design/rev-c/FOUNDER_DECISIONS.md`; `OPEN-ITEMS.md` line 157).
-  My checks changed no file.
+  `docs/BOM.md`); X07 (`tools/make_founder_page.py`, `design/rev-c/FOUNDER_DECISIONS.md`; `apply/OPEN-ITEMS.md` line 254).
+  My checks changed no file. The lead then committed the fix round as `f48a9f4` (08:34 UTC); `git diff b838e39
+  f48a9f4` equals the working-tree diff I checked, byte for byte, and the three round 5 logs are the same files.
 
 ## New findings
 
 | Id | Severity | Finding | Fix |
 |---|---|---|---|
-| Z01 | minor | `AFTER-LANDING.md` line 39 says "The robot was never tall in these runs", and the next sentence gives the slowest sit-down, 1,285.3 ms, which was measured from the tall pose (`paid1/run_all.log` line 209: "10 runs, cpp, tall, not moving"). `PAID-CHECK-1.md` row (c) says the same, while its own line 40 lists "brain lost, tall and not moving (10 runs)". The 9,706 frames cover only the scenario runs; the 10 tall timing runs were not recorded. The robot was tall in paid check 1, standing still; it never drove while tall in the recorded runs. Line 128 of `AFTER-LANDING.md` repeats it. | Say: "In the recorded scenario runs (9,706 frames) the robot was never tall, so driving while tall was not tested there; the only tall runs were the 10 brain-lost timing runs, standing still." |
+| Z01 | minor | `AFTER-LANDING.md` line 40 says "The robot was never tall in these runs", and the next sentence gives the slowest sit-down, 1,285.3 ms, which was measured from the tall pose (`paid1/run_all.log` line 209: "10 runs, cpp, tall, not moving"). `PAID-CHECK-1.md` row (c), line 66, says the same, while its own line 40 lists "brain lost, tall and not moving (10 runs)". The 9,706 frames cover only the scenario runs; the 10 tall timing runs were not recorded. The robot was tall in paid check 1, standing still; it never drove while tall in the recorded runs. Line 128 of `AFTER-LANDING.md` repeats it. | Say: "In the recorded scenario runs (9,706 frames) the robot was never tall, so driving while tall was not tested there; the only tall runs were the 10 brain-lost timing runs, standing still." |
 | Z02 | nit | The new N06 bullet of `PAID-CHECK-2.md` (line 18) cites "the harness note at the top of the run's log"; that log is in a work folder, not in the repository. | Say where it is, or copy its first lines into `results/r9/live_r5/analysis/`. |
 
 ## What this check did not do

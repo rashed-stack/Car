@@ -15,7 +15,7 @@ this page gives aggregates only, so the set stays unseen for the people who tune
   changed since the freeze (round 5's crown-hold harness; allowed, said here). `--validate`: 121 scenarios in
   18 categories, PASS. `--selftest --all`: PASS. The output of these three commands was not kept in a log (added in
   the fix round after the independent check, N06): the evidence is `PROGRESS-paid2.md` line 4 (07:26 UTC) and the
-  harness note at the top of the run's log; `git diff f7d05f9` of the set printed nothing in that check
+  harness note at the top of the run's log (that log was in a work folder and is not in the repository; Z02); `git diff f7d05f9` of the set printed nothing in that check
   (`CHECK-AFTER-MIND.md` section 2). Next time keep the output in `results/r9/live_r5/analysis/`.
 - Commands (in `persona/evals`, niced, in the background with a log):
   `python3 heldout_r9/run_r9.py --round t1 --all --no-judge --max-usd 1.0 --out results/r9/live_r5/raw/t1`, then

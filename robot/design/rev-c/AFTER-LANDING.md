@@ -37,7 +37,7 @@ Record: `landing/PAID-CHECK-1.md`. One run, 05:40 to 06:10 UTC, in simulation on
   a table edge ahead, the brain unplugged, drive and knock (the knock exists only in the computer build), turn around beside an edge, asked to look too far. The
   two extra scenarios for the new head range passed on the virtual controller.
 - None of the five stop rules fired. Head pitch stayed between 0 and 28 deg over 9,706 recorded frames (allowed
-  -28 to 29). The robot was never tall in these runs, so it never drove while tall. No reversing more than it drove. The slowest sit-down after losing the brain
+  -28 to 29). In the recorded scenario runs (9,706 frames) the robot was never tall, so driving while tall was not tested there; the only tall runs were the 10 brain-lost timing runs, standing still. No reversing more than it drove. The slowest sit-down after losing the brain
   took 1,285.3 ms (limit 1,400 ms); in the paid run itself 875 ms and 900 ms.
 - Spend **USD 0.0083** (cap USD 1).
 
@@ -114,6 +114,8 @@ two pages it cited, not re-checked by someone else. Details: `apply/OPEN-ITEMS.m
 | **A guest's climate request is given up** after the brain refuses the device list | character team (brain team for the refusal wording) | call the named comfort device directly (C03) |
 | **The expression proposal:** `sorry` should end at rest; `attention` and `sleepy` must not add up when repeated | brain team | a brain round of its own, with its tests |
 | **Smaller character points:** one awkward reply (C04); write-up corrections (C01, C10) | character team | next character round |
+| **Result files name the models and a folder** (N05; recorded as an exception) | character team | the driver writes role names and a relative folder from the next run on; older result files stay as written |
+| **The films** are drafts: nobody has listened to any voice; the words "Claude" and "Anthropic" appear in them (F02); the voice service's licence terms are unread | founder, with counsel | a person listens; counsel reads the brand rules and the licence before any public use |
 | **Notes for package owners** (from the texts round): `persona/README.md` line 190 heading says revision C is "in force only when the founder adopts" it; `persona/README.md` line 68 and `persona/VERIFICATION.md` line 506 call it an install copy "not installed"; `sim/SIM_REPORT.md` rows at lines 200-210 and 482-489 say "revision C candidate"; `persona/tests/test_persona.py` line 107 walks the unseen set (A01) (the `docs/STATUS.md` line 4 note was done in the fix round, see "Response to the checks") | persona and sim owners; lead | a one-line update each at the next edit |
 
 ## Response to the checks
@@ -124,8 +126,8 @@ round then checked each finding again and acted on it. No result, limit, speed, 
 call (USD 0).
 
 - **Corrected:** paid check 1 had 17 free steps plus the paid step, not 18 free (N01, here and in
-  `landing/PAID-CHECK-1.md`); only the maxima and medians of the sit-down times are in the raw log (N02); the robot
-  was never tall in paid check 1, so "no driving while tall" was not tested there (N03); the check script's "not
+  `landing/PAID-CHECK-1.md`); only the maxima and medians of the sit-down times are in the raw log (N02); in the recorded scenario runs of paid check 1 the robot was never tall, so "no driving while tall" was not tested
+  there; it was tall only in the 10 brain-lost timing runs, standing still (N03, and Z01 of the re-check); the check script's "not
   available" value is now the protocol's 32767 (N04; no figure changes); the missing freeze-check output is said in
   `landing/PAID-CHECK-2.md` (N06); `sorry` leaves the neck about 3 degrees further back per play, not 4.7 (N07, in
   `persona/README.md`); round 5's three small logs are now in `persona/evals/round5/logs/` (N08). The "load 0.4" of
@@ -135,8 +137,20 @@ call (USD 0).
   newer unseen set next to the older 67 percent (X01, X02); paid check 1 is called "one run, in simulation" wherever
   it is reported (X03); small wording fixes X04, X05 (through `docs/bom.py`), X06 and X07 (through the page
   program, which still rebuilds the founder page byte for byte).
-- **Left for the lead:** the model names and an absolute folder path inside the result files of paid check 2 and
-  round 4 (N05: scrub them in one commit, or record the exception).
-- **The two new English films** (checked separately): a 4 ms sound burst at 80.78 s in both films (F01) needs the
-  sound re-encoded and a person to listen; the use of the words "Claude" and "Anthropic" in them (F02) needs the
-  founder and counsel. Neither film was re-made in this round; they stay drafts, not for release.
+- **Decided by the lead (N05): recorded as an exception, not scrubbed.** The result files of paid check 2 and of
+  round 4 carry two fields that name the models the product is set to use (its voice model and the judge of the
+  tests) and one field with the folder the run was started in. None of them is a person, an account or a secret. The
+  files are the raw evidence that two audits recomputed their figures from, so they stay byte for byte as the driver
+  wrote them. Open work for the character team: from the next run on, the driver writes the role names and a relative
+  folder, as the end-to-end runner already does.
+- **The re-check of this fix round** (`landing/CHECK-AFTER-FIX.md`: "ready after fixes") found two more wording
+  points, corrected by the lead: where the robot was tall in paid check 1 (Z01) and a log named as evidence that is
+  not in the repository (Z02). These two corrections and the N05 decision have not been read by a second checker.
+- **The two new English films** (checked separately): a 4 ms sound burst at 80.78 s in both films (F01), and the use
+  of the words "Claude" and "Anthropic" in them (F02), which needs the founder and counsel. After this round the lead
+  re-encoded only the sound of both films from the same mix files, at a higher bit rate, with the picture stream
+  copied. Measured on the new films: the largest difference between film sound and mix over the whole film is 0.024
+  (it was 0.563), 0.007 at 80.78 s, and no sample is off by more than 0.1 (it was 109); the picture checksum is equal;
+  loudness and peak are unchanged; the speech round trip gives 24 of 24 lines. That re-encode was measured by the
+  lead only, and nobody has listened to any film. The films are outside the repository and stay drafts, not for
+  release.
