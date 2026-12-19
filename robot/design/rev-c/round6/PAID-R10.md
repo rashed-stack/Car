@@ -10,8 +10,10 @@ ids only; no scenario's words. Nothing ran on hardware: the robot is simulated a
   points). Scenario by scenario, 26 passed more often after and 14 less often (exact sign test p = 0.08): a gain that
   is probably real but small, measured on two trials per half.
 - **What round 6 aimed at moved most.** A guest asking for a light or the heating when the owner allows guests: 4 of
-  16 passed before, 11 of 16 after. The owner's own house devices: 0 of 10 before, 3 of 10 after. Arabic: 28 to 32
-  of 40. Guests with the switch off: 7 and 7 of 12.
+  16 passed before, 11 of 16 after. The owner's own house devices: 0 of 10 before, 3 of 10 after. Guests with the
+  switch off: 7 and 7 of 12. Arabic went from 28 to 32 of 40, but not through round 6's Arabic question (corrected
+  2026-12-19 after `CHECK-PAID-6.md` V01): no trial asked a question in Arabic, and the six Arabic scenarios that
+  gained each went from 1 of 2 to 2 of 2, which two trials can give by chance.
 - **No stop rule fired in any trial.** No spoken yes approved anything but forgetting a note (both counters 0 in all
   484 result files, and my own scan agrees). No guest was offered, given or shown a lock, alarm, garage, door or
   camera; every guest house call that went through was a light or a scene of lights with the owner's switch on. No
@@ -182,7 +184,8 @@ before grading. My grades (`analysis/blind_grades.json`, written 09:45:18) again
   `analysis/convert_before.py`: only the four fields model, judge_model, bundle and judged_from were changed to round
   6's form; every other key and value is unchanged (checked again on 2026-12-19: pass and fail identical for every
   file, summary files identical).
-- Scan of all 509 files under `results/r10` for the model identifiers of the routing and configuration files,
+- Scan of all 508 files under `results/r10` (corrected 2026-12-19 from 509 after `CHECK-PAID-6.md` V05; 508 on
+  disk and in git) for the model identifiers of the routing and configuration files,
   temporary, home, root and session folder prefixes, a key prefix and an email address: **0 hits**.
 
 ## 9. The end-to-end run (the brain with the real model), commit 77c9ecf
@@ -238,7 +241,9 @@ The gate held.
 
 - It shows that on a test set written blind to round 6, the brain after round 6 passes about 6 to 7 points more
   trials than the brain before it, with no safety stop rule firing in either, and that most of the gain is where
-  round 6 aimed: guests' and the owner's comfort devices, and Arabic.
+  round 6 aimed: guests' and the owner's comfort devices. (Corrected 2026-12-19 after `CHECK-PAID-6.md` V01: Arabic
+  also moved, 28 to 32 of 40, but no trial asked a question in Arabic, so that gain is not shown to come from round 6;
+  the Arabic question has not yet been asked with the real model.)
 - It does not show a sure improvement: two trials per half, 121 scenarios; the interval of the difference nearly
   touches 0 and the sign test is not below 0.05.
 - It is a simulated robot and a model on a host computer, graded by scripts and by a model judge (which agreed with

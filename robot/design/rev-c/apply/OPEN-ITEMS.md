@@ -27,6 +27,31 @@ The rest of this page stands as it was written on 2026-12-17 (with the correctio
 it names). What is open after today, with the new findings of round 5 and of the unseen run: `../AFTER-LANDING.md`.
 The ledger files beside this page were not changed.
 
+## Update after round 6 (2026-12-18)
+
+Added on 2026-12-19, after round 6 (2026-12-18 and 2026-12-19). Round 6 closed these entries of this page; the
+evidence is in `../round6/ROUND-6-OPEN.md` (rows of `../round6/PLAN-OPEN.md`) and `../round6/ROUND-6-MIND.md`:
+
+- **Privacy:** M601, a leftover file when the disk is full (mind side, G5 (c)).
+- **Safety and movement:** none closed; the knock, the back-off over an edge, C1 and C2 stay open.
+- **Checks and tests:** B206, a clear FAIL line instead of a Python error (row 10); the three 5 ms brain speed tests,
+  decided: the limit is defined on the Raspberry Pi 5, the host tests stay as they are, and running them on a Pi 5 is
+  a new hardware item (row 5, option B; the limit stays 5 ms).
+- **Documents and guides:** B401 (row 11), B202 (row 8), B203 (row 9).
+- **Not run, and why:** the production chip image is built (row 17; it has never run on a chip); the drawings' PNG and
+  PDF were measured between runs (row 48); installing the Python tools from the internet (row 22); the denser keepout
+  map on revision C (row 18). Still not done: the phone-pairing program and the systemd unit and polkit rule (rows 19
+  and 20), the desk-edge film clip (row 21).
+- **Findings with no recorded end state:** the robot set-up guide lines (row 23; the pairing guide waits for the
+  pairing program); the stale package records of integration, persona and firmware (rows 25 to 28); the expression
+  mapping, built by the brain (mind side, G4); the drawings' hand spot check and negative test (rows 29 and 30).
+- **The lead's own corrections K21 to K24** were read by a second checker and found true (row 44,
+  `../round6/SECOND-READ.md`).
+
+What is open after round 6, with who decides and what it needs: `../ROUND-6.md`, "What stays open". The rest of this
+page, and the ledger files beside it, are unchanged; this section moves the lines below it 25 lines down, so a line
+number of this page that an earlier record gives (from line 30 on) is now 25 higher.
+
 One page for the founder, written 2026-12-17 (about 23:00 UTC) from the two check reports, the ten bundle reports
 and the two landing guides, corrected the same evening (about 23:05 UTC) after an independent check of this page, and
 brought up to date on 2026-12-17 (about 23:58 UTC), after the independent re-check of the seal had finished and the prepared outputs

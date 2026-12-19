@@ -56,6 +56,9 @@ opened.
   turn that on in my set-up page."), with no entity id, and `house_devices` answers with that sentence.
 - No security row reaches a guest by any route: not in the line, not in `house_devices`, not in a count; each of the
   three filters holds on its own (new test, section 3).
+  (Note of 2026-12-19, after `CHECK-TEXTS-6.md` W02: this is what the tests of this build found, not a proof. Reviews 2
+  to 7 each found a rarer house command that got past the house rule, and the eighth review found one more that a
+  guest with the switch on can send (S01, `CHECK-MIND-6.md` line 2026).)
 - Role wall (P01): when the owner's unlock ends (lock or expiry), the recap is cleared and a new model session is
   started in the background; the guest's turn runs on it. Measured with the stand-in model: owner turn 24.2 ms, guest
   turn 8.4 ms, new session ready 11.9 ms after the lock (expiry: 6.8, 7.2, 5.7 ms).
@@ -700,7 +703,8 @@ Six, each because the rule is now stricter or the wording was fixed:
 6. `test_round6_fixround.py`, `test_m02`: `set_humidity` on a humidifier is now unreadable (the humidifier domain is
    not one the setting belongs to), so its question carries the warning in both languages (H5).
 
-No test was deleted, skipped or weakened.
+No test was deleted, skipped or weakened. (Note of 2026-12-19, after `CHECK-TEXTS-6.md` W15: items 1 and 3
+relax a wording requirement, the unlock warning for a call that can reach only comfort domains, by the lead's V03.)
 
 ### Counts of the plain forms (G2 and the guest path)
 

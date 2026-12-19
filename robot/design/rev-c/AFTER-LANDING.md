@@ -1,3 +1,5 @@
+Update 2026-12-19: round 6 followed; see ROUND-6.md (beside this page). Of the "What stays open" table below, round 6 closed "Where the 5 ms brain speed limit is measured" (decided: the Raspberry Pi 5; running the tests there stays a hardware item), "Deferred findings" except B5, "Guide and test improvements" except T02b, of "Not run" the head keep-out map and the tool install (the chip image is built but has never run on a chip; the pairing program and the desk-edge film clip stay open), "Report notes" except the pairing guide, "The brain's spoken confirmation question" (the native Arabic review stays open), "The device list needs a crown hold even for the owner", "A guest's climate request is given up" (when the owner allows guests), "The expression proposal", "Result files name the models and a folder" (new files) and "Notes for package owners". The rest stays open as ROUND-6.md lists it. The text below is the record as it was written.
+
 # After the landing: where revision C stands (2026-12-18)
 
 **In short.** Revision C is the robot's official design since 2026-12-18. It was put into the official files that

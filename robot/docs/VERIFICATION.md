@@ -1,6 +1,26 @@
 # Verification
 
-Section C.2 is the record of the last closing round of 2026-12-17 (the status lines brought up to the last brain, firmware and body bundles). Section C.1 is the record of 2026-12-17 (closing stage 2: the status lines brought up to the last protocol, firmware, brain and integration bundles). Section C is the record of 2026-12-16, the revision C install of the docs (prepared in a private copy, not installed). Section 0 is the record of 2026-12-04, after the independent review of the body packages (findings F1 to F11 in `review/body/F-findings.md`) and after the simulation and 3D-model fixes landed. Sections 1 to 5 are the record of 2026-12-03 and are kept as they were, except section 4, which now describes where STATUS.md's figures come from.
+Section C.3 is the record of round 6's update (2026-12-19). Section C.2 is the record of the last closing round of 2026-12-17 (the status lines brought up to the last brain, firmware and body bundles). Section C.1 is the record of 2026-12-17 (closing stage 2: the status lines brought up to the last protocol, firmware, brain and integration bundles). Section C is the record of 2026-12-16, the revision C install of the docs (prepared in a private copy, not installed). Section 0 is the record of 2026-12-04, after the independent review of the body packages (findings F1 to F11 in `review/body/F-findings.md`) and after the simulation and 3D-model fixes landed. Sections 1 to 5 are the record of 2026-12-03 and are kept as they were, except section 4, which now describes where STATUS.md's figures come from.
+
+## C.3 Round 6 (2026-12-19)
+
+STATUS.md and README.md brought up to round 6 (`design/rev-c/ROUND-6.md`). Each count from the package's own record:
+
+- brain: 1377 to 2229 tests passed (`brain/VERIFICATION.md`, suite-count, 2026-12-19, fix round 7 of round 6);
+- drawings: 155 to 156 passed (`drawings/check-report.json`: 156 passed, 0 failed, 0 warnings; round 6 leftovers);
+- persona: 120 tests passed (`persona/VERIFICATION.md`, update of the round 6 fix round), the r10 figures of
+  `design/rev-c/round6/PAID-R10.md` and the r9 figure of `design/rev-c/round6/PAID-R9.md`;
+- integration: round 6's end-to-end run with the real model (`design/rev-c/round6/PAID-R10.md`, section 9);
+- a first bullet on round 6 at the top of STATUS.md and one line in README.md. The one new figure with a unit
+  ("about USD 13", round 6's paid total of USD 13.08) raises the figure count from 1,028 to 1,029.
+
+`test_check_docs.py`: the needles of C8 and D7 follow the new STATUS.md text ("drawings check: 156 passed",
+"revision C, 2229 tests passed"); each still plants a wrong figure (141, and the stale 1963) that must be caught.
+No rule of `check_docs.py` changed.
+
+Before: `check_docs.py` RESULT: FAIL, only the two STATUS.md lines (brain 1377 against 2229, drawings 155 against 156);
+`test_check_docs.py` 67 passed, 1 failed (`test_clean_copy_passes`). After: `check_docs.py` RESULT: PASS (1,029
+figures, 232 labelled, 74 measured, 0 mismatches; 38 decisions); `test_check_docs.py` 68 passed.
 
 ## C.2 Closing stage 2, last round (2026-12-17)
 

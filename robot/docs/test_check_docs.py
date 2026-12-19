@@ -69,7 +69,7 @@ RESULTS = [
     ("C5 head sweep back to 210 of 350", "STATUS.md", "head sweep 350 of 350", "head sweep 210 of 350"),
     ("C6 side tip back to 22.7", "SAFETY_AND_COMPLIANCE.md", "the CAD gives 21.6-21.7 degrees", "the CAD gives 22.6-22.7 degrees"),
     ("C7 printed parts back to 22", "STATUS.md", "21 printed parts", "22 printed parts"),
-    ("C8 drawings check counts", "STATUS.md", "drawings check: 155 passed", "drawings check: 141 passed"),
+    ("C8 drawings check counts", "STATUS.md", "drawings check: 156 passed", "drawings check: 141 passed"),
     ("C9 revision B top speed quoted without saying so", "STATUS.md", "the neck rig, which confirms the safe range.",
      "the neck rig, which confirms the safe range (top speed 0.25 m/s)."),
     ("C10 revision B brain-lost budget put back", "SAFETY_AND_COMPLIANCE.md",
@@ -100,7 +100,7 @@ RESULTS = [
     # closing stage 2 (2026-12-17): the package counts STATUS.md quotes, each planted back to the stale figure it had
     ("D5 protocol test count", "STATUS.md", "protocol 2.1 for revision C; 334 tests passed", "protocol 2.1 for revision C; 333 tests passed"),
     ("D6 firmware test count", "STATUS.md", "187 of 187 tests with memory-error detectors", "180 of 180 tests with memory-error detectors"),
-    ("D7 brain test count", "STATUS.md", "revision C, 1377 tests passed", "revision C, 1370 tests passed"),
+    ("D7 brain test count", "STATUS.md", "revision C, 2229 tests passed", "revision C, 1963 tests passed"),
     ("D8 integration differential scenarios", "STATUS.md", "82 of 82 scenarios agree", "71 of 71 scenarios agree"),
     # closing stage 2, last round (2026-12-17): the sim test count and the design check counts, planted back
     ("D9 sim test counts", "STATUS.md", "Simulation tests: 54 (52 pass, 2 expected failures)", "Simulation tests: 53 (51 pass, 2 expected failures)"),
