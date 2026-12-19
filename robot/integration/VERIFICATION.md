@@ -2,6 +2,14 @@
 
 ## C. Revision C install, 2026-12-16 (latest; C.0 is the newest; sections 0 to 5 below are the revision B record)
 
+**Update 2026-12-19 (round 6).** This section C is the record of the install in a private copy on 2026-12-16, and
+"newest" in its headings means the newest run of that install. Since then `run_all.sh` has run on the official
+files: at the landing of revision C on 2026-12-18, ALL PASSED (`design/rev-c/landing/run_all.log`, line 214;
+`design/rev-c/landing/LANDING-RECORD.md`), and in round 6 on the mind side's changes (`design/rev-c/round6/CHECK-MIND-6.md`,
+"Sixth review": ALL PASSED; `design/rev-c/round6/ROUND-6-MIND.md`, "Fix round 6", "Checks": every step passed but the
+brain count step, whose documents were then brought to the run's count). Their figures are summed up at the top of
+`REPORT.md`. The tables below are not changed.
+
 Run in a private copy of the repository with the design, protocol, firmware, brain and persona bundles of
 `design/rev-c/apply/` applied, then this package's work. Spec `design/spec.json` sha256 7c9fa276..., protocol
 2.1. `$WORK` is the private work folder given to `run_all.sh` through `RISHA_WORK`. Every heavy command ran with

@@ -156,3 +156,44 @@ Q13; the input and result of every tool that is not a body tool are logged only 
   (Q22); otherwise the robot speaks but does not move. Check with `examples/quickstart.py tcp://...`.
 - First-boot checklist addition: hold the crown 1 s to answer a confirmation; a spoken yes does nothing
   except for "forget".
+
+## Revision C target (from the spec; not built yet)
+
+The prototype's commands in sections 2 to 5 above stay the ones to run: the code does not use the users, folders and
+files below yet. This section only states what revision C specifies, each point with its path in `design/spec.json`.
+It has no commands, because none of these parts is built, and no robot has been built to try them on. Added
+2026-12-19 (round 6, open item 23).
+
+- **Users** (`brain.unix_users`). The spec's four Linux users are `body` (owns the spine's serial port; nothing else
+  can open it), `risha` (runs the services voiced, visiond and mindd), `setup` (runs setupd and alone may write the
+  owner's policy files, meaning the connector table, approved skills and house classes, and the key file, which
+  `risha` may read) and `owner` (runs the owner's Claude Code). MCP servers that the owner adds run as their own
+  user, `mcp`, without access to the key file or the policy files (also
+  `brain.policy_defaults.connector_table.local_servers`). Section 1 lists only the prototype's users: `setup` and
+  `mcp` are not created because setupd and owner-added servers are not built.
+- **The encrypted data partition** (`brain.secrets_at_rest.what_is_secret`, `.where`, `.key`). The API key, the
+  owner's Claude login, service tokens, the Wi-Fi password, paired-phone credentials, the memory book, journal,
+  audit log and the policy files live on one encrypted data partition (LUKS2, AES-XTS); the system partitions hold
+  no secrets. Its key is wrapped with the computer's own device key in its one-time-programmable memory, never on the
+  card. The memory book is under `/var/lib/risha/memory/` on that partition (`brain.memory`, first point). The
+  prototype in section 2 keeps memory and state under `/home/risha` with no encryption.
+- **The prototype caveat** (`brain.secrets_at_rest.prototype`). On the development board (Raspberry Pi 5 with a
+  microSD card) signed boot is NOT locked: a card taken alone gives nothing readable, but the card with the same Pi
+  gives everything to anyone who can boot their own system on it. Locked signed boot is for the product
+  (`brain.secrets_at_rest.product`).
+- **The key file** (`brain.unix_users`). Written by `setup`, readable by `risha`, on the encrypted partition. Section 3
+  puts it in place by hand, owned by `risha`, until setupd exists.
+- **The policy files** (`brain.policy_defaults.connector_table.stored`). The connector table is
+  `/var/lib/risha/policy/connectors.json` on the encrypted partition, owned by the setup user and readable, not
+  writable, by `risha`; every change keeps the previous version. The "Revision C" section above installs it owned
+  by root, which the brain accepts today (it refuses a file that `risha` owns or that others may write).
+- **The server unit and its polkit rule** (`brain.policy_defaults.connector_table.local_servers`, `brain.unix_users`).
+  A systemd template unit (one instance per server, `User=mcp`) that a polkit rule lets `risha` start and stop.
+  Not written here: it can be tested only on a running Raspberry Pi OS (open item 20).
+- **The lost-robot list** (`brain.secrets_at_rest.lost_robot`). The guide and the local page carry it: revoke the
+  robot's API key in the Console; sign the robot out of the owner's Claude account (owner mode); revoke the Home
+  Assistant token and other service tokens; change the Wi-Fi password; unpair phones from the remaining devices.
+- **The factory reset** (`brain.secrets_at_rest.factory_reset`). From a paired phone, or at the robot by holding the
+  crown and the stop button for 10 s at power-on and confirming on the eye: the data partition's key slots are
+  erased, so its contents become unreadable at once, then the partition is made afresh. Not built (it needs setupd
+  and the encrypted partition).

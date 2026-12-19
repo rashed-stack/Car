@@ -154,6 +154,36 @@ halts the posture first and catches it.
   did not run. The portable core cross-compiles (Cortex-M33, `-Werror`, knock off).
 - Nothing on hardware. Timing on the chip was not measured.
 
+### C.5 The builds behind the newest figures (round 6, added 2026-12-19)
+
+The newest round in the full-suite row above (CHECK-MIND round 4.1) does not say which build it ran. This section
+names the two revision C builds that the records of 2026-12-18 hold. It adds no new measurement: each figure is
+copied from the record named beside it. No file under `firmware/` has changed since the landing commit (`git log`
+shows no later commit for `robot/firmware`).
+
+- **The landing's host build (2026-12-18, the official files).** `cmake -S firmware -B $B -DCMAKE_BUILD_TYPE=Release`
+  with the memory-error detectors on (`RISHA_SANITIZE:BOOL=ON`, read from the build's `CMakeCache.txt`), then
+  `ctest`: "100% tests passed, 0 tests failed out of 187" (Total Test time 36.62 sec); "host smoke test passed";
+  the protocol scenarios over TCP, 3 repeats: "93 of 93 scenario runs passed". Record:
+  `design/rev-c/landing/landing.log` lines 225 to 236 and 255 (blocks `s03a_firmware` and `s03b_scenarios`),
+  summed up in `design/rev-c/landing/LANDING-RECORD.md` line 29.
+- **The production chip image (round 6, built 2026-12-18 in a scratch folder; the image is not kept).** pico-sdk tag
+  2.1.1 (commit `bddd20f928ce76142793bef434d4f75f4af6e433`), arm-none-eabi-gcc 13.2.1 (package 15:13.2.rel1-2),
+  cmake 3.28.3, `-DPICO_BOARD=pico2` (platform rp2350-arm-s), `-DCMAKE_BUILD_TYPE=Release`. No picotool was
+  installed, so the SDK built one from source; it reports itself as "picotool v2.3.2-develop", built without USB
+  support. cmake exit 0, make exit 0 (40 s at `-j3`), 0 compiler warnings (one CMake note that picotool is built
+  from source), and the image check: "check_image: no USB reset path, no test-only handler". Size
+  (`arm-none-eabi-size`): text 113,548 bytes, data 0, bss 13,440 (revision B: 109,044 bytes, section 5). sha256:
+  `risha_spine.uf2` `8f9707a0a6a2ee1a907f78ff80ad2ee64cc6c176208a798b2afd82251b92f122`, `risha_spine.elf`
+  `2f31772be2f2bb175e0fa9ce65e77aeccc894066847a5cbfee06135bcb6c2d26`, `risha_spine.bin`
+  `ff2eff2e369b63b5b2b7d71a850df0130dc04d8058c34f48e2e4198ec705f0ac`. Log:
+  `design/rev-c/round6/evidence-open/chip_image_build.log`; record: `design/rev-c/round6/ROUND-6-OPEN.md` row 17.
+  The review `design/rev-c/round6/CHECK-OPEN-6.md` (row 17) built it again the same way: the `.uf2` and `.bin` are
+  the same bytes; the `.elf` differs (`d7c5740d...`) because it carries the build folder's path in its debug data.
+- **This image has never run on a chip.** It was not flashed; nothing was measured on hardware; there is no timing on
+  the chip. The drivers under `targets/rp2350/` are written without hardware and marked "untested on hardware"
+  (`README.md`). C.4's first point (no pico-sdk on 2026-12-16) is the record of that day; its second point still holds.
+
 The sections below are the revision B verification (2026-12-04), kept as history. Their figures are
 revision B figures unless section 1's generated block says otherwise: that block was regenerated on
 2026-12-16 by `make_figures.py` from the revision C build.

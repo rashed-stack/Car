@@ -1,6 +1,34 @@
 # Integration report: brain and controller firmware, revision B (2026-12-03)
 
-## Update 2026-12-04: review fixes (latest figures)
+## Current state, 2026-12-19: revision C (the newest part of this report)
+
+Revision C has been the official design since 2026-12-18 (`design/rev-c/ADOPTION.md`). Everything below this
+section, from "Update 2026-12-04" on, is the revision B report of 2026-12-03 and 2026-12-04, kept as the record. Its
+figures are revision B figures: for example, revision C refuses to drive in the tall pose, so the runs "from TALL at
+250 mm/s" below are revision B runs. The revision C record of this package is `VERIFICATION.md` section C.
+
+The whole free run (`run_all.sh`: build, firmware tests, smoke test, quickstart, protocol scenarios, protocol, persona
+and brain tests, integration tests on both controllers, gap map, cross-package checks, differential test, brain-lost
+timing) on the revision C files:
+
+- **The landing of revision C, 2026-12-18, on the official files**: ALL PASSED (`design/rev-c/landing/run_all.log`
+  line 214). Firmware ctest 187 of 187; protocol scenarios 31 of 31; protocol 334 passed; persona 99 passed; brain
+  1377 passed; integration tests 72 on the C++ host and 72 on the virtual controller; cross-package checks 18 pass,
+  0 warnings, 0 failed; differential test 82 of 82 agree exactly. Brain lost through the whole stack, from the last
+  heartbeat to seated with the motors off, slowest run: 989.7 ms driving standing at 180 mm/s (20 runs), 969.1 ms
+  in arcs and spins (20 runs), 1282.5 ms tall and still (10 runs); budget 1,400 ms, limit 1,500 ms (same log,
+  lines 188, 199 and 209).
+- **Round 6 (2026-12-19), the mind side's changes to the brain and the character.** The sixth review ran it on its
+  own copy of the tree with fix round 5: ALL PASSED, with brain 1857 passed, persona 120, integration tests 73 and
+  73, cross-package checks 18 pass, 0 warnings, 0 failed; slowest sit after a lost brain 981.7 / 974.4 / 1283.8 ms
+  (`design/rev-c/round6/CHECK-MIND-6.md`, section "Sixth review", its table "The checks, on the clean copy"). Fix
+  round 6, on the tree that was then committed as `ec467b1`, ran it once more: every step passed except the brain
+  count step, which failed only because the brain's README and VERIFICATION still gave the earlier count; they were
+  then brought to this run's count (1963) and the count check passes (`design/rev-c/round6/ROUND-6-MIND.md`, section
+  "Fix round 6", "Checks").
+- The steps that call the real model (`--with-model`) were not part of these runs. Nothing ran on hardware.
+
+## Update 2026-12-04: review fixes (latest figures of revision B)
 
 The review of 2026-12-04 found that several checks here could not fail. They can now, and the full
 run still passes: `run_all.sh` **ALL PASSED**, exit 0 (15 free steps passed, the paid step run separately; see VERIFICATION.md section 0).
