@@ -1,6 +1,23 @@
 # Verification
 
-Section C.3 is the record of round 6's update (2026-12-19). Section C.2 is the record of the last closing round of 2026-12-17 (the status lines brought up to the last brain, firmware and body bundles). Section C.1 is the record of 2026-12-17 (closing stage 2: the status lines brought up to the last protocol, firmware, brain and integration bundles). Section C is the record of 2026-12-16, the revision C install of the docs (prepared in a private copy, not installed). Section 0 is the record of 2026-12-04, after the independent review of the body packages (findings F1 to F11 in `review/body/F-findings.md`) and after the simulation and 3D-model fixes landed. Sections 1 to 5 are the record of 2026-12-03 and are kept as they were, except section 4, which now describes where STATUS.md's figures come from.
+Section C.4 is the record of round 6's closing update (2026-12-19, after fix round 8). Section C.3 is the record of round 6's update (2026-12-19). Section C.2 is the record of the last closing round of 2026-12-17 (the status lines brought up to the last brain, firmware and body bundles). Section C.1 is the record of 2026-12-17 (closing stage 2: the status lines brought up to the last protocol, firmware, brain and integration bundles). Section C is the record of 2026-12-16, the revision C install of the docs (prepared in a private copy, not installed). Section 0 is the record of 2026-12-04, after the independent review of the body packages (findings F1 to F11 in `review/body/F-findings.md`) and after the simulation and 3D-model fixes landed. Sections 1 to 5 are the record of 2026-12-03 and are kept as they were, except section 4, which now describes where STATUS.md's figures come from.
+
+## C.4 Round 6, closing update after fix round 8 (2026-12-19)
+
+STATUS.md brought to the end of round 6. Each figure from the package's own record:
+
+- brain: 2229 to 2289 tests passed (`brain/VERIFICATION.md`, suite-count, 2026-12-19, fix round 8 of round 6); the
+  2229 of the commit the paid runs used is kept beside it;
+- the round 6 bullet: the house rule's ninth review ("ready after fixes", R01 open) and the replay check of the paid
+  runs on the final files (`design/rev-c/round6/CHECK-MIND-6.md`, "Ninth review"; `design/rev-c/round6/PAID-R10.md`,
+  last section);
+- integration: the free whole run of the ninth review on the final files (brain 2289, integration tests 73 and 73).
+
+`test_check_docs.py`: the needle of D7 follows the new STATUS.md text ("revision C, 2289 tests passed"); it still
+plants the stale 1963 that must be caught. No rule of `check_docs.py` changed; the figure count stays 1,029.
+
+Before: `check_docs.py` RESULT: FAIL, only STATUS.md's brain count (2229 against 2289). After: `check_docs.py`
+RESULT: PASS (1,029 figures, 232 labelled, 74 measured, 0 mismatches; 38 decisions); `test_check_docs.py` 68 passed.
 
 ## C.3 Round 6 (2026-12-19)
 

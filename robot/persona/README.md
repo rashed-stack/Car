@@ -66,7 +66,8 @@ evals/failures_appendix.py
 evals/prompt_history/   the prompt text used in each round
 evals/results/<round>/  one JSON per scenario + summary.json + summary.md
 tests/                  offline tests (no model): 99 passed, 0 failed (2026-12-16, on the revision C install copy before the landing; see VERIFICATION.md);
-                        108 passed, 0 failed after round 5 (2026-12-18)
+                        108 passed, 0 failed after round 5 (2026-12-18); 120 passed, 0 failed in the newest whole run
+                        (integration/run_all.sh after round 6's fix round 8, 2026-12-19; design/rev-c/round6/ROUND-6-MIND.md)
 EVAL_REPORT.md          rounds, pass rates, every failure, changes, what still fails
 TRAINING.md             one page for the founder: how to change Risha and measure it
 SPEC_ISSUES.md          problems found in the spec and in robot/brain

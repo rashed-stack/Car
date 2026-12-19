@@ -100,7 +100,7 @@ RESULTS = [
     # closing stage 2 (2026-12-17): the package counts STATUS.md quotes, each planted back to the stale figure it had
     ("D5 protocol test count", "STATUS.md", "protocol 2.1 for revision C; 334 tests passed", "protocol 2.1 for revision C; 333 tests passed"),
     ("D6 firmware test count", "STATUS.md", "187 of 187 tests with memory-error detectors", "180 of 180 tests with memory-error detectors"),
-    ("D7 brain test count", "STATUS.md", "revision C, 2229 tests passed", "revision C, 1963 tests passed"),
+    ("D7 brain test count", "STATUS.md", "revision C, 2289 tests passed", "revision C, 1963 tests passed"),
     ("D8 integration differential scenarios", "STATUS.md", "82 of 82 scenarios agree", "71 of 71 scenarios agree"),
     # closing stage 2, last round (2026-12-17): the sim test count and the design check counts, planted back
     ("D9 sim test counts", "STATUS.md", "Simulation tests: 54 (52 pass, 2 expected failures)", "Simulation tests: 53 (51 pass, 2 expected failures)"),

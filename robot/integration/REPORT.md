@@ -26,7 +26,21 @@ timing) on the revision C files:
   count step, which failed only because the brain's README and VERIFICATION still gave the earlier count; they were
   then brought to this run's count (1963) and the count check passes (`design/rev-c/round6/ROUND-6-MIND.md`, section
   "Fix round 6", "Checks").
-- The steps that call the real model (`--with-model`) were not part of these runs. Nothing ran on hardware.
+- **Round 6, the run with the real model, on commit `77c9ecf` (2026-12-19)**: `run_all.sh --with-model`, ALL PASSED,
+  18 of 18 steps, with brain 2229 passed and 7 of 7 paid scenarios on the C++ controller (2 of 2 on the virtual
+  one); slowest sit after a lost brain 990.3 / 972.4 / 1,282.4 ms (`design/rev-c/round6/PAID-R10.md`, section 9).
+  This result was measured on that commit; it was not repeated on the later files below.
+- **The newest whole run: fix round 8 of round 6, 2026-12-19** (the last change to the brain's house rule; the model
+  was not called): every step passed except two. The brain count step failed only until the brain's README and
+  VERIFICATION were brought to this run's count, **brain 2289 passed** (no speed test missed); the differential test
+  had 81 of 82 agree once, `b_emergency_stop_step` differing after the test client paused its own heartbeats for
+  93 ms, and agreed 3 of 3 run alone. Firmware 187 of 187, protocol 334, persona 120, integration tests 73 and 73,
+  cross-package checks 18 pass, 0 warnings, 0 failed; slowest sit after a lost brain 989.2 / 974.3 / 1334.1 ms
+  (budget 1,400 ms) (`design/rev-c/round6/ROUND-6-MIND.md`, section "Fix round 8", "Checks"). Its review ran it again
+  on a clean copy of those files: ALL PASSED, brain 2289, differential 82 of 82 (`design/rev-c/round6/CHECK-MIND-6.md`,
+  "Ninth review").
+- The steps that call the real model (`--with-model`) were not part of these runs except the one on `77c9ecf` named
+  above. Nothing ran on hardware.
 
 ## Update 2026-12-04: review fixes (latest figures of revision B)
 

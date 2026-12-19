@@ -1566,3 +1566,13 @@ TV distribution, a channel number shows a camera, and the brain cannot tell such
 cost is a convenience cost for one kind of command (the 8 calls above); no security rule gets looser. It is the same
 open point as the plugs, the player's own inputs and the plain-media hosts: when the set-up page can ask the owner
 which channels, inputs and plugs are plain, "channel" can come back for the ones the owner names.
+
+### The lead's decision on R01 of the ninth review (2026-12-19, the close of round 6)
+
+R01 is counted minor and stays open; no ninth fix round is made in round 6. The reasons: switching such a plug needs
+the owner's unlocked session and a hold on the crown at the robot, and a guest is refused every one of them; nothing
+in the robot's data says the plug feeds a camera except a name that the word list does not split; and a longer word
+list would still miss the next spelling. The complete answer is the one already open as V06: the set-up page asks the
+owner what each plug feeds, and a plug that feeds a camera or a recorder then takes the phone whatever it is called.
+R01 is recorded with V06 for that work. R02 (the doubled class key in the tests) goes with it; R03 to R05 are records
+and wording, for the wording pass. Round 6 closes on the ninth review's verdict as given: "ready after fixes".
