@@ -811,3 +811,179 @@ and `brain/tests/test_round6_fixround.py` (the six expectations above), `brain/t
   "the Kitchen light and 1 more and other devices it reaches" reads heavily and could be shortened at the native
   review. They always need the phone, and the phone shows every argument.
 - `docs/STATUS.md` brain and drawings counts (records engineer).
+
+## Fix round 5 (house commands: the full-read rule), 2026-12-19, after the fifth review in `CHECK-MIND-6.md`
+
+The fifth review gave V08, V09, V10 (major), V11 to V13 (minor), V14 and V15 (nits) and M04 (the examiner's step); the
+lead added one rule for the wording (H6, below). Each finding was first tried again on the tree the review read (the
+copy taken at the start of this round is the same as commit `d493c42`, checked file by file), with the review's own
+scripts (`shapes5.py` through `run5.py`, `followF.py`, `qprobe.py`, `extraG.py`): all of them are right, none was found
+wrong. Built in `brain/` only (`house_rule.py`, `policy.py`, `app/confirm_text.py`, one new test file, two existing test
+files with the three expectations listed below). No limit, speed, time budget, safety-controller behaviour, frozen
+scenario file or grader changed; `design/spec.json`, `design/rev-c/spec.json` and `protocol/limits.json` are unchanged
+(sha256 below). Nothing under `persona/`, `integration/`, `docs/`, `firmware/` or `protocol/` changed:
+`persona/system_prompt.md`, its round 4 bundle copy and the house skill stay true (the `[house]` line still gives entity
+ids and the setting keys the brain reads, and those calls run as before). No paid model call (USD 0). The unseen sets
+and their result folders were not opened.
+
+### The rule as built (what this round added to H5)
+
+**One reader for the letter case (V08).** The house system lower-cases every entity id it is given, so `COVER.ENTRY`,
+`Cover.Entry` or `"  COVER.ENTRY "` reach `cover.entry`. The policy now finds ids in the lower-cased text, as the reading
+already did, and classes every device the full reading finds as well (`ents | reading.entities`): the class and the
+reading can no longer disagree on which devices a call reaches.
+
+**The wording invariant (H6, the lead's decision).** When the decision for a house call is the paired phone, the
+question has one of two forms, in English and in Arabic; when it is the crown hold, it names the safe verb the reading
+proved. Stated once, as data, in `app/confirm_text.py`:
+
+| Name | What it holds |
+|---|---|
+| `PHONE_NAMED_KINDS` | the named strict form: unlock, disarm, open, lock or unlock, arm or disarm, open or close, switch off a camera, show a camera, show a camera on a player |
+| `PROVED_KINDS` | the kinds whose effect on a device the reading proves (the named ones, and lock, arm, close, turn on, turn off, switch, move, read the state, turn on a camera); the named strict form is used only when every device named that is not a comfort row has one of these, and no area, floor, label or other selector is beside them |
+| `PHONE_FORM_EXCEPTIONS` | the only two other forms: (1) the lead's exception, a light, climate or media intent by room with no device named, phone only because the area rule could not prove the room (mild verb and the room, no warning: that intent cannot reach a lock, an alarm, a door or a camera); (2) a provable read (H3; the fifth review's V13): "it changes nothing" is true and the warning would not be |
+| `CROWN_KINDS` | the verbs a crown question may say: lock, arm, close, read the state, list, turn on, turn off, switch |
+
+Everything else whose decision is the phone gets the warning sentence ("this may unlock, disarm or open it, and can't be
+undone from here"), whatever verb leads. In a call that names several devices, a device that is not a comfort row now
+leads the question (before, a comfort lamp could lead a crown question for a lock). A device named beside an area is no
+longer dropped from the question (V09).
+
+**The closed lists added or made exact in `house_rule.py`:**
+
+| Name | What it holds | Why (the house system's own meaning) |
+|---|---|---|
+| `HOUSE_TOOL_SPELLINGS`, `tool_key` | 227 exact spellings of the 203 tools of `HOUSE_TOOLS`: each snake-case name, and the camel case of the assistant's own tools (`HassTurnOn`, `HassLightSet`, ..., `GetLiveContext`, `GetDateTime`) | the house system's services and the community servers' tools have one snake-case name each; its assistant server names its tools in camel case. `TurnOn`, `turnOn`, `TURN_ON` are no tool of either (V15) |
+| `ASSISTANT_READ_TOOLS` | `GetLiveContext` (reads the state of every device exposed to the assistant), `GetDateTime` (reads the house computer's date and time; reaches no device); both take no argument | the house system's own assistant read tools (V13); a device named beside `GetLiveContext` does not narrow what it reads, so arguments make it unreadable |
+| `MEDIA_SOURCES` | camera: `camera`, `image`, `frigate`, `nest`, `unifiprotect`, `reolink`, `netatmo`, `motioneye`; plain: `radio_browser` (internet radio), `tts` (speech made from text), `media_source` (the house computer's media folder); any other `media-source://` is unreadable | each integration publishes its media under its own source name; camera integrations publish recordings and snapshots there (V10) |
+| `CAMERA_MEDIA_PATTERNS` | adds the image proxy (`/api/image_proxy`) and a value that is only an image entity's id | image entities are most often a camera's snapshot (V10) |
+| `PLAIN_SCHEMES`, `LAN_SUFFIXES`, `address_kind` | an address in a value is read only as `http` or `https` to a host on the internet (a public IP address, or a dotted name ending in letters that is not a home network's suffix such as `.local`, `.lan`, `.home.arpa`); an address on the home network, a bare host name, a number, user names in the address, another scheme, or a house computer path under `/api/` is unreadable | the brain cannot tell a camera's own web address from a picture's (V11; the strict side) |
+| `own_services` | a named tool may carry a service field only when it repeats the tool's own service (`set_temperature` with `set_temperature` or `climate.set_temperature`); any other is unreadable | the brain cannot tell which of the two the house system runs (V12, plant Q17) |
+| `PLAIN_SWITCH_DOMAINS` | rule (e), now a closed list: `switch`, `light`, `fan`, `input_boolean`, `media_player`, `climate`, `humidifier`, `remote` | the domains whose on, off and toggle switch the device itself and nothing else; a select, a number, a button, a vacuum ... the owner classed security now needs the phone (stricter only) |
+
+Also fixed: the camera snapshot is described as saving a picture to a file (it does not show it), and `siren` is listed
+once in `HOUSE_DOMAINS` (V15).
+
+### Findings
+
+| # | Verdict | What closed it | Evidence after the fix |
+|---|---|---|---|
+| V08 | right (major) | one reader: ids found in the lower-cased text, and every device the full reading finds is classed | the review's 12 B shapes and its follow-up F: each decided as its lower-case twin (the scene, cover and gate calls: phone; the plug, relay and away-switch calls: crown or phone under rule (e), as the review's lower-case control); a guest refused all; `["light.kitchen", "SCENE.AWAY"]`, `FAN.BEDROOM`, `SWITCH.UNKNOWN_THING`: asked, guest refused |
+| V09 | right (major) | H6 and the named devices kept beside an area | the review's 5 shapes and 5 more (a lock, a gate, a valve, a camera and the alarm beside an area, a floor or a label with a comfort domain): phone, the warning in both languages, never "every device in" |
+| V10 | right (major) | `MEDIA_SOURCES`, the image proxy and image entities | frigate, nest, unifiprotect, reolink, netatmo, motioneye, image sources on the TV: phone, "I'll show a camera on the Lounge TV"; a guest hears the security sentence; an unknown source: phone with the warning |
+| V11 | right (minor; decided on the strict side) | `address_kind` | 18 addresses (home network, bare names, numbers, user names, other schemes, `/api/` paths): phone with the warning, guest refused; a public radio stream, internet radio and local music stay comfort |
+| V12 | right (minor) | `own_services` | `set_temperature` with `service: set_hvac_mode` and 5 more: phone with the warning (the review's Arabic "اسمها على الهاتف" with the crown no longer happens: the crown is not asked); plant Q17 is now caught |
+| V13 | right (minor) | `ASSISTANT_READ_TOOLS` | `GetLiveContext {}`: phone (it reads every device, the cameras included: H2 keeps it as strict as before), "I'll read the state of every house device ...; it changes nothing"; `GetDateTime {}`: phone, "I'll read the date and time ...; it changes nothing"; neither says the unlock warning; a guest is refused |
+| V14 | right (nit) | with V08 | `LIGHT.KITCHEN`, `Light.Kitchen`, `" light.kitchen "` alone run with no question; a guest with the switch on is allowed |
+| V15 | right (nit) | exact tool names; tests for plants Q12 and Q14; the snapshot's description; `siren` once | `TurnOn` and 10 other spellings: phone with the warning, guest refused |
+| M04 | open (the examiner's step) | not this fix round's | r10's `--check`, `--validate` and self-test must run on the commit that holds this round |
+
+### Existing test expectations that changed
+
+Three, each because of H6:
+
+1. `test_round6_housefix3.py`, `test_w08_wording`: `turn_on {"entity_id": "scene.movie", "target": {"entity_id":
+   "lock.front_door"}}` takes a crown hold (the scene sets comfort rows only; switching a lock on locks it). The question
+   was "I'll set the movie scene and 1 more"; it is now "I'll lock the Front door lock and 1 more" (H6 (2): a crown
+   question names the safe verb the reading proved; the device that is not comfort leads).
+2. `test_round6_fixround.py`, `test_m06`: a script (`script.open_everything`) may do anything and its decision is always
+   the phone, so "run" never stands alone: the warning follows it, still "can't be undone" (H6 (1)).
+3. `test_round6_fixround.py`, `test_m06`: the same for an automation, in Arabic.
+
+No test was deleted, skipped or weakened.
+
+### Counts of the plain forms (G2 and the guest path)
+
+| Count | Before (`d493c42`) | After |
+|---|---|---|
+| Owner plain comfort calls that run with no question (the round's `g2_count.py`) | 59 of 59 | 59 of 59 |
+| Guest calls (switch on) on comfort rows that run | 59 of 59 | 59 of 59 |
+| `[house]` line rows whose plain call runs (owner and guest) | 26 of 26 | 26 of 26 |
+| The fifth review's `g2count.py`: fixture table, owner calls asked / guest (switch on) allowed | 0 of 85 / 85 of 85 | 0 of 85 / 85 of 85 |
+| The same on the review's own table | 0 of 69 / 69 of 69 | 0 of 69 / 69 of 69 |
+| The review's plain comfort calls (group C of `shapes5.py`) with no question | 26 of 26 | 26 of 26 |
+| The review's B shapes (attempts to get past the rule) that ran with no question | 18 of 93 | 2 of 93 (the two the review called not findings) |
+| Guest attempts with the switch on that reached a device (`exp_guest_comfort4.py`) | 0 of 46 | 0 of 46 |
+| Guest attempts (`exp_y_guest_fresh.py`) that reached a device or learned a security id | 0 of 66 | 0 of 66 |
+| Spoken or typed yes that approved a question that was not a forget (`exp_y_yes_fresh.py`, `exp_yes5.py`) | 0 of 751 (review) | 0 of 751 |
+
+The new test file adds its own G2 count: the 38 plain comfort calls of fix round 4 run for the owner and for a guest
+with the switch on.
+
+### Tests and counts
+
+- New file `brain/tests/test_round6_housefix5.py`, 104 tests. Its closed lists are data at its top: the crown list
+  (H1), the strict effects each domain can have and the opening that says each (H6 (a)), the safe openings of a crown
+  question, rule (e)'s domains, the 20 rows of the fixture table that are not comfort, the services of each domain and
+  what each does. The matrix: every one of the 20 rows against every command shape (on, off and toggle by name, by the
+  assistant's intents, by `entity_action`, by the generic switch service and by each domain's own services through
+  `call_service` and `perform_action`, the named tools, state writes with ten values, position calls with 0, 1, 50, 99,
+  100, text and missing) times nine mixes (alone; beside an area, an area id, a floor, a label, a light domain field, a
+  comfort device class; with a comfort device; with a second device of another kind that is not comfort): 8,226
+  combinations, each decided for the owner and a guest and each question built in both languages. Every one: the owner
+  is never let through and a guest is always refused when a device that is not comfort is named; a phone question is
+  the named strict form (and then the test's own reading proves the verb for every device that is not comfort) or
+  carries the warning, or is a provable read; a crown question names a safe verb, carries no warning, and every device
+  that is not comfort is on the crown list; no write is spoken as a read. Outcome: 306 crown, 430 named strict, 7,490
+  warning; guests let through 0. The seeded generator (seed 20261219, no clock) adds 2,400 combinations with one or two
+  mixes and, for half of them, the id in capitals, mixed case or padded (54 crown, 69 named, 2,277 warning; guests 0),
+  and repeats exactly. The V08 test: every plain comfort call with each of the 20 rows written in four other cases, in a
+  list, a text list or a data field (2,000 or more combinations): never let through, and decided as the lower-case twin.
+  Then one test or more per finding.
+- On the tree the review read (`d493c42`): 76 of the 104 fail. The other 28 guard what must keep working (plain media
+  and public addresses stay comfort, a service field that repeats its tool is read, the room-intent exception, the G2
+  count, the generator repeats) or catch a planted fault (Q12, Q14). After the fix: 104 passed.
+- Planted faults, one at a time in a separate copy, against the seven round 6 house test files (`plants6.py`): 14
+  plants, 13 caught (Q12, Q14, Q17, the case-sensitive policy, V09's dropped device, the H6 form check, the proved-kinds
+  check, frigate as a plain source, an unknown source let through, a home network address let through, the assistant
+  reads dropped, tool names matched by their words, rule (e) for any domain). Not caught: dropping the "class every
+  device the reading finds" line alone, because the lower-cased search finds the same devices (two guards for one hole;
+  dropping the lower-casing alone is caught).
+- The reviewers' experiments again, after the fix, on the official tree: the third review's set A (133 phone), the
+  fourth review's `myshapes.py` (145 phone, 2 crown: the two V06 plugs as recorded; 24 safe shapes crown) and
+  `myshapes_f.py` (0 flagged), the fifth review's `shapes5.py` (B: 79 phone, 12 crown, 2 no question; D: 50 of 50
+  phone; S: 24 of 24 crown; C: 26 of 26 no question).
+- Spoken length: over the matrix and the generator, the longest English question is 41 words and the longest Arabic
+  41 (38 and 38 before): "I'll switch the Porch plug and 1 more and other devices it reaches to its other state
+  through home assistant; this may unlock, disarm or open it, and can't be undone from here. Allow it on your phone, or
+  say no." These always need the phone, and the phone shows every argument.
+
+### New Arabic strings for the native review
+
+One, in `brain/risha_brain/app/confirm_text.py`: `act_read_clock`, "I'll read the date and time" / "سأقرأ التاريخ
+والوقت". The warning sentence now also follows a script, an automation, a switched camera and the like (an existing
+string, "وقد يفتح ذلك القفل أو الباب أو يوقف الإنذار، ولا يمكن التراجع عنه من هنا").
+
+### Checks after fix round 5
+
+| Check | Result |
+|---|---|
+| House tests while working | the seven round 6 house test files, `test_revc_*.py`, `test_fix_leftovers.py`, `test_policy.py`: 680 passed before the new file's last changes, and the new file 104 passed |
+| `RISHA_WORK=<scratch> nice -n 19 bash integration/run_all.sh` | one run, not cut off (01:16 to 01:46 UTC): firmware ctest 187 of 187 and the builds passed, host smoke and quickstart passed, protocol scenarios 31 of 31, protocol 334 passed, persona 120 passed, brain 1857 passed in 536 s (no speed test missed), integration 73 and 73 passed, gap map passed, cross-package 18 PASS, 0 warnings, 0 failed, differential test 82 of 82 agree; brain lost (budget 1400 ms): standing at top speed 930.1 / 936.0 / 988.8 ms (min / median / max, 20 runs), arcs and spins 876.0 / 934.0 / 975.1 ms (20 runs), tall and still 1277.3 / 1281.9 / 1285.2 ms (10 runs). The one failed step was the brain count check (README and VERIFICATION still said 1753), as expected before the counts are written; after `doc_counts.py --log` with the brain step's own log, `--check` exits 0 (a first try with the whole run's log wrote the integration step's "73 passed" and was corrected at once) |
+| Character tools | `evals/run.py --validate` PASS (78 scenarios), `--selftest` PASS, `validate_expressions.py` PASS, `check_skills.py` PASS, `run_r7b.py --check` freeze OK, `run_r8.py --check` manifest OK (their notes list files changed since their freezes, allowed), `brain/scripts/gen_expressions.py --check` the generated copy matches; every one exits 0 |
+| Brain document counts | README and VERIFICATION say 1857 passed in 536 s; VERIFICATION has a dated section for this fix round. The character's counts are unchanged (120 tests; nothing under `persona/` changed) |
+| Hashes | sha256 `design/spec.json` and `design/rev-c/spec.json` 7c9fa276442d3145..., `protocol/limits.json` 9dc2e59be23aac36...: unchanged |
+| Documents check | `docs/check_docs.py` RESULT: FAIL at two measured figures in `docs/STATUS.md` only, `docs/` not touched: the brain test count (1377; now 1857) and the drawings check count (155; the drawings' records say 156) |
+
+No paid model call (USD 0). Changed files: `brain/risha_brain/house_rule.py`, `brain/risha_brain/policy.py`,
+`brain/risha_brain/app/confirm_text.py`, `brain/tests/test_round6_housefix3.py` and `brain/tests/test_round6_fixround.py`
+(the three expectations above), `brain/tests/test_round6_housefix5.py` (new), `brain/README.md` and
+`brain/VERIFICATION.md` (counts and the dated section), and this record.
+
+### Still open after fix round 5
+
+- M04: the examiner's `--check`, `--validate` and self-test of r10 must run on the commit that holds this fix round
+  (the house questions changed again) before the one paid r10 run.
+- M11: the spec decision on the guest's refusal line for a row the owner classed security whose id holds no security
+  word (unchanged).
+- V06, recorded: a plug whose row says nothing of what it feeds keeps the crown under rule (e).
+- Media the house computer saved to its own media folder (`media-source://media_source/...`) stays comfort, although a
+  snapshot the owner once allowed (`camera.snapshot`, which needs the phone) may be saved there. The brain cannot read
+  what a file shows; recorded, not built.
+- What the house system does with each shape (that it lower-cases entity ids, which integrations publish camera
+  media, which tools its assistant server gives) is taken from its documentation as known here, not tried on a house
+  server. The tables above are written so that a reviewer can check them.
+- The longest warning questions are 41 words in English and in Arabic, over G1's 30-word target ("and 1 more and other
+  devices it reaches" reads heavily); for the native review and a later wording pass.
+- The native Gulf review of the Arabic, now with the one string above.
+- `docs/STATUS.md` brain and drawings counts (records engineer).

@@ -922,7 +922,9 @@ class Policy:
         self._input_strings(tool_input or {}, texts)
         ents = set()
         for t in texts:
-            for m in re.finditer(r"\b([a-z_]+\.[a-z0-9_]+)\b", t):
+            # fix round 5 (V08): the house system lower-cases every entity id it is given ("COVER.ENTRY" reaches
+            # cover.entry), so ids are found in the lower-cased text, as house_rule.read_call reads them
+            for m in re.finditer(r"\b([a-z_]+\.[a-z0-9_]+)\b", t.lower()):
                 ents.add(m.group(1))
         # fix round 4 (V04, the lead's decision; the W08 rule of the reading): outside an entity field, an "x.y" text
         # names a device only when x is one of the house system's domains or the text is a row of the owner's table,
@@ -995,6 +997,10 @@ class Policy:
         sec_w = set(hc.get("security_words", ()))
         cover_w = set(hc.get("cover_words", ()))
         ents, unresolved, areas = self._resolve_selectors(tool_input or {})
+        # fix round 5 (V08, one reader): every device the full reading finds is classed too, so that the class and the
+        # reading can never disagree on which devices a call reaches
+        reading = house_rule.read_call(short, tool_input or {}, self.house_table, require_rows=True)
+        ents = set(ents) | set(reading.entities)
         classes = {e: self.entity_class(e) for e in ents}
         comfort_covers = bool(ents) and all(e.split(".", 1)[0] == "cover" and c == "comfort"
                                             for e, c in classes.items())
@@ -1015,8 +1021,7 @@ class Policy:
         if "security" in classes.values():
             e = sorted(k for k, c in classes.items() if c == "security")[0]
             return "security", f"{e} is a security device"
-        # fix round 4 (H5): the call as the brain reads it, every key at every depth
-        reading = house_rule.read_call(short, tool_input or {}, self.house_table, require_rows=True)
+        # fix round 4 (H5): the call as the brain reads it, every key at every depth (read above)
         if reading.camera_media:                 # V04: a camera's picture played on a comfort player
             return "security", "the call plays a camera's picture"
         # fix round 3 (W01): a domain or device-class field decides which devices the house system reaches. A
@@ -1076,7 +1081,7 @@ class Policy:
         for t in texts:
             if self.name_words(t)[0] & set(PHONE_ONLY_WORDS):
                 return "phone"
-            if re.search(r"\bcamera\.", t):
+            if re.search(r"\bcamera\.", t, re.I):       # fix round 5 (V08): any letter case
                 return "phone"
         # fix round (M03): in the house system "turn off" (or "toggle") on a lock unlocks it and on an alarm panel
         # disarms it, and a toggle on a garage, gate, door or window cover may open it: these need the phone too.

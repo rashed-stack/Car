@@ -531,8 +531,10 @@ def test_w06_camera_read_by_a_plain_name_or_area():
 @pytest.mark.parametrize("tool,args,lang,want", [
     ("call_service", {"domain": "lock", "service": "unlock"}, "en", "I'll unlock every house device it reaches"),
     ("call_service", {"domain": "script", "service": "open_everything"}, "en", "I'll run the open everything script"),
+    # fix round 5 (H6 (2)): a crown question names the safe verb the reading proved; the lock (switched on: locked)
+    # leads, the comfort scene is the one more (was "I'll set the movie scene and 1 more")
     ("turn_on", {"entity_id": "scene.movie", "target": {"entity_id": "lock.front_door"}}, "en",
-     "I'll set the movie scene and 1 more"),
+     "I'll lock the Front door lock and 1 more"),
     ("camera_snapshot", {"entity_id": "camera.porch", "filename": "/tmp/snap.jpg"}, "en", "I'll show the porch camera "
                                                                                           "through"),
     ("turn_off", {"entity_id": "siren.hall"}, "ar", "سأطفئ صفارة الإنذار «Hall»"),     # fix round 4 (V05): own name

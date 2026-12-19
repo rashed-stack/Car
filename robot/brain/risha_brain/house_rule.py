@@ -47,9 +47,15 @@ HOUSE_DOMAINS = frozenset((
     "media_player", "scene", "script", "automation", "input_boolean", "input_button", "button", "input_number",
     "input_select", "input_text", "input_datetime", "number", "select", "sensor", "binary_sensor", "vacuum",
     "humidifier", "water_heater", "remote", "lawn_mower", "device_tracker", "person", "zone", "notify", "event",
-    "update", "image", "text", "time", "date", "datetime", "todo", "calendar", "weather", "siren", "group",
+    "update", "image", "text", "time", "date", "datetime", "todo", "calendar", "weather", "group",
     "timer", "counter", "homeassistant"))
 STRICT_DOMAINS = (LOCK, ALARM, CAMERA, VALVE, COVER, SIREN)
+# Fix round 5 (H6, the closed list of rule (e)): the domains whose switch on, off and toggle in the house system switch
+# the device itself on or off, and nothing else: a plug or relay (switch), a light, a fan, a helper toggle
+# (input_boolean), a media player, a thermostat, a humidifier, a remote. A row of one of these that is security only by
+# its class may take a crown hold for on, off or toggle (rule (e)); any other domain (a select, a number, a button, a
+# vacuum, a water heater ...) is no plain switch: the paired phone.
+PLAIN_SWITCH_DOMAINS = ("switch", "light", "fan", "input_boolean", "media_player", "climate", "humidifier", "remote")
 _L, _C, _F, _M = ("light",), ("climate",), ("fan",), ("media_player",)     # comfort domains, as tuples
 GENERIC_DOMAINS = ("scene", "script", "automation", "notify", "button", "input_button", "shell_command",
                    "rest_command", "homeassistant", "persistent_notification")
@@ -153,8 +159,14 @@ DOMAIN_ON_TOOLS = {"scene_turn_on": ("scene",), "scene_activate": ("scene",), "a
                    "script_turn_on": ("script",)}
 # Reads with a fixed domain whose words are not all read words (the read conditions of H3 still apply)
 READ_TOOLS = {"hass_climate_get_temperature": _C}
-# Tools that show a camera's picture
+# Tools that take or show a camera's picture (fix round 5, V15: camera.snapshot SAVES a picture to a file on the house
+# computer; camera.play_stream sends the camera's stream to a media player). Both need the paired phone.
 VIEW_TOOLS = ("snapshot", "camera_snapshot", "play_stream", "camera_play_stream")
+# Fix round 5 (V13): the read tools of the house system's own assistant server. GetLiveContext returns the state of
+# every device exposed to the assistant (the cameras' and locks' states included, no picture): a read of every
+# device. GetDateTime returns the house computer's date and time and reaches no device. Neither changes anything.
+ASSISTANT_READ_TOOLS = {"get_live_context": ("read", None, "reads the state of every device exposed to the assistant"),
+                        "get_date_time": ("clock", (), "reads the house computer's date and time; reaches no device")}
 _DOMAIN_NAMED = ("camera", "switch", "light", "fan", "siren", "media_player", "climate", "input_boolean")
 
 
@@ -183,18 +195,50 @@ def _tool_table() -> dict:
     for n, dom in READ_TOOLS.items():
         out[n] = ("read", dom, "reads a state")
     for n in VIEW_TOOLS:
-        out[n] = ("view", (CAMERA,), "shows a camera's picture")
+        out[n] = ("view", (CAMERA,), "saves a camera's picture to a file, or streams it to a player")
+    out.update(ASSISTANT_READ_TOOLS)
     for n in GENERIC_NAMES:
         out[n] = ("generic", None, "runs the service or action named in its arguments")
     return out
 
 
 HOUSE_TOOLS = _tool_table()
+# Fix round 5 (V15): a tool is on HOUSE_TOOLS only by its exact name: the house system's services and the community
+# servers' tools in snake case ("turn_on", "entity_action"), and the house system's own assistant tools in the camel
+# case its server gives them ("HassTurnOn", "HassLightSet", "GetLiveContext"). "TurnOn", "turnOn" or "TURN_ON" are
+# no tool of either: a tool the brain does not know (unclassed).
+CAMEL_TOOL_PREFIXES = ("hass_",)
+
+
+def _camel(snake: str) -> str:
+    return "".join(w.capitalize() for w in snake.split("_"))
+
+
+HOUSE_TOOL_SPELLINGS: dict[str, str] = {n: n for n in HOUSE_TOOLS}
+HOUSE_TOOL_SPELLINGS.update({_camel(n): n for n in HOUSE_TOOLS
+                             if n.startswith(CAMEL_TOOL_PREFIXES) or n in ASSISTANT_READ_TOOLS})
+
+
+def tool_key(short: str) -> str | None:
+    """The HOUSE_TOOLS entry this exact tool name is, or None (fix round 5, V15)."""
+    return HOUSE_TOOL_SPELLINGS.get(str(short))
 # The services a generic tool may name (the house system's own service names, and the plain action words of an entity
 # action): service -> (operation, domains or None). A service not here cannot be read.
 SERVICE_TABLE: dict[str, tuple] = {s: (op, OP_DOMAINS[op]) for s, op in SERVICE_OPS.items()}
 SERVICE_TABLE.update({s: ("setting", dom) for s, dom in SETTING_TOOLS.items() if not s.startswith("hass_")})
 SERVICE_TABLE.update({"snapshot": ("view", (CAMERA,)), "play_stream": ("view", (CAMERA,))})
+
+
+def own_services(name: str) -> tuple:
+    """Fix round 5 (V12): the service names a named tool IS, so that a service field beside it may only repeat it:
+    "set_temperature" for set_temperature and climate_set_temperature, "turn_on" for turn_on and light_turn_on.
+    A named tool with a service field that names any other service (set_temperature with service set_hvac_mode,
+    hass_turn_on with service turn_on) cannot be read: the brain cannot tell which of the two the house system runs."""
+    out = [name]
+    for d in sorted(HOUSE_DOMAINS):
+        if name.startswith(d + "_") and len(name) > len(d) + 1:
+            out.append(name[len(d) + 1:])
+    return tuple(out)
 # The keys a readable call may carry; any other key, at any depth, makes it unreadable (phone)
 ENTITY_KEYS = ("entity_id", "entity_ids", "entity", "entities")
 # fix round 3 (W02): a name names a row by the row's own name; an area (or a name that is only an area's) names every
@@ -252,9 +296,77 @@ MAX_DEPTH = 6
 
 # (4, V04, the lead's decision) A media call whose content is a camera's picture is viewing a camera: an RTSP or RTMP
 # address, the house system's camera proxy or stream paths, its HLS stream path, or a media source that names a camera.
-CAMERA_MEDIA_PATTERNS = (r"\brtsps?://", r"\brtmps?://", r"/api/camera_proxy", r"/api/hls/",
-                         r"media-source://camera", r"\bcamera\.[a-z0-9_]+")
+# Fix round 5 (V10): also the house system's image proxy and image entities (an image entity is most often a camera's
+# snapshot), and every media source of a camera integration (MEDIA_SOURCES below).
+CAMERA_MEDIA_PATTERNS = (r"\brtsps?://", r"\brtmps?://", r"/api/camera_proxy", r"/api/hls/", r"/api/image_proxy",
+                         r"media-source://camera", r"\bcamera\.[a-z0-9_]+", r"^\s*image\.[a-z0-9_]+\s*$")
 _CAMERA_MEDIA_RE = re.compile("|".join(CAMERA_MEDIA_PATTERNS), re.I)
+# Fix round 5 (V10, V11): what an address in a value is, as a closed list. The house system plays a media source
+# "media-source://<integration>/...": each integration publishes its own. A source on CAMERA_SOURCES holds a camera's
+# pictures or recordings (viewing a camera: the paired phone; a guest hears the security sentence); a source on
+# PLAIN_SOURCES holds no camera picture; any other source is one the brain cannot read (unclassed).
+MEDIA_SOURCES = {
+    "camera": ("camera", "the house system's live camera pictures"),
+    "image": ("camera", "the house system's image entities, most often a camera's snapshot"),
+    "frigate": ("camera", "a video recorder's camera clips and snapshots"),
+    "nest": ("camera", "a doorbell and camera maker's event clips"),
+    "unifiprotect": ("camera", "a camera system's recordings and snapshots"),
+    "reolink": ("camera", "a camera maker's recordings"),
+    "netatmo": ("camera", "a camera maker's event clips"),
+    "motioneye": ("camera", "a camera server's recordings"),
+    "radio_browser": ("plain", "internet radio stations"),
+    "tts": ("plain", "speech the house system makes from text"),
+    "media_source": ("plain", "the house computer's own media folder"),
+}
+# The address schemes a value may carry: http and https only to a host on the internet (V11: an address on the home
+# network may be a camera's own web page, which the brain cannot tell from a picture's); a camera stream scheme is a
+# camera (CAMERA_MEDIA_PATTERNS); media-source by MEDIA_SOURCES; any other scheme is one the brain cannot read.
+PLAIN_SCHEMES = ("http", "https")
+LAN_SUFFIXES = (".local", ".lan", ".home", ".internal", ".localdomain", ".home.arpa", ".localhost", ".intranet",
+                ".corp", ".private")
+_ADDRESS_RE = re.compile(r"([a-z][a-z0-9+.\-]*)://([^/\s?#]*)", re.I)
+
+
+def _host_on_internet(netloc: str) -> bool:
+    """True only for a host the brain can place on the internet: a public IP address, or a dotted name whose last part
+    is letters and is not a home network's suffix. User names in the address, a bare name, a number: False."""
+    import ipaddress
+    if "@" in netloc:
+        return False
+    host = netloc.rsplit(":", 1)[0] if netloc.count(":") == 1 else netloc
+    host = host.strip("[]").lower().rstrip(".")
+    try:
+        ip = ipaddress.ip_address(host)
+        return ip.is_global
+    except ValueError:
+        pass
+    if host == "localhost" or "." not in host or host.endswith(LAN_SUFFIXES):
+        return False
+    return bool(re.fullmatch(r"[a-z0-9\-]+(\.[a-z0-9\-]+)*\.[a-z]{2,}", host))
+
+
+def address_kind(text: str) -> tuple[str, str]:
+    """Fix round 5 (V10, V11): ("camera" | "unreadable" | "", why) for a value that is not a target. "camera": the
+    value is a camera's picture; "unreadable": an address the brain cannot place; "": nothing of the kind."""
+    if _CAMERA_MEDIA_RE.search(text):
+        return "camera", "a camera's picture"
+    low = text.strip().lower()
+    if low.startswith("/api/"):
+        return "unreadable", "an address on the house computer the brain does not know"
+    for m in _ADDRESS_RE.finditer(text):
+        scheme, netloc = m.group(1).lower(), m.group(2)
+        if scheme == "media-source":
+            src = MEDIA_SOURCES.get(netloc.lower())
+            if src is None:
+                return "unreadable", "a media source the brain does not know"
+            if src[0] == "camera":
+                return "camera", "a camera's recording or picture"
+            continue
+        if scheme not in PLAIN_SCHEMES:
+            return "unreadable", "an address of a kind the brain does not know"
+        if not _host_on_internet(netloc):
+            return "unreadable", "an address on the home network, which may be a camera's"
+    return "", ""
 # A value written as one of the house system's templates is worked out by the house system, not read by the brain
 TEMPLATE_MARKS = ("{{", "{%", "{#")
 _ENTITY_RE = re.compile(r"(?<![a-z0-9_.])([a-z_]+)\.([a-z0-9_]+)(?![a-z0-9_.])")
@@ -501,8 +613,12 @@ def read_call(short: str, args, table: dict | None = None, *, require_rows: bool
             return                               # a setting's kind is checked below; a target's above
         if any(m in v for m in TEMPLATE_MARKS):
             bad("a template, which the brain cannot read")
-        if key not in TARGET_KEYS and _CAMERA_MEDIA_RE.search(v):
-            r.camera_media = True                # V04: a camera's picture played elsewhere is viewing a camera
+        if key not in TARGET_KEYS:
+            ak, why = address_kind(v)            # V04, fix round 5 (V10, V11): camera pictures and addresses
+            if ak == "camera":
+                r.camera_media = True            # a camera's picture played elsewhere is viewing a camera
+            elif ak == "unreadable":
+                bad(why)
         found = [f"{m.group(1)}.{m.group(2)}" for m in _ENTITY_RE.finditer(v.strip().lower())]
         if key not in ENTITY_KEYS:
             found = [e for e in found if _device_string(e, table)]     # fix round 3 (W08): "snap.jpg" is no device
@@ -533,7 +649,7 @@ def read_call(short: str, args, table: dict | None = None, *, require_rows: bool
     unknown = sorted(k for k in keys if k not in KNOWN_KEYS)
     if unknown:
         bad(f"an argument the brain cannot read ({unknown[0][:30]})")
-    name = "_".join(r.tool_words)
+    name = tool_key(short) or ""                 # fix round 5 (V15): the exact name only
     # the services named (generic tools, or a service field beside a named tool): each must be on SERVICE_TABLE
     named = []
     for s in services:
@@ -562,9 +678,15 @@ def read_call(short: str, args, table: dict | None = None, *, require_rows: bool
             bad("a service call that names no service, or several")
     elif entry is not None:
         op, r.tool_domains = entry[0], entry[1]
-        if ops and ops != {op}:
-            op = "other"                         # the name and a service field disagree
+        own = own_services(name)
+        if (ops and ops != {op}) or any((s.split(".", 1)[-1] if isinstance(s, str) else s) not in own
+                                        for s in services):
+            op = "other"                         # the name and a service field disagree (fix round 5, V12)
             bad("the tool's name and its service field disagree")
+        if name in ASSISTANT_READ_TOOLS and keys:
+            # the house system's assistant read tools take no argument: GetLiveContext reads every device whatever
+            # it is given, so a device named beside it does not narrow what it reads
+            bad("an assistant read tool given arguments it does not take")
         if op == "read" and not (not services and keys <= set(SELECTOR_KEYS) and no_values):
             bad("a read that carries more than the fields that name a device")
     elif _is_read_name(r.tool_words):
@@ -651,8 +773,8 @@ def entity_on_list(r: Reading, entity: str, *, plain_words_ok: bool = True) -> b
         if r.op == "position" and "position" in rule:
             return bool(r.values) and all(_is_closed_position(v) for v in r.values)
         return False
-    if d in STRICT_DOMAINS or d in GENERIC_DOMAINS:
-        return False                             # a camera, a siren, a scene, a script ...: the phone
+    if d not in PLAIN_SWITCH_DOMAINS:
+        return False                             # a camera, a siren, a scene, a script, a select ...: the phone
     return r.op in CROWN_LIST["plain_switch"] and plain_words_ok      # (e)
 
 

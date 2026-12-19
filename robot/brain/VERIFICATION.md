@@ -15,7 +15,7 @@ protocol and firmware installs applied. One heavy job at a time, `nice -n 19`, 4
 
 | Check | Command | Result |
 |---|---|---|
-| Full suite | `python3 -m pytest -q -p no:cacheprovider tests` | <!-- suite-count -->1753 passed in 535 s (2026-12-18)<!-- /suite-count -->, 0 failed, 0 skipped |
+| Full suite | `python3 -m pytest -q -p no:cacheprovider tests` | <!-- suite-count -->1857 passed in 536 s (2026-12-19)<!-- /suite-count -->, 0 failed, 0 skipped |
 | Before the brain work (after the step 8 patches) | same | 408 failed, 858 passed (1266) |
 | Revision B base | same | 1223 passed |
 | Quickstart on the virtual controller | `examples/quickstart.py` | exit 0: stands, turns 90 deg and glides 40 cm, rises to tall, `go` refused in tall (no motion), sits |
@@ -121,6 +121,21 @@ is viewing a camera; an unknown outside tool whose name or arguments say unlock,
 closed lists are data in `risha_brain/house_rule.py`. No limit, speed, time budget or safety-controller behaviour
 changed.
 
+### Round 6, fix round 5: house commands, one reader and the wording rule (2026-12-19), after the fifth review in `design/rev-c/round6/CHECK-MIND-6.md`
+
+| Check | Result |
+|---|---|
+| Full suite | 1857 passed in 536 s, 0 failed, 0 skipped (1753 before), inside `integration/run_all.sh` (every step passed; the brain count check failed only until README and VERIFICATION were brought to this run's count) |
+| New tests | 104 in `test_round6_housefix5.py` (findings V08 to V15 and the wording rule H6: every one of 20 rows that are not comfort against every command shape and nine mixes, 8,226 combinations, each question in English and Arabic; 2,400 further combinations from a seeded generator; 2,000 or more comfort calls with a device id in capitals, mixed case or padded; camera media sources, home network addresses and the house system's own assistant reads; exact tool names; plants Q12 and Q14). On the tree the review read (commit `d493c42`): 76 fail, 28 pass (the 28 guard what must keep working, or catch a planted fault) |
+| Changed tests | 3 expectations: in `test_round6_housefix3.py` a crown question for a comfort scene and a lock now names the lock ("I'll lock the Front door lock and 1 more"); in `test_round6_fixround.py` a script and an automation (Arabic) now carry the warning |
+
+Stricter only: an entity id is read in lower case by the policy as by the house system, and every device the full
+reading finds is classed; a phone question is the named strict form or carries the warning (two stated exceptions);
+camera integrations' media sources, image entities and the image proxy are a camera's picture, and a media source or an
+address the brain cannot place is unreadable; a named tool with a service field naming another service is unreadable;
+tools are known by their exact names; rule (e) is a closed list of plain switch domains. No limit, speed, time budget or
+safety-controller behaviour changed.
+
 ## 0a. Review fixes, 2026-12-04
 
 Run in the project container (Linux x86-64, 4 cores shared with background CAD and simulation jobs),
@@ -156,7 +171,7 @@ Nothing was run on hardware.
 
 ## 1. The test suite
 
-Latest run: <!-- suite-count -->1753 passed in 535 s (2026-12-18)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
+Latest run: <!-- suite-count -->1857 passed in 536 s (2026-12-19)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
 
 ```
 $ cd robot/brain && python3 -m pytest tests -q

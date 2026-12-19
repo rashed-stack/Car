@@ -70,6 +70,8 @@ TEXT: dict[str, tuple[str, str]] = {
     "act_read_all": ("I'll read the state of every house device", "سأقرأ حالة كل أجهزة المنزل"),
     "act_read_cameras": ("I'll read the state of the house cameras", "سأقرأ حالة كاميرات المنزل"),
     "act_list_cameras": ("I'll read the list of house cameras", "سأقرأ قائمة كاميرات المنزل"),
+    # fix round 5 (V13): the house system's own date and time read reaches no device
+    "act_read_clock": ("I'll read the date and time", "سأقرأ التاريخ والوقت"),
     # fix round 4 (V04): a camera's picture played on a media player
     "act_camera_media": ("I'll show a camera on {device}", "سأعرض كاميرا على {device}"),
     # fix round 4 (V05): the Arabic verbs that carry a noun ("الإنذار", "الكاميرا") before "every device ..." take the
@@ -193,16 +195,39 @@ VERBS = {
 DEVICE_KINDS = ("lock", "unlock", "open", "close", "camera", "turn_on", "turn_off", "arm", "disarm",
                 "camera_on", "camera_off", "toggle", "toggle_lock", "script", "scene", "automation", "read_state",
                 "list_devices", "unknown_device", "move", "toggle_cover", "toggle_alarm", "unsure",
-                "read_all", "read_cameras", "list_cameras", "camera_media", "comfort_call")
+                "read_all", "read_cameras", "list_cameras", "camera_media", "comfort_call", "read_clock")
 # fix round (M02, M06): the kinds whose undo class is not the verb table's
 KIND_UNDO = {"script": "cannot", "scene": "cannot", "automation": "cannot", "read_state": "none",
-             "read_all": "none", "read_cameras": "none", "list_cameras": "none",
+             "read_all": "none", "read_cameras": "none", "list_cameras": "none", "read_clock": "none",
              "list_devices": "none", "unknown_device": "cannot", "unsure": "may_open", "move": "can",
              "toggle_cover": "can", "toggle_alarm": "can", "camera_media": "cannot", "comfort_call": "can"}
 # fix round 2 (H3): when a call names several devices, the question says the strictest one's verb ("and N more")
 KIND_RANK = ("unsure", "unlock", "disarm", "open", "toggle_lock", "toggle_alarm", "toggle_cover", "camera_off",
              "camera_media", "camera", "camera_on", "move", "unknown_device", "script", "automation", "scene",
              "comfort_call", "toggle", "turn_off", "turn_on", "arm", "lock", "close", "read_state")
+# Fix round 5 (H6, the lead's wording invariant): when the decision for a house call is the paired phone, the question
+# has one of two forms. (a) The NAMED STRICT form: one of these kinds, each a verb that says unlock, disarm, open, or
+# view / switch off a camera, used only where the reading proves that is what the call does. (b) The WARNING form: the
+# tool's own words or the plain verb, what could be read of the target, and the sentence "this may unlock, disarm or
+# open it, and can't be undone from here". No third form, except the two stated below.
+PHONE_NAMED_KINDS = ("unlock", "disarm", "open", "toggle_lock", "toggle_alarm", "toggle_cover", "camera",
+                     "camera_off", "camera_media")
+# The stated exceptions to H6 (1), as data, each with its reason:
+PHONE_FORM_EXCEPTIONS = {
+    # the lead's exception: a light, climate or media intent by room (V03) that is the phone only because the area
+    # rule could not prove that the room holds nothing but comfort devices of that domain; in the house system that
+    # intent cannot reach a lock, an alarm, a door or a camera, so it is spoken with its mild verb and the room
+    "room_comfort_intent": "a comfort-domain intent by room, with no device named",
+    # H3 and the fifth review's V13: a provable read changes nothing and is said so ("it changes nothing"); the warning
+    # would be untrue. A read needs the phone only when it reads a camera's state, every device's state or the clock.
+    "provable_read": ("read_state", "read_all", "read_cameras", "list_cameras", "list_devices", "read_clock"),
+}
+# H6 (1 a): the kinds whose effect on a device the reading proves; the named strict form is used only when every
+# device the call names that is not a comfort row has one of these kinds
+PROVED_KINDS = PHONE_NAMED_KINDS + ("lock", "arm", "close", "turn_on", "turn_off", "toggle", "move", "read_state",
+                                    "camera_on")
+# H6 (2): when the decision is the crown hold (or the phone), the question names the safe verb the reading proved
+CROWN_KINDS = ("lock", "arm", "close", "read_state", "list_devices", "turn_on", "turn_off", "toggle")
 # the domains whose calls the brain names only from house_rule's reading, never from a guessed verb
 NAMED_ONLY_DOMAINS = ("lock", "alarm_control_panel", "camera", "cover", "valve")
 # the English word added to a device of these domains when its name lacks it ("the porch camera", "the house alarm")
@@ -494,13 +519,20 @@ def _kind_for(r, domain: str, short: str, service: str, entity: str | None = Non
             return "unsure"              # fix round 4 (V05): a call it cannot read is never "I'll show"
         return "camera" if _guess(short, service) == "camera" else "unsure"
     # any other domain (or none known)
+    if op in ("on", "off", "toggle") and domain and domain not in house_rule.GENERIC_DOMAINS \
+            and domain not in house_rule.PLAIN_SWITCH_DOMAINS and domain != "siren":
+        return "unknown_device"          # fix round 5 (H6): a select, a number ... has no plain switch
     if op == "on":
         return domain if domain in ("script", "scene", "automation") else "turn_on"
+    if op in ("off", "toggle") and domain in house_rule.GENERIC_DOMAINS:
+        return "unknown_device"          # fix round 5 (H6): a scene or script switched off is no proved effect
     if op in ("off", "toggle"):
         return {"off": "turn_off", "toggle": "toggle"}[op]
     if op in ("lock", "unlock", "open", "close", "arm", "disarm"):
-        return op
-    if op == "position" and len(vals) == 1 and _number(vals[0]):
+        # fix round 5 (H6): a lock, open or arm service on a device of another domain does nothing the brain can
+        # prove (a lock service acts on locks only): the tool's own words and the warning, never a promised verb
+        return "unknown_device" if domain else op
+    if op == "position" and len(vals) == 1 and _number(vals[0]) and not domain:
         return "move"
     if op in ("state", "position"):
         return "unknown_device"          # a write, never spoken as a read (Y01)
@@ -547,7 +579,11 @@ def house_call(short: str, args: dict, names: dict | None):
             (None if ent else "any")
     if r.op == "list":
         return ("list_cameras" if cameras else "list_devices"), "none", None, 0, None, None
-    devices = [] if r.areas else r.devices
+    if r.op == "clock":
+        return "read_clock", "none", None, 0, None, None      # fix round 5 (V13)
+    # fix round 5 (V09): a device NAMED beside an area is kept (it was dropped, and the area's domain field then
+    # passed for proof that only lights are reached); the rows an area matched are not devices named
+    devices = list(r.entities) if r.areas else r.devices
     place = _place(args, r)
     if not devices:
         given = r.domain_filter          # fix round 4 (V03): the domain fields, else the domains the tool fixes
@@ -561,7 +597,7 @@ def house_call(short: str, args: dict, names: dict | None):
             # media players carries no "may unlock" warning
             kind = _kind_for(r, given[0], short, service)
             if kind in ("turn_on", "turn_off", "toggle", "comfort_call"):
-                return kind, _undo_of(kind), None, 0, None, place
+                return kind, _undo_of(kind), None, 0, None, place, "room_comfort_intent"
             kind = "unsure"
         elif domain in house_rule.COMFORT_FILTER_DOMAINS and not r.device_classes:
             kind = _kind_for(r, domain, short, service)
@@ -594,19 +630,53 @@ def house_call(short: str, args: dict, names: dict | None):
         return kind, _undo_of(kind), None, 0, _figure(r, kind), place
     kinds = [(_kind_for(r, e.split(".", 1)[0], short, service, e, names), e) for e in devices]
     rank = {k: i for i, k in enumerate(KIND_RANK)}
-    kind, ent = min(kinds, key=lambda ke: rank.get(ke[0], len(rank)))
-    more = "unseen" if (r.unseen or r.wide) else None    # fix round 4 (H5): it also selects devices by area id, floor, label ...
+    # fix round 5 (H6 (2)): a device that is not a comfort row leads; among those, the strictest verb
+    kind, ent = min(kinds, key=lambda ke: (_row_comfort(ke[1], names), rank.get(ke[0], len(rank))))
+    # fix round 4 (H5): it also selects devices by area id, floor, label ...; fix round 5 (V09): or by an area beside
+    # the devices it names
+    more = "unseen" if (r.unseen or r.wide or r.areas) else None
     if r.unresolved and kind in ("turn_on", "turn_off", "toggle", "comfort_call"):
         return kind, "may_open", ent, len(devices) - 1, None, more        # W03: not every device it reaches is known
     if r.unresolved and kind in ("unknown_device", "lock", "arm", "close", "move", "read_state", "scene", "script",
                                  "automation"):
         kind = "unsure"                  # W03: not every device it reaches is known
     undo = _undo_of(kind)
+    if any(k not in PROVED_KINDS for k, e in kinds if not _row_comfort(e, names)):
+        undo = "may_open"                # fix round 5 (H6): an effect the reading cannot prove on a device that is not
+        #                                  comfort: the warning, whatever verb leads
     if more == "unseen":
         undo = "may_open"                # fix round 4 (H5): it may reach devices the brain cannot see
     if kind == "scene" and not _sets_only_comfort(ent, names):
         undo = "may_open"                # fix round 4 (V05): a scene that may set a lock, an alarm, a cover
     return kind, undo, ent, len(devices) - 1, _figure(r, kind), more
+
+
+def _row_comfort(entity: str, names: dict | None) -> bool:
+    """Fix round 5: True for a row the owner's table classes comfort whose domain cannot unlock, disarm or open (as the
+    policy's entity_class reads it: a cover only of a comfort class, a scene only when it sets comfort rows only)."""
+    row = (names or {}).get(entity) or {}
+    d = house_rule.domain_of(entity)
+    if str(row.get("class", "")).lower() != "comfort":
+        return False
+    if d == "scene":
+        return _sets_only_comfort(entity, names)
+    if d == "cover":
+        return str(row.get("device_class") or "") in house_rule.COMFORT_COVER_CLASSES
+    return d not in house_rule.STRICT_DOMAINS and d not in house_rule.GENERIC_DOMAINS
+
+
+def phone_form(kind: str, undo: str, exception: str | None = None) -> str:
+    """Fix round 5 (H6 (1)): "named", "warning" or the name of a stated exception, for a question whose decision is the
+    paired phone; "" when it would be none of them (the caller then adds the warning)."""
+    if kind in PHONE_NAMED_KINDS:
+        return "named"
+    if undo == "may_open":
+        return "warning"
+    if kind in PHONE_FORM_EXCEPTIONS["provable_read"]:
+        return "provable_read"
+    if exception == "room_comfort_intent":
+        return exception
+    return ""
 
 
 def _sets_only_comfort(entity: str | None, names: dict | None) -> bool:
@@ -779,7 +849,12 @@ def first_sentence(req, lang: str = "en", names: dict | None = None, undo_days: 
     if house:
         hk = house_call(short, args, names)       # fix round 2 (H3): house_rule's reading, as the policy decides
         if hk is not None:
-            kind, undo, entity, others, figure, place = hk
+            kind, undo, entity, others, figure, place = hk[:6]
+            exception = hk[6] if len(hk) > 6 else None
+            # fix round 5 (H6 (1)): a question whose decision is the phone is the named strict form, the warning form
+            # or a stated exception; anything else gets the warning (a mild verb is never left alone)
+            if getattr(req, "confirm_by", "") == "phone" and not phone_form(kind, undo, exception):
+                undo = "may_open"
     rec = recipients(args)
     item = item_text(args)
     days = _default_undo_days() if undo_days is None else int(undo_days)

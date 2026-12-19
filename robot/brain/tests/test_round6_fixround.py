@@ -249,7 +249,10 @@ def test_m05_a_path_is_the_item():
 
 def test_m06_scripts_and_scenes_are_named_and_not_called_undoable():
     q = S.confirm_question_text(R(HA + "turn_on", {"entity_id": "script.open_everything"}, "r", "owner"))
-    assert q.startswith("I'll run the open everything script through home assistant; it can't be undone."), q
+    # fix round 5 (H6): a script may do anything and its decision is always the phone, so "run" never stands alone:
+    # the warning follows it, still "can't be undone" (was "...; it can't be undone.")
+    assert q.startswith("I'll run the open everything script through home assistant; this may unlock, disarm or open "
+                        "it, and can't be undone from here."), q
     q = S.confirm_question_text(R(HA + "turn_on", {"entity_id": "scene.away"}, "r", "owner"))
     # fix round 4 (V05): with no table the brain cannot tell what a scene sets: the warning, still "can't be undone"
     assert q.startswith("I'll set the away scene through home assistant; this may unlock, disarm or open it, and "
@@ -258,7 +261,10 @@ def test_m06_scripts_and_scenes_are_named_and_not_called_undoable():
                                 names={"scene.away": {"name": "Away scene"}})
     assert q.startswith("I'll set the Away scene through"), q
     q = S.confirm_question_text(R(HA + "turn_on", {"entity_id": "automation.night"}, "r", "owner"), "ar")
-    assert q.startswith("سأشغّل الأتمتة «night» عبر نظام المنزل، ولا يمكن التراجع عن ذلك."), q
+    # fix round 5 (H6): an automation, like a script, may do anything: the warning follows (was "...، ولا يمكن التراجع
+    # عن ذلك.")
+    assert q.startswith("سأشغّل الأتمتة «night» عبر نظام المنزل، وقد يفتح ذلك القفل أو الباب أو يوقف الإنذار، ولا يمكن "
+                        "التراجع عنه من هنا."), q
     q = S.confirm_question_text(R(HA + "turn_on", {"entity_id": "scene.away"}, "r", "owner"), "ar")
     assert q.startswith("سأفعّل المشهد «away» عبر نظام المنزل، وقد يفتح ذلك القفل أو الباب أو يوقف الإنذار، ولا يمكن "
                         "التراجع عنه من هنا."), q                     # fix round 4 (V05)
