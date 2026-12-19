@@ -38,7 +38,7 @@ crown hold that comes after the announcement, with a shutter chime and an eye fl
 
 ## Use
 
-Last full run: <!-- suite-count -->1857 passed in 536 s (2026-12-19)<!-- /suite-count --> (written by `scripts/doc_counts.py` from the run's own summary line).
+Last full run: <!-- suite-count -->1963 passed in 617 s (2026-12-19)<!-- /suite-count --> (written by `scripts/doc_counts.py` from the run's own summary line).
 
 ```
 cd robot/brain

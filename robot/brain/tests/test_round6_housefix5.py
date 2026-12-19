@@ -76,7 +76,8 @@ OPENINGS = {
     "toggle_alarm": (("I'll arm or disarm",), ("سأشغّل الإنذار", "سأشغّل إنذار")),
     "toggle_cover": (("I'll open or close",), ("سأفتح",)),
     "camera_off": (("I'll turn off",), ("سأطفئ الكاميرا", "سأطفئ كاميرا")),
-    "show": (("I'll show",), ("سأعرض",)),
+    # fix round 6 (U04): the camera's snapshot is said as saving a picture from it
+    "show": (("I'll show", "I'll save a picture from"), ("سأعرض", "سأحفظ صورة من")),
 }
 # H6 (2): the openings a crown question may have (the safe verbs: lock, arm, close, read, list, the plain switch)
 CROWN_OPENINGS = {"en": ("I'll lock ", "I'll arm ", "I'll close ", "I'll read ", "I'll turn on ", "I'll turn off ",
@@ -434,10 +435,12 @@ UNREADABLE_CONTENT = ["media-source://some_new_integration/clip", "media-source:
                       "http://nvr.local/clip.mp4", "http://nvr/clip.mp4", "https://user:pw@cams.example.com/a.jpg",
                       "http://3232235796/snap.jpg", "http://0xC0A80114/snap.jpg", "http://cam.home.arpa/snap.jpg",
                       "srt://10.0.0.9:9000", "udp://239.0.0.1:1234", "ftp://files.example.com/clip.mp4",
-                      "/api/frigate/notifications/abc/snapshot.jpg", "file:///config/www/snap.jpg"]
+                      "/api/frigate/notifications/abc/snapshot.jpg", "file:///config/www/snap.jpg",
+                      # fix round 6 (H8, the lead's decision): no longer plain (they were in PLAIN_CONTENT)
+                      "media-source://media_source/local/song.mp3", "https://stream.example-radio.com/live.mp3",
+                      "https://8.8.8.8/stream.mp3", "/local/chime.mp3"]
 PLAIN_CONTENT = ["spotify:playlist:evening", "media-source://radio_browser/abcd-1234",
-                 "media-source://tts/cloud?message=hello", "media-source://media_source/local/song.mp3",
-                 "https://stream.example-radio.com/live.mp3", "https://8.8.8.8/stream.mp3", "/local/chime.mp3"]
+                 "media-source://tts/cloud?message=hello"]
 
 
 def _play(content):
@@ -464,7 +467,8 @@ def test_v10_v11_a_source_or_address_the_brain_cannot_place_is_unclassed(content
     for lang in ("en", "ar"):
         q = S.confirm_question_text(R(HA + "play_media", _play(content), d.reason, "owner", "phone"), lang,
                                     names=owner.house_table)
-        assert WARN[lang] in q or q.startswith("I'll show a camera"), q
+        # fix round 6 (H8 (3)): a value with a camera word (nvr, cam, cams) is now a camera: its Arabic opening too
+        assert WARN[lang] in q or q.startswith(("I'll show a camera", "سأعرض كاميرا")), q
     assert guest.decide(HA + "play_media", _play(content)).behavior == "deny"
 
 

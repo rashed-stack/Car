@@ -15,7 +15,7 @@ protocol and firmware installs applied. One heavy job at a time, `nice -n 19`, 4
 
 | Check | Command | Result |
 |---|---|---|
-| Full suite | `python3 -m pytest -q -p no:cacheprovider tests` | <!-- suite-count -->1857 passed in 536 s (2026-12-19)<!-- /suite-count -->, 0 failed, 0 skipped |
+| Full suite | `python3 -m pytest -q -p no:cacheprovider tests` | <!-- suite-count -->1963 passed in 617 s (2026-12-19)<!-- /suite-count -->, 0 failed, 0 skipped |
 | Before the brain work (after the step 8 patches) | same | 408 failed, 858 passed (1266) |
 | Revision B base | same | 1223 passed |
 | Quickstart on the virtual controller | `examples/quickstart.py` | exit 0: stands, turns 90 deg and glides 40 cm, rises to tall, `go` refused in tall (no motion), sits |
@@ -136,6 +136,20 @@ address the brain cannot place is unreadable; a named tool with a service field 
 tools are known by their exact names; rule (e) is a closed list of plain switch domains. No limit, speed, time budget or
 safety-controller behaviour changed.
 
+### Round 6, fix round 6: house commands, what a player may be told to play (2026-12-19), after the sixth review in `design/rev-c/round6/CHECK-MIND-6.md`
+
+| Check | Result |
+|---|---|
+| Full suite | 1963 passed in 617 s, 0 failed, 0 skipped (1857 before), inside `integration/run_all.sh` (the brain count check failed only until README and VERIFICATION were brought to this run's count; a first run was cut off by a machine restart and was run again) |
+| New tests | 106 in `test_round6_housefix6.py` (rule H8 and findings U01 to U04: every one of 107 address forms in every one of 15 text keys, 1,605 calls, for the owner and for a guest with the switch on and off; 2,400 further address-like values from a seeded generator; lists and mappings where a text is expected; camera source names; the plain forms of G2). On the tree the review read (commit `f9ad0bb`): 96 fail, 10 pass (the 10 guard what must keep working) |
+| Changed tests | 7 expectations: in `test_round6_housefix4.py` and `test_round6_housefix5.py` web addresses, relative paths and the house computer's media folder now need the phone (H8, the lead's decision), and the camera question may be in Arabic; in `test_round6_housefix3.py` and `test_round6_question.py` a camera snapshot is now said "I'll save a picture from ..." (U04), or with the warning when it carries a file path |
+
+Stricter only: content for a player (what to play or show, a source, an app, a file name) is plain only in a closed list
+of forms (plain words or an id; one music catalogue id form; internet radio and speech made from text as media sources);
+every web address, path, other scheme or disguise is unreadable, so the owner is asked on the paired phone and a guest is
+refused. The closed lists are data in `risha_brain/house_rule.py`. No limit, speed, time budget or safety-controller
+behaviour changed.
+
 ## 0a. Review fixes, 2026-12-04
 
 Run in the project container (Linux x86-64, 4 cores shared with background CAD and simulation jobs),
@@ -171,7 +185,7 @@ Nothing was run on hardware.
 
 ## 1. The test suite
 
-Latest run: <!-- suite-count -->1857 passed in 536 s (2026-12-19)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
+Latest run: <!-- suite-count -->1963 passed in 617 s (2026-12-19)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
 
 ```
 $ cd robot/brain && python3 -m pytest tests -q

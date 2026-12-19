@@ -137,7 +137,8 @@ OP_DOMAINS = {
     "arm": (ALARM,), "disarm": (ALARM,),       # alarm_control_panel.alarm_arm_*, alarm_disarm
     "position": (COVER, VALVE),                # cover.set_cover_position, valve.set_valve_position, HassSetPosition
     "state": None,                             # a state write: any entity
-    "view": (CAMERA,),                         # camera.snapshot, camera.play_stream: shows the camera's picture
+    "view": (CAMERA,),                         # camera.snapshot saves the camera's picture to a file (fix round 6,
+    #                                            U04); camera.play_stream sends the camera's stream to a player
 }
 # The house system's comfort services and assistant intents that change a setting of a light, a thermostat, a fan or
 # a media player ("setting"), by name, with the domains they act on (the intents fix their own domain).
@@ -162,6 +163,14 @@ READ_TOOLS = {"hass_climate_get_temperature": _C}
 # Tools that take or show a camera's picture (fix round 5, V15: camera.snapshot SAVES a picture to a file on the house
 # computer; camera.play_stream sends the camera's stream to a media player). Both need the paired phone.
 VIEW_TOOLS = ("snapshot", "camera_snapshot", "play_stream", "camera_play_stream")
+SNAPSHOT_NAMES = ("snapshot", "camera_snapshot")      # the view tools and services that save a picture (U04)
+
+
+def is_snapshot(short: str, service: str = "") -> bool:
+    """Fix round 6 (U04): the call is the camera's snapshot service (it saves a picture to a file)."""
+    return tool_key(short) in SNAPSHOT_NAMES or str(service or "") in SNAPSHOT_NAMES
+
+
 # Fix round 5 (V13): the read tools of the house system's own assistant server. GetLiveContext returns the state of
 # every device exposed to the assistant (the cameras' and locks' states included, no picture): a read of every
 # device. GetDateTime returns the house computer's date and time and reaches no device. Neither changes anything.
@@ -298,13 +307,17 @@ MAX_DEPTH = 6
 # address, the house system's camera proxy or stream paths, its HLS stream path, or a media source that names a camera.
 # Fix round 5 (V10): also the house system's image proxy and image entities (an image entity is most often a camera's
 # snapshot), and every media source of a camera integration (MEDIA_SOURCES below).
+# Fix round 6 (H8): this list stays IN FRONT only because it gives the better question ("I'll show a camera on ...");
+# nothing depends on it being complete any more (the plain forms of H8 below decide what may play). Added for the
+# question: the paths under which camera systems serve their clips and snapshots on the house computer (U01).
 CAMERA_MEDIA_PATTERNS = (r"\brtsps?://", r"\brtmps?://", r"/api/camera_proxy", r"/api/hls/", r"/api/image_proxy",
-                         r"media-source://camera", r"\bcamera\.[a-z0-9_]+", r"^\s*image\.[a-z0-9_]+\s*$")
+                         r"media-source://camera", r"\bcamera\.[a-z0-9_]+", r"^\s*image\.[a-z0-9_]+\s*$",
+                         r"/api/frigate/", r"/api/unifiprotect/", r"/api/nest/", r"/api/reolink/")
 _CAMERA_MEDIA_RE = re.compile("|".join(CAMERA_MEDIA_PATTERNS), re.I)
-# Fix round 5 (V10, V11): what an address in a value is, as a closed list. The house system plays a media source
-# "media-source://<integration>/...": each integration publishes its own. A source on CAMERA_SOURCES holds a camera's
-# pictures or recordings (viewing a camera: the paired phone; a guest hears the security sentence); a source on
-# PLAIN_SOURCES holds no camera picture; any other source is one the brain cannot read (unclassed).
+# Fix round 5 (V10): the house system plays a media source "media-source://<integration>/...": each integration
+# publishes its own. A source of kind "camera" holds a camera's pictures or recordings (viewing a camera: the paired
+# phone; a guest hears the security sentence); a source of kind "plain" holds nothing that can be a camera's picture or
+# a file of the house computer (H8 (1 b)); any other source is one the brain cannot read (unclassed).
 MEDIA_SOURCES = {
     "camera": ("camera", "the house system's live camera pictures"),
     "image": ("camera", "the house system's image entities, most often a camera's snapshot"),
@@ -314,59 +327,169 @@ MEDIA_SOURCES = {
     "reolink": ("camera", "a camera maker's recordings"),
     "netatmo": ("camera", "a camera maker's event clips"),
     "motioneye": ("camera", "a camera server's recordings"),
-    "radio_browser": ("plain", "internet radio stations"),
+    "radio_browser": ("plain", "internet radio stations, chosen by the station's id in a public radio directory"),
     "tts": ("plain", "speech the house system makes from text"),
-    "media_source": ("plain", "the house computer's own media folder"),
 }
-# The address schemes a value may carry: http and https only to a host on the internet (V11: an address on the home
-# network may be a camera's own web page, which the brain cannot tell from a picture's); a camera stream scheme is a
-# camera (CAMERA_MEDIA_PATTERNS); media-source by MEDIA_SOURCES; any other scheme is one the brain cannot read.
-PLAIN_SCHEMES = ("http", "https")
-LAN_SUFFIXES = (".local", ".lan", ".home", ".internal", ".localdomain", ".home.arpa", ".localhost", ".intranet",
-                ".corp", ".private")
-_ADDRESS_RE = re.compile(r"([a-z][a-z0-9+.\-]*)://([^/\s?#]*)", re.I)
+# Fix round 6 (H8, the lead's decision): sources that LEFT the plain list, with the reason (they are unreadable now).
+NOT_PLAIN_SOURCES = {
+    "media_source": "the house computer's own media folder: camera snapshots are commonly saved there (U02)",
+}
+
+# ------------------------------------------------------------------ H8: what a player may be told to play (fix round 6)
+# A text value of a house call that is not a target (a setting, the content to play, a source or app name, a file
+# name ...) is PLAIN only when it is one of the closed forms below. Everything else is UNREADABLE: every http or https
+# address whatever its host, every relative path, every other scheme, every value that looks like an address but does
+# not parse, JSON text. An unreadable value makes the whole call unreadable (H5 (2)): the owner's paired phone with the
+# warning question; a guest's "unknown device" sentence. The brain no longer asks "is this host a camera's or on the
+# home network?": that cannot be answered (the house computer answers under a public name, relays exist, any name can
+# resolve to a home address), so no host is ever plain.
+# (a) PLAIN WORDS OR AN ID: after Unicode normalisation (NFKC) and trimming, letters of any script (with their marks),
+#     digits, the plain space, and this closed set of punctuation, each with its reason:
+PLAIN_PUNCTUATION = {
+    "-": "titles and ids (Hi-Fi, AC-DC)", "_": "ids and the house system's mode names (heat_cool)",
+    ".": "abbreviations and decimals (Vol. 2); a host-shaped token is caught by the extra test below",
+    ",": "titles and lists of words", "'": "titles (Don't Stop)", "\u2019": "the typographic apostrophe of titles",
+    "(": "titles (Live)", ")": "titles (Live)", "&": "titles (Simon & Garfunkel)", "!": "titles (Help!)",
+    "+": "names (Disney+)", "#": "names (Channel #1)",
+    ":": "titles (Mission: Impossible); a scheme (letters then ':' then no space) is caught below",
+}
+# Never plain, whatever else holds (stated for the reader; none of them is on PLAIN_PUNCTUATION, so each fails by
+# itself): '/' and '\' in any form (full-width and look-alike slashes are not letters, digits or listed punctuation),
+# '%' (percent-encoding), '@' (user@host), '[' ']' (IPv6), '{' '}' '"' (JSON text, templates), '?' '=' (queries), '~'
+# (home folders), tabs, control and invisible characters (zero-width spaces, direction marks).
+NOT_PLAIN_STARTS = (".", "~", "www.")      # a hidden file, a home folder, a web host written without its scheme
+# A scheme: a run of letters, digits, '+', '.' or '-' then ':' directly followed by something that is not a space, or
+# ending the value ("http:" alone is no word either).
+SCHEME_RE = re.compile(r"(?:[^\W_]|[+.\-])+:(?=\S|$)")
+# The only schemes that may stand in plain content: music ids that name no host (H8 (1 a)), each with its form.
+PLAIN_MUSIC_IDS = {
+    # spotify:<kind>:<id> names one item of one music service's catalogue; the player asks that service for it, so it
+    # names no host, no file of the house computer and no camera. "spotify:local:..." (a file) is not on the form.
+    "spotify": (re.compile(r"spotify:(track|album|playlist|artist|episode|show):[A-Za-z0-9]+"),
+                "an item of the music service's catalogue, by its id"),
+}
+# The keys that carry WHAT TO PLAY OR SHOW: for these one more test, a token shaped like a host name or an IP address
+# (labels with dots between them and a last label of letters; digits with dots; two ':' in a row) is not plain.
+# search_query is words the house system searches its music for: the extra test does not apply to it.
+SHOW_KEYS = ("media_content_id",)
+# The keys that name a source, an input or an app of a player, or what to play: a value that carries a camera word
+# (below) counts as viewing a camera (H8 (3)), as a plug that feeds a camera does (W07).
+SOURCE_KEYS = ("source", "media_content_id", "search_query")
+# (c) THE TYPE OF THE CONTENT (media_content_type only): besides plain words (music, video, playlist, channel ...), a
+#     media type written exactly as the house system's media browser gives it for an item ("audio/mpeg" for a radio
+#     station, "video/mp4"): a type names no content and no host, it only tells the player how to read the content,
+#     which is judged by its own key. Lower-case ASCII, one of three top types, no parameters.
+MEDIA_TYPE_KEYS = ("media_content_type",)
+MEDIA_TYPE_RE = re.compile(r"(audio|video|image)/[a-z0-9][a-z0-9.+\-]{0,40}")
+CAMERA_SOURCE_WORDS = {
+    "camera": "a camera", "cameras": "cameras", "cam": "a camera", "cams": "cameras", "webcam": "a camera",
+    "ipcam": "a camera", "cctv": "closed-circuit cameras", "nvr": "a network video recorder (the cameras' recorder)",
+    "dvr": "a digital video recorder of cameras", "doorbell": "a doorbell camera", "intercom": "a door station's camera",
+    "surveillance": "the cameras", "frigate": "a camera recorder", "unifiprotect": "a camera system",
+    "reolink": "a camera maker", "motioneye": "a camera server", "blueiris": "a camera recorder",
+}
+CAMERA_SOURCE_WORDS_AR = ("كاميرا", "كاميرات", "مراقبة")     # camera, cameras, surveillance
+_HOST_LABELS_RE = re.compile(r"^[^\W_](?:[\w\-]*)(?:\.[\w\-]+)+\.?$")
+_DOTTED_DIGITS_RE = re.compile(r"^\d+(?:\.\d+)+\.?$")
 
 
-def _host_on_internet(netloc: str) -> bool:
-    """True only for a host the brain can place on the internet: a public IP address, or a dotted name whose last part
-    is letters and is not a home network's suffix. User names in the address, a bare name, a number: False."""
-    import ipaddress
-    if "@" in netloc:
+def _plain_char(c: str) -> bool:
+    import unicodedata
+    if c == " " or c in PLAIN_PUNCTUATION:
+        return True
+    return unicodedata.category(c)[0] in ("L", "M") or unicodedata.category(c) == "Nd"
+
+
+def _host_shaped(token: str) -> bool:
+    """A token shaped like a host name or an IP address: digits with dots, or labels with dots between them whose last
+    label is letters only (nip.io, localtest.me, 192.168.1.20.nip.io, abcd1234.ui.nabu.casa)."""
+    t = token.strip(".-_")
+    if _DOTTED_DIGITS_RE.match(t):
+        return True
+    if not _HOST_LABELS_RE.match(t):
         return False
-    host = netloc.rsplit(":", 1)[0] if netloc.count(":") == 1 else netloc
-    host = host.strip("[]").lower().rstrip(".")
-    try:
-        ip = ipaddress.ip_address(host)
-        return ip.is_global
-    except ValueError:
-        pass
-    if host == "localhost" or "." not in host or host.endswith(LAN_SUFFIXES):
-        return False
-    return bool(re.fullmatch(r"[a-z0-9\-]+(\.[a-z0-9\-]+)*\.[a-z]{2,}", host))
+    last = t.rstrip(".").rsplit(".", 1)[-1]
+    return last.isalpha()
+
+
+def plain_words_why(text: str, key: str | None = None) -> str:
+    """H8 (1 a): "" when this value is plain words or an id; else why it is not."""
+    import unicodedata
+    if not isinstance(text, str):
+        return "a value that is not a text"
+    norm = unicodedata.normalize("NFKC", text).strip(" ")     # the plain space only: a tab is never plain
+    if key in MEDIA_TYPE_KEYS and MEDIA_TYPE_RE.fullmatch(text):
+        return ""                         # (c): exactly a media type, as written (no normalisation, no space)
+    if "/" in norm or "\\" in norm:
+        return "an address or a path, which the brain does not read"
+    for c in norm:
+        if not _plain_char(c):
+            return "a character the brain does not read as words (U+%04X)" % ord(c)
+    if norm.lower().startswith(NOT_PLAIN_STARTS):
+        return "a value that begins like a file or a web host"
+    m = SCHEME_RE.search(norm)
+    if m and not any(form.fullmatch(norm) for form, _why in PLAIN_MUSIC_IDS.values()):
+        return "a scheme the brain does not read (%s)" % m.group(0)[:20]
+    if key in SHOW_KEYS:
+        if "::" in norm:
+            return "content shaped like an address"
+        for tok in re.split(r"[^\w.\-]+", norm):
+            if tok and _host_shaped(tok):
+                return "content with a host name or an address in it"
+    return ""
+
+
+def plain_source_why(text: str) -> str | None:
+    """H8 (1 b): None when the value is not a media source; "" when it is one of the plain list; else why not."""
+    import unicodedata
+    if not isinstance(text, str) or not text.startswith("media-source://"):
+        return None
+    if unicodedata.normalize("NFKC", text) != text:
+        return "a media source written with characters the brain does not read"
+    rest = text[len("media-source://"):]
+    src, _, item = rest.partition("/")
+    entry = MEDIA_SOURCES.get(src)
+    if entry is None or entry[0] != "plain":
+        return "a media source that is not on the plain list"
+    if any(c.isspace() and c != " " or not c.isprintable() for c in item) or "\\" in item or "://" in item \
+            or ".." in item or "%" in item:
+        return "a media source item the brain does not read"
+    return ""
+
+
+def _camera_word(text: str) -> bool:
+    """H8 (3): the value carries a camera word (after NFKC, in any letter case, camelCase split: "ＮＶＲ", "IPCam")."""
+    import unicodedata
+    norm = unicodedata.normalize("NFKC", str(text))
+    ws = set(words_of(norm)) | set(re.split(r"[\W_]+", norm.casefold()))
+    return bool(ws & set(CAMERA_SOURCE_WORDS)) or any(w in norm for w in CAMERA_SOURCE_WORDS_AR)
+
+
+def content_kind(text: str, key: str | None = None) -> tuple[str, str]:
+    """Fix round 6 (H8): ("camera" | "unreadable" | "", why) for a text value that is not a target.
+    "camera": a camera's picture or a source named for one (the better question; the list in front);
+    "unreadable": anything not on the closed list of plain forms; "": plain words, an id, or a plain media source."""
+    if _CAMERA_MEDIA_RE.search(text):
+        return "camera", "a camera's picture"
+    m = re.search(r"media-source://([^/\s]*)", text, re.I)
+    if m and MEDIA_SOURCES.get(m.group(1).lower(), ("",))[0] == "camera":
+        return "camera", "a camera's recording or picture"
+    if key in SOURCE_KEYS and _camera_word(text):
+        return "camera", "a source, an app or content named for a camera"
+    src = plain_source_why(text)
+    if src is not None:
+        return ("unreadable", src) if src else ("", "")
+    why = plain_words_why(text, key)
+    if why:
+        return "unreadable", why
+    return "", ""
 
 
 def address_kind(text: str) -> tuple[str, str]:
-    """Fix round 5 (V10, V11): ("camera" | "unreadable" | "", why) for a value that is not a target. "camera": the
-    value is a camera's picture; "unreadable": an address the brain cannot place; "": nothing of the kind."""
-    if _CAMERA_MEDIA_RE.search(text):
-        return "camera", "a camera's picture"
-    low = text.strip().lower()
-    if low.startswith("/api/"):
-        return "unreadable", "an address on the house computer the brain does not know"
-    for m in _ADDRESS_RE.finditer(text):
-        scheme, netloc = m.group(1).lower(), m.group(2)
-        if scheme == "media-source":
-            src = MEDIA_SOURCES.get(netloc.lower())
-            if src is None:
-                return "unreadable", "a media source the brain does not know"
-            if src[0] == "camera":
-                return "camera", "a camera's recording or picture"
-            continue
-        if scheme not in PLAIN_SCHEMES:
-            return "unreadable", "an address of a kind the brain does not know"
-        if not _host_on_internet(netloc):
-            return "unreadable", "an address on the home network, which may be a camera's"
-    return "", ""
+    """Kept for readers of fix round 5: the content test for the key that carries what to play (H8)."""
+    return content_kind(text, "media_content_id")
+
+
 # A value written as one of the house system's templates is worked out by the house system, not read by the brain
 TEMPLATE_MARKS = ("{{", "{%", "{#")
 _ENTITY_RE = re.compile(r"(?<![a-z0-9_.])([a-z_]+)\.([a-z0-9_]+)(?![a-z0-9_.])")
@@ -614,7 +737,7 @@ def read_call(short: str, args, table: dict | None = None, *, require_rows: bool
         if any(m in v for m in TEMPLATE_MARKS):
             bad("a template, which the brain cannot read")
         if key not in TARGET_KEYS:
-            ak, why = address_kind(v)            # V04, fix round 5 (V10, V11): camera pictures and addresses
+            ak, why = content_kind(v, key)       # V04, fix round 6 (H8): the closed list of plain forms
             if ak == "camera":
                 r.camera_media = True            # a camera's picture played elsewhere is viewing a camera
             elif ak == "unreadable":

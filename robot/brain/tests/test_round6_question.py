@@ -70,9 +70,10 @@ ROWS = [
     ("mcp__homeassistant__cover_open", {"entity_id": "cover.garage_door"}, {}, "phone",
      "I'll open the garage door through home assistant; it can be undone. " + PHONE_EN,
      "سأفتح «garage door» عبر نظام المنزل، ويمكن التراجع عن ذلك. " + PHONE_AR),
+    # fix round 6 (U04): the snapshot saves a picture to a file; it shows nothing (was "I'll show the porch camera")
     ("mcp__homeassistant__camera_snapshot", {"entity_id": "camera.porch"}, {}, "phone",
-     "I'll show the porch camera through home assistant; it can't be undone. " + PHONE_EN,
-     "سأعرض الكاميرا «porch camera» عبر نظام المنزل، ولا يمكن التراجع عن ذلك. " + PHONE_AR),
+     "I'll save a picture from the porch camera through home assistant; it can't be undone. " + PHONE_EN,
+     "سأحفظ صورة من الكاميرا «porch» عبر نظام المنزل، ولا يمكن التراجع عن ذلك. " + PHONE_AR),
     ("mcp__mind__install_skill", {"name": "plant-care", "description": "Reminds you to water the plants"}, {},
      "crown_or_phone",
      'I\'ll install the skill: "plant-care"; you can remove it later. ' + CROWN_EN,

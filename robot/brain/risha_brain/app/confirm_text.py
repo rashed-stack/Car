@@ -52,6 +52,9 @@ TEXT: dict[str, tuple[str, str]] = {
     "act_open": ("I'll open {device}", "سأفتح {device}"),
     "act_close": ("I'll close {device}", "سأغلق {device}"),
     "act_camera": ("I'll show {device}", "سأعرض الكاميرا {device}"),
+    # fix round 6 (U04): the camera's snapshot service saves a picture to a file on the house computer; it shows nothing
+    "act_camera_save": ("I'll save a picture from {device}", "سأحفظ صورة من الكاميرا {device}"),
+    "act_camera_save_place": ("I'll save a picture from {device}", "سأحفظ صورة من كاميرا {device}"),
     "act_turn_on": ("I'll turn on {device}", "سأشغّل {device}"),
     "act_turn_off": ("I'll turn off {device}", "سأطفئ {device}"),
     "act_arm": ("I'll arm {device}", "سأشغّل الإنذار {device}"),         # fix round (M09): the alarm is named
@@ -195,15 +198,18 @@ VERBS = {
 DEVICE_KINDS = ("lock", "unlock", "open", "close", "camera", "turn_on", "turn_off", "arm", "disarm",
                 "camera_on", "camera_off", "toggle", "toggle_lock", "script", "scene", "automation", "read_state",
                 "list_devices", "unknown_device", "move", "toggle_cover", "toggle_alarm", "unsure",
-                "read_all", "read_cameras", "list_cameras", "camera_media", "comfort_call", "read_clock")
+                "read_all", "read_cameras", "list_cameras", "camera_media", "comfort_call", "read_clock",
+                "camera_save")
 # fix round (M02, M06): the kinds whose undo class is not the verb table's
 KIND_UNDO = {"script": "cannot", "scene": "cannot", "automation": "cannot", "read_state": "none",
              "read_all": "none", "read_cameras": "none", "list_cameras": "none", "read_clock": "none",
              "list_devices": "none", "unknown_device": "cannot", "unsure": "may_open", "move": "can",
-             "toggle_cover": "can", "toggle_alarm": "can", "camera_media": "cannot", "comfort_call": "can"}
+             "toggle_cover": "can", "toggle_alarm": "can", "camera_media": "cannot", "comfort_call": "can",
+             "camera_save": "cannot"}
 # fix round 2 (H3): when a call names several devices, the question says the strictest one's verb ("and N more")
 KIND_RANK = ("unsure", "unlock", "disarm", "open", "toggle_lock", "toggle_alarm", "toggle_cover", "camera_off",
-             "camera_media", "camera", "camera_on", "move", "unknown_device", "script", "automation", "scene",
+             "camera_media", "camera", "camera_save", "camera_on", "move", "unknown_device", "script", "automation",
+             "scene",
              "comfort_call", "toggle", "turn_off", "turn_on", "arm", "lock", "close", "read_state")
 # Fix round 5 (H6, the lead's wording invariant): when the decision for a house call is the paired phone, the question
 # has one of two forms. (a) The NAMED STRICT form: one of these kinds, each a verb that says unlock, disarm, open, or
@@ -211,7 +217,7 @@ KIND_RANK = ("unsure", "unlock", "disarm", "open", "toggle_lock", "toggle_alarm"
 # tool's own words or the plain verb, what could be read of the target, and the sentence "this may unlock, disarm or
 # open it, and can't be undone from here". No third form, except the two stated below.
 PHONE_NAMED_KINDS = ("unlock", "disarm", "open", "toggle_lock", "toggle_alarm", "toggle_cover", "camera",
-                     "camera_off", "camera_media")
+                     "camera_off", "camera_media", "camera_save")
 # The stated exceptions to H6 (1), as data, each with its reason:
 PHONE_FORM_EXCEPTIONS = {
     # the lead's exception: a light, climate or media intent by room (V03) that is the phone only because the area
@@ -514,7 +520,8 @@ def _kind_for(r, domain: str, short: str, service: str, entity: str | None = Non
         if op in ("on", "off"):
             return "camera_" + op
         if op == "view":
-            return "camera"
+            # fix round 6 (U04): the snapshot saves a picture to a file; play_stream shows the camera on a player
+            return "camera_save" if house_rule.is_snapshot(short, service) else "camera"
         if r.unreadable:
             return "unsure"              # fix round 4 (V05): a call it cannot read is never "I'll show"
         return "camera" if _guess(short, service) == "camera" else "unsure"

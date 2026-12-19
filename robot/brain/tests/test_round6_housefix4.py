@@ -398,10 +398,17 @@ def test_v04_a_camera_stream_on_the_tv_is_viewing_a_camera(content):
 
 def test_v04_other_media_on_the_tv_stays_comfort():
     owner, guest = owner_guest()
-    for content in ("spotify:playlist:evening", "http://radio.example/stream.mp3", "media-source://media_source/local/a.mp3"):
+    for content in ("spotify:playlist:evening",):
         args = {"entity_id": TV, "media_content_id": content, "media_content_type": "music"}
         assert owner.decide(HA + "play_media", args).behavior == "allow", content
         assert guest.decide(HA + "play_media", args).behavior == "allow", content
+    # fix round 6 (H8, the lead's decision): a web address, whatever its host, and the house computer's own media
+    # folder are not plain forms any more: the owner's phone, a guest refused (they ran with no question before)
+    for content in ("http://radio.example/stream.mp3", "media-source://media_source/local/a.mp3"):
+        args = {"entity_id": TV, "media_content_id": content, "media_content_type": "music"}
+        d = owner.decide(HA + "play_media", args)
+        assert d.behavior == "ask" and d.confirm_by == "phone", content
+        assert guest.decide(HA + "play_media", args).behavior == "deny", content
 
 
 def _q(owner, tool, args, lang="en"):

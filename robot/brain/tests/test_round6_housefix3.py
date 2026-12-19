@@ -535,8 +535,10 @@ def test_w06_camera_read_by_a_plain_name_or_area():
     # leads, the comfort scene is the one more (was "I'll set the movie scene and 1 more")
     ("turn_on", {"entity_id": "scene.movie", "target": {"entity_id": "lock.front_door"}}, "en",
      "I'll lock the Front door lock and 1 more"),
-    ("camera_snapshot", {"entity_id": "camera.porch", "filename": "/tmp/snap.jpg"}, "en", "I'll show the porch camera "
-                                                                                          "through"),
+    # fix round 6 (H8): a file path is not a plain form, so the call cannot be read in full: the tool's own words and
+    # the warning (was "I'll show the porch camera through"; U04: without a path it is "I'll save a picture from")
+    ("camera_snapshot", {"entity_id": "camera.porch", "filename": "/tmp/snap.jpg"}, "en",
+     "I'll camera snapshot on the porch camera through"),
     ("turn_off", {"entity_id": "siren.hall"}, "ar", "سأطفئ صفارة الإنذار «Hall»"),     # fix round 4 (V05): own name
     ("call_service", {"domain": "lock", "service": "unlock"}, "ar", "سأفتح قفل كل جهاز في المنزل يصل إليه الأمر"),
     ("turn_off", {}, "ar", "سأطفئ كل جهاز في المنزل يصل إليه الأمر"),

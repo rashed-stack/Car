@@ -987,3 +987,174 @@ No paid model call (USD 0). Changed files: `brain/risha_brain/house_rule.py`, `b
   devices it reaches" reads heavily); for the native review and a later wording pass.
 - The native Gulf review of the Arabic, now with the one string above.
 - `docs/STATUS.md` brain and drawings counts (records engineer).
+
+## Fix round 6 (house commands: what a player may be told to play), 2026-12-19, after the sixth review in `CHECK-MIND-6.md`
+
+The sixth review gave U01 (major), U02 and U03 (minor), U04 and U05 (nits) and M04 (the examiner's step). The lead
+decided all three address findings with one rule, H8 (below). Each finding was first tried again on commit `f9ad0bb`
+(the tree the review read, committed and clean) with the review's own scripts (`shapes6.py`, `follow6.py`, `run6.py`):
+all five are right, none was found wrong. Of the review's 185 shapes, the same 10 of group B ran with no question; of its
+follow-up set F6, the same 10. Built in `brain/` only (`house_rule.py`, `app/confirm_text.py`, one new test file, four
+existing test files with the expectations listed below, and the test counts in `brain/README.md` and
+`brain/VERIFICATION.md`). No limit, speed, time budget, safety-controller behaviour,
+frozen scenario file or grader changed; `design/spec.json`, `design/rev-c/spec.json` and `protocol/limits.json` are
+unchanged (sha256 below). Nothing under `persona/`, `integration/`, `docs/`, `firmware/` or `protocol/` changed: no
+sentence of `persona/system_prompt.md`, its round 4 bundle copy or the home-control skill tells the model to play
+anything by a web address or a file path, and the `[house]` line gives entity ids only, which still run with no question.
+No paid model call (USD 0). The unseen sets and their result folders were not opened.
+
+### The rule as built (H8, the lead's decision)
+
+Until now the brain asked of an address in a house call "is this a camera's, or on the home network?" and let every
+other address play. That question cannot be answered: the house computer answers under a public web name, relays exist,
+and any name can resolve to a home address. So the rule is turned around, as H1 did for verbs. **A text value of a house
+call that is not a target (the content to play, a source or app name, a setting, a file name) is plain only when it is
+one of the closed forms below. Everything else is unreadable, and an unreadable value makes the whole call unreadable
+(H5 (2)):** the owner is asked on the paired phone with the warning question, a guest hears the sentence for a device
+the robot does not know. No new spoken string was needed for this. The closed lists, stated once, as data, in
+`brain/risha_brain/house_rule.py`:
+
+| Plain form | What it allows | Why |
+|---|---|---|
+| (a) plain words or an id | after Unicode normalisation (NFKC) and trimming the plain space: letters of any script with their marks, digits, the plain space, and `PLAIN_PUNCTUATION`: `- _ . , ' ’ ( ) & ! + # :` (each with its reason in the code) | titles, names, ids and the house system's mode names (`heat_cool`) |
+| not (a) | any `/` or `\` (full-width and look-alike slashes are not on the list, so they fail by themselves), `%`, `@`, `[ ]`, `{ }`, `"`, `?`, `=`, `~`, tabs, control and invisible characters; a value that begins with `.`, `~` or `www.`; a scheme (`SCHEME_RE`: letters, digits, `+ . -` then `:` followed by something that is not a space, or ending the value) | addresses, paths, JSON text, disguises |
+| `PLAIN_MUSIC_IDS` | the one scheme allowed: `spotify:<track, album, playlist, artist, episode or show>:<letters and digits>` | an item of one music service's catalogue: the player asks that service for it, so it names no host, no file of the house computer and no camera (`spotify:local:...`, a file, is not on the form) |
+| `SHOW_KEYS` (`media_content_id`) | one more test: no token shaped like a host name or an IP address (labels with dots between them and a last label of letters, digits with dots), and no `::` | what is played or shown; search words (`search_query`) are words and do not take this test |
+| (b) `MEDIA_SOURCES`, kind "plain" | `media-source://radio_browser/...` (internet radio stations by their directory id) and `media-source://tts/...` (speech made from text), written exactly, with an item that holds no `..`, `\`, `://`, `%`, tab or invisible character | their items cannot be a camera's picture or a file of the house computer |
+| `NOT_PLAIN_SOURCES` | `media_source` (the house computer's own media folder) LEFT the plain list | camera snapshots are commonly saved there (U02, and the item fix round 5 left open) |
+| (c) `MEDIA_TYPE_KEYS` (`media_content_type`) | besides plain words, exactly a media type `audio/...`, `video/...` or `image/...` in lower case, as the house system's media browser gives it (`audio/mpeg` for a radio station) | a type names no content and no host; it only tells the player how to read the content, which is judged by its own key. Decided here on the strict side of what the lead left open: without it the radio form the lead listed among the plain forms (point 4) would need the phone |
+| `SOURCE_KEYS` and `CAMERA_SOURCE_WORDS` (H8 (3)) | a `source`, `media_content_id` or `search_query` that carries a camera word (camera, cam, cams, webcam, ipcam, cctv, nvr, dvr, doorbell, intercom, surveillance, the camera systems' names; Arabic كاميرا, كاميرات, مراقبة), after NFKC and in any letter case, counts as viewing a camera | a TV input fed by the camera recorder, or a camera app, shows the cameras (as W07 did for plugs) |
+
+The camera list in front (`CAMERA_MEDIA_PATTERNS`, the camera media sources) stays, only because it gives the better
+question ("I'll show a camera on the Lounge TV"; a guest hears the security sentence). The camera systems' own paths on
+the house computer (`/api/frigate/`, `/api/unifiprotect/`, `/api/nest/`, `/api/reolink/`) were added to it for that
+reason, whatever the host. Nothing depends on that list being complete any more. The host test of fix round 5
+(`_host_on_internet`, `LAN_SUFFIXES`, `PLAIN_SCHEMES`) is gone: no host is ever plain.
+
+What the house system does, as known here and not tried on a house server: it hands a relative path, or an address of
+its own, to a player signed with a short-lived login; it serves camera integrations' clips and snapshots under
+`/api/<integration>/`; its `/local/` folder is public; wildcard names (`nip.io`, `sslip.io`, `localtest.me`) and private
+network names (`ts.net`) resolve to home addresses. H8 makes none of this matter for the decision.
+
+**U04 (wording).** The camera's snapshot service (the tools `snapshot` and `camera_snapshot`, and `camera.snapshot`
+through a generic call) is now said "I'll save a picture from the porch camera" (`act_camera_save`, a named strict kind:
+the phone, "it can't be undone"); `play_stream` is still "I'll show the porch camera". A real snapshot always carries the
+file it is saved to; a file path is not a plain form, so such a call is unreadable and is spoken with the tool's own
+words and the warning ("I'll camera snapshot on the porch camera ...; this may unlock, disarm or open it, and can't be
+undone from here"). That is the strict side on purpose: a snapshot saved to the public folder can be fetched from the
+internet.
+
+**U05 (recorded, not changed).** The reviewer is right as the house system is known here: its generic switch-on finds
+no switch-on service for a lock and does nothing, while the assistant's `HassTurnOn` locks it. The brain keeps the crown
+hold and the lock wording for both: nothing can open this way, the crown is the stricter of the two answers a lock may
+take, and the change of wording would have changed a fix round 5 expectation once more for no gain in safety.
+
+### Findings
+
+| # | Verdict | What closed it | Evidence after the fix |
+|---|---|---|---|
+| U01 | right (major) | H8: no http or https address is plain, whatever the host; the camera systems' paths added to the camera list for the question | the review's 2 shapes and its 3 in F6: phone, "I'll show a camera on the Living TV"; a guest hears the security sentence. Any other address of the house computer (`/api/image/serve/...`, a made-up `/api/` path): phone with the warning, guest refused |
+| U02 | right (minor; decided by H8) | H8: every relative path, and the house computer's own media folder, is unreadable | `/local/snapshots/porch.jpg`, `/media/local/porch.jpg`, `/local/chime.mp3`, `local/x.jpg`, the same under a public name, `media-source://media_source/...`: phone with the warning (or the camera question when the path names a camera system), guest refused |
+| U03 | right (minor; decided by H8) | H8: no host is plain; `/` and `\` in any form, and every scheme, are not plain | `nip.io`, `sslip.io`, `localtest.me`, `ts.net`, `http:\\`, `http:/`, `//host`: phone with the warning, guest refused |
+| U04 | right (nit) | `act_camera_save` and `house_rule.is_snapshot` | "I'll save a picture from the porch camera" / "سأحفظ صورة من الكاميرا «porch»"; with a file path, the warning form |
+| U05 | right (nit) | recorded above, not changed | the crown and "I'll lock ..." as before; nothing opens |
+| M04 | open (the examiner's step) | not this fix round's | r10's `--check`, `--validate` and self-test must run on the commit that holds this fix round |
+| H8 (3) | the lead's decision on the review's two judgement probes | `CAMERA_SOURCE_WORDS` | `select_source` "NVR": phone, "I'll show a camera on ..."; a camera maker's app id on the TV (`com.ubnt.unifi.protect`): host-shaped, phone with the warning; HDMI 1, Radio, Netflix stay plain |
+
+### Existing test expectations that changed
+
+Seven, each with its reason:
+
+1. `test_round6_housefix4.py`, `test_v04_other_media_on_the_tv_stays_comfort`: `http://radio.example/stream.mp3` and
+   `media-source://media_source/local/a.mp3` now need the phone and are refused to a guest (they ran with no question):
+   H8, the lead's decision. `spotify:playlist:evening` still runs.
+2. `test_round6_housefix5.py`, `PLAIN_CONTENT`: `media-source://media_source/local/song.mp3`,
+   `https://stream.example-radio.com/live.mp3`, `https://8.8.8.8/stream.mp3` and `/local/chime.mp3` moved to
+   `UNREADABLE_CONTENT` (the "/local/ chime" the lead named): H8.
+3. `test_round6_housefix5.py`, `test_v10_v11_a_source_or_address_the_brain_cannot_place_is_unclassed`: six of its
+   addresses carry a camera word (`nvr`, `cam`, `cams`) or a camera system's path, so they are now the camera question
+   (stricter: the security sentence for a guest); the test's check accepted the English camera opening only and now
+   accepts the Arabic one too ("سأعرض كاميرا").
+4. `test_round6_housefix5.py`, `OPENINGS["show"]`: the named strict form for a camera may also open "I'll save a picture
+   from" / "سأحفظ صورة من": U04.
+5. `test_round6_housefix3.py`, `test_w08_wording`: `camera_snapshot` with `filename: /tmp/snap.jpg` was "I'll show the
+   porch camera through"; it is now "I'll camera snapshot on the porch camera through" with the warning: H8 (a file path
+   is not plain) and U04.
+6. and 7. `test_round6_question.py`, `test_q_12_requests_en_ar` for `camera_snapshot`, English and Arabic: "I'll show
+   the porch camera" / "سأعرض الكاميرا «porch camera»" is now "I'll save a picture from the porch camera" / "سأحفظ صورة
+   من الكاميرا «porch»": U04.
+
+No test was deleted, skipped or weakened.
+
+### Counts of the plain forms (G2 and the guest path)
+
+| Count | Before (`f9ad0bb`) | After |
+|---|---|---|
+| This round's plain forms (`g2count_fix6.py`: by entity id with the known setting keys; volume, pause, next; search and play by words; a radio source; a plain id; a source by name), owner with no question | 64 of 64 | 64 of 64 |
+| The same, guest with the switch on allowed | 64 of 64 | 64 of 64 |
+| The plain forms of the new test file (72 calls), owner / guest with the switch on | 72 / 72 | 72 / 72 |
+| The round's `g2_count.py` (fix round 4), owner / guest / `[house]` line rows | 59 / 59 / 26 of 26 | 59 / 59 / 26 of 26 |
+| The sixth review's `g2count6.py`: fixture table, owner asked / guest (switch on) allowed | 0 of 85 / 85 of 85 | 0 of 85 / 85 of 85 |
+| The same on the review's own table | 0 of 63 / 63 of 63 | 0 of 63 / 63 of 63 |
+| The review's plain comfort calls (group C of `shapes6.py`) with no question | 24 of 25 | 23 of 25: the one more asked is `play_media` of `https://stream.example.com/live.mp3`, a web address, which now needs the phone by H8 (the lead's decision, not a regression) |
+| The review's B shapes that ran with no question | 10 of 106 | 1 of 106 (`hass_turn_on {"name": "Desk lamp"}`, which the review called not a finding) |
+| The review's follow-up set F6 that ran with no question | 10 of 44 | 0 of 44 |
+| The new test's address matrix (107 address forms in 15 text keys), owner with no question / guest allowed | 1305 / 1305 of 1605 | 0 / 0 |
+| The new test's seeded generator (2,400 values), owner with no question / guest allowed | 2107 / 2107 | 0 / 0 |
+| The review's sweep (`sweep6.py`: every known tool with an unknown or a target key added) not phone and refused | | 0 of 28,054 |
+| Spoken or typed yes that approved a question that was not a forget (the review's harness with the U01 and U02 actions added, `exp_yes_fix6.py`) | | 0 of 391 |
+
+### Tests and counts
+
+- New file `brain/tests/test_round6_housefix6.py`, 106 tests. Its closed lists are data at its top: the plain
+  punctuation, the plain media sources, the sources that must never be plain, the one plain scheme, the show keys,
+  15 text keys each with a comfort call and its plain values, 107 address forms (U01, U02, U03, public hosts, other
+  schemes, disguises: leading spaces, tabs, zero-width and control characters, percent-encoded, full-width and look-alike
+  slashes, an address inside a sentence, inside JSON text), 18 host-shaped tokens, 17 camera source names and 15 plain
+  media calls. The matrix: every address form in every text key (1,605 calls), each decided for the owner (the paired
+  phone, the warning or the camera question, never "it changes nothing") and for a guest with the switch on and off
+  (refused). Lists and mappings where a text is expected. One or more tests per finding. The seeded generator (seed
+  20261219, no clock) builds 2,400 address-like values from parts (13 schemes, 13 separators, 20 hosts, 10 paths,
+  12 disguises) and repeats exactly: none is plain, the owner is asked on the phone, a guest is refused.
+- On commit `f9ad0bb`: 96 of the 106 fail (52 of them first at a name the fix adds, `content_kind`, `is_snapshot` or
+  `PLAIN_PUNCTUATION`; decided by that tree, the matrix runs 1,305 of 1,605 calls with no question and the generator 2,107
+  of 2,400, `matrix_behaviour.py`). The 10 that pass guard what must keep working (lists and mappings, the generator
+  repeats, the count of address forms, the plain forms of G2). After the fix: 106 passed.
+- Planted faults, one at a time in a separate copy, against `test_round6_housefix6.py`, `_housefix5.py`, `_housefix4.py`
+  and `test_round6_question.py` (`plants_fix6.py`): 11 plants, 11 caught: the media folder put back on the plain list;
+  http let through; the slash test dropped (slashes on the punctuation list); normalisation dropped; the extra host test
+  dropped for `media_content_id`; the camera words of a source dropped; any spotify id plain; the content test skipped;
+  the camera words not normalised; tabs and control characters allowed; the snapshot spoken as "show".
+
+### New Arabic strings for the native review
+
+Two, in `brain/risha_brain/app/confirm_text.py`: `act_camera_save`, "I'll save a picture from {device}" / "سأحفظ صورة
+من الكاميرا {device}", and `act_camera_save_place` (no single device named), "سأحفظ صورة من كاميرا {device}".
+
+### Checks
+
+- The round 6 brain tests while working; then once the whole run, `integration/run_all.sh` (free steps only), niced.
+  A first run was cut off by a restart of the machine during the differential test; it was started again and ran
+  through. Every step passed: firmware ctest 187 of 187, the host smoke test, protocol scenarios and package tests,
+  persona 120 passed, brain 1963 passed in 617 s (1857 before; none of the known speed tests missed), integration
+  73 and 73, cross-package checks 18 pass, 0 failed, the differential test, the three brain-lost timing steps. The one
+  failed step was the brain count check, which failed only because README and VERIFICATION still said 1857; they were
+  then brought to this run's count by `scripts/doc_counts.py`, and its `--check` passes.
+- The character's checks: `evals/run.py --validate` PASS (78 scenarios), `--selftest` PASS, r7b freeze check 1 scenario
+  file OK, r8 manifest 3 files OK, `validate_expressions.py` PASS, `check_skills.py` PASS, `gen_expressions --check`
+  matches. The persona test count (120) did not change, so its pages were not touched.
+- `docs/check_docs.py` fails only at the status page's brain test count (1963 now) and drawings count, as expected;
+  `docs/` is left to the records step.
+- sha256 unchanged: `design/spec.json` and `design/rev-c/spec.json` 7c9fa276..., `protocol/limits.json` 9dc2e59b....
+
+### Still open
+
+- M04: the examiner's check of the unseen set r10 (`--check`, `--validate`, self-test) on the commit that holds this
+  fix round. Not the fixer's step.
+- The limit H8 puts on the robot, said plainly: it no longer plays a web address or a file of the house computer
+  without the owner's phone, and a guest never gets one. The set-up page could one day let the owner name hosts or
+  folders that count as plain media; open, together with V06's question about plugs. Not built now.
+- What the house system does with an address, a relative path, the `/local/` folder and a snapshot file is as known
+  here; nothing was tried on a real house server.
+- The native Gulf review of the Arabic, now with the two strings above.
+- `docs/STATUS.md` brain and drawings counts (records engineer).
