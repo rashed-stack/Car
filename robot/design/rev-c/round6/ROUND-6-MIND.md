@@ -1158,3 +1158,209 @@ Two, in `brain/risha_brain/app/confirm_text.py`: `act_camera_save`, "I'll save a
   here; nothing was tried on a real house server.
 - The native Gulf review of the Arabic, now with the two strings above.
 - `docs/STATUS.md` brain and drawings counts (records engineer).
+
+## Fix round 7 (house commands: rules H9 (a device with no row, named by its own id) and H10 (inputs, sources and apps of a player), and the seventh review), 2026-12-19
+
+Two sources: the seventh review (`CHECK-MIND-6.md`, "Seventh review": T01 to T06, M04), and the free self-test of the
+unseen set r10 on the tree after fix round 6 (`PAID-R10.md` section 3, aggregates only: 120 of 121 ideal scripts
+passed; the one that failed, a long owner scenario, switches a light that has no row in the evaluation owner table and
+answers the question with a crown hold). The lead decided both (H9, H10, T02 and the smaller points); where those
+decisions differ from an earlier record of this file, they win, and the rows below say so. Before: commit `b346c33`
+(committed and clean; the only files not committed are the paid result files of r10, which were not opened). Every
+finding was first tried again on a private copy of `b346c33` with the review's own scripts (`shapes7.py`,
+`follow7.py`, `eufy.py`, `run7.py`): all six are right, none was found wrong; the outputs are the same as the
+review's, byte for byte in the list of flagged shapes. Built in `brain/` (`house_rule.py`, `app/confirm_text.py`, one
+new test file, two existing test files with the expectations listed below, the test counts in `brain/README.md` and
+`brain/VERIFICATION.md`) and one sentence of `persona/skills/home-control/SKILL.md` (below). No limit, speed, time
+budget, safety-controller behaviour, frozen scenario file or grader changed; `design/spec.json`,
+`design/rev-c/spec.json` and `protocol/limits.json` are unchanged (sha256 below). Nothing under `integration/`,
+`docs/`, `firmware/` or `protocol/` changed. No paid model call (USD 0). The unseen sets and their result folders were
+not opened.
+
+### The rule as built
+
+**H9: a device with no row, named by its own id (the spec's rule, no stricter).** Fix round 4 built H5 (1) as "a
+device the owner's table does not hold makes the call unreadable" (the paired phone only). That was stricter than the
+spec leaf `house_controls.unclassed` ("a device or tool with no row ... takes the security class"), and the free
+self-test of r10 caught it. Corrected, in one place (`house_rule.read_call`, with the policy's existing code deciding):
+
+| A device the table does not hold, named ... | Now | Why |
+|---|---|---|
+| by its own entity id (`domain.object`) in an entity field (`entity_id`, `entity_ids`, `entity`, `entities`, at any depth, also inside `target` or `data`), of a domain of `HOUSE_DOMAINS` | READ by the id's domain (`Reading.no_row`); the policy classes it "unclassed" (`entity_class`, unchanged: a lock, alarm panel, camera, siren, valve or a cover with no device class stays "security" by its domain) and decides it like a security row of that domain with no name, no area and no device class | the spec leaf; H9 (1), (2) |
+| by a name or an area that matches no row; a name that matches several rows | unchanged: unreadable, or no single device (the paired phone) | H9 (4): its domain is unknown |
+| by an id in a field that is not an entity field (a name field, a content value, an argument's own name) | unchanged: unreadable | H9 (1) says "in a key that takes entity ids" |
+| by an id whose domain is not one of the house system's (`gizmo.x`), or a value that does not parse as ids | unchanged: unreadable | H9 (4) |
+| in a call that is unreadable for any other reason (an unknown key, a target key such as `area_id`, a wrong value kind, content that is not plain, a security word in front) | unchanged: that reason decides | H9 (3): H9 removes exactly one cause of "unreadable" |
+
+What this gives, by the existing code of the closed list (H1), for the unlocked owner: a light, switch, fan, helper
+toggle, media player, thermostat, humidifier or remote with no row, switched on, off or toggled with no security word
+in the call: crown hold or phone (rule (e)); locking a lock, arming an alarm panel, closing a cover or a valve, a read
+of a device that is not a camera: crown hold or phone (rules (a) to (d)); everything else: the paired phone. Never
+comfort, never without a question. A guest is refused: the sentence for a device the robot does not know
+(`unclassed_to_guest`); for an id of a domain that is security by the spec's classes (a lock, an alarm panel, a camera,
+a siren, a valve, a cover with no device class) the guest hears the security sentence, exactly as on every tree since
+revision C (the policy's `_locked_security`, not changed by this round; both sentences say nothing about whether the
+device exists). Decided here on the existing code, and said plainly for the lead: H9 (2) names the unclassed sentence;
+the security-domain ids keep the sentence the spec's classes give them. The question is built by the same code as for
+a security row and names the device by its id's words ("I'll turn on the porch through home assistant; it can be
+undone. Hold my crown to allow it, or say no.").
+
+**H10: inputs, sources and apps of a player (a closed list of plain names; T01, T04).** A value of `source`
+(`media_player.select_source`: a TV switches to the input of that name, a streaming box opens the app of that name),
+and the content of `play_media` when its type names an app, an input or a source (`APP_TYPES`: app, apps,
+application, activity, input, source, after case folding and squeezing), is plain only when, after NFKC, case folding
+and squeezing out spaces, hyphens and underscores, it is on `PLAIN_SOURCE_NAMES` in `house_rule.py` (it must also be
+plain words by H8 (1 a)):
+
+| Group | Names (squeezed) | Reason |
+|---|---|---|
+| (a) generic inputs, each with an optional number of one or two digits | hdmi, hdmiarc, hdmiearc, tv, livetv, antenna, aerial, cable, satellite, av, aux, component, composite, optical, coaxial, usb, bluetooth, tuner, radio, fm, am, dab, dab+, cd, phono, linein, analog, analogue, digital, game, pc, dvd, bluray, airplay, cast | a socket, a tuner or a receiver of the player itself; the name says which, not what feeds it |
+| (b) music, radio and film services | netflix, youtube, youtubemusic, youtubekids, spotify, applemusic, appletv, appletv+, primevideo, amazonprimevideo, amazonmusic, disney+, tunein, tuneinradio, deezer, tidal, anghami, shahid | each plays its own catalogue from its own servers and shows no picture of the home |
+| not on the list | a browser, a home-control app, a camera maker's or a doorbell's app, a media server that plays the owner's own files (Plex, Kodi, Jellyfin ...), screen mirroring, and every other name | they can show the home or another app's screen |
+
+Everything else is unreadable (H5 (2)): the owner is asked on the paired phone with the warning form, a guest is
+refused. The camera words stay in front only for the better question ("I'll show a camera on the Lounge TV"; a guest
+hears the security sentence): they are now matched also as part of a token with digits around it (`NVR1`, `IPCam2`,
+`Camera1`) and, for the camera systems' names, in the squeezed value (`CAMERA_SYSTEM_NAMES`: unifiprotect, blueiris,
+motioneye, surveillancestation, frigatenvr). Nothing depends on that list: a test empties it and every name off the
+plain list still needs the phone. What the house system does with a source name (hands it to the player, which picks an
+input or opens an app of that name) is as known here, not tried on a TV or a streaming box.
+
+**T02: search words are words.** `search_query` left `SOURCE_KEYS` (the camera words no longer apply to it). For the
+search key only, the plain form of H8 (1 a) is relaxed exactly as the lead wrote it, stated once as `SEARCH_RULE`:
+
+| Sign | In search words |
+|---|---|
+| `/` | only between two letters or digits, in a token (the run between spaces) with no `.` and no `:` ("AC/DC", "24/7 Lo-fi", "50/50") |
+| `:` | anywhere except directly before `/` or `\` ("10:30 news", "Re:Zero"); the scheme test does not apply |
+| everything else of H8 (1 a) | stays: NFKC first; no `\`, no `//`, no `%`, no leading `/`, `.`, `~` or `www.`, no control or invisible character |
+
+So "http://x", "http:/x", "//host/x", "/local/x", "example.com/a", "192.168.1.20/x" and "file:x/y" stay unreadable as
+search words. The word lists in front still apply to every value (H2): "Camera Obscura" still needs the phone (the word
+camera), now with the warning form and never "I'll show a camera". For the lead, said plainly: by the stated rule, a
+colon form with no slash is plain search words, so ten of fix round 6's address forms ("http:192.168.1.20",
+"https:example.com", "http:", "data:x", "javascript:alert(1)", "tel:123", "spotify:local:a:b:c:1", "youtube:abc",
+"x-sonos-http:abc", "fe80::1") now run as search words with no question; a search looks them up as titles and fetches
+nothing.
+
+**T03.** A call whose every device is a comfort row but that the word lists in front class as security (a word of the
+security lists in a value: "Alarm Clock Radio", "Eufy Security", a light's effect "alarm") took a crown hold, spoken
+with the tool's own words. No verb of the crown list is proved on a security device there, so H1's default holds:
+`house_rule.confirm_by` now answers the paired phone, spoken with the warning form (English and Arabic alike).
+
+**T05.** The question keeps the word "play": a tool name of more than four words that begins with the house system's
+assistant prefix "hass" is spoken without that prefix ("I'll media search and play on the Lounge TV ..."). The snapshot
+wording stays as built in fix round 6: a real snapshot carries a file name, a file name is a path, so it is asked with
+the warning form; "I'll save a picture from ..." is used only for a snapshot without a file name.
+
+### Findings
+
+| # | Verdict | What closed it | Evidence after the fix |
+|---|---|---|---|
+| T01 (major) | right | H10: a closed list of plain input, source and app names (`PLAIN_SOURCE_NAMES`); the camera words in front matched also with digits and in the makers' spellings, for the question only | the review's names `UniFi Protect`, `Unifi-Protect`, `Blue Iris`, `Blue_Iris`, `Motion Eye`, `Camera1`, `Cameras2`, `Cam1`, `CAM2`, `IPCam2`, `NVR1`, `DVR2`, `CCTV2`, `Doorbell2` as a source and as an app: phone, "I'll show a camera on ..."; a guest hears the security sentence. `Ring`, `Nest`, `Hik-Connect`, `Kamera`, `Cámara` and every other name off the list: phone with the warning, guest refused. The review's 89 BM shapes: no question 14 before, 2 after (`play_media` of "Porch" as `image/jpeg`, which the review called not a finding, and the search words "UniFi Protect porch", T02); F7: no question 48 and one crown before, 10 after (5 plain names on the list: HDMI 2, Netflix, Radio, TV, Game; 5 search words, T02) |
+| T02 (minor) | right; decided by the lead | `search_query` out of `SOURCE_KEYS`; `SEARCH_RULE` | "AC/DC", "Re:Zero", "24/7 Lo-fi", "50/50", "10:30 news", "Cam'ron" run with no question; a guest with the switch on gets them; 65 address forms as search words still need the phone |
+| T03 (minor) | right | `confirm_by`: a call whose every device is comfort is never on the crown list | `select_source` "Eufy Security" and `play_media` "Alarm Clock Radio": phone, warning form in both languages (before: crown, the tool's words) |
+| T04 (nit) | right | H10 | `select_source` "192.168.1.20": phone with the warning, guest refused |
+| T05 (nit) | right | "play" kept; snapshot wording recorded above | "I'll media search and play on the Lounge TV ..." |
+| T06 (nit) | right | a test for Z18 (`test_t06_only_the_stated_media_type_form_is_plain`: `text/html`, `application/json` and 14 more must need the phone); Z03 recorded: a second guard covers it, no test needed | the Z18 plant is caught (plants below) |
+| M04 | open (the examiner's step) | not this fix round's | r10's `--check`, `--validate` and self-test must run on the commit that holds this fix round |
+| r10 self-test (lg10) | right (the lead: H9) | H9 | on the evaluation owner table, `light.porch` (no row) on and off: crown hold or phone, the crown hold lets it run through the real app, "I'll turn on the porch ... Hold my crown"; a guest is refused with the unclassed sentence |
+
+### Existing test expectations that changed
+
+Three, each with its reason:
+
+1. `test_round6_housefix5.py`, `test_v15_plant_q12_every_target_must_be_a_row`: `turn_on` of a comfort light and
+   `switch.unknown_thing` (no row; also in capitals) was unreadable; it is now read, `no_row` lists the switch, the owner
+   is asked with the crown hold or the phone, a guest is refused: H9 (5 e). The same test now also asserts that an id
+   of a domain the house system does not have (`gizmo.unknown_thing`) stays unreadable.
+2. `test_round6_housefix6.py`, `test_h8_matrix_no_address_form_is_plain_in_any_text_key[search_query]`: the ten
+   colon forms listed above are now plain search words (T02, the lead's decision); they are listed once in the test
+   (`SEARCH_WORDS_BY_T02`), which asserts that exactly these are plain and every other address form is not.
+3. `test_round6_housefix6.py`, `test_h8_3_a_source_named_for_a_camera_is_viewing_a_camera`: the same names as search
+   words were the camera question; now (T02) they run with no question, except the four that hold a word of the lists
+   in front (`Porch camera`, `Doorbell`, `Cameras`, `Intercom`): the paired phone with the warning form (T03), guest
+   refused. The source half of the test is unchanged.
+
+No test was deleted, skipped or weakened beyond these three, each decided by the lead.
+
+### Counts of the plain forms (G2 and the guest path)
+
+Counted by a script on the private copy of `b346c33` (before) and on the fixed tree (after), owner unlocked and a guest
+with the comfort switch on. "No question" means the call runs at once for the owner; "guest" means a guest with the
+switch on gets it.
+
+| Set of plain calls | Calls | Owner, no question: before / after | Guest allowed: before / after |
+|---|---|---|---|
+| the `[house]` line forms (G2) | 38 | 38 / 38 | 38 / 38 |
+| plain media (titles, stated media types, house files) | 15 | 15 / 15 | 15 / 15 |
+| H10 plain names as a `source` | 54 | 54 / 54 | 54 / 54 |
+| H10 plain names as an app in `play_media` | 54 | 54 / 54 | 54 / 54 |
+| T02 search titles ("AC/DC", "Re:Zero", ...) | 44 | 20 / 43 | 20 / 43 |
+| fix round 6's plain set (`g2count_fix6`) | 64 | 64 / 64 | 64 / 64 |
+| the review's own count (`g2count7`): fixture / review table | 46 / 81 | asked 0 / asked 0, both trees | 46 / 81, both trees |
+
+The one search title still asked is "Camera Obscura band" (the word camera, H2). G2 (at least 40 owner plain calls
+with no question, at least 20 guest comfort calls with the switch on) holds before and after; no plain call lost its
+way through.
+
+### Tests and counts
+
+- New file `brain/tests/test_round6_housefix7.py`: 266 tests. On `b346c33` 78 of them fail (every H9, H10, T02, T03 and
+  T05 point) and 188 pass (the guards that must hold on both trees); on the fixed tree 266 pass. They hold: H9 on the
+  evaluation owner table through the real app stack (crown hold runs the call); a comparison with commit `ac21d2a` (the
+  tree before fix round 4) on 510 no-row calls (that tree: 151 crown, 359 phone; before: 510 phone; after: 73 crown,
+  437 phone; looser than `ac21d2a`: 0; stricter: 78, all on/off/toggle of domains off rule (e); guests: 510 refused);
+  a matrix of 1,471 no-row calls in 6 columns with every question checked; 2,400 calls from a seeded generator (seed
+  20261219); the H10 lists as data, 54 names on the list, 183 names off it, the review's T01 names, 1,200 generated
+  names, and a test that empties the camera words and still finds every name off the list on the phone; 44 search
+  titles and 65 search address forms (T02); 5 calls for T03; T05; 16 media types for T06 (Z18); the G2 counts.
+- Planted faults: 13 faults planted one at a time in a copy, run against fix rounds 5, 6 and 7 and the question tests;
+  12 caught (H9 five ways, H10 three ways, Z18, the camera words back on the search key, the T03 rule dropped, T05).
+  Not caught: removing the second guard of T02 (a colon before a slash); the first guard (a token with `:` may not hold
+  `/`) already refuses every such value, and 521 tests pass with it removed. Recorded, not a gap in what reaches the
+  house.
+- Round 6 brain tests (13 files with the new one): 939 passed.
+- Whole brain suite: 2229 passed in 672 s (was 1963 before this fix round); `brain/README.md` and
+  `brain/VERIFICATION.md` set by `scripts/doc_counts.py`, its `--check` passes.
+- Persona tests: 120 passed (unchanged count; `test_revc_persona.py` 12 passed after the one sentence of the skill).
+
+### New Arabic strings for the native review
+
+None. No spoken string was added or changed; the T03 and H10 questions use the existing warning and camera strings.
+
+### Checks
+
+- The whole check (`integration/run_all.sh`, once, not cut off): every step passed except the brain count check, which
+  was stale (1963) before the counts were written and passes after. Firmware 187 of 187, host smoke and quick start
+  passed, protocol scenarios 31 of 31, protocol 334 passed, persona 120, brain 2229 (no speed test missed),
+  integration 73 and 73, collision check passed, cross-package 18 pass with 0 warnings and 0 failures, the two
+  safety controllers agree on 82 of 82, brain-lost standing 934.1 / 982.3 / 990.5 ms, arcs and spins 875.8 / 901.1 /
+  975.2 ms, the tall case 1275.8 / 1279.9 / 1284.3 ms (budget 1400 ms).
+- The house sweep of fix round 6 on the fixed tree: 28,054 variants, 0 that were not the paired phone for the owner and
+  refused for a guest. Spoken yes: 621 answers judged, 0 let a call through (the run was cut at its last action by my
+  own time limit, before its summary line; every answer before was judged).
+- Character validators: `validate_expressions.py`, `check_skills.py`, `evals/run.py --validate` (78 scenarios),
+  `evals/run.py --selftest`, `heldout_r7b/run_r7b.py --check`, `heldout_r8/run_r8.py --check` and
+  `gen_expressions.py --check` all pass (r7b and r8 note files changed since their freeze, allowed).
+- `docs/check_docs.py` fails only on `docs/STATUS.md`'s brain test count (1377, now 2229) and drawings count (155, now
+  156), as expected; `docs/` was not touched.
+- sha256 unchanged: `design/spec.json` and `design/rev-c/spec.json` 7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059,
+  `protocol/limits.json` 9dc2e59be23aac36ebc850c6a0a868ef521a249f0a4d6f6401bdf9e4fffc2204. `firmware/`, `protocol/`
+  and `docs/` show no difference from `b346c33`.
+
+### Still open
+
+- M04: the examiner's check of r10 (`--check`, `--validate`, self-test) on the commit that holds this fix round. Not the
+  fixer's step.
+- The limit H10 puts on the robot, said plainly: a TV input or app whose name is not on the short list (a TV's own
+  input renamed "Living room box", a regional streaming app) now needs the owner's phone, and a guest never gets it. The
+  set-up page could read each player's own list of inputs and apps and let the owner mark them; open, together with V06
+  (what each plug feeds) and the owner setting for plain-media hosts of H8. Not built now.
+- `test_b14` (from the paid run's note): it failed once under load and passed 5 of 5 alone; the body waits only 100 ms
+  for the next state frame. A test that depends on timing; nothing changed.
+- For the lead: the security-domain ids with no row keep the security sentence for a guest (above), and the colon forms
+  that are now plain search words (above). Both are as the stated rules give them; neither lets anything be fetched or
+  reached.
+- The native Gulf review of the Arabic (no new string this round).
+- `docs/STATUS.md` brain and drawings counts (records engineer).

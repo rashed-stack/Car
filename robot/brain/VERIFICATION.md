@@ -15,7 +15,7 @@ protocol and firmware installs applied. One heavy job at a time, `nice -n 19`, 4
 
 | Check | Command | Result |
 |---|---|---|
-| Full suite | `python3 -m pytest -q -p no:cacheprovider tests` | <!-- suite-count -->1963 passed in 617 s (2026-12-19)<!-- /suite-count -->, 0 failed, 0 skipped |
+| Full suite | `python3 -m pytest -q -p no:cacheprovider tests` | <!-- suite-count -->2229 passed in 672 s (2026-12-19)<!-- /suite-count -->, 0 failed, 0 skipped |
 | Before the brain work (after the step 8 patches) | same | 408 failed, 858 passed (1266) |
 | Revision B base | same | 1223 passed |
 | Quickstart on the virtual controller | `examples/quickstart.py` | exit 0: stands, turns 90 deg and glides 40 cm, rises to tall, `go` refused in tall (no motion), sits |
@@ -150,6 +150,21 @@ every web address, path, other scheme or disguise is unreadable, so the owner is
 refused. The closed lists are data in `risha_brain/house_rule.py`. No limit, speed, time budget or safety-controller
 behaviour changed.
 
+### Round 6, fix round 7: house commands, a device with no row (H9) and the inputs, sources and apps of a player (H10) (2026-12-19), after the seventh review in `design/rev-c/round6/CHECK-MIND-6.md`
+
+| Check | Result |
+|---|---|
+| Full suite | 2229 passed in 672 s, 0 failed, 0 skipped (1963 before), inside `integration/run_all.sh` (the brain count check failed only until README and VERIFICATION were brought to this run's count; no speed test missed) |
+| New tests | 266 in `test_round6_housefix7.py` (H9: the evaluation table's light with no row, crown hold through the real app; a differential of 510 calls against the tree before fix round 4, none looser; a matrix of 1,471 calls on no-row ids of every domain in six columns; 2,400 further combinations from a seeded generator; H10: 54 plain names, 183 names off the list as a source and as an app, 1,200 generated names; T02: 44 titles, 65 address forms as search words; T03, T05, T06). On the tree the review read (commit `b346c33`): 78 fail, 188 pass (the 188 guard what must keep working) |
+| Changed tests | 3 expectations: in `test_round6_housefix5.py` a device with no row named by its own id is now read by its domain (H9); in `test_round6_housefix6.py` ten colon forms are now plain search words, and camera names as search words run with no question unless a word of the lists in front stands in them (T02) |
+
+H9 is the spec's rule (a device with no row takes the security class), no stricter: a call that names such a device by
+its own entity id is read by the id's domain and decided like a security row of that domain (never comfort; the owner is
+asked; a guest is refused). H10 is stricter: a source, an input or an app of a player is plain only when it is on a
+closed list of generic inputs and music, radio and film services; everything else needs the paired phone and is refused
+to a guest. Search words may hold "/" and ":" as words (T02). No limit, speed, time budget or safety-controller
+behaviour changed.
+
 ## 0a. Review fixes, 2026-12-04
 
 Run in the project container (Linux x86-64, 4 cores shared with background CAD and simulation jobs),
@@ -185,7 +200,7 @@ Nothing was run on hardware.
 
 ## 1. The test suite
 
-Latest run: <!-- suite-count -->1963 passed in 617 s (2026-12-19)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
+Latest run: <!-- suite-count -->2229 passed in 672 s (2026-12-19)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
 
 ```
 $ cd robot/brain && python3 -m pytest tests -q

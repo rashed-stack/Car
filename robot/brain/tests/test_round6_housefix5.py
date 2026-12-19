@@ -558,10 +558,20 @@ def test_v15_exact_names_are_known(tool):
 
 
 def test_v15_plant_q12_every_target_must_be_a_row():
-    r = house_rule.read_call("turn_on", {"entity_id": [K, "switch.unknown_thing"]}, TABLE, require_rows=True)
+    # fix round 7 (H9, the lead's decision; the spec leaf house_controls.unclassed): a device named by its own entity id
+    # that the table does not hold is READ by its id's domain and decided like a security row of that domain (it was
+    # unreadable here). It is never comfort: the owner is asked (a plain switch: crown hold or phone), a guest refused.
+    for ident in ("switch.unknown_thing", "SWITCH.UNKNOWN_THING"):
+        r = house_rule.read_call("turn_on", {"entity_id": [K, ident]}, TABLE, require_rows=True)
+        assert not r.unreadable and r.no_row == ["switch.unknown_thing"], r
+        owner, guest = owner_guest()
+        d = owner.decide(HA + "turn_on", {"entity_id": [K, ident]})
+        assert d.behavior == "ask" and d.confirm_by == "crown_or_phone", d
+        assert guest.decide(HA + "turn_on", {"entity_id": [K, ident]}).behavior == "deny"
+    # a device the table does not hold that is named any other way, or of a domain the house system does not have,
+    # still makes the call unreadable
+    r = house_rule.read_call("turn_on", {"entity_id": [K, "gizmo.unknown_thing"]}, TABLE, require_rows=True)
     assert r.unreadable and "table" in r.unreadable
-    r = house_rule.read_call("turn_on", {"entity_id": [K, "SWITCH.UNKNOWN_THING"]}, TABLE, require_rows=True)
-    assert r.unreadable
 
 
 @pytest.mark.parametrize("args", [{"entity_id": K, "effect": "{{ states('sensor.x') }}"},

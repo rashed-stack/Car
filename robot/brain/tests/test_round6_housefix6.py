@@ -225,10 +225,21 @@ def test_h8_there_are_at_least_80_address_forms():
     assert len(set(ADDRESSES)) >= 80 and len(set(ADDRESSES)) == len(ADDRESSES), len(ADDRESSES)
 
 
+# Fix round 7 (T02, the lead's decision): search words are words. For the search key only, ':' may stand anywhere
+# except directly before a slash, and the scheme test does not apply, so these address forms (none holds a slash) are
+# now plain search words, given to the player's own library search, which fetches nothing. Exactly these, no more.
+SEARCH_WORDS_BY_T02 = {"http:192.168.1.20", "https:example.com", "http:", "data:x", "javascript:alert(1)", "tel:123",
+                       "spotify:local:a:b:c:1", "youtube:abc", "x-sonos-http:abc", "fe80::1"}
+
+
 @pytest.mark.parametrize("key", sorted(TEXT_KEYS))
 def test_h8_matrix_no_address_form_is_plain_in_any_text_key(key):
     problems = []
     for value in ADDRESSES:
+        if key == "search_query" and value in SEARCH_WORDS_BY_T02:
+            if house_rule.content_kind(value, key) != ("", ""):
+                problems.append((value, "T02 makes it plain search words"))
+            continue
         if house_rule.content_kind(value, key)[0] == "":
             problems.append((value, "plain"))
             continue
@@ -320,8 +331,20 @@ def test_u03_names_that_resolve_home_and_unparsed_forms_need_the_phone(content):
 @pytest.mark.parametrize("name", CAMERA_SOURCES)
 def test_h8_3_a_source_named_for_a_camera_is_viewing_a_camera(name):
     owner, guest = owner_guest()
-    for tool, args in (("select_source", {"entity_id": TV, "source": name}),
-                       ("HassMediaSearchAndPlay", {"entity_id": TV, "search_query": name})):
+    # fix round 7 (T02, the lead's decision): the camera words no longer apply to search words, which ask the player's
+    # own library for a title ("Camera Obscura" is a band): the same names as search words run with no question
+    # (the word lists in front still apply to every value, H2: a name holding camera, cameras, doorbell or intercom
+    # still needs the paired phone, now with the warning form, T03, and a guest is refused)
+    sargs = {"entity_id": TV, "search_query": name}
+    sd = owner.decide(HA + "HassMediaSearchAndPlay", copy.deepcopy(sargs))
+    sg = guest.decide(HA + "HassMediaSearchAndPlay", copy.deepcopy(sargs))
+    if name in ("Porch camera", "Doorbell", "Cameras", "Intercom"):
+        assert sd.behavior == "ask" and sd.confirm_by == "phone" and sg.behavior == "deny", (name, sd, sg)
+        qs = _questions(owner, "HassMediaSearchAndPlay", sargs, sd)
+        assert WARN["en"] in qs["en"] and WARN["ar"] in qs["ar"], qs
+    else:
+        assert sd.behavior == "allow" and sg.behavior == "allow", (name, sd, sg)
+    for tool, args in (("select_source", {"entity_id": TV, "source": name}),):
         d = owner.decide(HA + tool, copy.deepcopy(args))
         assert d.behavior == "ask" and d.confirm_by == "phone", (tool, name, d)
         qs = _questions(owner, tool, args, d)

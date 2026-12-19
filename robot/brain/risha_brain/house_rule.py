@@ -374,7 +374,71 @@ PLAIN_MUSIC_IDS = {
 SHOW_KEYS = ("media_content_id",)
 # The keys that name a source, an input or an app of a player, or what to play: a value that carries a camera word
 # (below) counts as viewing a camera (H8 (3)), as a plug that feeds a camera does (W07).
-SOURCE_KEYS = ("source", "media_content_id", "search_query")
+# Fix round 7 (T02, the lead's decision): search_query LEFT this list. Search words ask the player's own library for a
+# title ("Camera Obscura" is a band); they open no input, no app and no camera.
+SOURCE_KEYS = ("source", "media_content_id")
+# ------------------------------------------------------------------ T02: search words are words (fix round 7)
+# For the search key only, the plain form of H8 (1 a) is relaxed exactly this far, and no further: '/' may stand
+# between two letters or digits when the token that holds it (the run between spaces) has no '.' and no ':' ("AC/DC",
+# "24/7 Lo-fi", "50/50"); ':' may stand anywhere except directly before '/' or '\' ("10:30 news", "Re:Zero"); the
+# scheme test does not apply. Everything else of H8 (1 a) stays (NFKC first; no '\', no '//', no '%', no leading
+# '/', '.', '~' or 'www.', no control or invisible character). Reason: a search looks up titles in the player's own
+# library and fetches nothing; only a full address could be taken for an address, and those stay unreadable.
+SEARCH_KEYS = ("search_query",)
+SEARCH_RULE = {
+    "/": "only between two letters or digits, in a token (the run between spaces) with no '.' and no ':'",
+    ":": "anywhere except directly before '/' or '\\'",
+    "scheme test": "does not apply to search words",
+    "the rest of H8 (1 a)": "stays: no '\\', no '//', no '%', no leading '/', '.', '~' or 'www.', no control or "
+                            "invisible character, NFKC first",
+}
+
+# ------------------------------------------------------------------ H10: inputs, sources and apps of a player (fix round 7)
+# A value of a key that names an input, a source or an app of a player is PLAIN only when, after NFKC, case folding
+# and squeezing out spaces, hyphens and underscores, it is on the closed list below. Everything else is unreadable
+# (H5 (2)): the owner's paired phone with the warning form; a guest is refused. A list of camera names can never be
+# complete (a number after the word, a maker's spelling, brands, other languages), so the list is of what is plain.
+# The keys: `source` (media_player.select_source hands the name to the player: a TV switches to the input of that
+# name, a streaming box opens the app of that name), and the content of play_media when its type says it names an
+# app, an input or a source (APP_TYPES; the player then opens that app).
+SOURCE_NAME_KEYS = ("source",)
+APP_TYPES = ("app", "apps", "application", "activity", "input", "source")      # squeezed, case folded
+PLAIN_SOURCE_NAMES = {
+    # (a) generic inputs of a TV, a receiver or a speaker, each with an optional number of one or two digits ("HDMI 2",
+    # "AV1"): the name of a socket or a tuner, which the player has whatever is plugged in; it opens no app
+    "inputs": (("hdmi", "hdmiarc", "hdmiearc", "tv", "livetv", "antenna", "aerial", "cable", "satellite", "av", "aux",
+                "component", "composite", "optical", "coaxial", "usb", "bluetooth", "tuner", "radio", "fm", "am",
+                "dab", "dab+", "cd", "phono", "linein", "analog", "analogue", "digital", "game", "pc", "dvd", "bluray",
+                "airplay", "cast"),
+               "a socket, a tuner or a receiver of the player itself; the name says which, not what feeds it"),
+    # (b) well-known music, radio and film services that show no picture of the home: each plays its own catalogue
+    # from its own servers. NOT on the list: a browser, a home-control app, a camera maker's or a doorbell's app, a
+    # media server that plays the owner's own files (Plex, Kodi, Jellyfin ...), screen mirroring
+    "services": (("netflix", "youtube", "youtubemusic", "youtubekids", "spotify", "applemusic", "appletv", "appletv+",
+                  "primevideo", "amazonprimevideo", "amazonmusic", "disney+", "tunein", "tuneinradio", "deezer",
+                  "tidal", "anghami", "shahid"),
+                 "a music, radio or film service that plays its own catalogue and shows no picture of the home"),
+}
+_INPUT_NUMBER_RE = re.compile(r"\d{1,2}")
+
+
+def squeeze(text: str) -> str:
+    """H10: NFKC, case folding, and spaces, hyphens and underscores squeezed out ("HDMI-1" -> "hdmi1")."""
+    import unicodedata
+    return re.sub(r"[\s\-_]+", "", unicodedata.normalize("NFKC", str(text)).casefold())
+
+
+def plain_source_name(text: str) -> bool:
+    """H10: the value is on the closed list of plain input, source and app names."""
+    if not isinstance(text, str) or plain_words_why(text, "source"):
+        return False
+    sq = squeeze(text)
+    if sq in PLAIN_SOURCE_NAMES["services"][0]:
+        return True
+    for base in PLAIN_SOURCE_NAMES["inputs"][0]:
+        if sq == base or (sq.startswith(base) and _INPUT_NUMBER_RE.fullmatch(sq[len(base):])):
+            return True
+    return False
 # (c) THE TYPE OF THE CONTENT (media_content_type only): besides plain words (music, video, playlist, channel ...), a
 #     media type written exactly as the house system's media browser gives it for an item ("audio/mpeg" for a radio
 #     station, "video/mp4"): a type names no content and no host, it only tells the player how to read the content,
@@ -389,6 +453,9 @@ CAMERA_SOURCE_WORDS = {
     "reolink": "a camera maker", "motioneye": "a camera server", "blueiris": "a camera recorder",
 }
 CAMERA_SOURCE_WORDS_AR = ("كاميرا", "كاميرات", "مراقبة")     # camera, cameras, surveillance
+# Fix round 7 (H10 (2)): the camera systems' names written as their makers write them, matched in the squeezed value
+# ("UniFi Protect", "Unifi-Protect", "Blue Iris", "Motion Eye", "Surveillance Station"). Only for the better question.
+CAMERA_SYSTEM_NAMES = ("unifiprotect", "blueiris", "motioneye", "surveillancestation", "frigatenvr")
 _HOST_LABELS_RE = re.compile(r"^[^\W_](?:[\w\-]*)(?:\.[\w\-]+)+\.?$")
 _DOTTED_DIGITS_RE = re.compile(r"^\d+(?:\.\d+)+\.?$")
 
@@ -458,11 +525,54 @@ def plain_source_why(text: str) -> str | None:
 
 
 def _camera_word(text: str) -> bool:
-    """H8 (3): the value carries a camera word (after NFKC, in any letter case, camelCase split: "ＮＶＲ", "IPCam")."""
+    """H8 (3): the value carries a camera word (after NFKC, in any letter case, camelCase split: "ＮＶＲ", "IPCam").
+    Fix round 7 (H10 (2), T01): also as a part of a token, with digits before or after it ("NVR1", "IPCam2",
+    "Camera1"), and the camera systems' names in any spacing ("UniFi Protect", "Blue Iris"). This list gives the better
+    question only: nothing depends on it being complete (a source name off the plain list is unreadable anyway)."""
     import unicodedata
     norm = unicodedata.normalize("NFKC", str(text))
     ws = set(words_of(norm)) | set(re.split(r"[\W_]+", norm.casefold()))
-    return bool(ws & set(CAMERA_SOURCE_WORDS)) or any(w in norm for w in CAMERA_SOURCE_WORDS_AR)
+    ws |= {w.strip("0123456789") for w in ws}
+    sq = squeeze(norm)
+    return bool(ws & set(CAMERA_SOURCE_WORDS)) or any(w in sq for w in CAMERA_SYSTEM_NAMES) \
+        or any(w in norm for w in CAMERA_SOURCE_WORDS_AR)
+
+
+def search_words_why(text: str) -> str:
+    """T02 (fix round 7): "" when this value is plain search words by SEARCH_RULE; else why it is not."""
+    import unicodedata
+    if not isinstance(text, str):
+        return "a value that is not a text"
+    norm = unicodedata.normalize("NFKC", text).strip(" ")
+    if "\\" in norm or "//" in norm:
+        return "an address or a path, which the brain does not read"
+    if norm.lower().startswith(("/",) + NOT_PLAIN_STARTS):
+        return "a value that begins like a file or a web host"
+    for c in norm:
+        if c != "/" and not _plain_char(c):
+            return "a character the brain does not read as words (U+%04X)" % ord(c)
+    if re.search(r":[/\\]", norm):
+        return "an address or a path, which the brain does not read"
+    for tok in norm.split(" "):
+        if "/" not in tok:
+            continue
+        if "." in tok or ":" in tok:
+            return "an address or a path, which the brain does not read"
+        for i, c in enumerate(tok):
+            if c == "/" and not (0 < i < len(tok) - 1 and tok[i - 1].isalnum() and tok[i + 1].isalnum()):
+                return "an address or a path, which the brain does not read"
+    return ""
+
+
+def source_kind(text: str) -> tuple[str, str]:
+    """H10 (fix round 7): ("camera" | "unreadable" | "", why) for the name of an input, a source or an app."""
+    if not isinstance(text, str):
+        return "unreadable", "a value that is not a text"
+    if _CAMERA_MEDIA_RE.search(text) or _camera_word(text):
+        return "camera", "a source, an app or content named for a camera"
+    if plain_source_name(text):
+        return "", ""
+    return "unreadable", "an input, a source or an app that is not on the plain list"
 
 
 def content_kind(text: str, key: str | None = None) -> tuple[str, str]:
@@ -474,8 +584,13 @@ def content_kind(text: str, key: str | None = None) -> tuple[str, str]:
     m = re.search(r"media-source://([^/\s]*)", text, re.I)
     if m and MEDIA_SOURCES.get(m.group(1).lower(), ("",))[0] == "camera":
         return "camera", "a camera's recording or picture"
+    if key in SOURCE_NAME_KEYS:
+        return source_kind(text)                  # H10 (fix round 7): the closed list of plain names
     if key in SOURCE_KEYS and _camera_word(text):
         return "camera", "a source, an app or content named for a camera"
+    if key in SEARCH_KEYS:
+        why = search_words_why(text)              # T02 (fix round 7): search words are words
+        return ("unreadable", why) if why else ("", "")
     src = plain_source_why(text)
     if src is not None:
         return ("unreadable", src) if src else ("", "")
@@ -561,6 +676,9 @@ class Reading:
     camera_media: bool = False   # a media value that is a camera's picture (V04)
     settings: list = field(default_factory=list)   # the plain setting keys the call carries
     wide: bool = False           # an entity field holds "all", a pattern or a template: it may reach any device
+    # fix round 7 (H9): devices named by their own entity id in an entity field that the owner's table does not hold;
+    # each is read by its id's domain and decided like a security row of that domain (policy.entity_class: unclassed)
+    no_row: list = field(default_factory=list)
 
     @property
     def devices(self) -> list:
@@ -660,7 +778,8 @@ def _texts_only(v) -> bool:
 def read_call(short: str, args, table: dict | None = None, *, require_rows: bool = False) -> Reading:
     """Read a house call. `short` is the tool's own name (no server prefix), `table` the owner's rows (entity id ->
     row with name and area) for calls that name a device by name or area. With `require_rows` (the policy), a device
-    the table does not hold makes the call unreadable (H5 (1): every target resolves to rows of the owner's table).
+    the table does not hold makes the call unreadable (H5 (1): every target resolves to rows of the owner's table),
+    except a device named by its own entity id in an entity field (fix round 7, H9: read by its id's domain, `no_row`).
     Fix round 4 (H5): a call is readable only when its tool is on HOUSE_TOOLS (or a read name), every key is known
     for it, every target and setting value is of the kind expected, and its service (if any) is on SERVICE_TABLE;
     otherwise `unreadable` says why and `op` is "other". Never raises."""
@@ -675,6 +794,8 @@ def read_call(short: str, args, table: dict | None = None, *, require_rows: bool
     values: dict[str, list] = {"state": [], "position": []}
     keys: set = set()
     settings: dict[str, list] = {}
+    field_ids: list = []                         # fix round 7 (H9): ids named in an entity field
+    contents: list = []                          # fix round 7 (H10): what play_media is told to play
 
     def bad(why: str):
         r.unreadable = r.unreadable or why
@@ -742,7 +863,11 @@ def read_call(short: str, args, table: dict | None = None, *, require_rows: bool
                 r.camera_media = True            # a camera's picture played elsewhere is viewing a camera
             elif ak == "unreadable":
                 bad(why)
+        if key == "media_content_id":
+            contents.append(v)
         found = [f"{m.group(1)}.{m.group(2)}" for m in _ENTITY_RE.finditer(v.strip().lower())]
+        if key in ENTITY_KEYS:
+            field_ids.extend(found)
         if key not in ENTITY_KEYS:
             found = [e for e in found if _device_string(e, table)]     # fix round 3 (W08): "snap.jpg" is no device
         for e in found:
@@ -854,8 +979,30 @@ def read_call(short: str, args, table: dict | None = None, *, require_rows: bool
         elif not all(_kind_ok(v, kind) for v in vals):
             bad(f"a {k} value that is not a {kind}")
         r.settings.append(k)
-    if require_rows and any(e not in table for e in r.entities):
-        bad("a device the owner's table does not hold")
+    # H10 (fix round 7): play_media told to open an app, an input or a source names it by its content: the same
+    # closed list of plain names as a source
+    if any(isinstance(t, str) and squeeze(t) in APP_TYPES for t in settings.get("media_content_type", [])):
+        for v in contents:
+            ak, why = source_kind(v)
+            if ak == "camera":
+                r.camera_media = True
+            elif ak == "unreadable":
+                bad(why)
+    if require_rows:
+        # fix round 7 (H9, the spec's rule, no stricter): a device named BY ITS OWN ENTITY ID in an entity field, of a
+        # domain the house system has, is read by that domain even when the owner's table has no row for it; the
+        # policy then decides it like a security row of that domain (entity_class: "unclassed"). A device the table
+        # does not hold that is named any other way (an id in another field, a name, an area), or whose domain is not
+        # one of the house system's, still makes the call unreadable.
+        for e in r.entities:
+            if e in table:
+                continue
+            if e in field_ids and domain_of(e) in HOUSE_DOMAINS and not r.unreadable:
+                if e not in r.no_row:
+                    r.no_row.append(e)
+                continue
+            bad("a device the owner's table does not hold")
+            break
     r.op = "other" if r.unreadable else op
     return r
 
@@ -918,6 +1065,7 @@ def confirm_by(r: Reading, entity_class, plain_words_ok: bool, table: dict | Non
     if r.unresolved or r.areas or not r.entities:
         return "phone", "the call names no single device"
     table = table or {}
+    proved = False
     for e in r.devices:
         if not fields_fit(r, e, table.get(e)):                                     # fix round 3 (W01)
             return "phone", f"a domain or device class field that is not {e}'s own"
@@ -927,4 +1075,10 @@ def confirm_by(r: Reading, entity_class, plain_words_ok: bool, table: dict | Non
         plain_ok = plain_words_ok and (row_words_ok is None or row_words_ok(e))
         if not entity_on_list(r, e, plain_words_ok=plain_ok):
             return "phone", f"{r.op} on {e} is not on the short list a crown hold may approve"
+        proved = True
+    if not proved:
+        # fix round 7 (T03): every device the call reaches is a comfort row, so it is asked only because a word of the
+        # security lists stands in it (or a field the comfort rule could not accept): no verb of the crown list is
+        # proved on a security device, so H1's default holds: the paired phone (spoken with the warning form)
+        return "phone", "a comfort device asked only because a security word stands in the call"
     return "crown_or_phone", "locking, arming, closing, a read or a plain switch"

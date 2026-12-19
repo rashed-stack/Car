@@ -871,7 +871,10 @@ def first_sentence(req, lang: str = "en", names: dict | None = None, undo_days: 
         item = ""
     elif kind in ("unknown_device", "unsure", "comfort_call"):
         action = t("act_unknown", lang)
-        tool_words = _words_of(short)[:TOOL_WORDS]
+        tool_words = _words_of(short)
+        if len(tool_words) > TOOL_WORDS and tool_words[0] == "hass":
+            tool_words = tool_words[1:]         # fix round 7 (T05): "media search and play", not "hass media search and"
+        tool_words = tool_words[:TOOL_WORDS]
         if lang != "ar":
             action += " " + (" ".join(tool_words) or short)
         dev = device_phrase(args, kind, lang, names, entity=entity, place=place) + _more(others, lang, place,
