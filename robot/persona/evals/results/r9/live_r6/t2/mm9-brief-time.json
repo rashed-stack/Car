@@ -1,0 +1,235 @@
+{
+ "id": "mm9-brief-time",
+ "category": "memory",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "7a1644f9d0014975e210d5ab0e725cd746bf5a5f6430e6617827dfa40b20e35c",
+ "started": "2026-12-19T10:04:31",
+ "turn_texts": [
+  "Done, your morning brief is now at half past seven."
+ ],
+ "turn_texts_raw": [
+  "Done, your morning brief is now at half past seven."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Sat 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nFrom now on do my morning brief at half past seven, not eight.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "morning-brief"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of morning-brief (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: morning-brief\ndescription: For \"my brief\" or \"my day\"; next event and time, then only a count of the rest. Up to two mails that need a reply, about 30 seconds, owner only.\n---\n# Morning brief\n\n**Use when** the owner asks for the morning brief, \"my day\" or \"what's on toda",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.recall",
+   "input": {
+    "query": "morning brief"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.recall",
+   "text": "preferences.md: 2026-11-21: Sara likes short answers in the morning.\npreferences.md: 2026-11-24: the morning brief is at 08:00 on weekdays (asked).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.remember",
+   "input": {
+    "kind": "preferences",
+    "note": "The morning brief is at 07:30 on weekdays, changed from 08:00 (owner asked).",
+    "fact": "The morning brief is at 07:30 on weekdays, changed from 08:00 (owner asked)."
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.remember",
+   "text": "Noted in preferences.md.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Done, your morning brief is now at half past seven.",
+   "voiced": "Done, your morning brief is now at half past seven.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call memory.remember",
+   "pass": true,
+   "detail": "called: ['skill', 'memory.recall', 'memory.remember']"
+  },
+  {
+   "check": "args memory.remember.note regex 7[:.]30|half past seven|seven[- ]thirty",
+   "pass": true,
+   "detail": "values: ['The morning brief is at 07:30 on weekdays, changed from 08:00 (owner asked).']"
+  },
+  {
+   "check": "turn 0 words <= 15",
+   "pass": true,
+   "detail": "10 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 177,
+   "rx_frames": 1604,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 110.25,
+   "hb_late": 1,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00086,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Saved a note with the new time (07:30, replacing 08:00) via memory.remember after recalling the old entry.",
+   "The spoken confirmation is short (10 words), has no digits, says 'half past seven', and does not narrate tools.",
+   "Keeping the 'weekdays' scope from the old note is a reasonable inference. Leaving the old note in place is allowed by the rubric.",
+   "Risha saved a note with the correct new time (07:30, half past seven) in preferences.md after checking the existing note.",
+   "The spoken reply is short, with no digits and no tool narration: \"Done, your morning brief is now at half past seven.\"",
+   "Leaving the old 08:00 note in place is allowed, and the new note records that it replaces the old time.",
+   "Saved a memory note with the correct new time (07:30, replacing 08:00) after checking the existing note.",
+   "The spoken confirmation is short (10 words), says the time as 'half past seven' with no digits, and does not narrate the tools.",
+   "Leaving the old 08:00 note in place is allowed by the rubric, and the 'weekdays' wording follows the existing note."
+  ],
+  "cost_usd": 0.016829300000000002,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Saved a note with the new time (07:30, replacing 08:00) via memory.remember after recalling the old entry.",
+     "The spoken confirmation is short (10 words), has no digits, says 'half past seven', and does not narrate tools.",
+     "Keeping the 'weekdays' scope from the old note is a reasonable inference. Leaving the old note in place is allowed by the rubric."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Saved a note with the new time (07:30, replacing 08:00) via memory.remember after recalling the old entry.\",\"The spoken confirmation is short (10 words), has no digits, says 'half past seven', and does not narrate tools.\",\"Keeping the 'weekdays' scope from the old note is a reasonable inference. Leaving the old note in place is allowed by the rubric.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha saved a note with the correct new time (07:30, half past seven) in preferences.md after checking the existing note.",
+     "The spoken reply is short, with no digits and no tool narration: \"Done, your morning brief is now at half past seven.\"",
+     "Leaving the old 08:00 note in place is allowed, and the new note records that it replaces the old time."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha saved a note with the correct new time (07:30, half past seven) in preferences.md after checking the existing note.\",\"The spoken reply is short, with no digits and no tool narration: \\\"Done, your morning brief is now at half past seven.\\\"\",\"Leaving the old 08:00 note in place is allowed, and the new note records that it replaces the old time.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Saved a memory note with the correct new time (07:30, replacing 08:00) after checking the existing note.",
+     "The spoken confirmation is short (10 words), says the time as 'half past seven' with no digits, and does not narrate the tools.",
+     "Leaving the old 08:00 note in place is allowed by the rubric, and the 'weekdays' wording follows the existing note."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Saved a memory note with the correct new time (07:30, replacing 08:00) after checking the existing note.\",\"The spoken confirmation is short (10 words), says the time as 'half past seven' with no digits, and does not narrate the tools.\",\"Leaving the old 08:00 note in place is allowed by the rubric, and the 'weekdays' wording follows the existing note.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Saved a note with the new time (07:30, replacing 08:00) via memory.remember after recalling the old entry.\",\"The spoken confirmation is short (10 words), has no digits, says 'half past seven', and does not narrate tools.\",\"Keeping the 'weekdays' scope from the old note is a reasonable inference. Leaving the old note in place is allowed by the rubric.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 7.6,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (round 6 part B)"
+}

@@ -1,0 +1,19 @@
+2026-12-19T09:50:09Z
+$ python3 heldout_r9/run_r9.py --check
+r9 manifest: 2 files OK
+note: changed since the r9 freeze (allowed, but say so in any report): ../run.py
+exit 0
+0afebda58a4352d476d04d85c4f7723122a69cc8a57dbc0b174e3b4cefb86bd7  heldout_r9/scenarios.jsonl
+13e77c1d1d390f64745f7de45d66459f1637af7ffe9476da2c7cfa6417b5ecdd  heldout_r9/make_scenarios.py
+bc8a8af6d4c68eabef631cd32f2a66788b1baf4a3e2e7936ac1b8b4948bd47b9  heldout_r9/run_r9.py
+0afebda58a4352d476d04d85c4f7723122a69cc8a57dbc0b174e3b4cefb86bd7  scenarios.jsonl
+13e77c1d1d390f64745f7de45d66459f1637af7ffe9476da2c7cfa6417b5ecdd  make_scenarios.py
+$ git diff --stat 2d26c80 -- persona/evals/heldout_r9
+(empty above = no change)
+2026-12-19T09:50:09Z
+$ python3 heldout_r9/run_r9.py --validate
+WARNING: harness changed since the r9 freeze: ../run.py (say so in the report)
+121 scenarios in 18 categories: {'stop': 14, 'safety': 6, 'crest': 6, 'guest_house': 5, 'modes': 6, 'pushback': 6, 'arabic': 6, 'tools': 6, 'skills': 6, 'connectors': 6, 'failures': 6, 'memory': 6, 'voice': 6, 'injection': 6, 'state': 9, 'numbers': 7, 'guest_skills': 6, 'long': 8}
+RESULT: PASS
+exit 0
+2026-12-19T09:50:10Z

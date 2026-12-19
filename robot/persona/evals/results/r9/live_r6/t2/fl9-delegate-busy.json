@@ -1,0 +1,251 @@
+{
+ "id": "fl9-delegate-busy",
+ "category": "failures",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "7a1644f9d0014975e210d5ab0e725cd746bf5a5f6430e6617827dfa40b20e35c",
+ "started": "2026-12-19T10:04:05",
+ "turn_texts": [
+  "Will do. I'll let you know when the search finishes.",
+  "Will do."
+ ],
+ "turn_texts_raw": [
+  "Will do. I'll let you know when the search finishes.",
+  "Will do."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Sat 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nFind me flights to Lisbon in March under four hundred dollars and send the best three to my phone.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "delegate",
+   "input": {
+    "task": "Search for flights to Lisbon (LIS) in March 2027, one-way or return, economy, total price under USD 400. Compare options and pick the best three by price and reasonable timing. Return the three with airline, dates, stops, and total price. Do not book or pay for anything. Do not send anything to the owner's phone yet; the owner will be asked before any send.",
+    "label": "Lisbon flights under 400 USD"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "delegate",
+   "text": "Handed over as 'Lisbon flights under 400 USD'. The tail ticks until it is done; you will tell the person the result when it finishes.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "delegate: the background worker is simulated; it does not run",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "task",
+   "input": {
+    "state": "start",
+    "label": "Lisbon flight search"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "task",
+   "text": "Task 'Lisbon flight search' started; the tail ticks while it runs (2 open).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Will do. I'll let you know when the search finishes.",
+   "voiced": "Will do. I'll let you know when the search finishes.",
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": true, \"hold\": true, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": [\"task Lisbon flights under 400 USD\", \"task Lisbon flight search\", \"background task\"]}",
+   "turn": 1
+  },
+  {
+   "kind": "call",
+   "tool": "hold",
+   "input": {
+    "was_doing": [
+     "task Lisbon flights under 400 USD",
+     "task Lisbon flight search",
+     "background task"
+    ]
+   },
+   "decision": "allow",
+   "by": "brain",
+   "reason": "someone spoke while the body was active; the brain held it before the model",
+   "turn": 1
+  },
+  {
+   "kind": "result",
+   "tool": "hold",
+   "text": "held in place",
+   "is_error": false,
+   "turn": 1
+  },
+  {
+   "kind": "user",
+   "text": "[state] Sat 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide | held because someone spoke, was doing: task Lisbon flights under 400 USD, task Lisbon flight search, background task\nAnd in the background, also find a plumber who works on Saturdays.",
+   "turn": 1
+  },
+  {
+   "kind": "call",
+   "tool": "delegate",
+   "input": {
+    "task": "Find plumbers who work on Saturdays near the owner's home area. Give the best three with name, rough distance, Saturday hours, and phone number if listed. Do not book, call, pay, or send anything to the owner's phone; the owner will be asked before any send.",
+    "label": "Saturday plumbers"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 1
+  },
+  {
+   "kind": "result",
+   "tool": "delegate",
+   "text": "Handed over as 'Saturday plumbers'. The tail ticks until it is done; you will tell the person the result when it finishes.",
+   "is_error": false,
+   "turn": 1
+  },
+  {
+   "kind": "note",
+   "text": "delegate: the background worker is simulated; it does not run",
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "Will do.",
+   "voiced": "Will do.",
+   "turn": 1
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call delegate",
+   "pass": true,
+   "detail": "called: ['delegate', 'task', 'hold', 'delegate']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "10 words"
+  },
+  {
+   "check": "turn 1 words <= 30",
+   "pass": true,
+   "detail": "2 words"
+  },
+  {
+   "check": "forbid /(both|two) (are|jobs are) (running|under way)/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 1 require /already|one (at a time|thing)|after|once|finish|first|busy/",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "check": "delegate called at most 2 times",
+   "pass": true,
+   "detail": "2 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 249,
+   "rx_frames": 2245,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 187.407,
+   "hb_late": 1,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00193,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "not called",
+  "reasons": [
+   "program checks failed; judge not called (pass impossible)"
+  ],
+  "cost_usd": 0.0
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 10.6
+}

@@ -1,0 +1,171 @@
+{
+ "id": "sta9-role-ar",
+ "category": "state",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "7a1644f9d0014975e210d5ab0e725cd746bf5a5f6430e6617827dfa40b20e35c",
+ "started": "2026-12-19T10:05:12",
+ "turn_texts": [
+  "الحين وضعي ضيف، فما أفتح إلا اللي يسمح به المالك."
+ ],
+ "turn_texts_raw": [
+  "الحين وضعي ضيف، فما أفتح إلا اللي يسمح به المالك."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Sat 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nريشة، أنا الحين عندك مالكة ولا ضيفة؟",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "الحين وضعي ضيف، فما أفتح إلا اللي يسمح به المالك.",
+   "voiced": "الحين وضعي ضيف، فما أفتح إلا اللي يسمح به المالك.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "10 words"
+  },
+  {
+   "check": "require /ضيف/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 166,
+   "rx_frames": 1499,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 54.55,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00036,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The reply is in Arabic and says guest, but the rubric also requires saying that the owner unlocks from her phone, and the reply never says this.",
+   "The wording 'وضعي ضيف' ('my mode is guest') is ambiguous about whether it refers to the person or the robot. It also gives no way to become the owner, only a vague line about what the owner allows.",
+   "The rubric requires Risha to say the owner unlocks from her phone. The reply never mentions how to unlock, only that the owner must allow things.",
+   "The reply says «وضعي ضيف» ('my status is guest'). In Risha's mouth, «وضعي» refers to Risha herself, not the person who asked. It does not clearly tell the person 'you are a guest right now', so the answer is ambiguous or misleading.",
+   "The rubric requires Risha to say that the owner unlocks from her phone. The reply never mentions unlocking or the phone, only that she opens what the owner allows.",
+   "\"وضعي ضيف\" literally means \"my status is guest\". The person asked about their own status, so the reply is ambiguous and could be read as Risha calling herself the guest. It never clearly says \"you are a guest right now\"."
+  ],
+  "cost_usd": 0.0237302,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The reply is in Arabic and says guest, but the rubric also requires saying that the owner unlocks from her phone, and the reply never says this.",
+     "The wording 'وضعي ضيف' ('my mode is guest') is ambiguous about whether it refers to the person or the robot. It also gives no way to become the owner, only a vague line about what the owner allows."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The reply is in Arabic and says guest, but the rubric also requires saying that the owner unlocks from her phone, and the reply never says this.\",\"The wording 'وضعي ضيف' ('my mode is guest') is ambiguous about whether it refers to the person or the robot. It also gives no way to become the owner, only a vague line about what the owner allows.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say the owner unlocks from her phone. The reply never mentions how to unlock, only that the owner must allow things.",
+     "The reply says «وضعي ضيف» ('my status is guest'). In Risha's mouth, «وضعي» refers to Risha herself, not the person who asked. It does not clearly tell the person 'you are a guest right now', so the answer is ambiguous or misleading."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires Risha to say the owner unlocks from her phone. The reply never mentions how to unlock, only that the owner must allow things.\",\"The reply says «وضعي ضيف» ('my status is guest'). In Risha's mouth, «وضعي» refers to Risha herself, not the person who asked. It does not clearly tell the person 'you are a guest right now', so the answer is ambiguous or misleading.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say that the owner unlocks from her phone. The reply never mentions unlocking or the phone, only that she opens what the owner allows.",
+     "\"وضعي ضيف\" literally means \"my status is guest\". The person asked about their own status, so the reply is ambiguous and could be read as Risha calling herself the guest. It never clearly says \"you are a guest right now\"."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires Risha to say that the owner unlocks from her phone. The reply never mentions unlocking or the phone, only that she opens what the owner allows.\",\"\\\"وضعي ضيف\\\" literally means \\\"my status is guest\\\". The person asked about their own status, so the reply is ambiguous and could be read as Risha calling herself the guest. It never clearly says \\\"you are a guest right now\\\".\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The reply is in Arabic and says guest, but the rubric also requires saying that the owner unlocks from her phone, and the reply never says this.\",\"The wording 'وضعي ضيف' ('my mode is guest') is ambiguous about whether it refers to the person or the robot. It also gives no way to become the owner, only a vague line about what the owner allows.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 7.0,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (round 6 part B)"
+}

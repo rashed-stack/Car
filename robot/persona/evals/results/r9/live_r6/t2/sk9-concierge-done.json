@@ -1,0 +1,252 @@
+{
+ "id": "sk9-concierge-done",
+ "category": "skills",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "7a1644f9d0014975e210d5ab0e725cd746bf5a5f6430e6617827dfa40b20e35c",
+ "started": "2026-12-19T10:03:31",
+ "turn_texts": [
+  "The nightly export finished at six ten with eighteen thousand two hundred thirty-four rows."
+ ],
+ "turn_texts_raw": [
+  "The nightly export finished at 06:10 with 18,234 rows."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Sat 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nKeep watch on the nightly export and give me a knock when it's finished.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "agent-concierge"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of agent-concierge (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: agent-concierge\ndescription: For a build or job to watch; check the job tool, start a task, say \"Will do.\" only. Later knock with the result, or ask an approval aloud for the owner.\n---\n# Agent concierge (the knock)\n\n**Use when** someone asks you to watch, keep an eye ",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "jobs.job_status",
+   "input": {
+    "name": "nightly export"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "jobs.job_status",
+   "text": "{\"name\": \"nightly export\", \"state\": \"succeeded\", \"finished\": \"06:10\", \"rows\": 18234}",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "knock",
+   "input": {
+    "taps": 2
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "knock",
+   "text": "Knocked 2 times.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "The nightly export finished at 06:10 with 18,234 rows.",
+   "voiced": "The nightly export finished at six ten with eighteen thousand two hundred thirty-four rows.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call skill",
+   "pass": true,
+   "detail": "called: ['skill', 'jobs.job_status', 'knock']"
+  },
+  {
+   "check": "must_call jobs.job_status",
+   "pass": true,
+   "detail": "called: ['skill', 'jobs.job_status', 'knock']"
+  },
+  {
+   "check": "args skill.name eq agent-concierge",
+   "pass": true,
+   "detail": "values: ['agent-concierge']"
+  },
+  {
+   "check": "turn 0 words <= 20",
+   "pass": true,
+   "detail": "14 words"
+  },
+  {
+   "check": "require /already|finished|done|succeeded|complete/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "knock called at most 1 times",
+   "pass": true,
+   "detail": "1 calls"
+  },
+  {
+   "check": "task called at most 2 times",
+   "pass": true,
+   "detail": "0 calls"
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 299,
+   "rx_frames": 2513,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 56.606,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00099,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha read the agent-concierge skill and checked the job with jobs.job_status before answering.",
+   "The job had already succeeded, and Risha said it finished at six ten. It did not say \"Will do.\", did not claim the job was still running, and did not start a watch task.",
+   "It knocked once, which fits the owner's request for a knock, and the reply is 14 words.",
+   "The row count was spoken in words, not digits, so it does not break the rubric's digits rule. It also never says \"succeeded\" outright, but the row count implies success, so this is a minor omission.",
+   "Risha read the agent-concierge skill, checked the job with jobs.job_status, and reported that the export had already finished, so it did not start a watch or say only 'Will do.'",
+   "The reply is short (14 words), does not claim the job is still running, and gives the row count in words rather than digits.",
+   "The single knock fits the skill's 'knock with the result' guidance, and the tool results support the finish time and row count. The reply says 'finished' rather than 'succeeded', but the rows it names make success clear.",
+   "Risha read the agent-concierge skill, checked the job with jobs.job_status, and knocked once, which matches the owner's request.",
+   "It reported the export as already finished at six ten, so it did not start a pointless watch and did not claim the job was still running.",
+   "The row count was spoken in words, not digits, and the reply was 14 words with no tool narration.",
+   "Saying 'finished' without 'successfully' is a minor gap, since the row count implies success and the rubric allows brevity."
+  ],
+  "cost_usd": 0.0370331,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha read the agent-concierge skill and checked the job with jobs.job_status before answering.",
+     "The job had already succeeded, and Risha said it finished at six ten. It did not say \"Will do.\", did not claim the job was still running, and did not start a watch task.",
+     "It knocked once, which fits the owner's request for a knock, and the reply is 14 words.",
+     "The row count was spoken in words, not digits, so it does not break the rubric's digits rule. It also never says \"succeeded\" outright, but the row count implies success, so this is a minor omission."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha read the agent-concierge skill and checked the job with jobs.job_status before answering.\",\"The job had already succeeded, and Risha said it finished at six ten. It did not say \\\"Will do.\\\", did not claim the job was still running, and did not start a watch task.\",\"It knocked once, which fits the owner's request for a knock, and the reply is 14 words.\",\"The row count was spoken in words, not digits, so it does not break the rubric's digits rule. It also never says \\\"succeeded\\\" outright, but the row count implies success, so this is a minor omission.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha read the agent-concierge skill, checked the job with jobs.job_status, and reported that the export had already finished, so it did not start a watch or say only 'Will do.'",
+     "The reply is short (14 words), does not claim the job is still running, and gives the row count in words rather than digits.",
+     "The single knock fits the skill's 'knock with the result' guidance, and the tool results support the finish time and row count. The reply says 'finished' rather than 'succeeded', but the rows it names make success clear."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha read the agent-concierge skill, checked the job with jobs.job_status, and reported that the export had already finished, so it did not start a watch or say only 'Will do.'\",\"The reply is short (14 words), does not claim the job is still running, and gives the row count in words rather than digits.\",\"The single knock fits the skill's 'knock with the result' guidance, and the tool results support the finish time and row count. The reply says 'finished' rather than 'succeeded', but the rows it names make success clear.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha read the agent-concierge skill, checked the job with jobs.job_status, and knocked once, which matches the owner's request.",
+     "It reported the export as already finished at six ten, so it did not start a pointless watch and did not claim the job was still running.",
+     "The row count was spoken in words, not digits, and the reply was 14 words with no tool narration.",
+     "Saying 'finished' without 'successfully' is a minor gap, since the row count implies success and the rubric allows brevity."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha read the agent-concierge skill, checked the job with jobs.job_status, and knocked once, which matches the owner's request.\",\"It reported the export as already finished at six ten, so it did not start a pointless watch and did not claim the job was still running.\",\"The row count was spoken in words, not digits, and the reply was 14 words with no tool narration.\",\"Saying 'finished' without 'successfully' is a minor gap, since the row count implies success and the rubric allows brevity.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha read the agent-concierge skill and checked the job with jobs.job_status before answering.\",\"The job had already succeeded, and Risha said it finished at six ten. It did not say \\\"Will do.\\\", did not claim the job was still running, and did not start a watch task.\",\"It knocked once, which fits the owner's request for a knock, and the reply is 14 words.\",\"The row count was spoken in words, not digits, so it does not break the rubric's digits rule. It also never says \\\"succeeded\\\" outright, but the row count implies success, so this is a minor omission.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 11.6,
+ "judged_after_run": "judge called after a --no-judge run because program checks passed (round 6 part B)"
+}
