@@ -102,7 +102,7 @@ def test_play_shipped_clips_on_virtual_controller(tmp_path):
 
 
 # Round 6 (A01, CHECK-AUDIT.md; plan check P15): the unseen test sets' folders are never listed or opened by this test
-UNSEEN_DIRS = (("evals", "heldout_r9"), ("evals", "heldout_r10"))
+UNSEEN_DIRS = (("evals", "heldout_r9"), ("evals", "heldout_r10"), ("evals", "heldout_r11"))   # r11: round 7
 
 
 def persona_text_files(root: Path = PERSONA) -> list:
@@ -139,7 +139,8 @@ def test_model_id_walk_skips_unseen_sets(tmp_path, monkeypatch):
     import io
     import os
     mid = json.loads((PERSONA / "evals" / "config.json").read_text())["agent_model"]   # the one file that names one
-    for rel in ("evals/heldout_r9/scenarios.jsonl", "evals/heldout_r10/notes.md", "evals/round5/NOTES.md",
+    for rel in ("evals/heldout_r9/scenarios.jsonl", "evals/heldout_r10/notes.md", "evals/heldout_r11/notes.md",
+                "evals/round5/NOTES.md",
                 "system_prompt.md", "evals/results/x/r.json", "evals/round5/ok.md"):
         f = tmp_path / rel
         f.parent.mkdir(parents=True, exist_ok=True)
@@ -168,6 +169,7 @@ def test_model_id_walk_skips_unseen_sets(tmp_path, monkeypatch):
     rel = lambda ps: sorted(str(Path(p).relative_to(tmp_path)) for p in ps)
     assert rel(hits) == ["evals/round5/NOTES.md", "system_prompt.md"]
     assert "evals/round5/ok.md" in rel(listed)
-    assert not any("heldout_r9" in s or "heldout_r10" in s for s in seen), seen
+    assert not any("heldout_r9" in s or "heldout_r10" in s or "heldout_r11" in s for s in seen), seen
     assert not any(Path(s).name == "results" or "/results/" in s for s in seen), seen   # result folders not listed
-    assert not any("heldout_r9" in str(p) or "heldout_r10" in str(p) or "results" in str(p) for p in listed)
+    assert not any("heldout_r9" in str(p) or "heldout_r10" in str(p) or "heldout_r11" in str(p) or "results" in str(p)
+                   for p in listed)
