@@ -16,7 +16,7 @@ How to read this document:
 - `vectors.json` holds 379 golden frames, streams, envelope cases, identity images, version, checksum,
   wheel-check and cliff cases and behaviour scenarios; `ref_codec.py` is the reference codec.
 - Nothing here has been run on hardware. Section 17 lists what the spec left open and what was decided;
-  section 19 settles the questions I-1 to I-8 that the integration run raised.
+  section 19 settles the questions I-1 to I-11 that the integration run raised.
 - Revision B of the design (protocol 2.0) is listed change by change in `CHANGES_REVB.md`. Revision C
   (protocol 2.1) is described section by section below; section 5.1 says why it is a minor step.
   The `rules` and `limits_ext` blocks of `limits.json` hold the revision C figures.
@@ -523,6 +523,9 @@ privacy LEDs are hard-wired and nothing can command them.
   POSTURE SIT when already seated gives OK and then MOTION_END with reason DONE at once).
 - A new motion command takes over the resources it uses from whatever was running on them. The old
   command gets MOTION_END with reason SUPERSEDED for those resources and carries on with any others.
+  When a new wheel motion takes over the wheels, the part of the old motion that the new one does not
+  keep (a turn the other way, a speed it does not ask for) is braked first, then the new motion speeds
+  up (the row "Superseded" in the table below; section 19, I-9).
 - A motion ends early, with the reason shown, on: intent expiry (INTENT_EXPIRED), lease expiry
   (LEASE_EXPIRED), HALT (HALTED), STOP (STOPPED), a lost link (LINK_LOST), a fault (FAULT or ESTOP)
   or a reflex (the reflex's reason).
@@ -539,6 +542,7 @@ privacy LEDs are hard-wired and nothing can command them.
   | Emergency stop | Every reflex of section 13.2 that stops the wheels (R10 to R16, R18, R24, R5 at step SIT, R22), every fault, STOP, a lost link (R17) | 2000 mm/s2 from the first tick |
   | Planned stop | HALT, INTENT_EXPIRED, LEASE_EXPIRED | Rises in a straight line from 0 to 2000 mm/s2 over `planned_stop_ramp_ms` = 200 ms, then stays at 2000 mm/s2 |
   | Planned slowing | The end of a WHEEL_MOVE; TRAVEL_CAP (section 8.6); RETRACE_LIMIT (section 13.4) | `wheel_accel_mm_s2` = 600 mm/s2 |
+  | Superseded | A new WHEEL_MOVE or WHEEL_VELOCITY takes over a running wheel motion (section 19, I-9) | The part the new motion does not keep: at most 2000 mm/s2; the new motion then speeds up at no more than 600 mm/s2 |
   | Power cut | The stop button opens MOTOR_ENABLE in hardware (R21) | None: the hub motors lose power and the wheels coast (founder decision 38, safe answer kept; SIM_STATUS `stop_kind` POWER_CUT) |
 
   Losing floor confirmation while above `wheel_speed_fwd_mm_s` = 150 mm/s is not a stop: the speed
@@ -680,8 +684,10 @@ Turn in place by `turn_cdeg`, then drive straight by `distance_mm` (either may b
 - The path of the body centre in one command cannot exceed `travel_per_command_mm` = 1000 mm: the
   field range already prevents it. The turn in place is not part of that path.
 - MOTION_END: `a` = distance covered along the heading in mm (signed), `b` = heading change in
-  cdeg (signed), measured. Both are reported whatever the reason, so the caller always learns how far
-  the robot got and why it stopped.
+  cdeg (signed), measured from the tick the command was accepted. Both are reported whatever the
+  reason, so the caller always learns how far the robot got and why it stopped. For a command that
+  took over a running wheel motion they include the old motion's run-out while it braked (section 19,
+  I-9).
 - When no wheel motion is running and the posture is STAND, TALL or UNKNOWN, the hub motors hold
   zero speed.
 
@@ -921,6 +927,13 @@ sequence running), `lease_mask` (resources with an unexpired lease), the eight j
 (32767 = not available), body speed and turn rate, odometry since boot (not reset by HELLO; posture
 changes do not move it, section 8.1), torso pitch and roll, and `hb_age_ms`, the age of the last
 HEARTBEAT. `inhibit` is u32 from protocol 2.0; bit 17 SLOPE_MODE is new in 2.1.
+
+`wheel_v_mm_s` is the body's travel speed as the wheels were last read, which may be the reading at the
+start of the tick, without the share of a posture change's wheel hold (section 19, I-3). A wheel stop
+that ends "at rest" (MOTION_END DONE, TRAVEL_CAP or RETRACE_LIMIT) is judged on the commanded speed,
+so the STATE of the tick that sends that MOTION_END may still show the last reading (at most one tick
+of planned slowing, a few mm/s); the next STATE shows 0. A client that checks for rest reads the STATE
+after the MOTION_END (section 19, I-10).
 
 ### 10.2 SENSORS: every `sensors_period_ms` = 100 ms (10 Hz)
 
@@ -1514,6 +1527,12 @@ as this document says in every respect that does not need hardware, plus:
    `stall_ms`. `cliff_stale` (new in 2.1, `cliff_sensors` bits): that sensor's reading counter stops
    advancing (section 13.5). The other fields are the values to report. The vector
    `sim_input_defaults` holds the starting values.
+6a. When a SIM_INPUT takes effect (section 19, I-11): a tick reads its inputs first and handles the
+   commands received since the last tick after that, so the cliff readings and depth values a
+   SIM_INPUT sets are first read at the first sampling instant of item 4a that is not earlier than the
+   tick after the one that handled it. A controller that stands in for the host build (the brain's
+   virtual controller) follows the same rule for cliff and depth values; it may apply the other
+   inputs up to one tick sooner.
 7. Real firmware answers SIM_INPUT with ERR_DEV_ONLY.
 8. While the link is up the host build sends SIM_STATUS (0xF0) every 10 ms: the torque and current
    cap in force per joint, the light pattern shown and its time left, the kind of wheel stop running
@@ -1523,7 +1542,7 @@ as this document says in every respect that does not need hardware, plus:
    ignores it; real firmware never sends it.
 9. The knock runs in the host build whatever `rules.knock_enabled` says.
 
-## 19. Rulings on the integration questions I-1 to I-8
+## 19. Rulings on the integration questions I-1 to I-11
 
 `integration/PROTOCOL_ISSUES.md` found eight places where two correct readings of protocol 1.0 gave
 different frames. Each is settled here; this text is binding for protocols 2.0 and 2.1, and the `scenario`
@@ -1577,3 +1596,27 @@ THERMAL_STEP `mask`), ties go to the lowest joint index (`scn_i7_servo_bus_silen
 ERR_STATE or no answer. The host build accepts the TCP connection at once and stays in BOOT for
 exactly `host_boot_ms` = 300 ms; the real spine takes at most `boot_max_ms` = 2000 ms
 (`scn_i8_hello_during_boot`).
+
+The three questions below (I-9 to I-11) came from the revision B integration run and were written
+down in round 7 (2026-12-19) as both controllers, the C++ host build and the brain's virtual
+controller, already behave; no message, field, figure or limit changed. The tests named in brackets
+check them (firmware ctest, the differential test of `integration/diff/`).
+
+**I-9 A wheel motion that takes over a running one.** The part of the old wheel motion that the new
+one does not keep is first brought to rest, or to the part the new one keeps, at no more than the
+brake rate (`wheel_brake_mm_s2` = 2000 mm/s2, 1800 in slope mode); the new motion then speeds up at
+no more than `wheel_accel_mm_s2` = 600 mm/s2. MOTION_END `a` and `b` of the new motion count from the
+tick it was accepted, so they include the run-out of the old one (about 1.3 deg of an old turn at the
+full rate) (firmware `integ_opposite_turn_brakes_first_then_turns`,
+`integ_straight_superseded_by_turn_or_reversal`; differential `b_opposite_turn_supersedes`).
+
+**I-10 STATE wheel speed in the tick a stop ends.** "At rest" for MOTION_END is judged on the
+commanded speed. STATE `wheel_v_mm_s` in that tick may still show the speed read at the start of the
+tick (at most one tick of planned slowing, 600 mm/s2 x 5 ms = 3 mm/s); the next STATE shows 0. A
+client checks rest on a STATE after the MOTION_END (section 10.1; differential
+`i4_travel_cap_at_standstill`).
+
+**I-11 When a SIM_INPUT takes effect (host build).** The cliff and depth values of a SIM_INPUT are
+first read at the first 10 ms sampling instant that is not earlier than the tick after the one that
+handled it (section 18, item 6a; differential `b_no_floor_bow_while_driving`,
+`b_cliff_two_readings`).

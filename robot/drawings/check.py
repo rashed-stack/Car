@@ -15,6 +15,8 @@
    the CAD model is made again with every number formatted to 9 decimals (inside the expression too) and must equal
    the text shown (sheet 03 once printed the spec's 0.175 as 0.2 and check 1 could not see it, as it rounds the same way).
    Texts that read the CAD model (CADP, CADF) are measurements shown to 0.1 mm, not spec figures: counted, not compared.
+4d. Round 7 (T02b): the part views (views/partviews.json.gz) match cad/out/parts.json: the same part names, and every
+   part's box within 0.5 mm, so a part added, removed, renamed or resized in the CAD is seen before the views are re-made.
 5. Files: PDF page count equals the sheet count, PNGs about 3000 px wide, no file over 5 MB.
 Warnings (not failures): estimated text boxes that overlap each other or leave the border.
 """
@@ -29,6 +31,7 @@ import risha_draw.draft as _draft  # noqa: E402
 
 NS = "{http://www.w3.org/2000/svg}"
 CAD_TOL_MM = 0.5
+PART_BOX_TOL_MM = 0.5     # round 7 (T02b): part views against cad/out/parts.json boxes
 # (sheet, text in the spec expression) for dimensions of features that exist in the CAD (review fix M10)
 CAD_REQUIRED = [("01", 'CADP("eye_dome_left")'), ("01", 'CADP("head_shell_upper")["bbox_mm"]["size"][1]'), ("06", '["bolt_pattern_mm"]["x"]'), ("06", '["bolt_pattern_mm"]["y"]'),
                 ("06", '["dowel_x_mm"][0]'), ("06", '["dowel_x_mm"][1]')]
@@ -178,6 +181,29 @@ def main():
     bad = ["%s %s" % k for k, q in _cad_features().items() if not q["ok"]]
     ok(_cad_features() and not bad, "keel plates: every hole and slot drawn on sheet 06 is cut in the CAD with its web (%d features; problems: %s)"
        % (len(_cad_features()), ", ".join(bad) or "none"))
+    # round 7 (T02b): the part views the drawings were made from belong to the CAD model of today. Every part of
+    # cad/out/parts.json has a view and no view is left over (same names), and every part's box in the views
+    # (views/partviews.json.gz "bbox", from the tessellated STEP) is within PART_BOX_TOL_MM of its parts.json bbox_mm
+    # on all six faces. Catches a part added, removed, renamed or resized without the views being made again.
+    import gzip
+    with open(os.path.join(HERE, "..", "cad", "out", "parts.json")) as f:
+        cad_parts = {q["name"]: q for q in json.load(f)["parts"]}
+    with gzip.open(os.path.join(HERE, "views", "partviews.json.gz"), "rt") as f:
+        view_parts = json.load(f)["parts"]
+    no_view = sorted(set(cad_parts) - set(view_parts))
+    no_part = sorted(set(view_parts) - set(cad_parts))
+    box_err, worst_name, off = 0.0, "-", []
+    for name in sorted(set(cad_parts) & set(view_parts)):
+        bb, vb = cad_parts[name]["bbox_mm"], view_parts[name]["bbox"]
+        e = max(max(abs(vb[0][i] - bb["min"][i]), abs(vb[1][i] - bb["max"][i])) for i in range(3))
+        if e > box_err:
+            box_err, worst_name = e, name
+        if e > PART_BOX_TOL_MM:
+            off.append("%s %.2f mm" % (name, e))
+    ok(not no_view and not no_part and not off,
+       "part views match cad/out/parts.json: %d parts, %d views (parts with no view: %s; views with no part: %s), every box within %.1f mm "
+       "(worst %.2f mm, %s; over: %s)" % (len(cad_parts), len(view_parts), ", ".join(no_view) or "none", ", ".join(no_part) or "none",
+                                          PART_BOX_TOL_MM, box_err, worst_name, ", ".join(off) or "none"))
     # files
     pdf = os.path.join(HERE, "risha-drawing-set.pdf")
     if ok(os.path.exists(pdf), "PDF exists"):

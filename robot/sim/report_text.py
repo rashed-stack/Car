@@ -621,8 +621,19 @@ def render(R, claims, counts, table, matched, unlisted, stale):
                                                    _n(c["sim"], "%.3g") if isinstance(c["sim"], (int, float)) else c["sim"], why))
     w("")
     # ---------------------------------------------------------------- fixed text: media and limits
-    w(MEDIA_AND_LIMITS)
+    w(MEDIA_AND_LIMITS.replace("@@DESK_EDGE_CLIP@@", _desk_edge_clip_line(R)))
     return "\n".join(L) + "\n"
+
+
+def _desk_edge_clip_line(R):
+    """The clip's line of the media list (round 7, row 21): figures read from results/desk_edge_clip.json, which media.py
+    replays; without that result, the earlier wording (the clip then ends at the stop)."""
+    c = (R.get("desk_edge_clip") or {}).get("clip")
+    if not c:
+        return ("- `desk_edge_stop.mp4`: drives standing at the cliff-only cap towards the edge and stops on the cliff sensors alone (the clip ends at the\n"
+                "  stop; the back-off and sit that follow are not shown).")
+    return ("- `desk_edge_stop.mp4`: drives standing at the cliff-only cap towards the edge, stops on the cliff sensors alone, backs off %s mm and\n"
+            "  sits; the nearest wheel centre ends %s mm from the edge (`results/desk_edge_clip.json`).") % (_n(c["backoff_mm"]), _n(c["end_mm"], "%.2f"))
 
 
 MEDIA_AND_LIMITS = r"""## Video clips (media/)
@@ -634,8 +645,7 @@ Each clip has a poster image of the same name (`.jpg`). Made by `media.py` from 
 - `turn_on_the_spot.mp4`: one full turn at the yaw cap, standing.
 - `spin_at_desk_edge.mp4`: slow motion, seen from above: turning on the spot beside a desk edge, cliff sensors with the spec's beam; the
   stern cliff sensor sees the drop and the robot stops.
-- `desk_edge_stop.mp4`: drives standing at the cliff-only cap towards the edge and stops on the cliff sensors alone (the clip ends at the
-  stop; the back-off and sit that follow are not shown).
+@@DESK_EDGE_CLIP@@
 - `reverse_glancing_edge.mp4`: slow motion, seen from above: the robot drives forward almost alongside a desk edge, stops and reverses
   back along the path it came (the retrace rule; free reversing, the fault in "Read this first", is refused).
 - `knock_half_speed.mp4`: the knock in slow motion, in the spec's knock pose and profile.

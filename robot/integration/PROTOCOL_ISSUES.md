@@ -11,7 +11,9 @@ each entry below now carry the rule. Both controllers follow every ruling: the d
 one scenario per ruling (`diff/scenarios_revb.py`, `i1_*` to `i8_*`), each with protocol checks run
 on each side, and its table of known differences (`KNOWN` in `diff/run_diff.py`) is empty since 2026-12-04 (it held
 only I-11, below).
-I-9, I-10 and I-11 are new, found in this run; they are open.
+I-9, I-10 and I-11 were found in this run. They are **decided** since 2026-12-19 (round 7): PROTOCOL.md
+section 19 now writes each down as both controllers already behave (sections 8.1, 8.5, 10.1 and 18
+item 6a carry the rule); no message, field, figure or limit changed and neither controller was edited.
 
 The text under each decided entry is the original finding (protocol 1.0), kept for the record.
 
@@ -150,7 +152,12 @@ The text under each decided entry is the original finding (protocol 1.0), kept f
 - **Proposal**: say that a client must retry HELLO during BOOT. Optionally add a boot time to
   limits.json for the host build.
 
-## I-9 (new, open) A WHEEL_MOVE that takes over a running wheel motion
+## I-9 (decided 2026-12-19) A WHEEL_MOVE that takes over a running wheel motion
+
+- **Decided (round 7)**: PROTOCOL.md section 19 I-9, with the row "Superseded" in the 8.1 table and
+  the 8.5 sentence that `a` and `b` count from acceptance: the reading taken below. Checked by firmware
+  `integ_opposite_turn_brakes_first_then_turns` and `integ_straight_superseded_by_turn_or_reversal`
+  and differential `b_opposite_turn_supersedes` (agree).
 
 - **Text**: 8.1 says a new motion takes over the resources and the old one ends SUPERSEDED. It does
   not say how the wheels get from the old motion to the new one. The three stop kinds in the 8.1
@@ -172,7 +179,15 @@ The text under each decided entry is the original finding (protocol 1.0), kept f
   keep at up to 2000 mm/s2, then speed up at 600 mm/s2" to the 8.1 table, and say in 8.5 that `a`
   and `b` count from acceptance.
 
-## I-10 (new, open) STATE wheel speed in the tick a stop ends
+## I-10 (decided 2026-12-19) STATE wheel speed in the tick a stop ends
+
+- **Decided (round 7)**: PROTOCOL.md section 19 I-10 and 10.1: "at rest" is judged on the commanded
+  speed; the STATE of the tick that sends the MOTION_END may still show the last reading (at most one
+  tick of planned slowing, 3 mm/s); the next STATE shows 0; a client checks rest on a later STATE.
+  Both controllers meet this (differential `i4_travel_cap_at_standstill`, agree). Since this entry was
+  written the C++ controller also takes the wheel hold's share out of the reported speed
+  (`firmware/core/src/motion.cpp`, the comment before `posture_v_mm_s_`), so the "up to 24 mm/s during
+  a stand" below is history.
 
 - **Text**: 10.1 says STATE `wheel_v_mm_s` is the wheel speed; I-6 says STATE reports the posture
   "after the tick's actions". It does not say whether `wheel_v_mm_s` is the speed measured at the
@@ -186,7 +201,13 @@ The text under each decided entry is the original finding (protocol 1.0), kept f
 - **Proposal**: say that `wheel_v_mm_s` is the measured speed at the start of the tick, and that "at
   rest" for MOTION_END is judged on the commanded speed.
 
-## I-11 (new, open) In which tick a SIM_INPUT takes effect in the host build
+## I-11 (decided 2026-12-19) In which tick a SIM_INPUT takes effect in the host build
+
+- **Decided (round 7)**: PROTOCOL.md section 18 item 6a and section 19 I-11 write down the C++ reading
+  that both controllers follow since 2026-12-04 (the entry's last paragraph): the cliff and depth values
+  of a SIM_INPUT are first read at the first sampling instant not earlier than the tick after the one
+  that handled it; the virtual controller may apply the other inputs up to one tick sooner. Checked by
+  differential `b_no_floor_bow_while_driving` and `b_cliff_two_readings` (agree).
 
 - **Text**: section 18 item 6 says SIM_INPUT "replaces all simulated inputs at once"; item 4a says
   cliff readings and depth frames come in every tick whose `t_ms` is a multiple of 10. It does not

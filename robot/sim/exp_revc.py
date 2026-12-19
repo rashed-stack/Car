@@ -13,7 +13,7 @@ mech.patch.json and dyn.patch.json applied).  Revision C rules that the spine wo
 - cliff sensors: every sensor in spec.sensors whose name starts with cliff_ (revision C adds a side pair), each with the
   25 deg cone of safety_limits.cliff.beam (any part of the spot on the desk reads the desk) or a thin ray.
 
-Usage:  python exp_revc.py [part ...]     parts: straight retrace backoff spin arcs slopes brake hold knock (default all)
+Usage:  python exp_revc.py [part ...]     parts: straight retrace backoff spin arcs slopes brake hold knock ... clip_case (default all)
 Results: results/revc_<part>.json.  Every figure is the closest approach of any wheel centre (tyres and tail roller)
 to the edge at any time in the run (-999 = fell), worst over the cases listed in the file.
 """
@@ -666,9 +666,9 @@ WH = PO.get("wheel_hold") or {}
 J = E.J
 
 
-def _hip_move(sim, pose, rate_deg_s, seconds, marg, hold=True):
+def _hip_move(sim, pose, rate_deg_s, seconds, marg, hold=True, record=None):
     """Move both hips to `pose` at rate_deg_s with the revision C wheel hold (posture.wheel_hold) on or off; returns the
-    closest approach (mm) during the move."""
+    closest approach (mm) during the move.  record: optional hook called with the Sim after every step (media.py)."""
     ang = sim.b.ref["HL"] if pose == "sit" else J["HL"]["poses_deg"][pose]
     cap = sim.m.actuator_ctrlrange[sim.aid["HL"], 1]
     sim.pose_wheel_hold = hold
@@ -678,6 +678,8 @@ def _hip_move(sim, pose, rate_deg_s, seconds, marg, hold=True):
     lo = marg()
     for _ in range(int(seconds / sim.dt)):
         sim.step()
+        if record is not None:
+            record(sim)
         lo = min(lo, marg())
     return lo
 
@@ -699,10 +701,12 @@ def _edge_world_sim(pose, normal_deg, gap_mm, mass, mu):
     return sim, marg
 
 
-def _backoff_then_poses(sim, e0, nrm, row, sign, marg, beam=CONE, poses=(("sit", None), ("stand", None), ("tall", None), ("stand", None))):
+def _backoff_then_poses(sim, e0, nrm, row, sign, marg, beam=CONE, poses=(("sit", None), ("stand", None), ("tall", None), ("stand", None)),
+                        record=None):
     """After a cliff stop: the reflex back-off away from the tripped row (sign +1 forward, -1 reverse) at the reverse cap
     until that row reads floor (cone) or backoff_max_mm, then the pose sequence with the wheel hold.  Returns closest
-    approach over the back-off and the poses, and the closest per phase."""
+    approach over the back-off and the poses, and the closest per phase.  record: optional hook called with the Sim
+    after every step (media.py); with record=None the run is the one it always was."""
     names = [q["name"] for q in SPEC["sensors"] if q["name"].startswith("cliff_") and E._cliff_row(q["name"]) == row]
     expect = {n: E._cliff_expect(n, "standing") for n in names}
     lo, per = marg(), {}
@@ -712,6 +716,8 @@ def _backoff_then_poses(sim, e0, nrm, row, sign, marg, beam=CONE, poses=(("sit",
     t0 = sim.d.time
     while sim.d.time - t0 < 2.0:
         sim.step()
+        if record is not None:
+            record(sim)
         odo += abs(_odo(sim)) * sim.dt
         lo = min(lo, marg())
         clear = all(E._cone_reading(sim, n, beam, e0, nrm) <= expect[n] + CL["drop_beyond_expected_mm"] for n in names)
@@ -720,15 +726,85 @@ def _backoff_then_poses(sim, e0, nrm, row, sign, marg, beam=CONE, poses=(("sit",
     sim.drive(0.0, 0.0)
     for _ in range(int(0.3 / sim.dt)):
         sim.step()
+        if record is not None:
+            record(sim)
         lo = min(lo, marg())
     per["backoff"] = round(lo, 2)
     per["backoff_mm"] = round(1000 * odo, 1)
     for i, (pose, rate) in enumerate(poses):
         r = rate or (PO["reflex_sit_rate_deg_s"] if (i == 0 and pose == "sit") else PO["posture_rate_deg_s"])
-        x = _hip_move(sim, pose, r, 2.0, marg, hold=True)
+        x = _hip_move(sim, pose, r, 2.0, marg, hold=True, record=record)
         per["%d_%s" % (i, pose)] = round(x, 2)
         lo = min(lo, x)
     return lo, per
+
+
+# ---------------------------------------------------------------------------------------------- round 7: the desk-edge clip's own case
+def desk_edge_clip_run(record=None, tail_s=0.0):
+    """The desk-edge film clip's own case (media.py clip_cliff): standing, the cliff-only cap, head-on (0 deg), the
+    spec's cone and cliff timing, design mass, the edge 400 mm ahead (exp_glide.cliff_run defaults); then the reflex
+    back-off away from the bow row and the sit at the reflex rate with the wheel hold (as in pose_change).  Returns the
+    figures; record is called with the Sim after every step; tail_s of plain stepping after the sit (for the clip only;
+    the figures are taken before it)."""
+    hold = {}
+
+    def keep(s_):
+        hold["sim"] = s_
+        if record is not None:
+            record(s_)
+    r = E.cliff_run(W["speed_m_s"], "stand", 0.0, False, record=keep, beam_half_deg=CONE)
+    sim = hold["sim"]
+    e0, nrm = np.array([0.40, 0.0]), np.array([1.0, 0.0])
+    gid = {w: sim.m.geom(w).id for w in E.EDGE_WHEELS}
+    marg = lambda: min(float(((e0 - sim.d.geom_xpos[gid[w]][:2]) @ nrm) * 1000) for w in E.EDGE_WHEELS)
+    at_stop = marg()
+    lo, per = _backoff_then_poses(sim, e0, nrm, "bow", -1.0, marg, poses=(("sit", None),), record=record)
+    out = dict(trigger=r["trigger_sensor"], closest_during_stop_mm=round(r["min_over_run_mm"], 2), at_rest_mm=round(at_stop, 2),
+               backoff_mm=per["backoff_mm"], closest_after_stop_mm=round(lo, 2), phases=per, end_mm=round(marg(), 2),
+               fell=bool(r["fell"] or sim.d.qpos[2] < -0.03), sim_time_s=round(float(sim.d.time), 3))
+    for _ in range(int(tail_s / sim.dt)):
+        sim.step()
+        if record is not None:
+            record(sim)
+    return out
+
+
+def clip_case(record=None):
+    """Round 7 (row 21): the stored result of the desk-edge clip's own case, which media.py replays and checks before it
+    keeps the clip; for context, the 18 head-on cases with the pose_change sweep's settings (60 ms, start_for, both
+    masses, three frictions, three phases).  Written to results/desk_edge_clip.json (no revc_ prefix: it is not a claim
+    and the report's stamp count stays as it was)."""
+    t0 = time.time()
+    clip = desk_edge_clip_run(record=record)
+    print("clip_case clip's own case: %s [%.0f s]" % (clip, time.time() - t0), flush=True)
+    rows = []
+    for m in MASSES:
+        for mu in MUS:
+            for ph in PHASES:
+                hold = {}
+                st = E.start_for(V_FWD, 0.0)
+                r = E.cliff_run(V_FWD, POSE, 0.0, False, record=lambda s_, h=hold: h.__setitem__("sim", s_), mass=m, mu=mu, phase_ms=ph,
+                                rules=E._delay_rules(60), start_mm=st, beam_half_deg=CONE)
+                sim = hold["sim"]
+                nrm = np.array([1.0, 0.0])
+                pts = E._edge_points(POSE, m)
+                e0 = nrm * (max(float(p @ nrm) for p in pts.values()) + st / 1000.0)
+                gid = {w: sim.m.geom(w).id for w in E.EDGE_WHEELS}
+                marg = lambda: min(float(((e0 - sim.d.geom_xpos[gid[w]][:2]) @ nrm) * 1000) for w in E.EDGE_WHEELS)
+                lo, per = _backoff_then_poses(sim, e0, nrm, "bow", -1.0, marg, poses=(("sit", None),))
+                rows.append(dict(mass=m, mu=mu, phase_ms=ph, trigger=r["trigger_sensor"], stop_mm=round(r["min_over_run_mm"], 2),
+                                 backoff_mm=per["backoff_mm"], after_stop_closest_mm=round(lo, 2), end_mm=round(marg(), 2),
+                                 fell=bool(r["fell"] or sim.d.qpos[2] < -0.03)))
+    print("clip_case sweep head-on rows: %d, end %.2f to %.2f mm [%.0f s]" % (len(rows), min(x["end_mm"] for x in rows), max(x["end_mm"] for x in rows),
+                                                                             time.time() - t0), flush=True)
+    res = dict(clip=clip, sweep_head_on=rows, quick=QUICK,
+               settings=dict(speed_m_s=W["speed_m_s"], pose="stand", angle_deg=0.0, mass="design", beam_half_deg=CONE, edge_ahead_mm=400.0,
+                             cliff_timing="exp_glide.cliff_run defaults (the spec's own cliff timing)", backoff_row="bow", then="sit at the reflex rate, wheel hold on"),
+               method="round 7 row 21: the desk-edge clip's own case (media.py clip_cliff), then the reflex back-off away from the bow row "
+                      "(reverse cap, until the row reads floor or backoff_max_mm) and the sit; closest approach of any wheel centre to the edge. "
+                      "sweep_head_on: the pose_change forward sequence's 0 degree cases (60 ms, start_for) with the sit only, for context")
+    jdump("desk_edge_clip", res)
+    return res
 
 
 def pose_change(record=None):
@@ -994,7 +1070,7 @@ def pose_change_slope(record=None):
 
 
 PARTS = dict(straight=straight, retrace=retrace, backoff=backoff, spin=spin, arcs=arcs, slopes=slopes, brake=brake, hold=hold, knock=knock, placed_forward=placed_forward, slope_turns=slope_turns, forward_fine=forward_fine,
-             pose_change=pose_change, slope_entry=slope_entry, pose_change_slope=pose_change_slope)
+             pose_change=pose_change, slope_entry=slope_entry, pose_change_slope=pose_change_slope, clip_case=clip_case)
 
 if __name__ == "__main__":
     names = sys.argv[1:] or list(PARTS)

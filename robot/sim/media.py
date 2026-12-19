@@ -35,10 +35,28 @@ FPS = 30
 MAX_CLIP_BYTES = 3_000_000       # every clip kept in the repository stays under 3 MB
 
 
-class Recorder:
-    """Hook for the experiment functions: renders a frame every 1/FPS s of simulated time / slow."""
+LABEL_FONT = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
 
-    def __init__(self, path, slow=1.0, max_s=None, poster_frac=0.5, **cam):
+
+def caption(img, text):
+    """Burn a plain truth label into the top-left corner of a frame (white text on a dark box).  Deterministic for
+    the same frame and text; fails if the font is missing rather than writing an unlabelled clip."""
+    from PIL import Image, ImageDraw, ImageFont
+    font = ImageFont.truetype(LABEL_FONT, 30)
+    im = Image.fromarray(np.ascontiguousarray(img))
+    d = ImageDraw.Draw(im)
+    x0, y0, x1, y1 = d.textbbox((24, 20), text, font=font)
+    d.rectangle((x0 - 12, y0 - 10, x1 + 12, y1 + 10), fill=(20, 20, 20))
+    d.text((24, 20), text, font=font, fill=(255, 255, 255))
+    return np.asarray(im)
+
+
+class Recorder:
+    """Hook for the experiment functions: renders a frame every 1/FPS s of simulated time / slow.  label: a truth
+    label burnt into every frame (round 7 fix round: the desk-edge clip carries "Simulation, not a real robot")."""
+
+    def __init__(self, path, slow=1.0, max_s=None, poster_frac=0.5, label=None, **cam):
+        self.label = label
         self.path, self.slow, self.cam_kw = path, slow, cam
         self.poster_frac = poster_frac
         self.video = Video(path, FPS)
@@ -56,7 +74,8 @@ class Recorder:
             self.t0 = self.t0 if self.t0 is not None else sim.d.time
         if sim.d.time + 1e-9 >= self.next_t:
             if self.max_s is None or self.video.n < self.max_s * FPS:
-                self.video.add(self.cam.frame())
+                f = self.cam.frame()
+                self.video.add(caption(f, self.label) if self.label else f)
             self.next_t += self.slow / FPS          # slow < 1: more frames per simulated second (slow motion)
 
     def close(self):
@@ -133,13 +152,24 @@ def clip_threshold():
 
 
 def clip_cliff():
-    rec = Recorder(MEDIA / "desk_edge_stop.mp4", distance=0.85, azimuth=35, elevation=-18, lookat=[0.24, 0, 0.06], track=False)
-    # the cliff-only cap from the spec (revision C 0.15 m/s; near an edge the depth sensor does not confirm floor), standing,
-    # with the spec's cliff-sensor beam
-    E.cliff_run(SL["wheels"]["speed_m_s"], "stand", 0, False, record=rec, beam_half_deg=_beam_half_deg())
-    s = rec.cam.sim
-    for _ in range(int(0.8 / s.dt)):
-        s.step(); rec(s)
+    """Round 7 (row 21): the clip's own case, then the reflex back-off and the sit, replayed by exp_revc.desk_edge_clip_run
+    (the cliff-only cap from the spec, standing, head-on, the spec's cliff-sensor beam).  The figures of the replay must
+    equal results/desk_edge_clip.json (exp_revc.py clip_case), or the clip is not kept."""
+    import json
+    import exp_revc as RC
+    stored = json.loads((S.RESULTS / "desk_edge_clip.json").read_text())["clip"]
+    rec = Recorder(MEDIA / "desk_edge_stop.mp4", label="Simulation, not a real robot",
+                   distance=0.85, azimuth=35, elevation=-18, lookat=[0.24, 0, 0.06], track=False)
+    got = RC.desk_edge_clip_run(record=rec, tail_s=0.5)
+    got = json.loads(json.dumps(got, default=float))
+    print("  replay: stop %.2f mm, at rest %.2f mm, back-off %.1f mm, after the sit %.2f mm, fell %s"
+          % (got["closest_during_stop_mm"], got["at_rest_mm"], got["backoff_mm"], got["end_mm"], got["fell"]))
+    if got != stored:
+        if rec.cam is not None:
+            rec.cam.close()
+        p = rec.video.close()
+        p.unlink(missing_ok=True)
+        raise RuntimeError("desk_edge_stop.mp4 not kept: the replay %s differs from results/desk_edge_clip.json %s" % (got, stored))
     rec.close()
 
 

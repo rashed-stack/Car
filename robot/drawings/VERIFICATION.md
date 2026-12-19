@@ -510,3 +510,39 @@ pose table and sheet 01's pose labels show the two-decimal figures inside their 
 
 **For the documents check:** `docs/STATUS.md` line 22 quotes "drawings check: 155 passed", and `docs/check_docs.py`
 compares it with `check-report.json`, so it now reports that line until the records step brings `docs/` up to date.
+
+## Round 7: the part views are checked against the 3D model's part list (2026-12-19)
+
+Round 6 left T02b open: nothing checked that the part views (`views/partviews.json.gz`, made by `gen_views.py` from
+the part STEP files) still belong to the 3D model's part list. Round 7 adds that check. No sheet, view, PDF or
+picture was made again; no spec figure, limit or drawing changed.
+
+**The new check.** `check.py` item 4d (constant `PART_BOX_TOL_MM = 0.5`): the names in `cad/out/parts.json` "parts"
+must equal the names in the part views, and on each of the six faces the view's box (`bbox`, from the tessellated
+STEP) must be within 0.5 mm of the part's `bbox_mm`. It prints:
+
+```
+part views match cad/out/parts.json: 67 parts, 67 views (parts with no view: none; views with no part: none),
+every box within 0.5 mm (worst 0.27 mm, glide_tub; over: none)
+```
+
+The check count rises from 156 to **157**. `check.py -v` on the real tree: exit 0, 157 passed, 0 failed,
+0 warnings. `check-report.json` gains this one line and nothing else.
+
+**Planted faults** (in a scratch copy of `drawings/`, `cad/out/` and `design/spec.json`; the real files not touched):
+- `glide_tub` box in `parts.json` moved 1 mm on one face: exit 1, 156 passed, 1 failed ("worst 1.00 mm, glide_tub;
+  over: glide_tub 1.00 mm").
+- `bill_tip` removed from `parts.json`: exit 1, 155 passed, 4 failed: the new check ("66 parts, 67 views ... views
+  with no part: bill_tip"), plus the two sheet 13 texts that read that part's printed size and the spec value text
+  summary.
+- After each, with the original `parts.json` back: 157 passed, 0 failed; `check-report.json` equal to the real one
+  byte for byte.
+
+**Negative test repeated** with the new `check.py` (scratch spec: height 310, `camera_bridge_board` renamed,
+revision "D"; sheets not re-made): exit 1, **137 passed, 22 failed**, 0 warnings: the same 22 failures as in round 6
+(15 title blocks, the '309' text, the renamed part's expression, `layout.json`, the value text summary, the
+every-digit check, the parts list, the overall height). The new check passes there, as it should: the spec mutation
+does not touch `cad/out/parts.json` or the views.
+
+**For the documents check:** `docs/STATUS.md` quotes "drawings check: 156 passed", and `docs/check_docs.py` compares it
+with `check-report.json`, so it reports that line until the records step brings `docs/` up to 157.

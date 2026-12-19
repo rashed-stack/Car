@@ -327,3 +327,43 @@ nothing comes apart. Stills: six PNGs, re-rendered at revision B. `media/` is 1.
 - These two files now differ from the kept archive `design/rev-c/apply/sim/sim-outputs-revC-close5.tar.gz` and its hash
   list `design/rev-c/apply/sim/logs/sim_generated.sha256`, which stay as the record of what was landed:
   `SIM_REPORT.md` sha256 `ae4fdef7...` (was `214767d5...`), `results/revc_claims.json` `db429b24...` (was `1c9eae20...`).
+
+## Update 2026-12-19 (round 7): the desk-edge clip shows the back-off and the sit (row 21)
+
+- Round 6 left row 21 open: `media/desk_edge_stop.mp4` showed the stop but not the back-off and the sit, because the
+  run behind the clip had no recording hook. `exp_revc.py` now takes an optional `record` callback: `_hip_move` and
+  `_backoff_then_poses` call it after every physics step (back-off, settle and pose moves). With no callback the code
+  path is unchanged.
+- New part `clip_case` (`python exp_revc.py clip_case`): the clip's own head-on case at the cliff-only cap (stand,
+  edge 0.40 m ahead, 60 ms edge-to-brake, 25 deg beam), then the back-off by the bow rule and the sit. It writes
+  `results/desk_edge_clip.json` (no wall-clock field; two runs gave the same bytes, sha256 `9fa4c025...`): trigger
+  `cliff_bow_left`, closest during the stop 20.11 mm, at rest 21.73 mm, backs off 11.8 mm, after the sit the nearest
+  wheel centre is 34.34 mm from the edge, no fall, 5.517 s simulated. The same file holds 18 head-on rows over mass,
+  tyre friction and sampling phase as context (stop 17.02 to 18.10 mm, back-off 13.5 to 14.4 mm, end 34.02 to
+  34.03 mm, no fall).
+- `media.py clip_cliff` records that case through the hook (0.5 s tail) and refuses to keep the clip if the replayed
+  figures differ from `results/desk_edge_clip.json` (it deletes the mp4 and stops). Planted fault in a scratch copy
+  (stored end changed to 35.34 mm): refused, mp4 deleted. The real clip: 169 frames, 5.633 s, 1280x720, 89,631 bytes;
+  poster `desk_edge_stop.jpg` 21,579 bytes. A contact sheet shows the drive and the stop; the 11.8 mm back-off and the
+  sit are small at this camera distance, so a person should watch the clip.
+- `report_text.py`: the clip's line in the media section is written from `results/desk_edge_clip.json` (the old wording
+  when that file is missing). `make_report.py` re-wrote `SIM_REPORT.md`: only that line changed (2 lines of text);
+  `results/revc_claims.json` the same bytes; "spec stamp: 0 of 52".
+- Nothing else moved: against the hash list `design/rev-c/apply/sim/logs/sim_generated.sha256`, 93 OK and 4 FAILED:
+  the 2 known since round 6 (`SIM_REPORT.md`, `results/revc_claims.json`) plus the clip and its poster. Every other
+  file of `results/`, `models/` and `media/` has the same sha256 as before this round. `pose_change` run again in a
+  scratch copy with the hooked code (614 s): `results/revc_pose_change.json` equal to the official one with `wall_s`
+  removed. `tests`: 52 passed, 2 xfailed. The simulation count stays 52.
+- No limit, speed, time budget or controller rule changed; spec.json and limits.json keep their sha256.
+
+### Fix round 2026-12-19 (round 7, check finding B7-05)
+
+- The desk-edge clip now carries a truth label on every frame: "Simulation, not a real robot" (top left, white on a
+  dark box, Liberation Sans Bold). `media.py`: new `caption()` and a `label` argument of `Recorder`, used only by
+  `clip_cliff`; every other clip is made exactly as before. The physics and the figures are unchanged: the replay
+  gave stop 20.11 mm, at rest 21.73 mm, back-off 11.8 mm, after the sit 34.34 mm, no fall, equal to
+  `results/desk_edge_clip.json`.
+- The re-made clip: 169 frames, 5.633 s, 1280x720, 91,953 bytes (sha256 `da74d7c4...`); poster 25,921 bytes
+  (`e885369b...`). Made twice: the same bytes. Of the 96 files of `results/`, `models/` and `media/`, only the clip and
+  its poster differ from before this fix. `make_report.py` re-wrote `SIM_REPORT.md` with the same bytes. `tests`:
+  52 passed, 2 xfailed. The back-off and the sit are still small at this camera distance: a person should watch it.
