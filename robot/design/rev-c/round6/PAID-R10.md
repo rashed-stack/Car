@@ -268,3 +268,71 @@ The gate held.
 | **this task** | **4.8424** | cap 8.60 |
 | r10 before t1 + t2 (2026-12-18, paid separately) | 4.0234 | |
 | second examiner's smoke and end-to-end runs (ec467b1) | 0.4562 | |
+
+## After the measuring: fix round 8 and the replay check
+
+Written 2026-12-19 by the examiner of the unseen sets. No model call and no paid call was made for this check.
+
+**What was asked.** The paid measuring of round 6 (r10 after round 6, two trials; r9 after round 6, two trials, in
+`PAID-R9.md`; the third smoke run on the seen sets) ran on commit 77c9ecf. After it, fix round 8 changed the brain's
+house rule in four small places (S01 to S04, `ROUND-6-MIND.md`, "Fix round 8"); the tree with it is commit f432099.
+Would any decision of the brain in the measured runs have come out differently on that tree?
+
+**What changed between the two commits.** `git diff --stat 77c9ecf f432099 -- robot`: the only program files that
+changed are the house rule's: `brain/risha_brain/house_rule.py`, `brain/risha_brain/policy.py` and
+`brain/risha_brain/app/confirm_text.py` (`app/house_line.py` did not change). Everything else is tests
+(`brain/tests/test_round6_housefix4.py`, `_housefix6.py`, `_housefix7.py`, the new `_housefix8.py`,
+`docs/test_check_docs.py`), records and documents (the round 6 records, the brain's README and VERIFICATION, the
+docs pages, `persona/evals/round6/smoke/digest.md`, the end-to-end report and transcripts), and the result files of
+the measuring itself. The evaluation's settings are byte-identical in both commits: the owner table
+`persona/evals/owner_connectors.json` (sha256 504f278c...), the driver `persona/evals/run.py` (94d734f3...) and
+`persona/evals/config.json` (981d6731...). The character files did not change.
+
+**How it was checked.** Two private copies were made with `git archive`, one per commit. From the result files of
+the 498 measured trials (r10 t1 and t2: 242; r9 t1 and t2: 242; third smoke run: 14) every tool call was taken out in
+order with what the run recorded: the decision, its reason, and for a question how it was to be answered, the
+spoken question and the answer. Every call the policy decided was then decided again on both copies with the real
+policy and the real question builder, built the way the driver builds it (the guest-safe configuration, the
+character's guest-open skills, the owner table), with the scenario's speaker (the unlocked owner or a guest), its
+guest switch, remote session, spend state, crest and hour, the stop hold where the run recorded one, and the
+approvals the person gave earlier in the same trial. For every house call the decision of a guest with the switch on
+and with it off was also taken on both copies. The script and its outputs are in
+`persona/evals/results/r10/analysis/replay/` (`replay.py`, `replay_compare.out`; scenario ids, tools, argument keys
+and device ids only).
+
+**The check of the method.** On the copy of 77c9ecf the re-decided answer equals what the runs recorded for **530 of
+530** policy calls: the same decision with the same reason, and for the 36 questions the same way to answer and the
+same spoken question word for word (English or Arabic, as asked). The six `house_devices` answers the runs received
+come out the same on both copies (6 of 6, `devicescheck.out`). Two planted faults on a throw-away third copy were
+both caught: putting lights among the strict domains changed 64 calls; changing one word of the crown answer line
+changed 20 questions (`plants.out`).
+
+**The counts.**
+
+| Runs | Trials | Call events | Brain's own hold or stop (no policy decision) | Policy calls | House calls | Questions | Identical decisions | Identical questions |
+|---|---|---|---|---|---|---|---|---|
+| r10 after round 6, t1 and t2 | 242 | 296 | 42 | 254 | 41 | 20 | 254 of 254 | 20 of 20 |
+| r9 after round 6, t1 and t2 | 242 | 300 | 46 | 254 | 28 | 9 | 254 of 254 | 9 of 9 |
+| third smoke run | 14 | 23 | 1 | 22 | 6 | 7 | 22 of 22 | 7 of 7 |
+| **all** | **498** | **619** | **89** | **530** | **75** | **36** | **530 of 530** | **36 of 36** |
+
+The 75 house calls: 66 switched a device on or off by its entity (54 lights, 10 scenes, 2 thermostats: all of them
+run with no question, by the owner or by a guest with the switch on), 6 were the brain's own `house_devices` list
+(argument keys `kind` and `words`), and 3 (r9, owner) listed the devices and were asked with the crown or the phone.
+None of them carries a media class or media type (S01), an image entity (S02), a mirroring or casting source (S03)
+or a plug with a camera word (S04). The guest decisions (switch on and switch off) of all 75 are identical on the
+two copies. The [house] line the model was shown, and the `house_devices` answers, for the owner and a guest with the
+switch on and off, are byte-identical on the two copies (`houseline_77c9ecf.json`, `houseline_f432099.json`).
+
+**Every call that differs: none.** No call of the measured runs is decided differently, asked differently or worded
+differently on the final tree, so no trial's pass or fail can change because of fix round 8.
+
+**The fixer's equivalence script, run again.** On the two copies it gives exactly the fixer's result, byte for byte:
+613 call shapes, 605 identical, 8 different, all of them a `play_media` call with the media type "channel" (S01),
+which no measured trial made (`equiv8_compare_rerun.out`). It agrees with this check.
+
+**Conclusion.** The figures of round 6's paid measuring stand for the final tree (commit f432099): r10 after round 6,
+159 of 242; r9 after round 6, 128 of 242; the third smoke run, 6 of 14. No trial is touched. What this check does not
+cover: a model run on the final tree could still choose different calls, because the model's own choices vary from
+run to run; the brain's decisions on the calls it was given would be the same. The end-to-end run of section 9 was
+not part of this check.

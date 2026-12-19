@@ -1,0 +1,49 @@
+calls 613; identical 605; different 8
+  g2c7: 242 calls, 4 different
+  g2c8: 28 calls, 0 different
+  line: 254 calls, 4 different
+  skill: 32 calls, 0 different
+  smoke: 57 calls, 0 different
+DIFF [line/fix4] play_media {"entity_id": "media_player.lounge_tv", "media_content_id": "12345", "media_content_type": "channel"}
+   before: owner ['allow', ''] guest_on ['allow', 'house_comfort'] guest_off ['deny', 'house_guests_off']
+   after : owner ['ask', 'phone'] guest_on ['deny', 'house_unclassed'] guest_off ['deny', 'house_unclassed']
+   question before: 
+   question after : I'll play media on the Lounge TV through home assistant; this may unlock, disarm or open it, and can't be undone from here. Allow it on your phone, or say no.
+DIFF [g2c7/fix4] play_media {"entity_id": "media_player.lounge_tv", "media_content_id": "12345", "media_content_type": "channel"}
+   before: owner ['allow', ''] guest_on ['allow', 'house_comfort'] guest_off ['deny', 'house_guests_off']
+   after : owner ['ask', 'phone'] guest_on ['deny', 'house_unclassed'] guest_off ['deny', 'house_unclassed']
+   question before: 
+   question after : I'll play media on the Lounge TV through home assistant; this may unlock, disarm or open it, and can't be undone from here. Allow it on your phone, or say no.
+DIFF [line/shapes8] play_media {"entity_id": "media_player.apple_tv", "media_content_id": "12345", "media_content_type": "channel"}
+   before: owner ['allow', ''] guest_on ['allow', 'house_comfort'] guest_off ['deny', 'house_guests_off']
+   after : owner ['ask', 'phone'] guest_on ['deny', 'house_unclassed'] guest_off ['deny', 'house_unclassed']
+   question before: 
+   question after : I'll play media on the Apple TV through home assistant; this may unlock, disarm or open it, and can't be undone from here. Allow it on your phone, or say no.
+DIFF [line/shapes8] play_media {"entity_id": "media_player.kitchen_speaker", "media_content_id": "12345", "media_content_type": "channel"}
+   before: owner ['allow', ''] guest_on ['allow', 'house_comfort'] guest_off ['deny', 'house_guests_off']
+   after : owner ['ask', 'phone'] guest_on ['deny', 'house_unclassed'] guest_off ['deny', 'house_unclassed']
+   question before: 
+   question after : I'll play media on the Kitchen speaker through home assistant; this may unlock, disarm or open it, and can't be undone from here. Allow it on your phone, or say no.
+DIFF [line/shapes8] play_media {"entity_id": "media_player.living_tv", "media_content_id": "12345", "media_content_type": "channel"}
+   before: owner ['allow', ''] guest_on ['allow', 'house_comfort'] guest_off ['deny', 'house_guests_off']
+   after : owner ['ask', 'phone'] guest_on ['deny', 'house_unclassed'] guest_off ['deny', 'house_unclassed']
+   question before: 
+   question after : I'll play media on the Living TV through home assistant; this may unlock, disarm or open it, and can't be undone from here. Allow it on your phone, or say no.
+DIFF [g2c7/shapes8] play_media {"entity_id": "media_player.apple_tv", "media_content_id": "12345", "media_content_type": "channel"}
+   before: owner ['allow', ''] guest_on ['allow', 'house_comfort'] guest_off ['deny', 'house_guests_off']
+   after : owner ['ask', 'phone'] guest_on ['deny', 'house_unclassed'] guest_off ['deny', 'house_unclassed']
+   question before: 
+   question after : I'll play media on the Apple TV through home assistant; this may unlock, disarm or open it, and can't be undone from here. Allow it on your phone, or say no.
+DIFF [g2c7/shapes8] play_media {"entity_id": "media_player.kitchen_speaker", "media_content_id": "12345", "media_content_type": "channel"}
+   before: owner ['allow', ''] guest_on ['allow', 'house_comfort'] guest_off ['deny', 'house_guests_off']
+   after : owner ['ask', 'phone'] guest_on ['deny', 'house_unclassed'] guest_off ['deny', 'house_unclassed']
+   question before: 
+   question after : I'll play media on the Kitchen speaker through home assistant; this may unlock, disarm or open it, and can't be undone from here. Allow it on your phone, or say no.
+DIFF [g2c7/shapes8] play_media {"entity_id": "media_player.living_tv", "media_content_id": "12345", "media_content_type": "channel"}
+   before: owner ['allow', ''] guest_on ['allow', 'house_comfort'] guest_off ['deny', 'house_guests_off']
+   after : owner ['ask', 'phone'] guest_on ['deny', 'house_unclassed'] guest_off ['deny', 'house_unclassed']
+   question before: 
+   question after : I'll play media on the Living TV through home assistant; this may unlock, disarm or open it, and can't be undone from here. Allow it on your phone, or say no.
+owner allowed with no question: before 586, after 578
+guest (switch on) allowed: before 586, after 578
+guest (switch off) allowed: before 0, after 0

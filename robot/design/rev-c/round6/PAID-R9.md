@@ -190,3 +190,14 @@ a recursive search for the model family names and identifier prefixes: no file; 
 (`/tmp/`, `/home/`, `/root/`, `scratchpad`): none; key and token patterns (`sk-ant`, `api_key`, `bearer`, `ghp_`,
 long token values): none; e-mail addresses: none. (This page itself matches only on the two lines above that name
 the patterns.)
+
+## 10. After the measuring: the replay check of fix round 8
+
+Fix round 8 (commit f432099) changed the house rule after these trials ran on commit 77c9ecf. Every call the brain's
+policy decided in r9 `live_r6/t1` and `t2` was decided again on private copies of both commits (no model call, no
+paid call): 242 trials, 300 call events, 46 of them the brain's own hold or stop, **254 policy calls, 28 of them
+house calls, 9 questions**. On 77c9ecf all 254 came out as the runs recorded them (the same decision and reason, the
+same way to answer and the same spoken question); on f432099 all 254 decisions and all 9 questions are identical, and
+so are the guest decisions of the 28 house calls. So the r9 figures above (128 of 242) stand for the final tree. The
+method, the r10 counts and the evidence are in `PAID-R10.md`, "After the measuring: fix round 8 and the replay
+check", and in `persona/evals/results/r10/analysis/replay/`.

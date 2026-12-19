@@ -1,0 +1,7 @@
+Planted faults (on a throw-away third copy of the tree after fix round 8, deleted afterwards), each run through
+"replay.py decide" and "replay.py compare" against the copy of 77c9ecf:
+  plant A: "light" added to house_rule.STRICT_DOMAINS        -> 64 calls reported different (the light calls)
+  plant B: one word of the English crown answer line changed -> 20 calls reported different (every English
+           crown_or_phone question); with the planted copy as the "old" copy the method check reports 19 calls
+           that differ from the run's record (the 20th question was asked in Arabic, whose line was not changed)
+Both faults were caught: the comparison sees a changed decision and a changed question.
