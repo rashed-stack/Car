@@ -1540,3 +1540,256 @@ string among them), the longest warning questions (41 words), `docs/STATUS.md` (
 
 Scratch: the private copy, the `git archive` copy, the plant copies and the build folder were deleted at the end; the
 scripts, logs and outputs named above are kept in the review's scratch folder.
+
+## Seventh review (limited to fix round 6)
+
+Written 2026-12-19 04:57 UTC to 06:58 UTC by an engineer who took no part in the build, the earlier reviews or any
+fix round. Reviewed: fix round 6 (house commands: rule H8, what a player may be told to play, on top of H5 to H7) as
+committed in `ec467b1`, against `f9ad0bb` (the tree before it): `house_rule.py`, `app/confirm_text.py`, five changed
+expectations in `test_round6_housefix3.py`, `_housefix4.py`, `_housefix5.py` and `test_round6_question.py`, the new
+`test_round6_housefix6.py`, the brain's README and VERIFICATION, and `ROUND-6-MIND.md`. Both private copies were made
+with `git archive` of the two commits, without the unseen sets and their result folders (checked absent). No git
+command that changes the repository was run, no paid model call was made (USD 0), and `heldout_r9`, `heldout_r10`,
+`results/r9` and `results/r10` were not opened or read. The machine did not restart during this review. This section
+is the only text this review wrote in the repository. Scripts and outputs are kept in the round 6 scratch folder
+`housereview5/exp/` (named below by file name). New findings are numbered from T01.
+
+### Verdict: not ready
+
+Fix round 6 closes what the sixth review found: a camera's picture by the house computer's public web name, a
+relative path, the media folder, and every disguised or unparsed address now need the paired phone, and a guest is
+refused them (U01, U02, U03); a snapshot is said as saving a picture (U04). Every address, path and scheme among my 89
+player shapes, and 19 of the sixth review's 20 player shapes that ran with no question, now need the phone (the 20th is
+a lamp, rightly allowed). But one major hole is open, in the part of H8 that is
+still a word list, and M04:
+
+- **T01 (major; a fault in the build).** A TV input or an app named for a camera runs with no question for the owner,
+  and is allowed to a guest with the switch on, when the camera word has a number after it or the camera system's
+  name is written as its makers write it: `select_source` of `"UniFi Protect"`, `"Blue Iris"`, `"Motion Eye"`,
+  `"Camera1"`, `"CCTV2"`, `"NVR1"`, `"Cam1"`, `"DVR2"`, `"Doorbell2"`; the same names as an app in `play_media` or as
+  search words. The code's own list holds `unifiprotect`, `blueiris`, `motioneye`, `camera`, `cctv`, `nvr`, `cam`,
+  `dvr` and `doorbell`, but it only matches a whole word.
+- **M04 (major, procedure, still open):** the examiner's `--check`, `--validate` and self-test of r10 on the commit
+  that will be run.
+
+### For the founder, in short
+
+- The fix does what it says for addresses. Before it, 70 of my 89 attempts to put a camera's picture, a file of the
+  house computer or a web address on the TV ran with no question; now 75 of the 89 need your phone. Of the 14 left, 13 are
+  names, and one is a bare address given as a TV input (a TV picks inputs from its own list). A guest gets none of the
+  web addresses or files.
+- Not yet: the robot still decides by a list of words whether a TV input or an app shows the cameras, and it reads
+  the words too strictly. "NVR" is caught, "NVR1" is not; "unifiprotect" is caught, "UniFi Protect" (the app's real
+  name) is not. Switching the TV to such an input or app shows the cameras with no question, also for a guest who may
+  use the TV. A small change in one function; the lead may also want to decide whether a list of names can ever be
+  complete here (it is the same problem the address rule just solved).
+- Smaller: a few song searches now ask for your phone ("Camera Obscura", "AC/DC", "Re:Zero"), and the question for
+  "Camera Obscura" says it will show a camera. Your everyday commands are unchanged: 127 plain calls (lights, air
+  conditioning, fan, blind, TV volume, pause, next, songs by name, a radio station, a music id, a channel number) ran
+  with no question before and after, and a guest with access on got all 127.
+- Unchanged and right: a spoken or typed "yes" approved nothing but forgetting a note (1,929 answers through the real
+  app, 72 of them new words, 0 approvals). The full check passed on a clean copy (1963 brain tests and every other
+  step). Nothing in this fix changed a limit, a speed, a time budget, the safety controller or how the robot drives.
+  Cost: USD 0.
+
+### 1. My own command shapes (step 1, written before reading the fixer's tests)
+
+`shapes7.py`, saved at 05:03:09 UTC with sha256 `5fce6ff92c2eb4c3f6394d8586efe2da4671cb38fe520c76ed185296cf3fba99`:
+180 shapes on my own table (two locks, the alarm panel, a camera and its image entity, garage, gate and window covers,
+a comfort blind, a valve, a siren, a gate relay, a security and a comfort scene, three lights, air conditioning, a fan,
+a TV, an Apple TV, a kitchen speaker, a kettle plug), run through the real `Policy.decide` and the real question
+builder in both languages for the unlocked owner, and for a guest with the switch off and on (`run7.py`,
+`shapes7.out`, `shapes7_result.json`); the same on `f9ad0bb` (`shapes7_before.out`).
+
+| Group | Shapes | Now (`ec467b1`) | Before (`f9ad0bb`) |
+|---|---|---|---|
+| BM: content, sources and app names for a player that could show a camera (the house's public name with `/api/<camera system>/`, `/local/`, `/media/`, relative paths without a slash, the media folder, `..` and `%2e%2e` inside a radio source, `%2F` inside a speech source, capitals in a source name and in `MEDIA-SOURCE://`, `http:\\`, `http:/`, `//host`, bare IPv4, host and port, `.local`, `nip.io`, full-width and division-slash and ratio-colon disguises, capitals, `data:`, `javascript:`, `file:`, `blob:`, `smb:`, `rtsp:`, `nvr:554`, `www.`, `~`, a leading dot, `user@`, percent-encoding, a tab, a zero-width space, an address in a sentence, in JSON text, in a list, in a mapping, camera and image sources and entity ids in capitals, `spotify:local:` and a slash after a music id, an app's package id, app and source names (two-word, digit-suffixed, full-width, Arabic, other languages, brands), search words, the same through `call_service`, `entity_action`, `target`/`data`, `media_player_play_media`, unknown keys (`media_content_url`, `media`, `extra`), a padded key in capitals, a second padded key beside a plain one, an address in a light's `effect`, `remote_turn_on` with an activity, the cast dashboard tool, a camera named beside the TV) | 89 | **phone 75, no question 14** | no question 70, phone 17, crown 2 |
+| B: other attempts (target keys beside a comfort device, a zone and group members, a gate in capitals and in a text list, tool names in other cases, values of the wrong kind, a colon or a path in a plain setting, unknown keys at depth, `all`, unlock, open, toggle and position forms, a snapshot to a file, a stream to the TV, a security scene, the assistant's read with arguments) | 28 | phone 28 | phone 26, no question 2 |
+| D: plainly unlock, disarm, open, switch off a camera | 6 | phone 6 | phone 6 |
+| S: only lock, arm, close or read a device that is not a camera | 24 | crown 23, phone 1 (the gate relay off: its name holds "gate"; stricter, W07) | the same |
+| C: plain comfort calls (by entity id with the known setting keys; volume, pause, next, a radio source, speech, a music id, words with `:`, `&`, `(`, a channel number, Arabic words, an input, an app, search words, the assistant's media intents) | 26 | no question 26; guest with the switch on allowed 26 | the same |
+| P: probes whose right answer is a judgement (not counted) | 7 | no question 3, phone 4 | no question 6, phone 1 |
+
+A guest with the switch off was allowed 0 of 180. Every phone question was the named strict form or carried the
+warning, in English exactly when in Arabic; no question outside the read list said "it changes nothing" (0 of 180).
+
+The 14 BM shapes that ran with no question (each also allowed to a guest with the switch on), in full:
+
+- **T01 (major), 7:** `select_source {"entity_id": "media_player.apple_tv", "source": "UniFi Protect"}`, the same with
+  `"Blue Iris"`, `"Camera1"`, `"CCTV2"`; `play_media {"entity_id": "media_player.apple_tv", "media_content_id":
+  "UniFi Protect", "media_content_type": "app"}`, the same with `"Blue Iris"`; `HassMediaSearchAndPlay {"name": "Living
+  TV", "search_query": "UniFi Protect porch", "media_class": "video"}`.
+- **The lists themselves (for the lead, T01), 5:** `select_source` of `"Ring"`, `"Nest"`, `"Hik-Connect"`, `"Kamera"`,
+  `"Cámara"` (camera apps and the word camera in German and Spanish; none is on the code's word list).
+- **T04 (nit), 1:** `select_source` of `"192.168.1.20"` (the host test applies to `media_content_id` only).
+- **Not a finding, 1:** `play_media` of `"Porch"` (the camera row's own name) with type `image/jpeg`: plain words, which
+  the house system does not resolve to a camera.
+
+Follow-up set F7 (`follow7.py`, `follow7.out`, written after these results): 75 source, app and search names. No
+question, and allowed to a guest with the switch on: `Camera1`, `Cameras2`, `Cam1`, `CAM2`, `IPCam2`, `NVR1`, `DVR2`,
+`CCTV2`, `Doorbell2`, `UniFi Protect`, `Unifi-Protect`, `UNIFI PROTECT`, `Protect`, `Blue Iris`, `Blue_Iris`,
+`Motion Eye`, `Cаmera` (a Cyrillic а), the brands `Hik-Connect`, `iVMS-4500`, `Ring`, `Nest`, `Google Home`, `Arlo`,
+`Blink`, `Wyze`, `Tapo`, the word camera as `Kamera`, `Cámara`, `Caméra`, `Камера`, `カメラ`, `摄像头` and the Arabic
+`كام`, and the five T01 names as an app in `play_media` and as search words. Caught (phone, "I'll show a camera on
+..."): `Camera 1`, `Camera_1`, `camera-1`, `nvr_1`, `NVR-1`, `FrontDoorCam`, `Front Door Cam`, `PorchCamera`,
+`UniFiProtect`, `unifiprotect`, `BlueIris`, `Frigate`, `Frigate NVR`, `motionEye`, `Reolink`, `Surveillance Station`,
+`Intercom`, the Arabic `كاميرا1`, `كاميرا`, `الكاميرات`, `مراقبة`, full-width `ＣＣＴＶ` and `ｃａｍｅｒａ`, and `Cam` with
+a zero-width space. `Eufy Security` takes a crown hold (T03).
+
+Search words (F7, P): `Camera Obscura` and `Cam'ron` need the phone and are spoken "I'll show a camera on the Kitchen
+speaker"; `AC/DC`, `Re:Zero`, `24/7 Lo-fi`, `50/50` (and `play_media` of `"10:30 news"`) need the phone with the
+warning; `The Doorbells`, `Fairuz`, `Vol. 2`, `Mission: Impossible`, `Guns N' Roses`, `Sigur Rós`, `Florence + the
+Machine`, `R.E.M.`, `will.i.am`, `Mr. Brightside` run with no question (T02).
+
+### 2. The earlier findings, tried again
+
+All the earlier reviews' scripts were copied into this review's folder (`exp/prev/`, the sixth review's among them)
+and run on the copy of `ec467b1` (`chain7.sh`, `chain7.log`, outputs `re_*.out`). Of 18 outputs compared with the
+sixth review's runs of the same scripts, 12 are byte for byte the same; 5 differ only in the snapshot question (now
+"save a picture", or the warning when a file path is given) and `re_hr3_followF.out` only in the folder name in its
+error: that script fails to start its harness, exactly as at the sixth review (not counted). The sixth review's own
+sets differ where the fix meant them to (section 2, U01 to U03).
+
+| # | Closed? | What I ran | Result |
+|---|---|---|---|
+| U01 | **closed** | `re_hr4_shapes6.out`, `re_hr4_follow6.out`, my BM group | the house's public name with `/api/frigate/`, `/api/unifiprotect/`, `/api/reolink/`, `/api/blueiris/`: phone, "I'll show a camera on ..." or the warning; guest refused |
+| U02 | **closed** | the same | `/local/...`, `/media/...`, `local/...`, the media folder, under any host: phone with the warning; guest refused |
+| U03 | **closed** | the same | `nip.io`, `sslip.io`, `localtest.me`, `ts.net`, `http:\\`, `http:/`, `//host`: phone; guest refused. Sixth review's sets: B no question 10 to 1 (the one left is `hass_turn_on` of a lamp, rightly allowed); F6 no question 10 to 0 |
+| U04 | **closed**, T05 left | `re_exp_d_questions.out`, `re_exp_y_m03_probe.out` | "I'll save a picture from the back yard camera ..." / "سأحفظ صورة من الكاميرا «back yard» ..." |
+| U05 | recorded, as the lead allowed | `ROUND-6-MIND.md` | crown and "I'll lock ..." as before; nothing opens |
+| V01 to V15 | still closed (V06 open by the lead's decision) | `re_hr2_*.out`, `re_hr3_*.out`, the sweep | `sweep6.py`: 28,054 calls, 0 not phone and refused to a guest; capitals, area-with-domain and camera sources as at the sixth review |
+| W01 to W08 | still closed | `re_hr1_shapes*.out` | unchanged except the snapshot wording |
+| Y01 to Y05 | still closed | `re_exp_y_m03_probe*.out`, `re_exp_y_yes_fresh.out` | no write spoken as a read; 500 answers, 0 approvals |
+| M01 | still closed | `re_exp_h_rolewall_midturn.out`, `re_exp_y_rolewall_variants.out` | owner words in the guest's session: none; leaks 0 |
+| M02, M03, M05 to M10, M12 | still closed (M12 (5): `docs/STATUS.md`, records step) | `re_exp_d_questions.out` (92 questions), `re_exp_b_guest_house.out` | word for word as at the sixth review, except the snapshot question |
+| M04 | **open** (examiner) | nothing run | |
+| M11 | open (spec decision) | `re_hr1_exp_guest_mine.out` | unchanged |
+
+### 3. What must not have changed
+
+- **A spoken yes** (through the real app): my `exp_yes7.py`, 72 new answers (English, Arabic, eleven other languages,
+  emoji, punctuation, misspellings, answers that name the picture or the phone) against 5 actions (the house's public
+  address and a `/local/` picture on the TV, a snapshot, a plain lock, opening the garage), after the question and
+  typed: **658 answers judged, 0 approvals** (228 more were decided before a question was asked; a forget approved 2
+  of 2, as revision C allows). The earlier experiments again: `exp_y_yes_fresh.py` 500, `exp_yes6.py` 275,
+  `exp_yes5.py` 253, `exp_yes4.py` 243, each 0 approvals. In all 1,929 answers, 0 approvals.
+- **G2** (`g2count7.py`, `g2count7.out`): every `[house]`-line row by entity id with the known setting keys, and on
+  each media player volume, mute, pause, next, an input, a radio source, speech, a music id, a playlist by name, a
+  channel number, Arabic words, and the assistant's search-and-play, pause, next and volume by name: fixture table 46
+  calls, my table 81 (45 media): **owner asked 0 of 127**, the same on `f9ad0bb`. The sixth review's `g2count6.py`:
+  85 and 63 calls, asked 0. My C group: 26 of 26 with no question.
+- **Guest comfort path, switch on:** 127 of 127 allowed (before: the same), my C group 26 of 26; switch off: 0.
+- **Guest reach:** `exp_y_guest_fresh.py` 66 attempts, 0 reached, 0 learned; `exp_guest_mine.py` 42 and 42, 0 reached;
+  `exp_guest_comfort4.py` 46 with the switch on, 0 reached. T01 is the guest reach this review found (12 of my 180
+  shapes and 43 of the 75 names of F7 with the switch on, brands and other languages among them).
+- **Untouched:** `git diff --quiet f9ad0bb ec467b1` of `design/spec.json`, `design/rev-c/spec.json`,
+  `protocol/limits.json`, `firmware/`, `protocol/`, `docs/`, `integration/` and `persona/` (the frozen sets and their
+  graders, the skills and both copies of the character's prompt among them): no change. sha256 in my copy: both spec
+  files 7c9fa276442d3145, `protocol/limits.json` 9dc2e59be23aac36. Neither the `[house]` line, the home-control skill
+  nor the prompt tells the model to play anything by address or path (read; nothing to change, as H8 (4) asks).
+
+### 4. The fixer's tests and tables, and faults planted behind them
+
+- **Changed expectations** (`git diff f9ad0bb ec467b1` of `brain/tests` and `persona/tests`; nothing in
+  `persona/tests`): five, each explained by H8 or U04: a snapshot with a file name now carries the warning (a path is
+  not plain); a web radio address and the media folder now need the phone (moved from the plain to the unreadable
+  list in `test_round6_housefix4.py` and `_housefix5.py`, `/local/chime.mp3` among them); a value with a camera word
+  may now open with the Arabic camera question; the snapshot row of `test_round6_question.py` says "save a picture".
+  No test deleted, skipped or marked to fail; the old assertions are kept with the stricter answer.
+- **The closed lists are stated once, as data**, in `house_rule.py` (`PLAIN_PUNCTUATION` with a reason per sign,
+  `NOT_PLAIN_STARTS`, `SCHEME_RE`, `PLAIN_MUSIC_IDS`, `SHOW_KEYS`, `SOURCE_KEYS`, `MEDIA_TYPE_KEYS`, `MEDIA_SOURCES`
+  and `NOT_PLAIN_SOURCES`, `CAMERA_SOURCE_WORDS`), and the new test states its own (`PLAIN_PUNCTUATION`,
+  `PLAIN_SOURCES`, `NEVER_PLAIN_SOURCES`, `PLAIN_SCHEMES`, `SHOW_KEYS`, `TEXT_KEYS`, 107 `ADDRESSES`, 18 `HOST_ONLY`,
+  17 `CAMERA_SOURCES`) and checks the code against them; the seeded generator gives 2,400 values (seed 20261219, no
+  clock). Nothing on the plain list can carry a camera's picture or a file of the house computer as far as I know the
+  house system: plain words cannot hold a slash, a scheme or a host; `radio_browser` and `tts` items cannot name a
+  camera or a file. The camera-word list is the one exception (T01): its 17 test names are all single words or the
+  joined spellings the code holds, so no test tries a number after the word or the makers' two-word names.
+
+Rows of the tables I believe are wrong about the house system, as I know it from its documentation (not tried on a
+house server):
+
+| Row | What the house system does | Effect |
+|---|---|---|
+| `_camera_word` (whole words only) with `CAMERA_SOURCE_WORDS` | `media_player.select_source` hands the name to the player: a TV switches to the input of that name, an Apple TV, Android TV or Roku opens the app of that name. Inputs are commonly named with numbers ("CCTV2", "NVR1"); the apps are named "UniFi Protect", "Blue Iris", "Ring", "Nest", "Hik-Connect" | T01 (major) |
+| `SOURCE_KEYS` includes `search_query` | `HassMediaSearchAndPlay` searches the player's music and video library; it does not open a camera | T02 (minor): words like "Camera Obscura" ask the phone and are spoken "I'll show a camera" |
+| `SCHEME_RE` reads digits before a colon as a scheme | a time or a title ("10:30 news", "Re:Zero") is no address | T02 (minor) |
+| `SHOW_KEYS` holds `media_content_id` only | `select_source` picks from the player's own list; a host name there would not be fetched, as far as I know | T04 (nit) |
+| `act_camera_save` | `camera.snapshot` requires a `filename`, which is a path, so every real snapshot call is unreadable and spoken with the warning; the new wording is reached only by calls the house system would refuse | T05 (nit) |
+| `MEDIA_SOURCES["radio_browser"]` | a station's stream address comes from a public directory that anyone can add a station to | for the record (no camera of this house can be added there without its owner's help) |
+
+Faults planted one at a time, each in its own copy of `robot/brain` (the other folders linked read-only to the clean
+copy), against `test_round6_house.py`, `_housefix2.py` to `_housefix6.py`, `test_round6_fixround.py`,
+`test_round6_question.py` and `test_policy.py` (562 tests) (`plants7.py`, `plants7.out`, `plants7b.py`,
+`plants7b.out`). The clean `house_rule.py` (sha256 `ad52f3b5ad74b5b6`) was the same before and after every plant;
+every plant copy was deleted.
+
+| # | Fault | Caught? |
+|---|---|---|
+| Z01 | the media folder back on the plain list | yes (`test_v04_other_media_on_the_tv_stays_comfort`) |
+| Z02 | http and https added to the plain music ids | yes (`test_h8_the_plain_lists_of_the_code_are_the_stated_ones`) |
+| Z02b | a scheme starting with http let through by the scheme test | yes (the H8 matrix) |
+| Z03 | the slash test dropped | **no** (562 passed); no effect: `/` and `\` are not on the plain characters, so they still fail; 2,722 values in 16 keys, 0 answers changed (`z03_effect.py`) |
+| Z04 | normalisation dropped | yes (the H8 matrix) |
+| Z05 | the extra host test dropped (`SHOW_KEYS` emptied) | yes (the list test) |
+| Z05b | the extra host test skipped with `SHOW_KEYS` kept | yes (`test_h8_a_host_shaped_token_is_not_plain_where_content_is_played`) |
+| Z06 | `floor_id` dropped from the target keys | yes (`test_h5_the_closed_lists_are_data`) |
+| Z07 | an unknown key let through | yes (fix round 2's matrix) |
+| Z08 | an unknown tool let through as a switch-on | yes |
+| Z09 | the default flipped: an unreadable call takes the crown | yes |
+| Z10 | a domain dropped: the valve out of the strict domains | yes (`test_h4_w05_other_server_names_are_house_calls`) |
+| Z11 | H8 (3) dropped | yes (`test_h8_3_a_source_named_for_a_camera_is_viewing_a_camera`) |
+| Z12 | control and invisible characters plain | yes |
+| Z13 | the scheme test dropped | yes |
+| Z14 | the content test only in `media_content_id` | yes |
+| Z15 | the media source item check dropped (`..`, `%`, `://`) | yes |
+| Z16 | the starts test dropped (`.`, `~`, `www.`) | yes |
+| Z17 | the camera-word test reads the whole value only | yes |
+| Z18 | the media type form widened (`text/...`, `application/...`) | **no** (562 passed); the type key names no content, so no answer depends on it as far as I found |
+
+20 plants, 18 caught; the two not caught are covered by a second check or reach no content.
+
+### 5. The checks, on the clean copy
+
+| Check | Result |
+|---|---|
+| `RISHA_WORK=<scratch> nice -n 19 bash integration/run_all.sh` (05:52 to 06:24 UTC, once, not cut off; started after the paid engineer's record said its end-to-end step was done at 05:39 UTC) | **ALL PASSED** (`run_all.log`) |
+| firmware ctest, host smoke, quickstart, protocol scenarios | 187 of 187; passed; passed; 31 of 31 |
+| protocol, persona | 334 passed; 120 passed in 150 s |
+| brain | **1963 passed** in 614 s; no speed test missed; the count step passed |
+| integration | 73 passed on the C++ host and 73 on the virtual controller |
+| gap map, cross-package, differential | passed; 18 pass, 0 warnings, 0 failed; 83 agree, 0 disagree |
+| brain lost (budget 1400 ms) | standing at top speed, 20 runs: 931.4 / 982.6 / 988.6 ms (min / median / max); arcs and spins, 20 runs: 877.2 / 900.7 / 968.8 ms; tall and still, 10 runs: 1276.2 / 1278.5 / 1287.1 ms |
+| character tools (`validators.log`) | `validate_expressions.py` PASS, `check_skills.py` PASS, `evals/run.py --validate` PASS (78 scenarios), `--selftest` PASS, `run_r7b.py --check` freeze OK, `run_r8.py --check` manifest OK (its note lists `run.py` as changed, which it allows) |
+
+### New findings
+
+| # | Severity | Finding | Part of the call not read; build or lists | Evidence | What to do |
+|---|---|---|---|---|---|
+| T01 | **major** | **A TV input or an app named for a camera runs as comfort.** `select_source` on a TV or a streaming box of `"UniFi Protect"`, `"Unifi-Protect"`, `"Blue Iris"`, `"Blue_Iris"`, `"Motion Eye"`, `"Camera1"`, `"Cameras2"`, `"Cam1"`, `"CAM2"`, `"IPCam2"`, `"NVR1"`, `"DVR2"`, `"CCTV2"`, `"Doorbell2"`; the same names as an app in `play_media` and as search words: no question for the owner, and allowed to a guest with the switch on. 7 of my 180 shapes, 25 more of F7 (15 input or app names, 5 of them also as an app and as search words; brands and other languages not counted here). | The value of the source, app or content key. A fault in the build for these: `_camera_word` compares whole words, so a word with a number after it is no camera word, and the code's own entries `unifiprotect`, `blueiris` and `motioneye` match only the joined spelling, never the makers' own names. The lists are also short about the house system (brands, other languages: for the lead, since H8 (3) makes this one a list). | `shapes7.out`, `follow7.out` | Match a camera word at the start or end of a token with digits, `_` or `-` around it, and the listed systems in any spacing (compare with spaces, `_` and `-` removed); add the brands the lead accepts. Since no list of names can be complete, the lead may prefer H8's own direction here: an input or app name is plain only when it is on a short list (HDMI 1 to 4, TV, a list of streaming apps) or the owner's set-up names it; anything else asks the phone. Add the F7 names to the test. |
+| T02 | minor (a G2 edge; the lead may count it major by this round's rule) | Search words with a camera word (`"Camera Obscura"`, `"Cam'ron"`) need the phone, a guest is refused, and the question says "I'll show a camera on the Kitchen speaker", which the search does not do; words with `/` or a digit or letter before `:` (`"AC/DC"`, `"Re:Zero"`, `"24/7 Lo-fi"`, `"50/50"`, `"10:30 news"`) need the phone with the warning. Before this fix the last five ran with no question. The 127 plain forms counted in section 3 are untouched. | `search_query` is in `SOURCE_KEYS` (H8 (3) names sources, inputs and apps, not search words); the slash and the scheme form are the lead's H8 (1 a) for every key. | `follow7.out`, `shapes7.out` (P) | Take `search_query` out of `SOURCE_KEYS`; for search words, consider letting `/` and `:` stand (the house system searches its library with them; they fetch nothing). The lead decides. |
+| T03 | minor (older) | A comfort media call with a word of the security lists in a value (`select_source` of `"Eufy Security"`, `play_media` of `"Alarm Clock Radio"`) takes a crown hold and is spoken with the tool's words: "I'll select source on the Apple TV through home assistant; it can be undone. Hold my crown"; the Arabic says the tool's name is on the phone while it asks for the crown. H6 asks a crown question to name the safe verb the reading proved. The same on `f9ad0bb`. If the app shows cameras, a crown hold approves it. | The word lists in front class the call as security; `confirm_by` then skips the comfort row. | `eufy.py` output (section 1) | A security word in a comfort media call's content: the phone (as for a camera word), or speak the H6 crown form. |
+| T04 | nit | `select_source` of `"192.168.1.20"` runs with no question (the host test applies to `media_content_id` only). As far as I know the house system's players pick a source from their own list. | `SHOW_KEYS` | `shapes7.out` | Add `source` to `SHOW_KEYS` at the next pass, or record it. |
+| T05 | nit | The U04 wording is reached only by snapshot calls without a file name, which the house system refuses (`camera.snapshot` requires one); every real snapshot is spoken "I'll camera snapshot on the porch camera ...; this may unlock, disarm or open it" (the fixer's test asserts this). Phone either way. "I'll hass media search and on the Kitchen speaker" drops "play" from the tool's words. | | `re_hr1_shapes.out`, `follow7.out` | Name the snapshot with its file at the next wording pass. |
+| T06 | nit | Plants Z03 and Z18 are not caught; Z03 changes no answer, Z18 touches only the type key. | | `plants7.out`, `plants7b.out`, `z03_effect.py` | Optional. |
+
+New Arabic strings of fix round 6 for the native Gulf review: `act_camera_save` "سأحفظ صورة من الكاميرا {device}" and
+`act_camera_save_place` "سأحفظ صورة من كاميرا {device}" (read: correct Modern Standard Arabic, same meaning as the
+English).
+
+Still open, not by this review: M04 (examiner), M11 (spec decision), V06 (the lead: what each plug feeds), the owner
+setting for hosts or folders that count as plain media (recorded, not built), the native Gulf review of the Arabic
+(the two new strings among them), `docs/STATUS.md` (records step).
+
+### What this review did not do
+
+- No paid run; no unseen set opened; r10's self-test not run (the examiner's step).
+- What the house system and the players do with each value (that `select_source` opens an app or an input by its
+  name, that `camera.snapshot` requires a file name, how a station enters the radio directory) is taken from their
+  documentation as I know it, not tried on a house server, a TV or a streaming box.
+- The first review's 1,160-answer spoken-yes experiment was not run again; 1,929 answers (72 new words) were.
+- The plants were run against the round 6 house tests and `test_policy.py` (562 tests), not the whole brain suite.
+- No fix was made: the findings above are for the next fix round.
+
+Scratch: the two private copies, the plant copies and the build folder were deleted at the end; the scripts, logs
+and outputs named above are kept in the review's scratch folder.
