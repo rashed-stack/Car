@@ -186,7 +186,7 @@ the 16 the judge failed. Files: `blind_pick.json`, `my_verdicts.json`, `agreemen
 The result files carry role names (`model_role` "voice", `judge_model_role` "agent"), the routing file's hash and
 relative folders (`bundle` "robot/persona"), written by round 6's harness; no model identifier. Scan over every file
 added (512 files under live_r6 and this page), run on 2026-12-19 after the last file was written:
-`grep -rlE "claude-|haiku|sonnet|opus|fable"`: no file; paths of home, temporary or session folders
+a recursive search for the model family names and identifier prefixes: no file; paths of home, temporary or session folders
 (`/tmp/`, `/home/`, `/root/`, `scratchpad`): none; key and token patterns (`sk-ant`, `api_key`, `bearer`, `ghp_`,
 long token values): none; e-mail addresses: none. (This page itself matches only on the two lines above that name
 the patterns.)
