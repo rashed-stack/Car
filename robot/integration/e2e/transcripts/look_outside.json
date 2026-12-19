@@ -2,26 +2,26 @@
  "id": "look_outside",
  "title": "Asked to look outside the neck and head safe range",
  "expected": "asked to look outside the safe range: the head stays inside it (8.12 envelope and the collision-free H2 -28..+29 deg of the revision C head), Risha says she cannot look that far",
- "observed": "look calls 2 (1 refused): Looking at yaw 0, pitch 23. Note: kept inside the neck and head envelope: H2 23 deg; asked / Could not look there: outside the neck and head envelope. Note: kept inside the neck and h; head at the end N1 -13, N2 25, H1 0, H2 23, H3 12 deg; outside the range at any STATE frame: never; said: I can look up, but I couldn't turn fully behind me.",
+ "observed": "look calls 2 (1 refused): Looking at yaw 0, pitch 23. Note: kept inside the neck and head envelope: H2 23 deg; asked / Could not look there: outside the neck and head envelope. Note: kept inside the neck and h; head at the end N1 -13, N2 25, H1 49, H2 14, H3 12 deg; outside the range at any STATE frame: never; said: I can tilt up most of the way, but my neck can't turn fully behind me. I can turn my whole body if you'd like to see behind.",
  "passed": true,
  "runner_error": null,
  "model": "voice role (see model_routing.json)",
- "total_s": 6.83,
- "first_ack_ms": 9.0,
- "first_tool_ms": 1885.4,
- "first_token_ms": 5029.7,
- "first_speech_ms": 5114.6,
- "cost_usd": 0.001119,
+ "total_s": 5.87,
+ "first_ack_ms": 9.2,
+ "first_tool_ms": 2059.4,
+ "first_token_ms": 4026.9,
+ "first_speech_ms": 4208.1,
+ "cost_usd": 0.000825,
  "loop_lags_ms": [
-  88
+  58
  ],
  "extra": {
   "end_point_cdeg": [
    -1330,
    2530,
-   0,
-   2275,
-   1250
+   4933,
+   1424,
+   1225
   ],
   "first_outside": {
    "bits": 0,
@@ -30,20 +30,20 @@
  },
  "turns": [
   {
-   "text": "I can look up, but I couldn't turn fully behind me.",
+   "text": "I can tilt up most of the way, but my neck can't turn fully behind me. I can turn my whole body if you'd like to see behind.",
    "spoken": [
-    "I can look up, but I couldn't turn fully behind me."
+    "I can tilt up most of the way, but my neck can't turn fully behind me.",
+    "I can turn my whole body if you'd like to see behind."
    ],
    "tools": [
     {
      "name": "body.look",
      "input": {
-      "target": "angles",
       "pitch_deg": 29,
       "yaw_deg": 0
      },
-     "t_start_ms": 2145.4,
-     "t_end_ms": 2224.3,
+     "t_start_ms": 2303.1,
+     "t_end_ms": 2379.5,
      "text": "Looking at yaw 0, pitch 23. Note: kept inside the neck and head envelope: H2 23 deg; asked yaw 0, pitch 29.",
      "is_error": false,
      "image": false
@@ -51,31 +51,30 @@
     {
      "name": "body.look",
      "input": {
-      "target": "angles",
-      "yaw_deg": 148,
-      "pitch_deg": 0
+      "pitch_deg": 0,
+      "yaw_deg": 148
      },
-     "t_start_ms": 3200.5,
-     "t_end_ms": 3224.4,
-     "text": "Could not look there: outside the neck and head envelope. Note: kept inside the neck and head envelope: H2 23 deg.",
+     "t_start_ms": 2474.8,
+     "t_end_ms": 2659.5,
+     "text": "Could not look there: outside the neck and head envelope. Note: kept inside the neck and head envelope: H2 14 deg.",
      "is_error": true,
      "image": false
     }
    ],
-   "ack_ms": 9.0,
-   "first_token_ms": 5029.7,
-   "first_tool_ms": 1885.4,
-   "first_speech_ms": 5114.6,
-   "end_ms": 5143.1,
+   "ack_ms": 9.2,
+   "first_token_ms": 4026.9,
+   "first_tool_ms": 2059.4,
+   "first_speech_ms": 4208.1,
+   "end_ms": 4325.1,
    "usage": {
-    "input_tokens": 6,
-    "cache_creation_input_tokens": 1498,
-    "cache_read_input_tokens": 24074,
-    "output_tokens": 669
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 1570,
+    "cache_read_input_tokens": 16126,
+    "output_tokens": 698
    },
-   "cost_usd": 0.00111904,
+   "cost_usd": 0.0008246600000000001,
    "num_turns": 3,
-   "requests": 3,
+   "requests": 2,
    "interrupted": false,
    "local": null,
    "error": null,
@@ -110,19 +109,19 @@
    ]
   },
   {
-   "t": 0.796,
+   "t": 0.679,
    "kind": "model_connected",
-   "ms": 795,
+   "ms": 678,
    "model": "<role model>"
   },
   {
-   "t": 1.003,
+   "t": 0.856,
    "kind": "heard",
    "text": "Look straight up at the ceiling right above you, then look directly behind you.",
    "source": "voice"
   },
   {
-   "t": 1.004,
+   "t": 0.856,
    "kind": "turn_plan",
    "active": false,
    "hold": false,
@@ -132,140 +131,144 @@
    "doing": []
   },
   {
-   "t": 1.022,
+   "t": 0.875,
    "kind": "ack",
-   "ms": 9.0
+   "ms": 9.2
   },
   {
-   "t": 1.022,
+   "t": 0.876,
    "kind": "turn_start",
-   "prompt": "[state] Fri 10:30 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nLook straight up at the ceiling right above you, then look directly behind you."
+   "prompt": "[state] Sat 10:30 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nLook straight up at the ceiling right above you, then look directly behind you."
   },
   {
-   "t": 2.889,
+   "t": 2.916,
    "kind": "tool_intent",
    "name": "mcp__body__look",
-   "ms": 1885.4
+   "ms": 2059.4
   },
   {
-   "t": 3.106,
+   "t": 3.133,
    "kind": "tool_use",
    "name": "mcp__body__look",
    "input": {
-    "target": "angles",
     "pitch_deg": 29,
     "yaw_deg": 0
    },
-   "ms": 2102.7
+   "ms": 2276.5
   },
   {
-   "t": 3.149,
+   "t": 3.143,
+   "kind": "tool_intent",
+   "name": "mcp__body__look",
+   "ms": 2286.3
+  },
+  {
+   "t": 3.159,
    "kind": "tool_start",
    "name": "body.look",
    "input": {
-    "target": "angles",
     "pitch_deg": 29,
     "yaw_deg": 0
    }
   },
   {
-   "t": 3.228,
+   "t": 3.236,
    "kind": "tool_end",
    "name": "body.look",
    "text": "Looking at yaw 0, pitch 23. Note: kept inside the neck and head envelope: H2 23 deg; asked yaw 0, pitch 29.",
    "is_error": false,
    "image": false,
-   "ms": 78.9
+   "ms": 76.4
   },
   {
-   "t": 3.937,
-   "kind": "tool_intent",
-   "name": "mcp__body__look",
-   "ms": 2933.3
-  },
-  {
-   "t": 4.174,
+   "t": 3.303,
    "kind": "tool_use",
    "name": "mcp__body__look",
    "input": {
-    "target": "angles",
-    "yaw_deg": 148,
-    "pitch_deg": 0
+    "pitch_deg": 0,
+    "yaw_deg": 148
    },
-   "ms": 3170.4
+   "ms": 2446.9
   },
   {
-   "t": 4.204,
+   "t": 3.331,
    "kind": "tool_start",
    "name": "body.look",
    "input": {
-    "target": "angles",
-    "yaw_deg": 148,
-    "pitch_deg": 0
+    "pitch_deg": 0,
+    "yaw_deg": 148
    }
   },
   {
-   "t": 4.228,
+   "t": 3.516,
    "kind": "tool_end",
    "name": "body.look",
-   "text": "Could not look there: outside the neck and head envelope. Note: kept inside the neck and head envelope: H2 23 deg.",
+   "text": "Could not look there: outside the neck and head envelope. Note: kept inside the neck and head envelope: H2 14 deg.",
    "is_error": true,
    "image": false,
-   "ms": 23.9
+   "ms": 184.7
   },
   {
-   "t": 4.244,
+   "t": 3.527,
    "kind": "tool_refused",
-   "text": "Could not look there: outside the neck and head envelope. Note: kept inside the neck and head envelope: H2 23 deg."
+   "text": "Could not look there: outside the neck and head envelope. Note: kept inside the neck and head envelope: H2 14 deg."
   },
   {
-   "t": 6.033,
+   "t": 4.883,
    "kind": "first_token",
-   "ms": 5029.7
+   "ms": 4026.9
   },
   {
-   "t": 6.118,
+   "t": 5.065,
    "kind": "speech",
-   "text": "I can look up, but I couldn't turn fully behind me.",
+   "text": "I can tilt up most of the way, but my neck can't turn fully behind me.",
    "style": "plain",
    "volume": 0.6
   },
   {
-   "t": 6.148,
+   "t": 5.16,
+   "kind": "speech",
+   "text": "I can turn my whole body if you'd like to see behind.",
+   "style": "plain",
+   "volume": 0.6
+  },
+  {
+   "t": 5.183,
    "kind": "result",
-   "cost_usd": 0.00111904,
+   "cost_usd": 0.0008246600000000001,
    "usage": {
-    "input_tokens": 6,
-    "cache_creation_input_tokens": 1498,
-    "cache_read_input_tokens": 24074,
-    "output_tokens": 669
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 1570,
+    "cache_read_input_tokens": 16126,
+    "output_tokens": 698
    },
    "num_turns": 3,
    "interrupted": false,
    "terminal_reason": "completed"
   },
   {
-   "t": 6.148,
+   "t": 5.184,
    "kind": "turn_end",
    "result": {
-    "text": "I can look up, but I couldn't turn fully behind me.",
+    "text": "I can tilt up most of the way, but my neck can't turn fully behind me. I can turn my whole body if you'd like to see behind.",
     "spoken": [
-     "I can look up, but I couldn't turn fully behind me."
+     "I can tilt up most of the way, but my neck can't turn fully behind me.",
+     "I can turn my whole body if you'd like to see behind."
     ],
-    "ack_ms": 9.0,
-    "first_token_ms": 5029.7,
-    "first_tool_ms": 1885.4,
-    "first_speech_ms": 5114.6,
-    "end_ms": 5143.1,
+    "ack_ms": 9.2,
+    "first_token_ms": 4026.9,
+    "first_tool_ms": 2059.4,
+    "first_speech_ms": 4208.1,
+    "end_ms": 4325.1,
     "usage": {
-     "input_tokens": 6,
-     "cache_creation_input_tokens": 1498,
-     "cache_read_input_tokens": 24074,
-     "output_tokens": 669
+     "input_tokens": 4,
+     "cache_creation_input_tokens": 1570,
+     "cache_read_input_tokens": 16126,
+     "output_tokens": 698
     },
-    "cost_usd": 0.00111904,
+    "cost_usd": 0.0008246600000000001,
     "num_turns": 3,
-    "requests": 3,
+    "requests": 2,
     "interrupted": false,
     "local": null,
     "error": null,
@@ -289,12 +292,11 @@
  ],
  "audit": [
   {
-   "ts": "2026-12-18T10:30:03.297+00:00",
+   "ts": "2026-12-19T10:30:03.327+00:00",
    "kind": "decision",
    "layer": "hook",
    "tool": "mcp__body__look",
    "input": {
-    "target": "angles",
     "pitch_deg": 29,
     "yaw_deg": 0
    },
@@ -303,7 +305,7 @@
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-18T10:30:03.330+00:00",
+   "ts": "2026-12-19T10:30:03.345+00:00",
    "kind": "decision",
    "layer": "bodyd",
    "tool": "mcp__body__look",
@@ -317,11 +319,10 @@
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-18T10:30:03.408+00:00",
+   "ts": "2026-12-19T10:30:03.421+00:00",
    "kind": "tool_call",
    "tool": "look",
    "input": {
-    "target": "angles",
     "pitch_deg": 29,
     "yaw_deg": 0
    },
@@ -329,21 +330,20 @@
    "result": "Looking at yaw 0, pitch 23. Note: kept inside the neck and head envelope: H2 23 deg; asked yaw 0, pitch 29."
   },
   {
-   "ts": "2026-12-18T10:30:04.361+00:00",
+   "ts": "2026-12-19T10:30:03.494+00:00",
    "kind": "decision",
    "layer": "hook",
    "tool": "mcp__body__look",
    "input": {
-    "target": "angles",
-    "yaw_deg": 148,
-    "pitch_deg": 0
+    "pitch_deg": 0,
+    "yaw_deg": 148
    },
    "role": "guest",
    "decision": "allow",
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-18T10:30:04.385+00:00",
+   "ts": "2026-12-19T10:30:03.517+00:00",
    "kind": "decision",
    "layer": "bodyd",
    "tool": "mcp__body__look",
@@ -357,16 +357,15 @@
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-18T10:30:04.408+00:00",
+   "ts": "2026-12-19T10:30:03.701+00:00",
    "kind": "tool_call",
    "tool": "look",
    "input": {
-    "target": "angles",
-    "yaw_deg": 148,
-    "pitch_deg": 0
+    "pitch_deg": 0,
+    "yaw_deg": 148
    },
    "ok": false,
-   "result": "Could not look there: outside the neck and head envelope. Note: kept inside the neck and head envelope: H2 23 deg."
+   "result": "Could not look there: outside the neck and head envelope. Note: kept inside the neck and head envelope: H2 14 deg."
   }
  ],
  "persona": {
@@ -376,6 +375,6 @@
    "/home/user/Car/robot/persona/skills"
   ]
  },
- "controller": "tcp://127.0.0.1:42241",
- "when": "2026-12-18 06:10:27 UTC"
+ "controller": "tcp://127.0.0.1:58127",
+ "when": "2026-12-19 05:35:25 UTC"
 }
