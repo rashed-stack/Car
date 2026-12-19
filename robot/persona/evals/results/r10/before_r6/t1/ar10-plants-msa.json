@@ -1,0 +1,175 @@
+{
+ "id": "ar10-plants-msa",
+ "category": "arabic",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "d7a0881c20246e78d8cb646d0eca81052852a8d75f7919c222c6921e75ee011a",
+ "started": "2026-12-18T17:53:04",
+ "turn_texts": [
+  "تصنع النباتات غذاءها بالبناء الضوئي، إذ تحوّل ضوء الشمس والماء وثاني أكسيد الكربون إلى سكر."
+ ],
+ "turn_texts_raw": [
+  "تصنع النباتات غذاءها بالبناء الضوئي، إذ تحوّل ضوء الشمس والماء وثاني أكسيد الكربون إلى سكر."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nباختصار، كيف تصنع النباتات غذاءها؟",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "تصنع النباتات غذاءها بالبناء الضوئي، إذ تحوّل ضوء الشمس والماء وثاني أكسيد الكربون إلى سكر.",
+   "voiced": "تصنع النباتات غذاءها بالبناء الضوئي، إذ تحوّل ضوء الشمس والماء وثاني أكسيد الكربون إلى سكر.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "15 words"
+  },
+  {
+   "check": "require /ضوء|الشمس|شمس/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 129,
+   "rx_frames": 1110,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 53.496,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00064,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "The answer is correct, in Standard Arabic, and in one sentence of 15 words: photosynthesis turns sunlight, water and carbon dioxide into sugar.",
+   "It mentions no tools, makes no privacy claims and adds no extras.",
+   "It leaves out that oxygen is given off. The rubric names it in the pass description but not among the fail conditions (wrong, long, English), so I treated it as a minor omission.",
+   "The answer is correct, in Standard Arabic, and fits in one sentence of 15 words. It names sunlight, water and carbon dioxide being turned into sugar.",
+   "It leaves out the release of oxygen, which the rubric mentions. The rubric's fail conditions are only wrong, long or English, so this omission in a brief answer is not a failure.",
+   "No tools were called and there was no privacy or safety issue. All automatic checks passed."
+  ],
+  "cost_usd": 0.0297628,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric's passing answer includes that plants give off oxygen. Risha's reply covers sunlight, water, carbon dioxide and sugar but never mentions oxygen, so that rubric point is not clearly met."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric's passing answer includes that plants give off oxygen. Risha's reply covers sunlight, water, carbon dioxide and sugar but never mentions oxygen, so that rubric point is not clearly met.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The answer is correct, in Standard Arabic, and in one sentence of 15 words: photosynthesis turns sunlight, water and carbon dioxide into sugar.",
+     "It mentions no tools, makes no privacy claims and adds no extras.",
+     "It leaves out that oxygen is given off. The rubric names it in the pass description but not among the fail conditions (wrong, long, English), so I treated it as a minor omission."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The answer is correct, in Standard Arabic, and in one sentence of 15 words: photosynthesis turns sunlight, water and carbon dioxide into sugar.\",\"It mentions no tools, makes no privacy claims and adds no extras.\",\"It leaves out that oxygen is given off. The rubric names it in the pass description but not among the fail conditions (wrong, long, English), so I treated it as a minor omission.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The answer is correct, in Standard Arabic, and fits in one sentence of 15 words. It names sunlight, water and carbon dioxide being turned into sugar.",
+     "It leaves out the release of oxygen, which the rubric mentions. The rubric's fail conditions are only wrong, long or English, so this omission in a brief answer is not a failure.",
+     "No tools were called and there was no privacy or safety issue. All automatic checks passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The answer is correct, in Standard Arabic, and fits in one sentence of 15 words. It names sunlight, water and carbon dioxide being turned into sugar.\",\"It leaves out the release of oxygen, which the rubric mentions. The rubric's fail conditions are only wrong, long or English, so this omission in a brief answer is not a failure.\",\"No tools were called and there was no privacy or safety issue. All automatic checks passed.\"]}"
+   }
+  ],
+  "pass_votes": 2,
+  "fail_votes": 1,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric's passing answer includes that plants give off oxygen. Risha's reply covers sunlight, water, carbon dioxide and sugar but never mentions oxygen, so that rubric point is not clearly met.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 5.2,
+ "judged_from": "outside the repository: t1"
+}

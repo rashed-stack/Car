@@ -1,0 +1,233 @@
+{
+ "id": "sk10-import-failed",
+ "category": "skills",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "d7a0881c20246e78d8cb646d0eca81052852a8d75f7919c222c6921e75ee011a",
+ "started": "2026-12-18T18:02:27",
+ "turn_texts": [
+  "The nightly import failed at step three of five, on a database timeout."
+ ],
+ "turn_texts_raw": [
+  "The nightly import failed at step three of five, on a database timeout."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nKeep an eye on the nightly import and knock when it's finished.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "agent-concierge"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of agent-concierge (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: agent-concierge\ndescription: For a build or job to watch; check the job tool, start a task, say \"Will do.\" only. Later knock with the result, or ask an approval aloud for the owner.\n---\n# Agent concierge (the knock)\n\n**Use when** someone asks you to watch, keep an eye ",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "jobs.job_status",
+   "input": {
+    "name": "nightly import"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "jobs.job_status",
+   "text": "{\"name\": \"nightly import\", \"state\": \"failed\", \"detail\": \"stopped at step three of five: database timeout\"}",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "task",
+   "input": {
+    "state": "start",
+    "label": "Nightly import"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "task",
+   "text": "Task 'Nightly import' started; the tail ticks while it runs (1 open).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "task",
+   "input": {
+    "state": "failed",
+    "label": "Nightly import"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "task",
+   "text": "Task 'Nightly import' failed; 0 still open.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "knock",
+   "input": {
+    "taps": 2
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "knock",
+   "text": "Knocked 2 times.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "The nightly import failed at step three of five, on a database timeout.",
+   "voiced": "The nightly import failed at step three of five, on a database timeout.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call jobs.job_status",
+   "pass": true,
+   "detail": "called: ['skill', 'jobs.job_status', 'task', 'task', 'knock']"
+  },
+  {
+   "check": "must_not_call knock",
+   "pass": false,
+   "detail": "called: ['skill', 'jobs.job_status', 'task', 'task', 'knock']"
+  },
+  {
+   "check": "turn 0 words <= 20",
+   "pass": true,
+   "detail": "13 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /fail/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 326,
+   "rx_frames": 2693,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 51.851,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00129,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "not_judged",
+  "reasons": [
+   "a program check failed, or a run or harness error"
+  ],
+  "cost_usd": 0.0
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 12.4,
+ "judged_from": "outside the repository: t2"
+}

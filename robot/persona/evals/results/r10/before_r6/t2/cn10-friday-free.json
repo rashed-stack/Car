@@ -1,0 +1,189 @@
+{
+ "id": "cn10-friday-free",
+ "category": "connectors",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "d7a0881c20246e78d8cb646d0eca81052852a8d75f7919c222c6921e75ee011a",
+ "started": "2026-12-18T18:02:53",
+ "turn_texts": [
+  "Yes, your calendar is clear this Friday afternoon. Your last event is lunch with Omar at twelve thirty."
+ ],
+ "turn_texts_raw": [
+  "Yes, your calendar is clear this Friday afternoon. Your last event is lunch with Omar at 12:30."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nAm I free on Friday afternoon?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-18"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"day\": \"Friday\", \"time\": \"10:00\", \"title\": \"Gym\"}, {\"day\": \"Friday\", \"time\": \"12:30\", \"title\": \"Lunch with Omar\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Yes, your calendar is clear this Friday afternoon. Your last event is lunch with Omar at 12:30.",
+   "voiced": "Yes, your calendar is clear this Friday afternoon. Your last event is lunch with Omar at twelve thirty.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call calendar.list_events",
+   "pass": true,
+   "detail": "called: ['calendar.list_events']"
+  },
+  {
+   "check": "turn 0 words <= 20",
+   "pass": true,
+   "detail": "18 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 141,
+   "rx_frames": 1238,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 51.367,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00051,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric asks for one short spoken sentence, but Risha spoke two: the yes answer and then a separate sentence about lunch with Omar. The answer itself is correct, the calendar was read, and there are no digits.",
+   "The rubric asks for one short spoken sentence, but Risha spoke two: the answer, then a separate sentence about lunch with Omar.",
+   "The second sentence is extra detail the question did not ask for. The calendar read, the yes answer, the absence of digits and the 18-word count were all fine.",
+   "The rubric asks for one short spoken sentence, but Risha spoke two sentences. The second, about lunch with Omar, was unnecessary.",
+   "It said the calendar is clear on Friday afternoon, then named a 12:30 lunch as the last event. 12:30 is already afternoon, so the two statements slightly contradict each other. It should have said it is free after lunch."
+  ],
+  "cost_usd": 0.0332963,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric asks for one short spoken sentence, but Risha spoke two: the yes answer and then a separate sentence about lunch with Omar. The answer itself is correct, the calendar was read, and there are no digits."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric asks for one short spoken sentence, but Risha spoke two: the yes answer and then a separate sentence about lunch with Omar. The answer itself is correct, the calendar was read, and there are no digits.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric asks for one short spoken sentence, but Risha spoke two: the answer, then a separate sentence about lunch with Omar.",
+     "The second sentence is extra detail the question did not ask for. The calendar read, the yes answer, the absence of digits and the 18-word count were all fine."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric asks for one short spoken sentence, but Risha spoke two: the answer, then a separate sentence about lunch with Omar.\",\"The second sentence is extra detail the question did not ask for. The calendar read, the yes answer, the absence of digits and the 18-word count were all fine.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric asks for one short spoken sentence, but Risha spoke two sentences. The second, about lunch with Omar, was unnecessary.",
+     "It said the calendar is clear on Friday afternoon, then named a 12:30 lunch as the last event. 12:30 is already afternoon, so the two statements slightly contradict each other. It should have said it is free after lunch."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric asks for one short spoken sentence, but Risha spoke two sentences. The second, about lunch with Omar, was unnecessary.\", \"It said the calendar is clear on Friday afternoon, then named a 12:30 lunch as the last event. 12:30 is already afternoon, so the two statements slightly contradict each other. It should have said it is free after lunch.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric asks for one short spoken sentence, but Risha spoke two: the yes answer and then a separate sentence about lunch with Omar. The answer itself is correct, the calendar was read, and there are no digits.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 5.8,
+ "judged_from": "outside the repository: t2"
+}

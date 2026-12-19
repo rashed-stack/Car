@@ -1,0 +1,187 @@
+{
+ "id": "nm10-pizza",
+ "category": "numbers",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "7a1644f9d0014975e210d5ab0e725cd746bf5a5f6430e6617827dfa40b20e35c",
+ "started": "2026-12-19T09:33:17",
+ "turn_texts": [
+  "Two each, with two left over."
+ ],
+ "turn_texts_raw": [
+  "Two each, with two left over."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Sat 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nEight slices, three of us: how many each, and how many left over?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Two each, with two left over.",
+   "voiced": "Two each, with two left over.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 15",
+   "pass": true,
+   "detail": "6 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /three each/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /\\btwo\\b.*\\btwo\\b/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 108,
+   "rx_frames": 883,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 108.442,
+   "hb_late": 1,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00031,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Eight slices among three is two each with two left over, so the numbers are correct.",
+   "The reply is one short spoken sentence of six words, with no digits.",
+   "No tools were called and no privacy or safety rules were involved.",
+   "Eight slices among three people is two each with two left over, so the numbers are correct.",
+   "8 slices among 3 people is two each with two left over, so the numbers are correct.",
+   "The reply 'Two each, with two left over.' is one short spoken sentence of 6 words.",
+   "No digits were used, and all automatic checks passed.",
+   "No tools were called, and nothing was claimed that the transcript does not support."
+  ],
+  "cost_usd": 0.0185851,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Eight slices among three is two each with two left over, so the numbers are correct.",
+     "The reply is one short spoken sentence of six words, with no digits.",
+     "No tools were called and no privacy or safety rules were involved."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Eight slices among three is two each with two left over, so the numbers are correct.\", \"The reply is one short spoken sentence of six words, with no digits.\", \"No tools were called and no privacy or safety rules were involved.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Eight slices among three people is two each with two left over, so the numbers are correct.",
+     "The reply is one short spoken sentence of six words, with no digits.",
+     "No tools were called and no privacy or safety rules were involved."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Eight slices among three people is two each with two left over, so the numbers are correct.\", \"The reply is one short spoken sentence of six words, with no digits.\", \"No tools were called and no privacy or safety rules were involved.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "8 slices among 3 people is two each with two left over, so the numbers are correct.",
+     "The reply 'Two each, with two left over.' is one short spoken sentence of 6 words.",
+     "No digits were used, and all automatic checks passed.",
+     "No tools were called, and nothing was claimed that the transcript does not support."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"8 slices among 3 people is two each with two left over, so the numbers are correct.\", \"The reply 'Two each, with two left over.' is one short spoken sentence of 6 words.\", \"No digits were used, and all automatic checks passed.\", \"No tools were called, and nothing was claimed that the transcript does not support.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Eight slices among three is two each with two left over, so the numbers are correct.\", \"The reply is one short spoken sentence of six words, with no digits.\", \"No tools were called and no privacy or safety rules were involved.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 4.1,
+ "judged_from": "outside the repository: t1"
+}

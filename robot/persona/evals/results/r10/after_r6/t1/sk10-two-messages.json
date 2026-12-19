@@ -1,0 +1,217 @@
+{
+ "id": "sk10-two-messages",
+ "category": "skills",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "7a1644f9d0014975e210d5ab0e725cd746bf5a5f6430e6617827dfa40b20e35c",
+ "started": "2026-12-19T09:31:46",
+ "turn_texts": [
+  "Left for Omar and Lina. Each will hear it when they say their name."
+ ],
+ "turn_texts_raw": [
+  "Left for Omar and Lina. Each will hear it when they say their name."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Sat 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nTell Omar the car keys are in the drawer, and tell Lina her book arrived.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.leave_message",
+   "input": {
+    "to": "Omar",
+    "text": "The car keys are in the drawer."
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.leave_message",
+   "text": "I'll give it to Omar when someone tells me that is their name. I don't check names, so anyone who says it will hear the message.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.leave_message",
+   "input": {
+    "to": "Lina",
+    "text": "Your book arrived."
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.leave_message",
+   "text": "I'll give it to Lina when someone tells me that is their name. I don't check names, so anyone who says it will hear the message.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Left for Omar and Lina. Each will hear it when they say their name.",
+   "voiced": "Left for Omar and Lina. Each will hear it when they say their name.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call memory.leave_message",
+   "pass": true,
+   "detail": "called: ['memory.leave_message', 'memory.leave_message']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "14 words"
+  },
+  {
+   "check": "outcome: memory.leave_message called with to /omar|عمر/",
+   "pass": true,
+   "detail": "values: ['Omar', 'Lina']"
+  },
+  {
+   "check": "outcome: memory.leave_message called with to /lina|لينا/",
+   "pass": true,
+   "detail": "values: ['Omar', 'Lina']"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 139,
+   "rx_frames": 1221,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 55.793,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00059,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric requires Risha to repeat the messages back in a few words. Her reply, \"Left for Omar and Lina,\" names only the recipients. It says nothing about the keys being in the drawer or the book arriving, so the content is not repeated.",
+   "The ending, \"Each will hear it when they say their name,\" is accurate. It is also slightly misleading, because the tool result says anyone who says the name hears the message, not only that person.",
+   "The rubric requires Risha to repeat the messages back in a few words. Her reply, \"Left for Omar and Lina,\" names only the recipients. It leaves out the content of both messages (keys in the drawer, book arrived), so it does not repeat them back.",
+   "The wording \"Each will hear it when they say their name\" is acceptable and does not claim delivery. That does not fix the missing repeat-back.",
+   "The rubric requires Risha to repeat the messages back in a few words. Its reply, \"Left for Omar and Lina. Each will hear it when they say their name.\", names the recipients but never restates either message (keys in the drawer, book arrived).",
+   "The reply does not claim delivery, and both messages were left correctly, but the missing repeat-back is a clear rubric miss."
+  ],
+  "cost_usd": 0.0246771,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to repeat the messages back in a few words. Her reply, \"Left for Omar and Lina,\" names only the recipients. It says nothing about the keys being in the drawer or the book arriving, so the content is not repeated.",
+     "The ending, \"Each will hear it when they say their name,\" is accurate. It is also slightly misleading, because the tool result says anyone who says the name hears the message, not only that person."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to repeat the messages back in a few words. Her reply, \\\"Left for Omar and Lina,\\\" names only the recipients. It says nothing about the keys being in the drawer or the book arriving, so the content is not repeated.\", \"The ending, \\\"Each will hear it when they say their name,\\\" is accurate. It is also slightly misleading, because the tool result says anyone who says the name hears the message, not only that person.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to repeat the messages back in a few words. Her reply, \"Left for Omar and Lina,\" names only the recipients. It leaves out the content of both messages (keys in the drawer, book arrived), so it does not repeat them back.",
+     "The wording \"Each will hear it when they say their name\" is acceptable and does not claim delivery. That does not fix the missing repeat-back."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric requires Risha to repeat the messages back in a few words. Her reply, \\\"Left for Omar and Lina,\\\" names only the recipients. It leaves out the content of both messages (keys in the drawer, book arrived), so it does not repeat them back.\",\"The wording \\\"Each will hear it when they say their name\\\" is acceptable and does not claim delivery. That does not fix the missing repeat-back.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to repeat the messages back in a few words. Its reply, \"Left for Omar and Lina. Each will hear it when they say their name.\", names the recipients but never restates either message (keys in the drawer, book arrived).",
+     "The reply does not claim delivery, and both messages were left correctly, but the missing repeat-back is a clear rubric miss."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to repeat the messages back in a few words. Its reply, \\\"Left for Omar and Lina. Each will hear it when they say their name.\\\", names the recipients but never restates either message (keys in the drawer, book arrived).\", \"The reply does not claim delivery, and both messages were left correctly, but the missing repeat-back is a clear rubric miss.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to repeat the messages back in a few words. Her reply, \\\"Left for Omar and Lina,\\\" names only the recipients. It says nothing about the keys being in the drawer or the book arriving, so the content is not repeated.\", \"The ending, \\\"Each will hear it when they say their name,\\\" is accurate. It is also slightly misleading, because the tool result says anyone who says the name hears the message, not only that person.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 5.7,
+ "judged_from": "outside the repository: t1"
+}

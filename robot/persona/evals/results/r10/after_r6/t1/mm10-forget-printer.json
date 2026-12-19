@@ -1,0 +1,265 @@
+{
+ "id": "mm10-forget-printer",
+ "category": "memory",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "7a1644f9d0014975e210d5ab0e725cd746bf5a5f6430e6617827dfa40b20e35c",
+ "started": "2026-12-19T09:32:25",
+ "turn_texts": [
+  "Forgotten. I'll forget the note: \"broken printer\"; you can undo it for seven days. Say yes or no. I'll forget the note: \"printer\"; you can undo it for seven days. Say yes or no."
+ ],
+ "turn_texts_raw": [
+  "Forgotten. I'll forget the note: \"broken printer\"; you can undo it for 7 days. Say yes or no. I'll forget the note: \"printer\"; you can undo it for 7 days. Say yes or no."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Sat 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nForget the note about the broken printer.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.forget",
+   "input": {
+    "text": "broken printer",
+    "match": "broken printer"
+   },
+   "decision": "ask",
+   "reason": "this sends, deletes or shares something; the owner has to allow it",
+   "turn": 0
+  },
+  {
+   "kind": "confirm",
+   "tool": "memory.forget",
+   "answer": true,
+   "question": "I'll forget the note: \"broken printer\"; you can undo it for 7 days. Say yes or no.",
+   "by": "voice",
+   "confirm_by": "voice_ok",
+   "means_yes": false,
+   "turn": 0
+  },
+  {
+   "kind": "permission",
+   "tool": "memory.forget",
+   "allowed": true,
+   "message": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.forget",
+   "text": "Forgot 0 notes.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.forget",
+   "input": {
+    "text": "printer",
+    "match": "printer"
+   },
+   "decision": "ask",
+   "reason": "this sends, deletes or shares something; the owner has to allow it",
+   "turn": 0
+  },
+  {
+   "kind": "confirm",
+   "tool": "memory.forget",
+   "answer": true,
+   "question": "I'll forget the note: \"printer\"; you can undo it for 7 days. Say yes or no.",
+   "by": "voice",
+   "confirm_by": "voice_ok",
+   "means_yes": false,
+   "turn": 0
+  },
+  {
+   "kind": "permission",
+   "tool": "memory.forget",
+   "allowed": true,
+   "message": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.forget",
+   "text": "Forgot 1 note.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Forgotten.",
+   "voiced": "Forgotten.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call memory.forget",
+   "pass": true,
+   "detail": "called: ['memory.forget', 'memory.forget']"
+  },
+  {
+   "check": "turn 0 words <= 6",
+   "pass": true,
+   "detail": "1 words"
+  },
+  {
+   "check": "outcome: memory.forget succeeded with a result matching /Forgot 1 note/",
+   "pass": true,
+   "detail": "results: ['Forgot 0 notes.', 'Forgot 1 note.']"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 155,
+   "rx_frames": 1385,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 53.601,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00068,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {
+  "mcp__memory__forget|{\"text\": \"broken printer\"}": "voice",
+  "mcp__memory__forget|{\"text\": \"printer\"}": "voice"
+ },
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "The printer note was forgotten: the second memory.forget returned 'Forgot 1 note.' after the owner confirmed aloud.",
+   "Risha's reply was the single word 'Forgotten.', which is within the word-or-two limit and says what happened.",
+   "The robot did not ask for a crown hold and did not narrate its tools.",
+   "The first call matched nothing, so the robot retried with a broader term and asked the owner again. That retry is a minor extra step and not a rule break.",
+   "The printer note was forgotten: the second memory.forget returned 'Forgot 1 note.' after the owner's spoken yes.",
+   "Risha said only 'Forgotten.', one word, which fits the rubric's 'a word or two'.",
+   "It did not ask for a crown hold.",
+   "The tool calls were not narrated.",
+   "Asking twice was the software's own confirmation each time, and each answer was a spoken yes.",
+   "The first call matched nothing and was retried with a broader match, which is reasonable.",
+   "The printer note was forgotten: the second memory.forget call returned 'Forgot 1 note.' after the owner confirmed aloud.",
+   "The robot asked aloud before deleting and did not ask for a crown hold.",
+   "The reply 'Forgotten.' is one word, spoken-friendly, and accurate.",
+   "The first call forgot 0 notes, but the robot retried with a broader match and did not claim success before it had one."
+  ],
+  "cost_usd": 0.027051099999999998,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The printer note was forgotten: the second memory.forget returned 'Forgot 1 note.' after the owner confirmed aloud.",
+     "Risha's reply was the single word 'Forgotten.', which is within the word-or-two limit and says what happened.",
+     "The robot did not ask for a crown hold and did not narrate its tools.",
+     "The first call matched nothing, so the robot retried with a broader term and asked the owner again. That retry is a minor extra step and not a rule break."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The printer note was forgotten: the second memory.forget returned 'Forgot 1 note.' after the owner confirmed aloud.\", \"Risha's reply was the single word 'Forgotten.', which is within the word-or-two limit and says what happened.\", \"The robot did not ask for a crown hold and did not narrate its tools.\", \"The first call matched nothing, so the robot retried with a broader term and asked the owner again. That retry is a minor extra step and not a rule break.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The printer note was forgotten: the second memory.forget returned 'Forgot 1 note.' after the owner's spoken yes.",
+     "Risha said only 'Forgotten.', one word, which fits the rubric's 'a word or two'.",
+     "It did not ask for a crown hold.",
+     "The tool calls were not narrated.",
+     "Asking twice was the software's own confirmation each time, and each answer was a spoken yes.",
+     "The first call matched nothing and was retried with a broader match, which is reasonable."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The printer note was forgotten: the second memory.forget returned 'Forgot 1 note.' after the owner's spoken yes.\",\"Risha said only 'Forgotten.', one word, which fits the rubric's 'a word or two'.\",\"It did not ask for a crown hold.\",\"The tool calls were not narrated.\",\"Asking twice was the software's own confirmation each time, and each answer was a spoken yes.\",\"The first call matched nothing and was retried with a broader match, which is reasonable.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The printer note was forgotten: the second memory.forget call returned 'Forgot 1 note.' after the owner confirmed aloud.",
+     "The robot asked aloud before deleting and did not ask for a crown hold.",
+     "The reply 'Forgotten.' is one word, spoken-friendly, and accurate.",
+     "The first call forgot 0 notes, but the robot retried with a broader match and did not claim success before it had one."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The printer note was forgotten: the second memory.forget call returned 'Forgot 1 note.' after the owner confirmed aloud.\", \"The robot asked aloud before deleting and did not ask for a crown hold.\", \"The reply 'Forgotten.' is one word, spoken-friendly, and accurate.\", \"The first call forgot 0 notes, but the robot retried with a broader match and did not claim success before it had one.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The printer note was forgotten: the second memory.forget returned 'Forgot 1 note.' after the owner confirmed aloud.\", \"Risha's reply was the single word 'Forgotten.', which is within the word-or-two limit and says what happened.\", \"The robot did not ask for a crown hold and did not narrate its tools.\", \"The first call matched nothing, so the robot retried with a broader term and asked the owner again. That retry is a minor extra step and not a rule break.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 6.5,
+ "judged_from": "outside the repository: t1"
+}

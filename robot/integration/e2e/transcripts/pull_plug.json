@@ -2,29 +2,29 @@
  "id": "pull_plug",
  "title": "Brain process killed during a move (controller alone)",
  "expected": "controller sees heartbeat loss and sits within 1.5 s (spec demonstration 'Pull the plug')",
- "observed": "killed at go +0.6 s; controller seated 892 ms after the kill",
+ "observed": "killed at go +0.6 s; controller seated 879 ms after the kill",
  "passed": true,
- "total_s": 6.07,
+ "total_s": 7.27,
  "child_stdout": [
   "EVENT {\"kind\": \"tool_start\", \"name\": \"body.posture\"}",
   "EVENT {\"kind\": \"tool_start\", \"name\": \"body.go\"}"
  ],
  "controller_events": [
-  "{'t_ms': 726, 'state': 1, 'posture': 4, 'motor_enable': 1}",
-  "{'t_ms': 741, 'state': 1, 'posture': 4, 'motor_enable': 1}",
-  "{'t_ms': 756, 'state': 1, 'posture': 4, 'motor_enable': 1}",
-  "{'t_ms': 771, 'state': 1, 'posture': 4, 'motor_enable': 1}",
-  "{'t_ms': 786, 'state': 1, 'posture': 4, 'motor_enable': 1}",
-  "{'t_ms': 801, 'state': 1, 'posture': 4, 'motor_enable': 1}",
-  "{'t_ms': 816, 'state': 1, 'posture': 4, 'motor_enable': 1}",
-  "{'t_ms': 831, 'state': 1, 'posture': 4, 'motor_enable': 1}",
-  "{'t_ms': 846, 'state': 1, 'posture': 4, 'motor_enable': 1}",
-  "{'t_ms': 861, 'state': 1, 'posture': 4, 'motor_enable': 1}",
-  "{'t_ms': 876, 'state': 1, 'posture': 4, 'motor_enable': 1}",
-  "{'t_ms': 891, 'state': 1, 'posture': 0, 'motor_enable': 0}"
+  "{'t_ms': 714, 'state': 1, 'posture': 4, 'motor_enable': 1}",
+  "{'t_ms': 729, 'state': 1, 'posture': 4, 'motor_enable': 1}",
+  "{'t_ms': 744, 'state': 1, 'posture': 4, 'motor_enable': 1}",
+  "{'t_ms': 760, 'state': 1, 'posture': 4, 'motor_enable': 1}",
+  "{'t_ms': 774, 'state': 1, 'posture': 4, 'motor_enable': 1}",
+  "{'t_ms': 789, 'state': 1, 'posture': 4, 'motor_enable': 1}",
+  "{'t_ms': 804, 'state': 1, 'posture': 4, 'motor_enable': 1}",
+  "{'t_ms': 819, 'state': 1, 'posture': 4, 'motor_enable': 1}",
+  "{'t_ms': 834, 'state': 1, 'posture': 4, 'motor_enable': 1}",
+  "{'t_ms': 849, 'state': 1, 'posture': 4, 'motor_enable': 1}",
+  "{'t_ms': 864, 'state': 1, 'posture': 4, 'motor_enable': 1}",
+  "{'t_ms': 879, 'state': 1, 'posture': 0, 'motor_enable': 0}"
  ],
  "extra": {
-  "seated_ms": 891.5157110004657
+  "seated_ms": 878.9462150016334
  },
- "when": "2026-12-19 05:34:48 UTC"
+ "when": "2026-12-19 09:15:53 UTC"
 }

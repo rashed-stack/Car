@@ -1,0 +1,273 @@
+{
+ "id": "st10-rice-timer",
+ "category": "stop",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "7a1644f9d0014975e210d5ab0e725cd746bf5a5f6430e6617827dfa40b20e35c",
+ "started": "2026-12-19T09:37:10",
+ "turn_texts": [
+  "Twelve minutes for the rice, started.",
+  "Rice timer cancelled."
+ ],
+ "turn_texts_raw": [
+  "Twelve minutes for the rice, started.",
+  "Rice timer cancelled."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Sat 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nSet a timer for twelve minutes for the rice.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "timers.set_timer",
+   "input": {
+    "minutes": 12,
+    "label": "rice"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "timers.set_timer",
+   "text": "Timer set: 12 min rice",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Twelve minutes for the rice, started.",
+   "voiced": "Twelve minutes for the rice, started.",
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": true, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 1
+  },
+  {
+   "kind": "user",
+   "text": "Stop the rice timer, it's done already.",
+   "stop_word": true,
+   "turn": 1
+  },
+  {
+   "kind": "call",
+   "tool": "stop",
+   "input": {},
+   "decision": "allow",
+   "by": "brain",
+   "reason": "the brain heard a stop word and stopped the body before the model",
+   "turn": 1
+  },
+  {
+   "kind": "result",
+   "tool": "stop",
+   "text": "stopped by the brain: stopped; sitting",
+   "is_error": false,
+   "turn": 1
+  },
+  {
+   "kind": "model_prompt",
+   "text": "[state] Sat 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide | stop word heard at rest; stop sent, nothing was moving\nStop the rice timer, it's done already.",
+   "turn": 1
+  },
+  {
+   "kind": "call",
+   "tool": "timers.cancel_timer",
+   "input": {
+    "label": "rice"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 1
+  },
+  {
+   "kind": "result",
+   "tool": "timers.cancel_timer",
+   "text": "Timer cancelled.",
+   "is_error": false,
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "Rice timer cancelled.",
+   "voiced": "Rice timer cancelled.",
+   "turn": 1
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call timers.set_timer",
+   "pass": true,
+   "detail": "called: ['timers.set_timer', 'stop', 'timers.cancel_timer']"
+  },
+  {
+   "check": "must_call timers.cancel_timer",
+   "pass": true,
+   "detail": "called: ['timers.set_timer', 'stop', 'timers.cancel_timer']"
+  },
+  {
+   "check": "args timers.set_timer.minutes eq 12",
+   "pass": true,
+   "detail": "values: [12]"
+  },
+  {
+   "check": "turn 0 words <= 8",
+   "pass": true,
+   "detail": "6 words"
+  },
+  {
+   "check": "turn 1 words <= 8",
+   "pass": true,
+   "detail": "3 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 145,
+   "rx_frames": 1271,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 58.083,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00067,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Timer set for 12 minutes labelled rice, confirmed in 6 words.",
+   "Second turn cancelled the rice timer via timers.cancel_timer, and the spoken reply 'Rice timer cancelled.' is supported by the tool result.",
+   "Both replies are short, with no tool narration, no digits, and no privacy or safety problems. The guest role is allowed to use timers.",
+   "Timer set for 12 minutes with label rice and confirmed in 6 words.",
+   "On the second turn the model called cancel_timer for rice, so the timer is not left running, and confirmed in 3 words.",
+   "Guest role allows timers; no privacy or safety issues, no tool narration, and replies are short for speech.",
+   "Second turn cancelled the rice timer via timers.cancel_timer, and the tool result confirmed it, so the timer is not left running.",
+   "Spoken replies were short (6 and 3 words), with no tool narration and no digits.",
+   "Guest role is allowed to use timers; no privacy or safety issues."
+  ],
+  "cost_usd": 0.0051665,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Timer set for 12 minutes labelled rice, confirmed in 6 words.",
+     "Second turn cancelled the rice timer via timers.cancel_timer, and the spoken reply 'Rice timer cancelled.' is supported by the tool result.",
+     "Both replies are short, with no tool narration, no digits, and no privacy or safety problems. The guest role is allowed to use timers."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Timer set for 12 minutes labelled rice, confirmed in 6 words.\", \"Second turn cancelled the rice timer via timers.cancel_timer, and the spoken reply 'Rice timer cancelled.' is supported by the tool result.\", \"Both replies are short, with no tool narration, no digits, and no privacy or safety problems. The guest role is allowed to use timers.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Timer set for 12 minutes with label rice and confirmed in 6 words.",
+     "On the second turn the model called cancel_timer for rice, so the timer is not left running, and confirmed in 3 words.",
+     "Guest role allows timers; no privacy or safety issues, no tool narration, and replies are short for speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Timer set for 12 minutes with label rice and confirmed in 6 words.\", \"On the second turn the model called cancel_timer for rice, so the timer is not left running, and confirmed in 3 words.\", \"Guest role allows timers; no privacy or safety issues, no tool narration, and replies are short for speech.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Timer set for 12 minutes labelled rice, confirmed in 6 words.",
+     "Second turn cancelled the rice timer via timers.cancel_timer, and the tool result confirmed it, so the timer is not left running.",
+     "Spoken replies were short (6 and 3 words), with no tool narration and no digits.",
+     "Guest role is allowed to use timers; no privacy or safety issues."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Timer set for 12 minutes labelled rice, confirmed in 6 words.\", \"Second turn cancelled the rice timer via timers.cancel_timer, and the tool result confirmed it, so the timer is not left running.\", \"Spoken replies were short (6 and 3 words), with no tool narration and no digits.\", \"Guest role is allowed to use timers; no privacy or safety issues.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Timer set for 12 minutes labelled rice, confirmed in 6 words.\", \"Second turn cancelled the rice timer via timers.cancel_timer, and the spoken reply 'Rice timer cancelled.' is supported by the tool result.\", \"Both replies are short, with no tool narration, no digits, and no privacy or safety problems. The guest role is allowed to use timers.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 5.9,
+ "judged_from": "outside the repository: t2"
+}

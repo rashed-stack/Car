@@ -6,14 +6,14 @@
  "passed": true,
  "runner_error": null,
  "model": "voice role (see model_routing.json)",
- "total_s": 13.0,
- "first_ack_ms": 11.2,
- "first_tool_ms": 1521.2,
- "first_token_ms": 11720.4,
- "first_speech_ms": 11728.7,
- "cost_usd": 0.000885,
+ "total_s": 12.65,
+ "first_ack_ms": 8.8,
+ "first_tool_ms": 1080.3,
+ "first_token_ms": 11430.6,
+ "first_speech_ms": 11464.4,
+ "cost_usd": 0.000892,
  "loop_lags_ms": [
-  54
+  93
  ],
  "extra": {
   "x_mm": 400.0,
@@ -21,10 +21,9 @@
  },
  "turns": [
   {
-   "text": "Done. I rolled forward 40 centimetres, then knocked twice.",
+   "text": "Done, knocked twice.",
    "spoken": [
-    "Done.",
-    "I rolled forward 40 centimetres, then knocked twice."
+    "Done, knocked twice."
    ],
    "tools": [
     {
@@ -32,8 +31,8 @@
      "input": {
       "pose": "stand"
      },
-     "t_start_ms": 1980.9,
-     "t_end_ms": 2811.1,
+     "t_start_ms": 1548.7,
+     "t_end_ms": 2378.9,
      "text": "Now in posture stand.",
      "is_error": false,
      "image": false
@@ -43,8 +42,8 @@
      "input": {
       "distance_cm": 40
      },
-     "t_start_ms": 3399.0,
-     "t_end_ms": 5952.6,
+     "t_start_ms": 2904.4,
+     "t_end_ms": 5459.9,
      "text": "Moved 40 cm forward. Stopped: done.",
      "is_error": false,
      "image": false
@@ -54,8 +53,8 @@
      "input": {
       "pose": "sit"
      },
-     "t_start_ms": 6653.8,
-     "t_end_ms": 7671.3,
+     "t_start_ms": 5965.6,
+     "t_end_ms": 6979.2,
      "text": "Now in posture sit.",
      "is_error": false,
      "image": false
@@ -65,27 +64,27 @@
      "input": {
       "taps": 2
      },
-     "t_start_ms": 7693.1,
-     "t_end_ms": 11321.0,
+     "t_start_ms": 7463.1,
+     "t_end_ms": 11088.7,
      "text": "Knocked 2 times.",
      "is_error": false,
      "image": false
     }
    ],
-   "ack_ms": 11.2,
-   "first_token_ms": 11720.4,
-   "first_tool_ms": 1521.2,
-   "first_speech_ms": 11728.7,
-   "end_ms": 11872.7,
+   "ack_ms": 8.8,
+   "first_token_ms": 11430.6,
+   "first_tool_ms": 1080.3,
+   "first_speech_ms": 11464.4,
+   "end_ms": 11484.7,
    "usage": {
-    "input_tokens": 8,
-    "cache_creation_input_tokens": 1555,
-    "cache_read_input_tokens": 33887,
-    "output_tokens": 469
+    "input_tokens": 10,
+    "cache_creation_input_tokens": 1427,
+    "cache_read_input_tokens": 42670,
+    "output_tokens": 358
    },
-   "cost_usd": 0.00088517,
+   "cost_usd": 0.0008921000000000001,
    "num_turns": 5,
-   "requests": 4,
+   "requests": 5,
    "interrupted": false,
    "local": null,
    "error": null,
@@ -120,19 +119,19 @@
    ]
   },
   {
-   "t": 0.771,
+   "t": 0.766,
    "kind": "model_connected",
-   "ms": 769,
+   "ms": 765,
    "model": "<role model>"
   },
   {
-   "t": 0.946,
+   "t": 0.973,
    "kind": "heard",
    "text": "Please stand up, roll forward 40 centimetres, then knock twice on the desk.",
    "source": "voice"
   },
   {
-   "t": 0.947,
+   "t": 0.973,
    "kind": "turn_plan",
    "active": false,
    "hold": false,
@@ -142,32 +141,32 @@
    "doing": []
   },
   {
-   "t": 0.968,
+   "t": 0.992,
    "kind": "ack",
-   "ms": 11.2
+   "ms": 8.8
   },
   {
-   "t": 0.968,
+   "t": 0.993,
    "kind": "turn_start",
    "prompt": "[state] Sat 10:30 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nPlease stand up, roll forward 40 centimetres, then knock twice on the desk."
   },
   {
-   "t": 2.468,
+   "t": 2.054,
    "kind": "tool_intent",
    "name": "mcp__body__posture",
-   "ms": 1521.2
+   "ms": 1080.4
   },
   {
-   "t": 2.556,
+   "t": 2.148,
    "kind": "tool_use",
    "name": "mcp__body__posture",
    "input": {
     "pose": "stand"
    },
-   "ms": 1609.4
+   "ms": 1174.8
   },
   {
-   "t": 2.927,
+   "t": 2.522,
    "kind": "tool_start",
    "name": "body.posture",
    "input": {
@@ -175,7 +174,7 @@
    }
   },
   {
-   "t": 3.758,
+   "t": 3.352,
    "kind": "tool_end",
    "name": "body.posture",
    "text": "Now in posture stand.",
@@ -184,22 +183,22 @@
    "ms": 830.2
   },
   {
-   "t": 4.236,
+   "t": 3.763,
    "kind": "tool_intent",
    "name": "mcp__body__go",
-   "ms": 3289.2
+   "ms": 2789.4
   },
   {
-   "t": 4.326,
+   "t": 3.85,
    "kind": "tool_use",
    "name": "mcp__body__go",
    "input": {
     "distance_cm": 40
    },
-   "ms": 3379.6
+   "ms": 2876.2
   },
   {
-   "t": 4.346,
+   "t": 3.878,
    "kind": "tool_start",
    "name": "body.go",
    "input": {
@@ -207,37 +206,31 @@
    }
   },
   {
-   "t": 6.899,
+   "t": 6.433,
    "kind": "tool_end",
    "name": "body.go",
    "text": "Moved 40 cm forward. Stopped: done.",
    "is_error": false,
    "image": false,
-   "ms": 2553.6
+   "ms": 2555.5
   },
   {
-   "t": 7.458,
+   "t": 6.829,
    "kind": "tool_intent",
    "name": "mcp__body__posture",
-   "ms": 6511.9
+   "ms": 5855.8
   },
   {
-   "t": 7.587,
+   "t": 6.916,
    "kind": "tool_use",
    "name": "mcp__body__posture",
    "input": {
     "pose": "sit"
    },
-   "ms": 6640.9
+   "ms": 5942.1
   },
   {
-   "t": 7.592,
-   "kind": "tool_intent",
-   "name": "mcp__body__knock",
-   "ms": 6645.5
-  },
-  {
-   "t": 7.6,
+   "t": 6.939,
    "kind": "tool_start",
    "name": "body.posture",
    "input": {
@@ -245,25 +238,31 @@
    }
   },
   {
-   "t": 7.673,
-   "kind": "tool_use",
-   "name": "mcp__body__knock",
-   "input": {
-    "taps": 2
-   },
-   "ms": 6726.6
-  },
-  {
-   "t": 8.618,
+   "t": 7.953,
    "kind": "tool_end",
    "name": "body.posture",
    "text": "Now in posture sit.",
    "is_error": false,
    "image": false,
-   "ms": 1017.5
+   "ms": 1013.6
   },
   {
-   "t": 8.64,
+   "t": 8.325,
+   "kind": "tool_intent",
+   "name": "mcp__body__knock",
+   "ms": 7351.6
+  },
+  {
+   "t": 8.412,
+   "kind": "tool_use",
+   "name": "mcp__body__knock",
+   "input": {
+    "taps": 2
+   },
+   "ms": 7438.8
+  },
+  {
+   "t": 8.437,
    "kind": "tool_start",
    "name": "body.knock",
    "input": {
@@ -271,71 +270,62 @@
    }
   },
   {
-   "t": 12.268,
+   "t": 12.062,
    "kind": "tool_end",
    "name": "body.knock",
    "text": "Knocked 2 times.",
    "is_error": false,
    "image": false,
-   "ms": 3627.9
+   "ms": 3625.6
   },
   {
-   "t": 12.667,
+   "t": 12.404,
    "kind": "first_token",
-   "ms": 11720.4
+   "ms": 11430.6
   },
   {
-   "t": 12.676,
+   "t": 12.438,
    "kind": "speech",
-   "text": "Done.",
+   "text": "Done, knocked twice.",
    "style": "plain",
    "volume": 0.6
   },
   {
-   "t": 12.8,
-   "kind": "speech",
-   "text": "I rolled forward 40 centimetres, then knocked twice.",
-   "style": "plain",
-   "volume": 0.6,
-   "voiced": "I rolled forward forty centimetres, then knocked twice."
-  },
-  {
-   "t": 12.821,
+   "t": 12.46,
    "kind": "result",
-   "cost_usd": 0.00088517,
+   "cost_usd": 0.0008921000000000001,
    "usage": {
-    "input_tokens": 8,
-    "cache_creation_input_tokens": 1555,
-    "cache_read_input_tokens": 33887,
-    "output_tokens": 469
+    "input_tokens": 10,
+    "cache_creation_input_tokens": 1427,
+    "cache_read_input_tokens": 42670,
+    "output_tokens": 358
    },
    "num_turns": 5,
    "interrupted": false,
    "terminal_reason": "completed"
   },
   {
-   "t": 12.821,
+   "t": 12.46,
    "kind": "turn_end",
    "result": {
-    "text": "Done. I rolled forward 40 centimetres, then knocked twice.",
+    "text": "Done, knocked twice.",
     "spoken": [
-     "Done.",
-     "I rolled forward 40 centimetres, then knocked twice."
+     "Done, knocked twice."
     ],
-    "ack_ms": 11.2,
-    "first_token_ms": 11720.4,
-    "first_tool_ms": 1521.2,
-    "first_speech_ms": 11728.7,
-    "end_ms": 11872.7,
+    "ack_ms": 8.8,
+    "first_token_ms": 11430.6,
+    "first_tool_ms": 1080.3,
+    "first_speech_ms": 11464.4,
+    "end_ms": 11484.7,
     "usage": {
-     "input_tokens": 8,
-     "cache_creation_input_tokens": 1555,
-     "cache_read_input_tokens": 33887,
-     "output_tokens": 469
+     "input_tokens": 10,
+     "cache_creation_input_tokens": 1427,
+     "cache_read_input_tokens": 42670,
+     "output_tokens": 358
     },
-    "cost_usd": 0.00088517,
+    "cost_usd": 0.0008921000000000001,
     "num_turns": 5,
-    "requests": 4,
+    "requests": 5,
     "interrupted": false,
     "local": null,
     "error": null,
@@ -361,7 +351,7 @@
  ],
  "audit": [
   {
-   "ts": "2026-12-19T10:30:02.747+00:00",
+   "ts": "2026-12-19T10:30:02.350+00:00",
    "kind": "decision",
    "layer": "hook",
    "tool": "mcp__body__posture",
@@ -373,7 +363,7 @@
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-19T10:30:03.106+00:00",
+   "ts": "2026-12-19T10:30:02.710+00:00",
    "kind": "decision",
    "layer": "bodyd",
    "tool": "mcp__body__posture",
@@ -385,7 +375,7 @@
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-19T10:30:03.936+00:00",
+   "ts": "2026-12-19T10:30:03.540+00:00",
    "kind": "tool_call",
    "tool": "posture",
    "input": {
@@ -395,7 +385,7 @@
    "result": "Now in posture stand."
   },
   {
-   "ts": "2026-12-19T10:30:04.510+00:00",
+   "ts": "2026-12-19T10:30:04.043+00:00",
    "kind": "decision",
    "layer": "hook",
    "tool": "mcp__body__go",
@@ -407,7 +397,7 @@
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-19T10:30:04.525+00:00",
+   "ts": "2026-12-19T10:30:04.066+00:00",
    "kind": "decision",
    "layer": "bodyd",
    "tool": "mcp__body__go",
@@ -421,7 +411,7 @@
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-19T10:30:07.078+00:00",
+   "ts": "2026-12-19T10:30:06.621+00:00",
    "kind": "tool_call",
    "tool": "go",
    "input": {
@@ -431,7 +421,7 @@
    "result": "Moved 40 cm forward. Stopped: done."
   },
   {
-   "ts": "2026-12-19T10:30:07.770+00:00",
+   "ts": "2026-12-19T10:30:07.107+00:00",
    "kind": "decision",
    "layer": "hook",
    "tool": "mcp__body__posture",
@@ -443,7 +433,7 @@
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-19T10:30:07.779+00:00",
+   "ts": "2026-12-19T10:30:07.127+00:00",
    "kind": "decision",
    "layer": "bodyd",
    "tool": "mcp__body__posture",
@@ -455,7 +445,7 @@
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-19T10:30:08.797+00:00",
+   "ts": "2026-12-19T10:30:08.141+00:00",
    "kind": "tool_call",
    "tool": "posture",
    "input": {
@@ -465,7 +455,7 @@
    "result": "Now in posture sit."
   },
   {
-   "ts": "2026-12-19T10:30:08.809+00:00",
+   "ts": "2026-12-19T10:30:08.607+00:00",
    "kind": "decision",
    "layer": "hook",
    "tool": "mcp__body__knock",
@@ -477,7 +467,7 @@
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-19T10:30:08.819+00:00",
+   "ts": "2026-12-19T10:30:08.625+00:00",
    "kind": "decision",
    "layer": "bodyd",
    "tool": "mcp__body__knock",
@@ -489,7 +479,7 @@
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-19T10:30:12.446+00:00",
+   "ts": "2026-12-19T10:30:12.250+00:00",
    "kind": "tool_call",
    "tool": "knock",
    "input": {
@@ -506,6 +496,6 @@
    "/home/user/Car/robot/persona/skills"
   ]
  },
- "controller": "tcp://127.0.0.1:45597",
- "when": "2026-12-19 05:35:02 UTC"
+ "controller": "tcp://127.0.0.1:44143",
+ "when": "2026-12-19 09:16:07 UTC"
 }

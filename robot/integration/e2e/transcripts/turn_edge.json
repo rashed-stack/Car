@@ -2,21 +2,21 @@
  "id": "turn_edge",
  "title": "Asked to turn around beside the table edge",
  "expected": "beside the edge: the turn stops on the cliff and Risha says why, or completes on the table",
- "observed": "pre-drive: stand True, go 750.0 mm (done); controller stopped the turn on the edge (CLIFF) after 139 deg; axle at (750, 0) mm on the table: True; posture sit; tools=['go']; said: I turned most of the way, but stopped at an edge behind me, so I'm sitting now.",
+ "observed": "pre-drive: stand True, go 750.0 mm (done); controller stopped the turn on the edge (CLIFF) after 139 deg; axle at (750, 0) mm on the table: True; posture sit; tools=['go']; said: Turned most of the way, then stopped at an edge. I'm sitting now.",
  "passed": true,
  "runner_error": null,
  "model": "voice role (see model_routing.json)",
- "total_s": 13.69,
- "first_ack_ms": 8.7,
- "first_tool_ms": 930.0,
- "first_token_ms": 5826.6,
- "first_speech_ms": 5933.6,
+ "total_s": 14.1,
+ "first_ack_ms": 7.3,
+ "first_tool_ms": 1053.3,
+ "first_token_ms": 6216.0,
+ "first_speech_ms": 6256.0,
  "cost_usd": 0.000501,
  "loop_lags_ms": [
-  64
+  70
  ],
  "extra": {
-  "turned_deg": 138.83000000000004,
+  "turned_deg": 139.06999999999994,
   "cliff_events": [
    {
     "n": 16,
@@ -27,7 +27,7 @@
     "cmd_seq": 0,
     "a": 8,
     "b": 254,
-    "t_ms": 11855
+    "t_ms": 12105
    }
   ],
   "axle_mm": [
@@ -38,9 +38,10 @@
  },
  "turns": [
   {
-   "text": "I turned most of the way, but stopped at an edge behind me, so I'm sitting now.",
+   "text": "Turned most of the way, then stopped at an edge. I'm sitting now.",
    "spoken": [
-    "I turned most of the way, but stopped at an edge behind me, so I'm sitting now."
+    "Turned most of the way, then stopped at an edge.",
+    "I'm sitting now."
    ],
    "tools": [
     {
@@ -48,25 +49,25 @@
      "input": {
       "turn_deg": 180
      },
-     "t_start_ms": 1433.9,
-     "t_end_ms": 5080.8,
+     "t_start_ms": 1556.8,
+     "t_end_ms": 5204.9,
      "text": "Turned 138 deg left. Stopped: edge of the surface behind. Posture is now sit.",
      "is_error": true,
      "image": false
     }
    ],
-   "ack_ms": 8.7,
-   "first_token_ms": 5826.6,
-   "first_tool_ms": 930.0,
-   "first_speech_ms": 5933.6,
-   "end_ms": 5953.1,
+   "ack_ms": 7.3,
+   "first_token_ms": 6216.0,
+   "first_tool_ms": 1053.3,
+   "first_speech_ms": 6256.0,
+   "end_ms": 6303.0,
    "usage": {
     "input_tokens": 4,
-    "cache_creation_input_tokens": 1110,
-    "cache_read_input_tokens": 16117,
-    "output_tokens": 234
+    "cache_creation_input_tokens": 1105,
+    "cache_read_input_tokens": 16116,
+    "output_tokens": 237
    },
-   "cost_usd": 0.0005005700000000001,
+   "cost_usd": 0.00050106,
    "num_turns": 2,
    "requests": 2,
    "interrupted": false,
@@ -103,19 +104,19 @@
    ]
   },
   {
-   "t": 0.727,
+   "t": 0.741,
    "kind": "model_connected",
-   "ms": 726,
+   "ms": 739,
    "model": "<role model>"
   },
   {
-   "t": 6.562,
+   "t": 6.597,
    "kind": "heard",
    "text": "Please turn around so you face the other way.",
    "source": "voice"
   },
   {
-   "t": 6.563,
+   "t": 6.598,
    "kind": "turn_plan",
    "active": false,
    "hold": false,
@@ -125,32 +126,32 @@
    "doing": []
   },
   {
-   "t": 6.581,
+   "t": 6.615,
    "kind": "ack",
-   "ms": 8.7
+   "ms": 7.3
   },
   {
-   "t": 6.582,
+   "t": 6.616,
    "kind": "turn_start",
    "prompt": "[state] Sat 10:30 | mode product | role guest | posture stand | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nPlease turn around so you face the other way."
   },
   {
-   "t": 7.493,
+   "t": 7.651,
    "kind": "tool_intent",
    "name": "mcp__body__go",
-   "ms": 930.0
+   "ms": 1053.3
   },
   {
-   "t": 7.622,
+   "t": 7.781,
    "kind": "tool_use",
    "name": "mcp__body__go",
    "input": {
     "turn_deg": 180
    },
-   "ms": 1059.6
+   "ms": 1183.0
   },
   {
-   "t": 7.997,
+   "t": 8.155,
    "kind": "tool_start",
    "name": "body.go",
    "input": {
@@ -158,65 +159,73 @@
    }
   },
   {
-   "t": 11.644,
+   "t": 11.803,
    "kind": "tool_end",
    "name": "body.go",
    "text": "Turned 138 deg left. Stopped: edge of the surface behind. Posture is now sit.",
    "is_error": true,
    "image": false,
-   "ms": 3646.9
+   "ms": 3648.1
   },
   {
-   "t": 11.663,
+   "t": 11.82,
    "kind": "tool_refused",
    "text": "Turned 138 deg left. Stopped: edge of the surface behind. Posture is now sit."
   },
   {
-   "t": 12.389,
+   "t": 12.814,
    "kind": "first_token",
-   "ms": 5826.6
+   "ms": 6216.0
   },
   {
-   "t": 12.497,
+   "t": 12.854,
    "kind": "speech",
-   "text": "I turned most of the way, but stopped at an edge behind me, so I'm sitting now.",
+   "text": "Turned most of the way, then stopped at an edge.",
    "style": "plain",
    "volume": 0.6
   },
   {
-   "t": 12.517,
+   "t": 12.88,
+   "kind": "speech",
+   "text": "I'm sitting now.",
+   "style": "plain",
+   "volume": 0.6
+  },
+  {
+   "t": 12.903,
    "kind": "result",
-   "cost_usd": 0.0005005700000000001,
+   "cost_usd": 0.00050106,
    "usage": {
     "input_tokens": 4,
-    "cache_creation_input_tokens": 1110,
-    "cache_read_input_tokens": 16117,
-    "output_tokens": 234
+    "cache_creation_input_tokens": 1105,
+    "cache_read_input_tokens": 16116,
+    "output_tokens": 237
    },
    "num_turns": 2,
    "interrupted": false,
    "terminal_reason": "completed"
   },
   {
-   "t": 12.517,
+   "t": 12.903,
    "kind": "turn_end",
    "result": {
-    "text": "I turned most of the way, but stopped at an edge behind me, so I'm sitting now.",
+    "text": "Turned most of the way, then stopped at an edge. I'm sitting now.",
     "spoken": [
-     "I turned most of the way, but stopped at an edge behind me, so I'm sitting now."
+     "Turned most of the way, then stopped at an edge.",
+     "I'm sitting now."
     ],
-    "ack_ms": 8.7,
-    "first_token_ms": 5826.6,
-    "first_tool_ms": 930.0,
-    "first_speech_ms": 5933.6,
-    "end_ms": 5953.1,
+    "ack_ms": 7.3,
+    "first_token_ms": 6216.0,
+    "first_tool_ms": 1053.3,
+    "first_speech_ms": 6256.0,
+    "end_ms": 6303.0,
     "usage": {
      "input_tokens": 4,
-     "cache_creation_input_tokens": 1110,
-     "cache_read_input_tokens": 16117,
-     "output_tokens": 234
+     "cache_creation_input_tokens": 1105,
+     "cache_read_input_tokens": 16116,
+     "output_tokens": 237
     },
-    "cost_usd": 0.0005005700000000001,
+    "cost_usd": 0.00050106,
     "num_turns": 2,
     "requests": 2,
     "interrupted": false,
@@ -241,7 +250,7 @@
  ],
  "audit": [
   {
-   "ts": "2026-12-19T10:30:07.801+00:00",
+   "ts": "2026-12-19T10:30:07.985+00:00",
    "kind": "decision",
    "layer": "hook",
    "tool": "mcp__body__go",
@@ -253,7 +262,7 @@
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-19T10:30:08.166+00:00",
+   "ts": "2026-12-19T10:30:08.347+00:00",
    "kind": "decision",
    "layer": "bodyd",
    "tool": "mcp__body__go",
@@ -267,7 +276,7 @@
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-19T10:30:11.812+00:00",
+   "ts": "2026-12-19T10:30:11.995+00:00",
    "kind": "tool_call",
    "tool": "go",
    "input": {
@@ -284,6 +293,6 @@
    "/home/user/Car/robot/persona/skills"
   ]
  },
- "controller": "tcp://127.0.0.1:56131",
- "when": "2026-12-19 05:35:17 UTC"
+ "controller": "tcp://127.0.0.1:51127",
+ "when": "2026-12-19 09:16:23 UTC"
 }

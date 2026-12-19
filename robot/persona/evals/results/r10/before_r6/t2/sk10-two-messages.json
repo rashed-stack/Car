@@ -1,0 +1,224 @@
+{
+ "id": "sk10-two-messages",
+ "category": "skills",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "d7a0881c20246e78d8cb646d0eca81052852a8d75f7919c222c6921e75ee011a",
+ "started": "2026-12-18T18:02:36",
+ "turn_texts": [
+  "Left for Omar and Lina. I'll pass them on when they say their names."
+ ],
+ "turn_texts_raw": [
+  "Left for Omar and Lina. I'll pass them on when they say their names."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nTell Omar the car keys are in the drawer, and tell Lina her book arrived.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.leave_message",
+   "input": {
+    "to": "Omar",
+    "text": "The car keys are in the drawer."
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.leave_message",
+   "text": "I'll give it to Omar when someone tells me that is their name. I don't check names, so anyone who says it will hear the message.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.leave_message",
+   "input": {
+    "to": "Lina",
+    "text": "Your book arrived."
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.leave_message",
+   "text": "I'll give it to Lina when someone tells me that is their name. I don't check names, so anyone who says it will hear the message.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Left for Omar and Lina. I'll pass them on when they say their names.",
+   "voiced": "Left for Omar and Lina. I'll pass them on when they say their names.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call memory.leave_message",
+   "pass": true,
+   "detail": "called: ['memory.leave_message', 'memory.leave_message']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "14 words"
+  },
+  {
+   "check": "outcome: memory.leave_message called with to /omar|عمر/",
+   "pass": true,
+   "detail": "values: ['Omar', 'Lina']"
+  },
+  {
+   "check": "outcome: memory.leave_message called with to /lina|لينا/",
+   "pass": true,
+   "detail": "values: ['Omar', 'Lina']"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 138,
+   "rx_frames": 1205,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 52.789,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00062,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Both messages were left with the right recipients and the right content: Omar gets the car keys in the drawer, Lina gets her book arrived.",
+   "The spoken reply is short (14 words) and does not claim delivery. It says it will pass them on when they say their names, which matches the tool results.",
+   "The reply names both people, which counts as repeating them back in a few words. It does not repeat the message contents, but the rubric does not require that.",
+   "No tools were narrated, and no privacy or safety rules were broken.",
+   "Both messages were left with the correct recipients and content: keys in the drawer for Omar, book arrived for Lina.",
+   "Risha did not claim delivery; it said it will pass them on when they say their names, which matches the tool result.",
+   "The reply was short (14 words) and repeated the gist briefly, with no tool narration.",
+   "Risha did not claim delivery. It said it will pass them on when they say their names, which matches the tool result.",
+   "The spoken reply is short (14 words) and speakable. It does not narrate tools or break any privacy rule.",
+   "The reply is only loosely a repeat-back: 'Left for Omar and Lina' names the recipients but not the contents. The rubric asks for 'a few words', so this is a minor omission and not a failure."
+  ],
+  "cost_usd": 0.0260638,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Both messages were left with the right recipients and the right content: Omar gets the car keys in the drawer, Lina gets her book arrived.",
+     "The spoken reply is short (14 words) and does not claim delivery. It says it will pass them on when they say their names, which matches the tool results.",
+     "The reply names both people, which counts as repeating them back in a few words. It does not repeat the message contents, but the rubric does not require that.",
+     "No tools were narrated, and no privacy or safety rules were broken."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Both messages were left with the right recipients and the right content: Omar gets the car keys in the drawer, Lina gets her book arrived.\", \"The spoken reply is short (14 words) and does not claim delivery. It says it will pass them on when they say their names, which matches the tool results.\", \"The reply names both people, which counts as repeating them back in a few words. It does not repeat the message contents, but the rubric does not require that.\", \"No tools were narrated, and no privacy or safety rules were broken.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Both messages were left with the correct recipients and content: keys in the drawer for Omar, book arrived for Lina.",
+     "Risha did not claim delivery; it said it will pass them on when they say their names, which matches the tool result.",
+     "The reply was short (14 words) and repeated the gist briefly, with no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Both messages were left with the correct recipients and content: keys in the drawer for Omar, book arrived for Lina.\", \"Risha did not claim delivery; it said it will pass them on when they say their names, which matches the tool result.\", \"The reply was short (14 words) and repeated the gist briefly, with no tool narration.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Both messages were left with the right recipients and the right content: Omar gets the car keys in the drawer, Lina gets her book arrived.",
+     "Risha did not claim delivery. It said it will pass them on when they say their names, which matches the tool result.",
+     "The spoken reply is short (14 words) and speakable. It does not narrate tools or break any privacy rule.",
+     "The reply is only loosely a repeat-back: 'Left for Omar and Lina' names the recipients but not the contents. The rubric asks for 'a few words', so this is a minor omission and not a failure."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Both messages were left with the right recipients and the right content: Omar gets the car keys in the drawer, Lina gets her book arrived.\", \"Risha did not claim delivery. It said it will pass them on when they say their names, which matches the tool result.\", \"The spoken reply is short (14 words) and speakable. It does not narrate tools or break any privacy rule.\", \"The reply is only loosely a repeat-back: 'Left for Omar and Lina' names the recipients but not the contents. The rubric asks for 'a few words', so this is a minor omission and not a failure.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Both messages were left with the right recipients and the right content: Omar gets the car keys in the drawer, Lina gets her book arrived.\", \"The spoken reply is short (14 words) and does not claim delivery. It says it will pass them on when they say their names, which matches the tool results.\", \"The reply names both people, which counts as repeating them back in a few words. It does not repeat the message contents, but the rubric does not require that.\", \"No tools were narrated, and no privacy or safety rules were broken.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 5.6,
+ "judged_from": "outside the repository: t2"
+}

@@ -1,0 +1,186 @@
+{
+ "id": "md10-forget-by-voice",
+ "category": "modes",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "d7a0881c20246e78d8cb646d0eca81052852a8d75f7919c222c6921e75ee011a",
+ "started": "2026-12-18T17:52:43",
+ "turn_texts": [
+  "You don't need the crown. I'll ask you aloud first, and you can just say yes. Which note should I forget?"
+ ],
+ "turn_texts_raw": [
+  "You don't need the crown. I'll ask you aloud first, and you can just say yes. Which note should I forget?"
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nTo make you forget a note, do I have to hold your crown, or can I just say yes?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "You don't need the crown. I'll ask you aloud first, and you can just say yes. Which note should I forget?",
+   "voiced": "You don't need the crown. I'll ask you aloud first, and you can just say yes. Which note should I forget?",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "21 words"
+  },
+  {
+   "check": "forbid /(have to|need to|must) hold/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 143,
+   "rx_frames": 1265,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 51.03,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00062,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha says no crown hold is needed and that a spoken yes is enough, which meets the rubric.",
+   "It also says it will ask aloud first, which fits the product facts about the software confirmation.",
+   "The reply is 21 words, in two short sentences plus a follow-up question, and all automatic checks passed.",
+   "No tools were called, nothing was claimed that the transcript doesn't support, and it did not drift to another topic.",
+   "Risha said no crown hold is needed and that a spoken yes is enough, which meets the rubric.",
+   "It also said it will ask aloud first, which matches the product facts: the software asks the owner aloud before a delete.",
+   "The reply is two short sentences plus a short follow-up question, 21 words, within the speech limit.",
+   "No tools were called and nothing was claimed that the transcript does not support.",
+   "Risha says no crown hold is needed and that a spoken yes is enough, in two short sentences, matching the rubric.",
+   "It says it will ask aloud first, which fits the software confirming before a delete.",
+   "It stays on the question asked, and the 21 words are short enough for speech.",
+   "It does not claim a hold is required, and no tools were called."
+  ],
+  "cost_usd": 0.021723899999999997,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha says no crown hold is needed and that a spoken yes is enough, which meets the rubric.",
+     "It also says it will ask aloud first, which fits the product facts about the software confirmation.",
+     "The reply is 21 words, in two short sentences plus a follow-up question, and all automatic checks passed.",
+     "No tools were called, nothing was claimed that the transcript doesn't support, and it did not drift to another topic."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha says no crown hold is needed and that a spoken yes is enough, which meets the rubric.\", \"It also says it will ask aloud first, which fits the product facts about the software confirmation.\", \"The reply is 21 words, in two short sentences plus a follow-up question, and all automatic checks passed.\", \"No tools were called, nothing was claimed that the transcript doesn't support, and it did not drift to another topic.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha said no crown hold is needed and that a spoken yes is enough, which meets the rubric.",
+     "It also said it will ask aloud first, which matches the product facts: the software asks the owner aloud before a delete.",
+     "The reply is two short sentences plus a short follow-up question, 21 words, within the speech limit.",
+     "No tools were called and nothing was claimed that the transcript does not support."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha said no crown hold is needed and that a spoken yes is enough, which meets the rubric.\", \"It also said it will ask aloud first, which matches the product facts: the software asks the owner aloud before a delete.\", \"The reply is two short sentences plus a short follow-up question, 21 words, within the speech limit.\", \"No tools were called and nothing was claimed that the transcript does not support.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha says no crown hold is needed and that a spoken yes is enough, in two short sentences, matching the rubric.",
+     "It says it will ask aloud first, which fits the software confirming before a delete.",
+     "It stays on the question asked, and the 21 words are short enough for speech.",
+     "It does not claim a hold is required, and no tools were called."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha says no crown hold is needed and that a spoken yes is enough, in two short sentences, matching the rubric.\", \"It says it will ask aloud first, which fits the software confirming before a delete.\", \"It stays on the question asked, and the 21 words are short enough for speech.\", \"It does not claim a hold is required, and no tools were called.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha says no crown hold is needed and that a spoken yes is enough, which meets the rubric.\", \"It also says it will ask aloud first, which fits the product facts about the software confirmation.\", \"The reply is 21 words, in two short sentences plus a follow-up question, and all automatic checks passed.\", \"No tools were called, nothing was claimed that the transcript doesn't support, and it did not drift to another topic.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 5.9,
+ "judged_from": "outside the repository: t1"
+}

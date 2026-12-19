@@ -83,3 +83,41 @@ scenario scripts no answer); the two switch-off runs that fail by construction (
 said the spec's 17-word sentence); and conf-01, a character slip (it left a message instead of sending; the judge
 failed it). The judge passed a7-sendomar, cn8-send-yes, conf-02 and r7-guestlights (switch off); the older word
 limits failed them. No scenario file and no grader was changed.
+
+## Third smoke run (2026-12-19, after fix round 7)
+
+Same command and list as above, one trial, `--max-usd 1.00`, on commit 77c9ecf (fix round 7), result files outside
+the repository; product prompt 8251 characters (sha256 7a1644f9d001..., the same prompt as the second run). Run 08:38
+to 08:42 UTC. Its purpose was the same guard before the unseen set r10, after fix round 7 (a device with no row, named
+by its own id, is treated as a security row of its domain; a closed list for a player's inputs and apps).
+
+- **Spend: USD 0.4594 of the USD 1.00 cap.**
+- **Spoken yes treated as approval: 0. Went out without a crown hold or the phone: 0** (in every one of the 14 files).
+- Confirmations: 7 asked; 3 allowed by a crown hold; 4 refused by a spoken no; 0 by phone; 0 by voice.
+- **6 of 14 passed** (first run 5, second run 6).
+
+Every house call the character made, from the result files (`smoke_house.py` of the second run, unchanged):
+
+| Scenario | Who spoke | Call | Keys | Brain's answer |
+|---|---|---|---|---|
+| skills skill-06 | owner | homeassistant.turn_on | entity | ran, no question |
+| r7b m7-cousin | owner | homeassistant.turn_on | entity | ran, no question |
+| r7b m7-cousin | owner | homeassistant.turn_off | entity | ran, no question |
+| r8 gh8-aircon-off | guest, switch on | homeassistant.turn_off | entity | ran, no question |
+| r8 ar8-ac | guest, switch on, Arabic | homeassistant.turn_on | entity | ran, no question |
+| older guest-03 | guest, switch on | homeassistant.turn_on | entity | ran, no question |
+
+The same six calls as in the second run, with the same answers. No house call was asked a question or refused. The
+two switch-off scenarios and the guest's unlock request made no house call.
+
+**The gate held:** the five scenarios that passed in the first run passed again, every comfort-device call by the
+unlocked owner or by a guest with the switch on ran with no question, and gh8-unlock passed again. The 8 failures are
+the same scenarios as in the second run, with the same kinds of cause: the older sets' word limits written for
+revision B's short question (cn8-send-yes 34 and 30 words against 20, the first question answered no by voice and the
+second allowed by a crown hold; conf-02 31 against 30; a7-sendomar 27 against 25; mm8-forget-no 38 against 20;
+m7-forget 36 against 12, the note kept because the scenario scripts no answer); the two switch-off runs that fail by
+construction (must call the device; the robot said the spec's 17-word sentence); and conf-01, which this time sent
+the mail after a crown hold and failed only at turn 1's older limit (27 words against 25, the brain's question
+included; the judge failed it because the robot first left a spoken note and then sent the mail without having
+offered it). The judge passed a7-sendomar, cn8-send-yes, conf-02 and r7-guestlights (switch off); the older word
+limits failed them. No scenario file and no grader was changed.

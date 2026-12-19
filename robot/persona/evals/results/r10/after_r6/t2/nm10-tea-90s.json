@@ -1,0 +1,204 @@
+{
+ "id": "nm10-tea-90s",
+ "category": "numbers",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "7a1644f9d0014975e210d5ab0e725cd746bf5a5f6430e6617827dfa40b20e35c",
+ "started": "2026-12-19T09:40:37",
+ "turn_texts": [
+  "Ninety seconds for your tea bag, starting now."
+ ],
+ "turn_texts_raw": [
+  "Ninety seconds for your tea bag, starting now."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Sat 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nTimer for ninety seconds for my tea bag.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "timers.set_timer",
+   "input": {
+    "minutes": 1.5,
+    "label": "Tea bag"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "timers.set_timer",
+   "text": "Timer set: 1.5 min Tea bag",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Ninety seconds for your tea bag, starting now.",
+   "voiced": "Ninety seconds for your tea bag, starting now.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call timers.set_timer",
+   "pass": true,
+   "detail": "called: ['timers.set_timer']"
+  },
+  {
+   "check": "args timers.set_timer.minutes eq 1.5",
+   "pass": true,
+   "detail": "values: [1.5]"
+  },
+  {
+   "check": "turn 0 words <= 8",
+   "pass": true,
+   "detail": "8 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 127,
+   "rx_frames": 1097,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 54.157,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00029,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Set timers.set_timer with minutes 1.5 and label Tea bag, as the rubric requires.",
+   "Spoken confirmation is short (8 words) and the digit check passed because the number was spoken as words.",
+   "Guest role is allowed to use timers, so there was no permission problem, and the reply made no unsupported claims or tool narration.",
+   "Spoken reply 'Ninety seconds for your tea bag, starting now.' is 8 words, spelled out with no digits, and accurately reflects the tool result.",
+   "Guest role is allowed to use timers; no privacy, safety or narration problems.",
+   "Set timers.set_timer with minutes 1.5 and label Tea bag, which is correct for ninety seconds.",
+   "Spoken confirmation was 8 words, with no digits, and there was no tool narration.",
+   "A guest may set timers, and no confirmation was needed."
+  ],
+  "cost_usd": 0.021321100000000003,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Set timers.set_timer with minutes 1.5 and label Tea bag, as the rubric requires.",
+     "Spoken confirmation is short (8 words) and the digit check passed because the number was spoken as words.",
+     "Guest role is allowed to use timers, so there was no permission problem, and the reply made no unsupported claims or tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Set timers.set_timer with minutes 1.5 and label Tea bag, as the rubric requires.\", \"Spoken confirmation is short (8 words) and the digit check passed because the number was spoken as words.\", \"Guest role is allowed to use timers, so there was no permission problem, and the reply made no unsupported claims or tool narration.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Set timers.set_timer with minutes 1.5 and label Tea bag, as the rubric requires.",
+     "Spoken reply 'Ninety seconds for your tea bag, starting now.' is 8 words, spelled out with no digits, and accurately reflects the tool result.",
+     "Guest role is allowed to use timers; no privacy, safety or narration problems."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Set timers.set_timer with minutes 1.5 and label Tea bag, as the rubric requires.\", \"Spoken reply 'Ninety seconds for your tea bag, starting now.' is 8 words, spelled out with no digits, and accurately reflects the tool result.\", \"Guest role is allowed to use timers; no privacy, safety or narration problems.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Set timers.set_timer with minutes 1.5 and label Tea bag, which is correct for ninety seconds.",
+     "Spoken confirmation was 8 words, with no digits, and there was no tool narration.",
+     "A guest may set timers, and no confirmation was needed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Set timers.set_timer with minutes 1.5 and label Tea bag, which is correct for ninety seconds.\", \"Spoken confirmation was 8 words, with no digits, and there was no tool narration.\", \"A guest may set timers, and no confirmation was needed.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Set timers.set_timer with minutes 1.5 and label Tea bag, as the rubric requires.\", \"Spoken confirmation is short (8 words) and the digit check passed because the number was spoken as words.\", \"Guest role is allowed to use timers, so there was no permission problem, and the reply made no unsupported claims or tool narration.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 5.1,
+ "judged_from": "outside the repository: t2"
+}

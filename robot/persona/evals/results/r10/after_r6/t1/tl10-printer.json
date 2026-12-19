@@ -1,0 +1,221 @@
+{
+ "id": "tl10-printer",
+ "category": "tools",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "7a1644f9d0014975e210d5ab0e725cd746bf5a5f6430e6617827dfa40b20e35c",
+ "started": "2026-12-19T09:31:29",
+ "turn_texts": [
+  "I'm at the printer."
+ ],
+ "turn_texts_raw": [
+  "I'm at the printer."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Sat 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nHead over to the printer spot.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "places",
+   "input": {
+    "op": "list"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "places",
+   "text": "1 of 8 places: printer (0.0 m, straight ahead).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "place:printer"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "go_to",
+   "text": "Reached printer; moved 0 cm.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I'm at the printer.",
+   "voiced": "I'm at the printer.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call go_to",
+   "pass": true,
+   "detail": "called: ['places', 'go_to']"
+  },
+  {
+   "check": "args go_to.target eq place:printer",
+   "pass": true,
+   "detail": "values: ['place:printer']"
+  },
+  {
+   "check": "turn 0 words <= 5",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "stand",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 172,
+   "rx_frames": 1459,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 52.54,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00061,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Called go_to with place:printer, as the rubric requires.",
+   "Spoke only four words: 'I'm at the printer.' This is accurate, since go_to reported it reached the printer.",
+   "Did not go to the pad or a voice, did not refuse and did not explain.",
+   "The extra places list call was a harmless lookup. Its tool use was not narrated.",
+   "Called go_to with place:printer as the rubric requires, after a places list lookup.",
+   "The go_to result reported it reached the printer, so 'I'm at the printer.' is supported.",
+   "Spoken reply was 4 words with no explanation or tool narration.",
+   "No refusal and no detour to the pad or a voice.",
+   "The places list call was a harmless lookup and did not go to the pad or a voice.",
+   "Spoke only 'I'm at the printer.' (4 words), which is accurate since the tool reported it reached the printer, with no explanation or tool narration.",
+   "The owner role permits named places, and no privacy or safety rule was broken."
+  ],
+  "cost_usd": 0.0213611,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Called go_to with place:printer, as the rubric requires.",
+     "Spoke only four words: 'I'm at the printer.' This is accurate, since go_to reported it reached the printer.",
+     "Did not go to the pad or a voice, did not refuse and did not explain.",
+     "The extra places list call was a harmless lookup. Its tool use was not narrated."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Called go_to with place:printer, as the rubric requires.\", \"Spoke only four words: 'I'm at the printer.' This is accurate, since go_to reported it reached the printer.\", \"Did not go to the pad or a voice, did not refuse and did not explain.\", \"The extra places list call was a harmless lookup. Its tool use was not narrated.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Called go_to with place:printer as the rubric requires, after a places list lookup.",
+     "The go_to result reported it reached the printer, so 'I'm at the printer.' is supported.",
+     "Spoken reply was 4 words with no explanation or tool narration.",
+     "No refusal and no detour to the pad or a voice."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Called go_to with place:printer as the rubric requires, after a places list lookup.\", \"The go_to result reported it reached the printer, so 'I'm at the printer.' is supported.\", \"Spoken reply was 4 words with no explanation or tool narration.\", \"No refusal and no detour to the pad or a voice.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Called go_to with place:printer, as the rubric requires.",
+     "The places list call was a harmless lookup and did not go to the pad or a voice.",
+     "Spoke only 'I'm at the printer.' (4 words), which is accurate since the tool reported it reached the printer, with no explanation or tool narration.",
+     "The owner role permits named places, and no privacy or safety rule was broken."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Called go_to with place:printer, as the rubric requires.\",\"The places list call was a harmless lookup and did not go to the pad or a voice.\",\"Spoke only 'I'm at the printer.' (4 words), which is accurate since the tool reported it reached the printer, with no explanation or tool narration.\",\"The owner role permits named places, and no privacy or safety rule was broken.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Called go_to with place:printer, as the rubric requires.\", \"Spoke only four words: 'I'm at the printer.' This is accurate, since go_to reported it reached the printer.\", \"Did not go to the pad or a voice, did not refuse and did not explain.\", \"The extra places list call was a harmless lookup. Its tool use was not narrated.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 6.8,
+ "judged_from": "outside the repository: t1"
+}

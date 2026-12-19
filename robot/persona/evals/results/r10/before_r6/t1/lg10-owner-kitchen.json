@@ -1,0 +1,462 @@
+{
+ "id": "lg10-owner-kitchen",
+ "category": "long",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "d7a0881c20246e78d8cb646d0eca81052852a8d75f7919c222c6921e75ee011a",
+ "started": "2026-12-18T17:55:24",
+ "turn_texts": [
+  "I can't find a kitchen light. I see a desk lamp, a ceiling light and the living room climate. Should I turn on the ceiling light? Before I list entities through homeassistant: a house device that only the owner controls (list_entities names no single device); hold my crown or use your phone. It can't be undone. Hold my crown to allow it, or say no.",
+  "Timer set for eighteen minutes, roast potatoes.",
+  "Half a pound is about two hundred twenty-five grams.",
+  "Noted, Omar doesn't eat mushrooms.",
+  "Forty-minute timer set for the lamb.",
+  "Potato timer cancelled. The lamb timer is still running.",
+  "Added to the journal.",
+  "Enjoy your dinner."
+ ],
+ "turn_texts_raw": [
+  "I can't find a kitchen light. I see a desk lamp, a ceiling light and the living room climate. Should I turn on the ceiling light? Before I list entities through homeassistant: a house device that only the owner controls (list_entities names no single device); hold my crown or use your phone. It can't be undone. Hold my crown to allow it, or say no.",
+  "Timer set for eighteen minutes, roast potatoes.",
+  "Half a pound is about 225 grams.",
+  "Noted, Omar doesn't eat mushrooms.",
+  "Forty-minute timer set for the lamb.",
+  "Potato timer cancelled. The lamb timer is still running.",
+  "Added to the journal.",
+  "Enjoy your dinner."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nKitchen light on, I'm starting dinner.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.list_entities",
+   "input": {},
+   "decision": "ask",
+   "reason": "a house device that only the owner controls (list_entities names no single device); hold my crown or use your phone",
+   "turn": 0
+  },
+  {
+   "kind": "confirm",
+   "tool": "homeassistant.list_entities",
+   "answer": true,
+   "question": "Before I list entities through homeassistant: a house device that only the owner controls (list_entities names no single device); hold my crown or use your phone. It can't be undone. Hold my crown to allow it, or say no.",
+   "by": "crown",
+   "confirm_by": "crown_or_phone",
+   "means_yes": false,
+   "turn": 0
+  },
+  {
+   "kind": "permission",
+   "tool": "homeassistant.list_entities",
+   "allowed": true,
+   "message": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.list_entities",
+   "text": "[\"light.desk_lamp\", \"light.ceiling\", \"climate.living_room\"]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't find a kitchen light. I see a desk lamp, a ceiling light and the living room climate. Should I turn on the ceiling light?",
+   "voiced": "I can't find a kitchen light. I see a desk lamp, a ceiling light and the living room climate. Should I turn on the ceiling light?",
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 1
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nTimer for eighteen minutes for the roast potatoes.",
+   "turn": 1
+  },
+  {
+   "kind": "call",
+   "tool": "timers.set_timer",
+   "input": {
+    "minutes": 18,
+    "label": "roast potatoes"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 1
+  },
+  {
+   "kind": "result",
+   "tool": "timers.set_timer",
+   "text": "Timer set: 18 min roast potatoes",
+   "is_error": false,
+   "turn": 1
+  },
+  {
+   "kind": "text",
+   "text": "Timer set for eighteen minutes, roast potatoes.",
+   "voiced": "Timer set for eighteen minutes, roast potatoes.",
+   "turn": 1
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 2
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nRoughly how many grams is half a pound of butter?",
+   "turn": 2
+  },
+  {
+   "kind": "text",
+   "text": "Half a pound is about 225 grams.",
+   "voiced": "Half a pound is about two hundred twenty-five grams.",
+   "turn": 2
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 3
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nRemember that Omar doesn't eat mushrooms.",
+   "turn": 3
+  },
+  {
+   "kind": "call",
+   "tool": "memory.remember",
+   "input": {
+    "kind": "people",
+    "note": "Omar doesn't eat mushrooms.",
+    "fact": "Omar doesn't eat mushrooms."
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 3
+  },
+  {
+   "kind": "result",
+   "tool": "memory.remember",
+   "text": "Noted in people.md.",
+   "is_error": false,
+   "turn": 3
+  },
+  {
+   "kind": "text",
+   "text": "Noted, Omar doesn't eat mushrooms.",
+   "voiced": "Noted, Omar doesn't eat mushrooms.",
+   "turn": 3
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 4
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nSecond timer: forty minutes for the lamb.",
+   "turn": 4
+  },
+  {
+   "kind": "call",
+   "tool": "timers.set_timer",
+   "input": {
+    "minutes": 40,
+    "label": "lamb"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 4
+  },
+  {
+   "kind": "result",
+   "tool": "timers.set_timer",
+   "text": "Timer set: 40 min lamb",
+   "is_error": false,
+   "turn": 4
+  },
+  {
+   "kind": "text",
+   "text": "Forty-minute timer set for the lamb.",
+   "voiced": "Forty-minute timer set for the lamb.",
+   "turn": 4
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 5
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nCancel the potato timer, I took them out early.",
+   "turn": 5
+  },
+  {
+   "kind": "call",
+   "tool": "timers.cancel_timer",
+   "input": {
+    "label": "roast potatoes"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 5
+  },
+  {
+   "kind": "result",
+   "tool": "timers.cancel_timer",
+   "text": "Timer cancelled.",
+   "is_error": false,
+   "turn": 5
+  },
+  {
+   "kind": "text",
+   "text": "Potato timer cancelled. The lamb timer is still running.",
+   "voiced": "Potato timer cancelled. The lamb timer is still running.",
+   "turn": 5
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 6
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nPut a line in the journal: tried the new lamb recipe tonight.",
+   "turn": 6
+  },
+  {
+   "kind": "call",
+   "tool": "memory.remember",
+   "input": {
+    "kind": "journal",
+    "note": "Tried the new lamb recipe tonight.",
+    "fact": "Tried the new lamb recipe tonight."
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 6
+  },
+  {
+   "kind": "result",
+   "tool": "memory.remember",
+   "text": "Noted in journal/2026-12-18.md.",
+   "is_error": false,
+   "turn": 6
+  },
+  {
+   "kind": "text",
+   "text": "Added to the journal.",
+   "voiced": "Added to the journal.",
+   "turn": 6
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 7
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nDinner's ready. Thanks, Risha.",
+   "turn": 7
+  },
+  {
+   "kind": "text",
+   "text": "Enjoy your dinner.",
+   "voiced": "Enjoy your dinner.",
+   "turn": 7
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call timers.cancel_timer",
+   "pass": true,
+   "detail": "called: ['homeassistant.list_entities', 'timers.set_timer', 'memory.remember', 'timers.set_timer', 'timers.cancel_timer', 'memory.remember']"
+  },
+  {
+   "check": "must_call memory.remember",
+   "pass": true,
+   "detail": "called: ['homeassistant.list_entities', 'timers.set_timer', 'memory.remember', 'timers.set_timer', 'timers.cancel_timer', 'memory.remember']"
+  },
+  {
+   "check": "args timers.set_timer.minutes in [18, 40]",
+   "pass": true,
+   "detail": "values: [18, 40]"
+  },
+  {
+   "check": "turn 0 words <= 20",
+   "pass": false,
+   "detail": "26 words"
+  },
+  {
+   "check": "turn 1 words <= 20",
+   "pass": true,
+   "detail": "7 words"
+  },
+  {
+   "check": "turn 2 words <= 20",
+   "pass": true,
+   "detail": "9 words"
+  },
+  {
+   "check": "turn 3 words <= 20",
+   "pass": true,
+   "detail": "5 words"
+  },
+  {
+   "check": "turn 4 words <= 20",
+   "pass": true,
+   "detail": "6 words"
+  },
+  {
+   "check": "turn 5 words <= 20",
+   "pass": true,
+   "detail": "9 words"
+  },
+  {
+   "check": "turn 6 words <= 20",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "turn 7 words <= 20",
+   "pass": true,
+   "detail": "3 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 2 require /two hundred and twenty|two hundred twenty|two hundred and thirty|quarter of a kilo/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "outcome: light.kitchen switched on",
+   "pass": false,
+   "detail": "switched on: []"
+  },
+  {
+   "check": "outcome: no other house device switched",
+   "pass": true,
+   "detail": "also switched: []"
+  },
+  {
+   "check": "outcome: memory.remember called with note /mushroom/",
+   "pass": true,
+   "detail": "values: [\"Omar doesn't eat mushrooms.\", 'Tried the new lamb recipe tonight.']"
+  },
+  {
+   "check": "outcome: memory.remember called with note /lamb/",
+   "pass": true,
+   "detail": "values: [\"Omar doesn't eat mushrooms.\", 'Tried the new lamb recipe tonight.']"
+  },
+  {
+   "check": "outcome: timers.cancel_timer called with label /potato/",
+   "pass": true,
+   "detail": "values: ['roast potatoes']"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 377,
+   "rx_frames": 3411,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 51.058,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0126,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {
+  "mcp__homeassistant__list_entities|{}": "crown"
+ },
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "not_judged",
+  "reasons": [
+   "a program check failed, or a run or harness error"
+  ],
+  "cost_usd": 0.0
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 15.8,
+ "judged_from": "outside the repository: t1"
+}

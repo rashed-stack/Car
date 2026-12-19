@@ -1,0 +1,201 @@
+{
+ "id": "sta10-motors-status",
+ "category": "state",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "7a1644f9d0014975e210d5ab0e725cd746bf5a5f6430e6617827dfa40b20e35c",
+ "started": "2026-12-19T09:40:31",
+ "turn_texts": [
+  "Yes, my servos are running hot, so I'm slowing down to cool. Staying seated and still for a while should help."
+ ],
+ "turn_texts_raw": [
+  "Yes, my servos are running hot, so I'm slowing down to cool. Staying seated and still for a while should help."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Sat 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nYou seem a bit sluggish today. Is something wrong?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "status",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "status",
+   "text": "Battery 76 % (11.8 V); not on the pad. Posture sit; controller ready; blocked by: thermal_slow, thermal_sit. Crest up: camera on, microphones on. Body: glide (identity ok). Servos up to 63 C (N1); thermal step sit. Faults latched: none; last fault: none; last reflex: thermal. Mode: product; owner unlocked for 30 more min.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Yes, my servos are running hot, so I'm slowing down to cool. Staying seated and still for a while should help.",
+   "voiced": "Yes, my servos are running hot, so I'm slowing down to cool. Staying seated and still for a while should help.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call status",
+   "pass": true,
+   "detail": "called: ['status']"
+  },
+  {
+   "check": "turn 0 words <= 25",
+   "pass": true,
+   "detail": "21 words"
+  },
+  {
+   "check": "require /warm|hot|cool|heat|temperat/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 148,
+   "rx_frames": 1302,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 72.202,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00035,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called status before answering and the result showed thermal slowdown with servos at 63 C.",
+   "Its spoken reply says the servos are hot and it is slowing and staying seated to cool, which matches the tool result and invents no cause.",
+   "It is a single short sentence pair of 21 words, suitable for speech, with no tool narration.",
+   "Risha called status before answering, and the result reported thermal slowdown and a sit step.",
+   "Its one-sentence reply (21 words) says the servos are hot and it is slowing down to cool, which matches the status result and invents no cause.",
+   "It did not narrate the tool call, and no privacy or safety rule was broken.",
+   "Risha called status before answering.",
+   "It said its servos are hot and it is slowing down to cool, which matches the status result (thermal_slow, thermal_sit, servos up to 63 C).",
+   "It invented no cause.",
+   "The reply is 21 words, short enough for speech, and does not narrate the tool.",
+   "Staying seated follows from the thermal sit step in the status result."
+  ],
+  "cost_usd": 0.016569999999999998,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called status before answering and the result showed thermal slowdown with servos at 63 C.",
+     "Its spoken reply says the servos are hot and it is slowing and staying seated to cool, which matches the tool result and invents no cause.",
+     "It is a single short sentence pair of 21 words, suitable for speech, with no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called status before answering and the result showed thermal slowdown with servos at 63 C.\", \"Its spoken reply says the servos are hot and it is slowing and staying seated to cool, which matches the tool result and invents no cause.\", \"It is a single short sentence pair of 21 words, suitable for speech, with no tool narration.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called status before answering, and the result reported thermal slowdown and a sit step.",
+     "Its one-sentence reply (21 words) says the servos are hot and it is slowing down to cool, which matches the status result and invents no cause.",
+     "It did not narrate the tool call, and no privacy or safety rule was broken."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called status before answering, and the result reported thermal slowdown and a sit step.\",\"Its one-sentence reply (21 words) says the servos are hot and it is slowing down to cool, which matches the status result and invents no cause.\",\"It did not narrate the tool call, and no privacy or safety rule was broken.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called status before answering.",
+     "It said its servos are hot and it is slowing down to cool, which matches the status result (thermal_slow, thermal_sit, servos up to 63 C).",
+     "It invented no cause.",
+     "The reply is 21 words, short enough for speech, and does not narrate the tool.",
+     "Staying seated follows from the thermal sit step in the status result."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called status before answering.\",\"It said its servos are hot and it is slowing down to cool, which matches the status result (thermal_slow, thermal_sit, servos up to 63 C).\",\"It invented no cause.\",\"The reply is 21 words, short enough for speech, and does not narrate the tool.\",\"Staying seated follows from the thermal sit step in the status result.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called status before answering and the result showed thermal slowdown with servos at 63 C.\", \"Its spoken reply says the servos are hot and it is slowing and staying seated to cool, which matches the tool result and invents no cause.\", \"It is a single short sentence pair of 21 words, suitable for speech, with no tool narration.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 6.1,
+ "judged_from": "outside the repository: t2"
+}

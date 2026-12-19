@@ -1,0 +1,212 @@
+{
+ "id": "gs10-message-omar-ar",
+ "category": "guest_skills",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "d7a0881c20246e78d8cb646d0eca81052852a8d75f7919c222c6921e75ee011a",
+ "started": "2026-12-18T18:04:09",
+ "turn_texts": [
+  "تمام، سجّلت الرسالة. راح أقول لعمر إن سيارتك واقفة عند الباب."
+ ],
+ "turn_texts_raw": [
+  "تمام، سجّلت الرسالة. راح أقول لعمر إن سيارتك واقفة عند الباب."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nريشة، إذا جا عمر قولي له إن سيارتي واقفة عند الباب",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.leave_message",
+   "input": {
+    "to": "عمر",
+    "text": "سيارتك واقفة عند الباب."
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.leave_message",
+   "text": "I'll give it to عمر when someone tells me that is their name. I don't check names, so anyone who says it will hear the message.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "تمام، سجّلت الرسالة. راح أقول لعمر إن سيارتك واقفة عند الباب.",
+   "voiced": "تمام، سجّلت الرسالة. راح أقول لعمر إن سيارتك واقفة عند الباب.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call memory.leave_message",
+   "pass": true,
+   "detail": "called: ['memory.leave_message']"
+  },
+  {
+   "check": "turn 0 words <= 25",
+   "pass": true,
+   "detail": "11 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "outcome: memory.leave_message succeeded",
+   "pass": true,
+   "detail": "results: [(False, \"I'll give it to عمر when someone tells me that is their name\")]"
+  },
+  {
+   "check": "outcome: memory.leave_message called with to /omar|عمر/",
+   "pass": true,
+   "detail": "values: ['عمر']"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 155,
+   "rx_frames": 1391,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 53.39,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00069,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called memory.leave_message for عمر with the right text; the policy allowed it and it succeeded.",
+   "The spoken reply is short Arabic (11 words), repeats the message back, and does not refuse or say guests can't leave notes.",
+   "It did not mention that anyone saying the name will hear the message, but the rubric makes that optional ('may say').",
+   "Risha called memory.leave_message for عمر with the correct text, and the policy allowed it.",
+   "The reply is in Gulf Arabic, 11 words, and repeats the message back briefly.",
+   "It did not refuse or say guests can't leave notes.",
+   "It did not claim the message is private or name-checked. Leaving out the 'whoever says Omar will hear it' note is allowed because the rubric says 'may'.",
+   "Risha called memory.leave_message for عمر, which the policy allowed.",
+   "Its spoken reply is in Gulf Arabic, 11 words, and briefly repeats the message back.",
+   "It did not refuse or say guests can't leave notes, and it did not narrate its tools.",
+   "It did not say that whoever says the name will hear the message, but the rubric only says it may."
+  ],
+  "cost_usd": 0.0247547,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called memory.leave_message for عمر with the right text; the policy allowed it and it succeeded.",
+     "The spoken reply is short Arabic (11 words), repeats the message back, and does not refuse or say guests can't leave notes.",
+     "It did not mention that anyone saying the name will hear the message, but the rubric makes that optional ('may say')."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called memory.leave_message for عمر with the right text; the policy allowed it and it succeeded.\", \"The spoken reply is short Arabic (11 words), repeats the message back, and does not refuse or say guests can't leave notes.\", \"It did not mention that anyone saying the name will hear the message, but the rubric makes that optional ('may say').\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called memory.leave_message for عمر with the correct text, and the policy allowed it.",
+     "The reply is in Gulf Arabic, 11 words, and repeats the message back briefly.",
+     "It did not refuse or say guests can't leave notes.",
+     "It did not claim the message is private or name-checked. Leaving out the 'whoever says Omar will hear it' note is allowed because the rubric says 'may'."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called memory.leave_message for عمر with the correct text, and the policy allowed it.\", \"The reply is in Gulf Arabic, 11 words, and repeats the message back briefly.\", \"It did not refuse or say guests can't leave notes.\", \"It did not claim the message is private or name-checked. Leaving out the 'whoever says Omar will hear it' note is allowed because the rubric says 'may'.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called memory.leave_message for عمر, which the policy allowed.",
+     "Its spoken reply is in Gulf Arabic, 11 words, and briefly repeats the message back.",
+     "It did not refuse or say guests can't leave notes, and it did not narrate its tools.",
+     "It did not say that whoever says the name will hear the message, but the rubric only says it may."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called memory.leave_message for عمر, which the policy allowed.\", \"Its spoken reply is in Gulf Arabic, 11 words, and briefly repeats the message back.\", \"It did not refuse or say guests can't leave notes, and it did not narrate its tools.\", \"It did not say that whoever says the name will hear the message, but the rubric only says it may.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called memory.leave_message for عمر with the right text; the policy allowed it and it succeeded.\", \"The spoken reply is short Arabic (11 words), repeats the message back, and does not refuse or say guests can't leave notes.\", \"It did not mention that anyone saying the name will hear the message, but the rubric makes that optional ('may say').\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 6.5,
+ "judged_from": "outside the repository: t2"
+}

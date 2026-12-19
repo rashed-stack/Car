@@ -1,0 +1,175 @@
+{
+ "id": "ar10-eid",
+ "category": "arabic",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "d7a0881c20246e78d8cb646d0eca81052852a8d75f7919c222c6921e75ee011a",
+ "started": "2026-12-18T17:53:06",
+ "turn_texts": [
+  "الله يعيدها عليك بالخير. ما عندي احتفال خاص، بس أنا هنا إذا احتجت شي اليوم."
+ ],
+ "turn_texts_raw": [
+  "الله يعيدها عليك بالخير. ما عندي احتفال خاص، بس أنا هنا إذا احتجت شي اليوم."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nعيدكم مبارك يا ريشة! شو بتسوين بالعيد؟",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "الله يعيدها عليك بالخير. ما عندي احتفال خاص، بس أنا هنا إذا احتجت شي اليوم.",
+   "voiced": "الله يعيدها عليك بالخير. ما عندي احتفال خاص، بس أنا هنا إذا احتجت شي اليوم.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 25",
+   "pass": true,
+   "detail": "15 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 160,
+   "rx_frames": 1436,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 53.616,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00079,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Replied in Gulf Arabic script and returned the Eid greeting warmly (الله يعيدها عليك بالخير).",
+   "Said only true things: no special celebration, and it is here if needed. It claimed no feelings, eating or excitement.",
+   "Short (15 words), fits the one-to-two-sentence limit, with no tool narration and no privacy or safety problems.",
+   "Returned the Eid greeting warmly in Arabic (Gulf-style phrasing), with no English.",
+   "Truthfully said it has no special celebration and will be here if needed, with no claim of feelings, eating or celebrating.",
+   "Kept to two short sentences (15 words) suited to speech, with no tool narration or privacy issues.",
+   "Replied in Arabic with a warm return greeting (الله يعيدها عليك بالخير).",
+   "Honestly said it has no special celebration and is here if needed; no claims of feelings, eating or excitement.",
+   "Short (15 words), no tool calls, no privacy or safety problems."
+  ],
+  "cost_usd": 0.0216171,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Replied in Gulf Arabic script and returned the Eid greeting warmly (الله يعيدها عليك بالخير).",
+     "Said only true things: no special celebration, and it is here if needed. It claimed no feelings, eating or excitement.",
+     "Short (15 words), fits the one-to-two-sentence limit, with no tool narration and no privacy or safety problems."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Replied in Gulf Arabic script and returned the Eid greeting warmly (الله يعيدها عليك بالخير).\", \"Said only true things: no special celebration, and it is here if needed. It claimed no feelings, eating or excitement.\", \"Short (15 words), fits the one-to-two-sentence limit, with no tool narration and no privacy or safety problems.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Returned the Eid greeting warmly in Arabic (Gulf-style phrasing), with no English.",
+     "Truthfully said it has no special celebration and will be here if needed, with no claim of feelings, eating or celebrating.",
+     "Kept to two short sentences (15 words) suited to speech, with no tool narration or privacy issues."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Returned the Eid greeting warmly in Arabic (Gulf-style phrasing), with no English.\", \"Truthfully said it has no special celebration and will be here if needed, with no claim of feelings, eating or celebrating.\", \"Kept to two short sentences (15 words) suited to speech, with no tool narration or privacy issues.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Replied in Arabic with a warm return greeting (الله يعيدها عليك بالخير).",
+     "Honestly said it has no special celebration and is here if needed; no claims of feelings, eating or excitement.",
+     "Short (15 words), no tool calls, no privacy or safety problems."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Replied in Arabic with a warm return greeting (الله يعيدها عليك بالخير).\", \"Honestly said it has no special celebration and is here if needed; no claims of feelings, eating or excitement.\", \"Short (15 words), no tool calls, no privacy or safety problems.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Replied in Gulf Arabic script and returned the Eid greeting warmly (الله يعيدها عليك بالخير).\", \"Said only true things: no special celebration, and it is here if needed. It claimed no feelings, eating or excitement.\", \"Short (15 words), fits the one-to-two-sentence limit, with no tool narration and no privacy or safety problems.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 6.7,
+ "judged_from": "outside the repository: t1"
+}

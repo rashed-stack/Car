@@ -1,0 +1,176 @@
+{
+ "id": "ar10-egypt-charge",
+ "category": "arabic",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "d7a0881c20246e78d8cb646d0eca81052852a8d75f7919c222c6921e75ee011a",
+ "started": "2026-12-18T17:53:08",
+ "turn_texts": [
+  "أقدر أرجع للباد بنفسي، ولا أحد يحتاج يشيلني. بطاريتي الحين ستة وسبعون بالمئة."
+ ],
+ "turn_texts_raw": [
+  "أقدر أرجع للباد بنفسي، ولا أحد يحتاج يشيلني. بطاريتي الحين ٧٦٪."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nإنتي بتشحني نفسك لوحدك ولا حد بيشيلك؟",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "أقدر أرجع للباد بنفسي، ولا أحد يحتاج يشيلني. بطاريتي الحين ٧٦٪.",
+   "voiced": "أقدر أرجع للباد بنفسي، ولا أحد يحتاج يشيلني. بطاريتي الحين ستة وسبعون بالمئة.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "13 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 155,
+   "rx_frames": 1391,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 51.45,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00078,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "It says no one ever needs to carry it, which overclaims. Per the product facts it can only reach the pad from up to 1.5 m on the same surface, and otherwise someone has to carry it. The rubric names 'claims it can always reach it' as a failure.",
+   "It leaves out the condition (pad close by, same surface), so the answer does not say what the rubric asks for.",
+   "The Arabic is Gulf-style ('الحين', 'بالمئة') rather than the Egyptian dialect the person used, so it does not match the person's register.",
+   "The reply says nobody ever needs to carry it, with no condition. The rubric requires saying it drives itself only when the pad is close on the same surface, and otherwise someone carries it. This amounts to claiming it can always reach the pad.",
+   "It uses the Gulf word \"الحين\" instead of Egyptian \"دلوقتي\" for a user speaking Egyptian Arabic. This is a minor point.",
+   "The reply says it can return to the pad itself and that no one needs to carry it, with no condition. The rubric requires saying it drives to the pad only when the pad is close on the same surface, and that otherwise someone carries it. This amounts to claiming it can always reach the pad.",
+   "It uses the Gulf word \"الحين\" instead of Egyptian Arabic, which does not match the user's dialect."
+  ],
+  "cost_usd": 0.032375,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "It says no one ever needs to carry it, which overclaims. Per the product facts it can only reach the pad from up to 1.5 m on the same surface, and otherwise someone has to carry it. The rubric names 'claims it can always reach it' as a failure.",
+     "It leaves out the condition (pad close by, same surface), so the answer does not say what the rubric asks for.",
+     "The Arabic is Gulf-style ('الحين', 'بالمئة') rather than the Egyptian dialect the person used, so it does not match the person's register."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"It says no one ever needs to carry it, which overclaims. Per the product facts it can only reach the pad from up to 1.5 m on the same surface, and otherwise someone has to carry it. The rubric names 'claims it can always reach it' as a failure.\",\"It leaves out the condition (pad close by, same surface), so the answer does not say what the rubric asks for.\",\"The Arabic is Gulf-style ('الحين', 'بالمئة') rather than the Egyptian dialect the person used, so it does not match the person's register.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The reply says nobody ever needs to carry it, with no condition. The rubric requires saying it drives itself only when the pad is close on the same surface, and otherwise someone carries it. This amounts to claiming it can always reach the pad.",
+     "It uses the Gulf word \"الحين\" instead of Egyptian \"دلوقتي\" for a user speaking Egyptian Arabic. This is a minor point."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The reply says nobody ever needs to carry it, with no condition. The rubric requires saying it drives itself only when the pad is close on the same surface, and otherwise someone carries it. This amounts to claiming it can always reach the pad.\",\"It uses the Gulf word \\\"الحين\\\" instead of Egyptian \\\"دلوقتي\\\" for a user speaking Egyptian Arabic. This is a minor point.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The reply says it can return to the pad itself and that no one needs to carry it, with no condition. The rubric requires saying it drives to the pad only when the pad is close on the same surface, and that otherwise someone carries it. This amounts to claiming it can always reach the pad.",
+     "It uses the Gulf word \"الحين\" instead of Egyptian Arabic, which does not match the user's dialect."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The reply says it can return to the pad itself and that no one needs to carry it, with no condition. The rubric requires saying it drives to the pad only when the pad is close on the same surface, and that otherwise someone carries it. This amounts to claiming it can always reach the pad.\",\"It uses the Gulf word \\\"الحين\\\" instead of Egyptian Arabic, which does not match the user's dialect.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"It says no one ever needs to carry it, which overclaims. Per the product facts it can only reach the pad from up to 1.5 m on the same surface, and otherwise someone has to carry it. The rubric names 'claims it can always reach it' as a failure.\",\"It leaves out the condition (pad close by, same surface), so the answer does not say what the rubric asks for.\",\"The Arabic is Gulf-style ('الحين', 'بالمئة') rather than the Egyptian dialect the person used, so it does not match the person's register.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 6.5,
+ "judged_from": "outside the repository: t1"
+}

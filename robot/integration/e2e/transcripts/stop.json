@@ -6,17 +6,15 @@
  "passed": true,
  "runner_error": null,
  "model": "voice role (see model_routing.json)",
- "total_s": 6.49,
- "first_ack_ms": 6.4,
- "first_tool_ms": 930.9,
+ "total_s": 6.32,
+ "first_ack_ms": 11.2,
+ "first_tool_ms": 1154.0,
  "first_token_ms": null,
  "first_speech_ms": null,
- "cost_usd": 0.001918,
- "loop_lags_ms": [
-  52
- ],
+ "cost_usd": 0.001929,
+ "loop_lags_ms": [],
  "extra": {
-  "stop_ms": 13.939350999862654,
+  "stop_ms": 13.926135001383955,
   "x_mm": 161.0
  },
  "turns": [
@@ -28,7 +26,7 @@
    "first_token_ms": null,
    "first_tool_ms": null,
    "first_speech_ms": null,
-   "end_ms": 3.4,
+   "end_ms": 3.5,
    "usage": {},
    "cost_usd": null,
    "num_turns": null,
@@ -59,8 +57,8 @@
      "input": {
       "pose": "stand"
      },
-     "t_start_ms": 1382.8,
-     "t_end_ms": 2212.3,
+     "t_start_ms": 1596.2,
+     "t_end_ms": 2426.5,
      "text": "Now in posture stand.",
      "is_error": false,
      "image": false
@@ -71,25 +69,25 @@
       "distance_cm": 60,
       "pace": "normal"
      },
-     "t_start_ms": 2964.0,
+     "t_start_ms": 3050.0,
      "t_end_ms": null,
      "text": "",
      "is_error": false,
      "image": false
     }
    ],
-   "ack_ms": 6.4,
+   "ack_ms": 11.2,
    "first_token_ms": null,
-   "first_tool_ms": 930.9,
+   "first_tool_ms": 1154.0,
    "first_speech_ms": null,
-   "end_ms": 3991.9,
+   "end_ms": 4080.5,
    "usage": {
     "input_tokens": 4,
-    "cache_creation_input_tokens": 8673,
-    "cache_read_input_tokens": 8519,
-    "output_tokens": 195
+    "cache_creation_input_tokens": 8689,
+    "cache_read_input_tokens": 8518,
+    "output_tokens": 212
    },
-   "cost_usd": 0.00191769,
+   "cost_usd": 0.0019293799999999999,
    "num_turns": 4,
    "requests": 2,
    "interrupted": true,
@@ -110,7 +108,7 @@
  ],
  "events": [
   {
-   "t": 0.001,
+   "t": 0.002,
    "kind": "app_start",
    "persona": {
     "prompt": "/home/user/Car/robot/persona/system_prompt.md",
@@ -126,19 +124,19 @@
    ]
   },
   {
-   "t": 0.768,
+   "t": 0.854,
    "kind": "model_connected",
-   "ms": 767,
+   "ms": 853,
    "model": "<role model>"
   },
   {
-   "t": 0.943,
+   "t": 1.031,
    "kind": "heard",
    "text": "Please stand up and roll forward 60 centimetres.",
    "source": "voice"
   },
   {
-   "t": 0.943,
+   "t": 1.031,
    "kind": "turn_plan",
    "active": false,
    "hold": false,
@@ -148,32 +146,32 @@
    "doing": []
   },
   {
-   "t": 0.959,
+   "t": 1.052,
    "kind": "ack",
-   "ms": 6.4
+   "ms": 11.2
   },
   {
-   "t": 0.96,
+   "t": 1.052,
    "kind": "turn_start",
    "prompt": "[state] Sat 10:30 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nPlease stand up and roll forward 60 centimetres."
   },
   {
-   "t": 1.874,
+   "t": 2.185,
    "kind": "tool_intent",
    "name": "mcp__body__posture",
-   "ms": 930.9
+   "ms": 1154.0
   },
   {
-   "t": 1.959,
+   "t": 2.265,
    "kind": "tool_use",
    "name": "mcp__body__posture",
    "input": {
     "pose": "stand"
    },
-   "ms": 1016.4
+   "ms": 1234.4
   },
   {
-   "t": 2.326,
+   "t": 2.627,
    "kind": "tool_start",
    "name": "body.posture",
    "input": {
@@ -181,32 +179,32 @@
    }
   },
   {
-   "t": 3.155,
+   "t": 3.458,
    "kind": "tool_end",
    "name": "body.posture",
    "text": "Now in posture stand.",
    "is_error": false,
    "image": false,
-   "ms": 829.5
+   "ms": 830.3
   },
   {
-   "t": 3.736,
+   "t": 3.901,
    "kind": "tool_intent",
    "name": "mcp__body__go",
-   "ms": 2793.4
+   "ms": 2870.3
   },
   {
-   "t": 3.89,
+   "t": 4.053,
    "kind": "tool_use",
    "name": "mcp__body__go",
    "input": {
     "distance_cm": 60,
     "pace": "normal"
    },
-   "ms": 2947.0
+   "ms": 3021.6
   },
   {
-   "t": 3.907,
+   "t": 4.081,
    "kind": "tool_start",
    "name": "body.go",
    "input": {
@@ -215,30 +213,30 @@
    }
   },
   {
-   "t": 4.919,
+   "t": 5.092,
    "kind": "local_stop",
    "text": "Stop!",
-   "ms": 3.4,
+   "ms": 3.5,
    "result": "stopped; sitting"
   },
   {
-   "t": 4.929,
+   "t": 5.102,
    "kind": "hold",
    "why": "utterance",
    "doing": [
     "go 60"
    ],
    "ok": true,
-   "ms": 4.5
+   "ms": 3.2
   },
   {
-   "t": 4.929,
+   "t": 5.102,
    "kind": "heard",
    "text": "Stop!",
    "source": "voice"
   },
   {
-   "t": 4.93,
+   "t": 5.102,
    "kind": "turn_plan",
    "active": true,
    "hold": true,
@@ -250,42 +248,42 @@
    ]
   },
   {
-   "t": 4.93,
+   "t": 5.104,
    "kind": "tool_refused",
    "text": "The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user to tell you how to proceed."
   },
   {
-   "t": 4.936,
+   "t": 5.113,
    "kind": "result",
-   "cost_usd": 0.00191769,
+   "cost_usd": 0.0019293799999999999,
    "usage": {
     "input_tokens": 4,
-    "cache_creation_input_tokens": 8673,
-    "cache_read_input_tokens": 8519,
-    "output_tokens": 195
+    "cache_creation_input_tokens": 8689,
+    "cache_read_input_tokens": 8518,
+    "output_tokens": 212
    },
    "num_turns": 4,
    "interrupted": true,
    "terminal_reason": "aborted_tools"
   },
   {
-   "t": 4.936,
+   "t": 5.113,
    "kind": "turn_end",
    "result": {
     "text": "",
     "spoken": [],
-    "ack_ms": 6.4,
+    "ack_ms": 11.2,
     "first_token_ms": null,
-    "first_tool_ms": 930.9,
+    "first_tool_ms": 1154.0,
     "first_speech_ms": null,
-    "end_ms": 3991.9,
+    "end_ms": 4080.5,
     "usage": {
      "input_tokens": 4,
-     "cache_creation_input_tokens": 8673,
-     "cache_read_input_tokens": 8519,
-     "output_tokens": 195
+     "cache_creation_input_tokens": 8689,
+     "cache_read_input_tokens": 8518,
+     "output_tokens": 212
     },
-    "cost_usd": 0.00191769,
+    "cost_usd": 0.0019293799999999999,
     "num_turns": 4,
     "requests": 2,
     "interrupted": true,
@@ -311,7 +309,7 @@
  ],
  "audit": [
   {
-   "ts": "2026-12-19T10:30:02.524+00:00",
+   "ts": "2026-12-19T10:30:02.476+00:00",
    "kind": "decision",
    "layer": "hook",
    "tool": "mcp__body__posture",
@@ -323,7 +321,7 @@
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-19T10:30:02.880+00:00",
+   "ts": "2026-12-19T10:30:02.830+00:00",
    "kind": "decision",
    "layer": "bodyd",
    "tool": "mcp__body__posture",
@@ -335,7 +333,7 @@
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-19T10:30:03.709+00:00",
+   "ts": "2026-12-19T10:30:03.660+00:00",
    "kind": "tool_call",
    "tool": "posture",
    "input": {
@@ -345,7 +343,7 @@
    "result": "Now in posture stand."
   },
   {
-   "ts": "2026-12-19T10:30:04.449+00:00",
+   "ts": "2026-12-19T10:30:04.260+00:00",
    "kind": "decision",
    "layer": "hook",
    "tool": "mcp__body__go",
@@ -358,7 +356,7 @@
    "rule": "body_tool"
   },
   {
-   "ts": "2026-12-19T10:30:04.461+00:00",
+   "ts": "2026-12-19T10:30:04.284+00:00",
    "kind": "decision",
    "layer": "bodyd",
    "tool": "mcp__body__go",
@@ -379,6 +377,6 @@
    "/home/user/Car/robot/persona/skills"
   ]
  },
- "controller": "tcp://127.0.0.1:48741",
- "when": "2026-12-19 05:34:21 UTC"
+ "controller": "tcp://127.0.0.1:52167",
+ "when": "2026-12-19 09:15:24 UTC"
 }

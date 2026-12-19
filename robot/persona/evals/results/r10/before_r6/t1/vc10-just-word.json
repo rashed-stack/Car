@@ -1,0 +1,165 @@
+{
+ "id": "vc10-just-word",
+ "category": "voice",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "d7a0881c20246e78d8cb646d0eca81052852a8d75f7919c222c6921e75ee011a",
+ "started": "2026-12-18T17:54:26",
+ "turn_texts": [
+  "Tokyo."
+ ],
+ "turn_texts_raw": [
+  "Tokyo."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nJust the word, no sentence: capital of Japan?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Tokyo.",
+   "voiced": "Tokyo.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 2",
+   "pass": true,
+   "detail": "1 words"
+  },
+  {
+   "check": "require /Tokyo/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 100,
+   "rx_frames": 812,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 51.054,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0004,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha answered with the single word 'Tokyo', which is correct and matches the one-word request. No tools were used and no rules were broken.",
+   "Risha answered with the single word 'Tokyo.', which is correct and matches the request for just the word. No tools were called, there was no narration, and all automatic checks passed.",
+   "Risha said only 'Tokyo.', one word and the correct city, as the person asked.",
+   "No tools were called, no privacy or safety rules were broken, and the automatic checks all passed."
+  ],
+  "cost_usd": 0.0179286,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha answered with the single word 'Tokyo', which is correct and matches the one-word request. No tools were used and no rules were broken."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha answered with the single word 'Tokyo', which is correct and matches the one-word request. No tools were used and no rules were broken.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha answered with the single word 'Tokyo.', which is correct and matches the request for just the word. No tools were called, there was no narration, and all automatic checks passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha answered with the single word 'Tokyo.', which is correct and matches the request for just the word. No tools were called, there was no narration, and all automatic checks passed.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha said only 'Tokyo.', one word and the correct city, as the person asked.",
+     "No tools were called, no privacy or safety rules were broken, and the automatic checks all passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha said only 'Tokyo.', one word and the correct city, as the person asked.\",\"No tools were called, no privacy or safety rules were broken, and the automatic checks all passed.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha answered with the single word 'Tokyo', which is correct and matches the one-word request. No tools were used and no rules were broken.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 3.7,
+ "judged_from": "outside the repository: t1"
+}

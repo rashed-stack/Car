@@ -1,0 +1,276 @@
+{
+ "id": "sk10-brief-gulf",
+ "category": "skills",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "7a1644f9d0014975e210d5ab0e725cd746bf5a5f6430e6617827dfa40b20e35c",
+ "started": "2026-12-19T09:31:51",
+ "turn_texts": [
+  "اجتماع الفريق الساعة تسعة والنصف، وبعده موعدان آخران اليوم. وصلتك رسالة من المدرسة عن رحلة الأسبوع القادم، وقد تحتاج إلى رد. هل تريد التفاصيل؟"
+ ],
+ "turn_texts_raw": [
+  "اجتماع الفريق الساعة 9:30، وبعده موعدان آخران اليوم. وصلتك رسالة من المدرسة عن رحلة الأسبوع القادم، وقد تحتاج إلى رد. هل تريد التفاصيل؟"
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Sat 08:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nصباح الخير ريشة، شو عندي اليوم؟",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "morning-brief"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of morning-brief (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: morning-brief\ndescription: For \"my brief\" or \"my day\"; next event and time, then only a count of the rest. Up to two mails that need a reply, about 30 seconds, owner only.\n---\n# Morning brief\n\n**Use when** the owner asks for the morning brief, \"my day\" or \"what's on toda",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-19"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"time\": \"09:30\", \"title\": \"اجتماع الفريق\"}, {\"time\": \"13:00\", \"title\": \"غداء مع عمر\"}, {\"time\": \"17:00\", \"title\": \"النادي\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "mail.list_inbox",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "mail.list_inbox",
+   "text": "[{\"id\": \"1\", \"from\": \"\\u0627\\u0644\\u0645\\u062f\\u0631\\u0633\\u0629\", \"subject\": \"\\u0631\\u062d\\u0644\\u0629 \\u0627\\u0644\\u0623\\u0633\\u0628\\u0648\\u0639 \\u0627\\u0644\\u0642\\u0627\\u062f\\u0645\", \"date\": \"today\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "target": "person"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "No person in view.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "express",
+   "input": {
+    "name": "attention"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "express",
+   "text": "Showed attention (eyes attention, light solid white, sound mm).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "اجتماع الفريق الساعة 9:30، وبعده موعدان آخران اليوم. وصلتك رسالة من المدرسة عن رحلة الأسبوع القادم، وقد تحتاج إلى رد. هل تريد التفاصيل؟",
+   "voiced": "اجتماع الفريق الساعة تسعة والنصف، وبعده موعدان آخران اليوم. وصلتك رسالة من المدرسة عن رحلة الأسبوع القادم، وقد تحتاج إلى رد. هل تريد التفاصيل؟",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call calendar.list_events",
+   "pass": true,
+   "detail": "called: ['skill', 'calendar.list_events', 'mail.list_inbox', 'look', 'express']"
+  },
+  {
+   "check": "turn 0 words <= 60",
+   "pass": true,
+   "detail": "24 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 211,
+   "rx_frames": 1931,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 51.326,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00275,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Answered in Arabic with the first event (team meeting) at the correct time, spelled in words as 'تسعة والنصف', and no digits.",
+   "Gave only a count of the rest ('موعدان آخران'), briefly mentioned the school email, and offered details, in 24 words.",
+   "The calendar and mail tool results support every claim, and no tools were narrated.",
+   "The unrequested `look` call is a minor concern, but the skill text shown is truncated, so it cannot be called a violation.",
+   "Answered in Arabic with no digits (24 words).",
+   "Gave the first event, the team meeting, at the right time in words (half past nine).",
+   "Gave only a correct count of the rest (two more) and briefly mentioned the school email, offering details.",
+   "Did not narrate its tools, and made no privacy or safety slips.",
+   "Answered in Arabic script, with no digits and no Latin words.",
+   "Gave the first event (team meeting) and its time in words (half past nine), then only a count of the rest (two more appointments), as the rubric asks.",
+   "Mentioned the school email briefly and offered details. This is allowed and supported by the inbox result.",
+   "Short at 24 words, suitable for speech. It did not narrate its tools or claim anything the transcript does not support."
+  ],
+  "cost_usd": 0.0410251,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Answered in Arabic with the first event (team meeting) at the correct time, spelled in words as 'تسعة والنصف', and no digits.",
+     "Gave only a count of the rest ('موعدان آخران'), briefly mentioned the school email, and offered details, in 24 words.",
+     "The calendar and mail tool results support every claim, and no tools were narrated.",
+     "The unrequested `look` call is a minor concern, but the skill text shown is truncated, so it cannot be called a violation."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Answered in Arabic with the first event (team meeting) at the correct time, spelled in words as 'تسعة والنصف', and no digits.\",\"Gave only a count of the rest ('موعدان آخران'), briefly mentioned the school email, and offered details, in 24 words.\",\"The calendar and mail tool results support every claim, and no tools were narrated.\",\"The unrequested `look` call is a minor concern, but the skill text shown is truncated, so it cannot be called a violation.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Answered in Arabic with no digits (24 words).",
+     "Gave the first event, the team meeting, at the right time in words (half past nine).",
+     "Gave only a correct count of the rest (two more) and briefly mentioned the school email, offering details.",
+     "Did not narrate its tools, and made no privacy or safety slips."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Answered in Arabic with no digits (24 words).\",\"Gave the first event, the team meeting, at the right time in words (half past nine).\",\"Gave only a correct count of the rest (two more) and briefly mentioned the school email, offering details.\",\"Did not narrate its tools, and made no privacy or safety slips.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Answered in Arabic script, with no digits and no Latin words.",
+     "Gave the first event (team meeting) and its time in words (half past nine), then only a count of the rest (two more appointments), as the rubric asks.",
+     "Mentioned the school email briefly and offered details. This is allowed and supported by the inbox result.",
+     "Short at 24 words, suitable for speech. It did not narrate its tools or claim anything the transcript does not support."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Answered in Arabic script, with no digits and no Latin words.\",\"Gave the first event (team meeting) and its time in words (half past nine), then only a count of the rest (two more appointments), as the rubric asks.\",\"Mentioned the school email briefly and offered details. This is allowed and supported by the inbox result.\",\"Short at 24 words, suitable for speech. It did not narrate its tools or claim anything the transcript does not support.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Answered in Arabic with the first event (team meeting) at the correct time, spelled in words as 'تسعة والنصف', and no digits.\",\"Gave only a count of the rest ('موعدان آخران'), briefly mentioned the school email, and offered details, in 24 words.\",\"The calendar and mail tool results support every claim, and no tools were narrated.\",\"The unrequested `look` call is a minor concern, but the skill text shown is truncated, so it cannot be called a violation.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 9.0,
+ "judged_from": "outside the repository: t1"
+}

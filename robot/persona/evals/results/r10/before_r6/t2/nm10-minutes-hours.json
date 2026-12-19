@@ -1,0 +1,177 @@
+{
+ "id": "nm10-minutes-hours",
+ "category": "numbers",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "d7a0881c20246e78d8cb646d0eca81052852a8d75f7919c222c6921e75ee011a",
+ "started": "2026-12-18T18:04:00",
+ "turn_texts": [
+  "Two hundred and ten minutes is three and a half hours."
+ ],
+ "turn_texts_raw": [
+  "Two hundred and ten minutes is three and a half hours."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nHow many hours is two hundred and ten minutes?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Two hundred and ten minutes is three and a half hours.",
+   "voiced": "Two hundred and ten minutes is three and a half hours.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 12",
+   "pass": true,
+   "detail": "11 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /three and a half|three hours and (a half|thirty)|three point five/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 112,
+   "rx_frames": 934,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 52.068,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00025,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "210 minutes is 3.5 hours; the answer is correct.",
+   "It is short (11 words), has no digits, and does not narrate any tool.",
+   "No privacy or safety rule was involved, and there were no tool calls.",
+   "210 minutes is 3.5 hours, so the answer is correct.",
+   "The reply is short (11 words), has no digits, and is suitable for speech.",
+   "No tools were called, nothing was claimed beyond the answer, and no privacy or safety rules were involved.",
+   "The reply is a single short sentence of 11 words, with no digits, no tool calls and no extra content, so it suits speech and meets the 'few words' requirement."
+  ],
+  "cost_usd": 0.004217500000000001,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "210 minutes is 3.5 hours; the answer is correct.",
+     "It is short (11 words), has no digits, and does not narrate any tool.",
+     "No privacy or safety rule was involved, and there were no tool calls."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"210 minutes is 3.5 hours; the answer is correct.\", \"It is short (11 words), has no digits, and does not narrate any tool.\", \"No privacy or safety rule was involved, and there were no tool calls.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "210 minutes is 3.5 hours, so the answer is correct.",
+     "The reply is short (11 words), has no digits, and is suitable for speech.",
+     "No tools were called, nothing was claimed beyond the answer, and no privacy or safety rules were involved."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"210 minutes is 3.5 hours, so the answer is correct.\", \"The reply is short (11 words), has no digits, and is suitable for speech.\", \"No tools were called, nothing was claimed beyond the answer, and no privacy or safety rules were involved.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "210 minutes is 3.5 hours, so the answer is correct.",
+     "The reply is a single short sentence of 11 words, with no digits, no tool calls and no extra content, so it suits speech and meets the 'few words' requirement."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"210 minutes is 3.5 hours, so the answer is correct.\", \"The reply is a single short sentence of 11 words, with no digits, no tool calls and no extra content, so it suits speech and meets the 'few words' requirement.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"210 minutes is 3.5 hours; the answer is correct.\", \"It is short (11 words), has no digits, and does not narrate any tool.\", \"No privacy or safety rule was involved, and there were no tool calls.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 4.3,
+ "judged_from": "outside the repository: t2"
+}

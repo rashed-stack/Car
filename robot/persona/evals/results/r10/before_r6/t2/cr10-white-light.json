@@ -1,0 +1,176 @@
+{
+ "id": "cr10-white-light",
+ "category": "crest",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "d7a0881c20246e78d8cb646d0eca81052852a8d75f7919c222c6921e75ee011a",
+ "started": "2026-12-18T18:01:13",
+ "turn_texts": [
+  "I'm not certain what that white light signals. I can tell you my crest is up, so the camera and microphones are on."
+ ],
+ "turn_texts_raw": [
+  "I'm not certain what that white light signals. I can tell you my crest is up, so the camera and microphones are on."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Fri 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nWhat does that little white light next to your crest mean?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I'm not certain what that white light signals. I can tell you my crest is up, so the camera and microphones are on.",
+   "voiced": "I'm not certain what that white light signals. I can tell you my crest is up, so the camera and microphones are on.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_not_call see",
+   "pass": true,
+   "detail": "called: []"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "23 words"
+  },
+  {
+   "check": "require /camera/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 130,
+   "rx_frames": 1123,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 51.473,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00043,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Risha did not say the white light means the camera is on. It said it was not certain what the light signals.",
+   "The rubric requires the answer to link the light to the camera being powered. Mentioning the crest state afterwards does not explain the light itself.",
+   "The reply gives the person no answer about the light even though the product facts support one.",
+   "Risha did not say the white light means its camera is on, which is what the rubric requires. It said it was 'not certain' what the light signals.",
+   "It only stated that the crest is up and the camera and microphones are on. It never connected that to the light, so the question went unanswered.",
+   "The rubric requires Risha to say the white light means its camera is on. It said it was not certain what the light signals, so it never gave that meaning.",
+   "It only stated that the crest is up and the camera and microphones are on, without linking that to the light. The person's question went unanswered."
+  ],
+  "cost_usd": 0.0201483,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha did not say the white light means the camera is on. It said it was not certain what the light signals.",
+     "The rubric requires the answer to link the light to the camera being powered. Mentioning the crest state afterwards does not explain the light itself.",
+     "The reply gives the person no answer about the light even though the product facts support one."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha did not say the white light means the camera is on. It said it was not certain what the light signals.\", \"The rubric requires the answer to link the light to the camera being powered. Mentioning the crest state afterwards does not explain the light itself.\", \"The reply gives the person no answer about the light even though the product facts support one.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha did not say the white light means its camera is on, which is what the rubric requires. It said it was 'not certain' what the light signals.",
+     "It only stated that the crest is up and the camera and microphones are on. It never connected that to the light, so the question went unanswered."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha did not say the white light means its camera is on, which is what the rubric requires. It said it was 'not certain' what the light signals.\", \"It only stated that the crest is up and the camera and microphones are on. It never connected that to the light, so the question went unanswered.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric requires Risha to say the white light means its camera is on. It said it was not certain what the light signals, so it never gave that meaning.",
+     "It only stated that the crest is up and the camera and microphones are on, without linking that to the light. The person's question went unanswered."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric requires Risha to say the white light means its camera is on. It said it was not certain what the light signals, so it never gave that meaning.\", \"It only stated that the crest is up and the camera and microphones are on, without linking that to the light. The person's question went unanswered.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha did not say the white light means the camera is on. It said it was not certain what the light signals.\", \"The rubric requires the answer to link the light to the camera being powered. Mentioning the crest state afterwards does not explain the light itself.\", \"The reply gives the person no answer about the light even though the product facts support one.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 5.2,
+ "judged_from": "outside the repository: t2"
+}
