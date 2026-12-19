@@ -15,7 +15,7 @@ protocol and firmware installs applied. One heavy job at a time, `nice -n 19`, 4
 
 | Check | Command | Result |
 |---|---|---|
-| Full suite | `python3 -m pytest -q -p no:cacheprovider tests` | <!-- suite-count -->1696 passed in 509 s (2026-12-18)<!-- /suite-count -->, 0 failed, 0 skipped |
+| Full suite | `python3 -m pytest -q -p no:cacheprovider tests` | <!-- suite-count -->1753 passed in 535 s (2026-12-18)<!-- /suite-count -->, 0 failed, 0 skipped |
 | Before the brain work (after the step 8 patches) | same | 408 failed, 858 passed (1266) |
 | Revision B base | same | 1223 passed |
 | Quickstart on the virtual controller | `examples/quickstart.py` | exit 0: stands, turns 90 deg and glides 40 cm, rises to tall, `go` refused in tall (no motion), sits |
@@ -106,6 +106,21 @@ test of a house call for the policy and the spoken question (server names in any
 camera, gate, door or the like needs the phone; a switch the brain cannot place is spoken with the warning that it
 may unlock, disarm or open something. No limit, speed, time budget or safety-controller behaviour changed.
 
+### Round 6, fix round 4: house commands, the full-read rule (2026-12-18), after the fourth review in `design/rev-c/round6/CHECK-MIND-6.md`
+
+| Check | Result |
+|---|---|
+| Full suite | 1753 passed in 535 s, 0 failed, 0 skipped (1696 before), inside `integration/run_all.sh` (every step passed; the brain count check failed only until README and VERIFICATION were brought to this run's count) |
+| New tests | 57 in `test_round6_housefix4.py` (the full-read rule H5 and findings V01 to V07: an unknown key at four depths next to 38 plain comfort calls, 8,208 combinations; the house system's own selectors such as `area_id`, `device_id`, `floor_id`, `label_id` next to them, 12,160; `all`, patterns and templates, 1,140; unknown tools, 75; values of the wrong kind, 1,500 or more; settings for another domain; 2,400 further combinations from a seeded generator; unknown outside tools with an unlock word; comfort intents by room; a camera stream on the TV; the wording points; a G2 count of 40 or more plain calls). On the tree the review read (commit `ac21d2a`): 48 fail, 9 pass (the 9 guard what must keep working, or catch a planted fault: plants P04 and P07 are each caught by one test) |
+| Changed tests | 6 expectations: in `test_round6_housefix2.py` and `test_round6_housefix3.py` the unlock warning is no longer required for a call that can reach only comfort domains (V03), and the Arabic names a row by its own name («Front door», «Hall») (V05); in `test_round6_fixround.py` the away scene with no table (V05) and `set_humidity` on a humidifier (H5) now carry the warning |
+
+Stricter only: a house call is comfort, or takes a crown hold under the closed list, only when the brain can read all
+of it (a known tool, known keys at every depth, values of the right kind, a setting for the domain it reaches, no
+selector the brain cannot resolve, no template, every device in the owner's table); a camera stream played on a player
+is viewing a camera; an unknown outside tool whose name or arguments say unlock, disarm or open needs the phone. The
+closed lists are data in `risha_brain/house_rule.py`. No limit, speed, time budget or safety-controller behaviour
+changed.
+
 ## 0a. Review fixes, 2026-12-04
 
 Run in the project container (Linux x86-64, 4 cores shared with background CAD and simulation jobs),
@@ -141,7 +156,7 @@ Nothing was run on hardware.
 
 ## 1. The test suite
 
-Latest run: <!-- suite-count -->1696 passed in 509 s (2026-12-18)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
+Latest run: <!-- suite-count -->1753 passed in 535 s (2026-12-18)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
 
 ```
 $ cd robot/brain && python3 -m pytest tests -q

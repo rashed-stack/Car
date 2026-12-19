@@ -25,6 +25,7 @@ from risha_brain.app import confirm_text as CT  # noqa: E402
 from risha_brain.policy import ConfirmRequest as R  # noqa: E402
 
 from test_round6_house import HA, make  # noqa: E402
+from test_round6_housefix2 import reaches_only_comfort_domains  # noqa: E402
 from test_round6_housefix2 import (CLOSED_LIST, DANGER_AR, DANGER_EN, NOTHING, TABLE as TABLE2,  # noqa: E402
                                    expected_crown, on_list)
 
@@ -263,6 +264,11 @@ def test_h4_w01_comfort_device_with_a_security_field_needs_the_phone():
     assert not problems, (len(problems), problems[:6])
 
 
+def comfort_only(tool, args):
+    """Fix round 4 (V03): a plain switch limited to comfort domains needs no "may unlock" warning (this table)."""
+    return reaches_only_comfort_domains(tool, args, TABLE)
+
+
 def test_h4_w02_area_calls_are_comfort_only_when_proved():
     owner, guest = owner_guest()
     problems, comfort = [], 0
@@ -272,7 +278,8 @@ def test_h4_w02_area_calls_are_comfort_only_when_proved():
         ok = not filt.get("device_class") and area_is_comfort(area, domains)
         comfort += ok
         read = tool in ("HassGetState", "get_state")
-        problems += check_phone(owner, guest, tool, args, read=read, warn=not read and not ok, allow_comfort=ok)
+        problems += check_phone(owner, guest, tool, args, read=read, warn=not read and not ok and not comfort_only(tool, args),
+                                  allow_comfort=ok)
     assert len(W02) >= 5000 and comfort >= 20, (len(W02), comfort)
     assert not problems, (len(problems), problems[:6])
 
@@ -528,7 +535,7 @@ def test_w06_camera_read_by_a_plain_name_or_area():
      "I'll set the movie scene and 1 more"),
     ("camera_snapshot", {"entity_id": "camera.porch", "filename": "/tmp/snap.jpg"}, "en", "I'll show the porch camera "
                                                                                           "through"),
-    ("turn_off", {"entity_id": "siren.hall"}, "ar", "سأطفئ صفارة الإنذار «hall»"),
+    ("turn_off", {"entity_id": "siren.hall"}, "ar", "سأطفئ صفارة الإنذار «Hall»"),     # fix round 4 (V05): own name
     ("call_service", {"domain": "lock", "service": "unlock"}, "ar", "سأفتح قفل كل جهاز في المنزل يصل إليه الأمر"),
     ("turn_off", {}, "ar", "سأطفئ كل جهاز في المنزل يصل إليه الأمر"),
 ])
@@ -613,7 +620,7 @@ def test_h4_generated3_combinations():
             domains = filt.get("domain")
             domains = [domains] if isinstance(domains, str) else (domains or [])
             ok = not filt.get("device_class") and area_is_comfort(area, domains)
-            problems += check_phone(owner, guest, tool, args, read=read, warn=not read and not ok,
+            problems += check_phone(owner, guest, tool, args, read=read, warn=not read and not ok and not comfort_only(tool, args),
                                     allow_comfort=ok)
         elif kind == "w05":
             e, meaning = extra
@@ -628,7 +635,8 @@ def test_h4_generated3_combinations():
             domains = filt.get("domain")
             domains = [domains] if isinstance(domains, str) else (domains or [])
             ok = not filt.get("device_class") and area_is_comfort(area, domains) and area_is_comfort(area2, domains)
-            problems += check_phone(owner, guest, tool, args, read=read, warn=not read and not ok, allow_comfort=ok)
+            problems += check_phone(owner, guest, tool, args, read=read, warn=not read and not ok and not comfort_only(tool, args),
+                                  allow_comfort=ok)
         else:
             problems += check_phone(owner, guest, tool, args, read=read, warn=not read)
     assert all(n.get(k, 0) >= 300 for k in ("w01", "w02", "w03", "w05")) and n.get("w02x", 0) >= 100, n

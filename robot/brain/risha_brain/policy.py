@@ -924,6 +924,11 @@ class Policy:
         for t in texts:
             for m in re.finditer(r"\b([a-z_]+\.[a-z0-9_]+)\b", t):
                 ents.add(m.group(1))
+        # fix round 4 (V04, the lead's decision; the W08 rule of the reading): outside an entity field, an "x.y" text
+        # names a device only when x is one of the house system's domains or the text is a row of the owner's table,
+        # so a radio address or a file name played on a comfort player is no device. Entity fields keep every id.
+        field_ids = set(house_rule._entity_field_ids(tool_input or {}))
+        ents = {e for e in ents if e in field_ids or house_rule._device_string(e, self.house_table)}
         unresolved, areas = False, []
         pairs: list = []
 
@@ -1010,6 +1015,10 @@ class Policy:
         if "security" in classes.values():
             e = sorted(k for k, c in classes.items() if c == "security")[0]
             return "security", f"{e} is a security device"
+        # fix round 4 (H5): the call as the brain reads it, every key at every depth
+        reading = house_rule.read_call(short, tool_input or {}, self.house_table, require_rows=True)
+        if reading.camera_media:                 # V04: a camera's picture played on a comfort player
+            return "security", "the call plays a camera's picture"
         # fix round 3 (W01): a domain or device-class field decides which devices the house system reaches. A
         # security domain, or a device class that is not a comfort cover's, can reach a security device; a field
         # that disagrees with the device named makes the call unreadable.
@@ -1021,6 +1030,14 @@ class Policy:
         if any(d in sec_domains for d in filt["domain"]) or any(
                 dc not in COMFORT_COVER_CLASSES for dc in filt["device_class"]):
             return "security", "the call names a security domain or device class"
+        # fix round 4 (H5, the full-read rule): only a call the brain can read in full can be comfort. A tool it does
+        # not know, a key it does not know at any depth, a target that is not a text, "all" or a pattern, a key that
+        # selects devices by area id, floor, label or device id, a setting of the wrong kind or for another domain, or a
+        # device the owner's table does not hold: unclassed (the owner's phone; a guest's "unknown device" sentence).
+        if reading.unreadable:
+            return "unclassed", f"the brain cannot read all of the call ({reading.unreadable})"
+        if reading.unseen:
+            return "unclassed", f"the call selects devices by {reading.unseen[0]}, which names no single device"
         for e in sorted(ents):
             row = self.house_table.get(e) or {}
             if any(d != e.split(".", 1)[0] for d in filt["domain"]) or any(
@@ -1033,10 +1050,13 @@ class Policy:
         # row is recorded in each area named. Otherwise it names no single device: unclassed, whatever the area
         # holds (so that a guest's refusal does not tell which areas hold a security device).
         if areas:
-            exact, reach = house_rule.area_reach(areas, filt["domain"], self.house_table)
-            if not filt["domain"] or not set(filt["domain"]) <= set(house_rule.COMFORT_FILTER_DOMAINS):
+            # fix round 4 (V03): the domain fields, else the domains the tool itself fixes (a light intent reaches
+            # lights only, a climate intent thermostats only, a media intent media players only)
+            doms = filt["domain"] or [d for d in reading.domain_filter]
+            exact, reach = house_rule.area_reach(areas, doms, self.house_table)
+            if not doms or not set(doms) <= set(house_rule.COMFORT_FILTER_DOMAINS):
                 return "unclassed", "an area call that may reach any kind of device"
-            if any(not house_rule.area_reach([a], filt["domain"], self.house_table)[0] for a in areas) or any(
+            if any(not house_rule.area_reach([a], doms, self.house_table)[0] for a in areas) or any(
                     self.entity_class(e) != "comfort" for e in reach):
                 return "unclassed", "the table does not show every device in that area"
             if not ents and not unresolved:
@@ -1079,7 +1099,8 @@ class Policy:
         # offered only when the call is PROVED to be on the closed list of house_rule.CROWN_LIST (locking, arming,
         # closing, a read of a device that is not a camera, a plain switch of a row that is security only for its
         # domain, a read-only list). Every other verb, value, shape or argument answers "phone".
-        reading = house_rule.read_call(tool_name.split("__")[-1], tool_input or {}, self.house_table)
+        reading = house_rule.read_call(tool_name.split("__")[-1], tool_input or {}, self.house_table,
+                                       require_rows=True)
         by, _why = house_rule.confirm_by(reading, self.entity_class, self._house_plain_words(texts),
                                          self.house_table, self._row_words_ok)
         return by
@@ -1104,6 +1125,13 @@ class Policy:
             if ws & bad or any(p in joined or p in t.lower() for p in phrases):
                 return False
         return True
+
+    def outside_phone_words(self, tool_name: str, tool_input: dict | None = None) -> bool:
+        """Fix round 4 (V02): True when a word of PHONE_ONLY_WORDS is in the tool's full name (every part between
+        "__", the server's name included) or in an argument's name or value, at any depth."""
+        texts = [p for p in str(tool_name).split("__") if p and p != "mcp"]
+        self._input_strings(tool_input or {}, texts)
+        return any(self.name_words(t)[0] & set(PHONE_ONLY_WORDS) for t in texts)
 
     def house_refusal(self, klass: str) -> str:
         owner = self.owner_name or "the owner"
@@ -1210,6 +1238,12 @@ class Policy:
             if self._grants.get(key, 0.0) > self.clock():
                 return Decision("allow", "confirmed by the owner", rule="confirmed")
             by = "voice_ok" if tool_name in SPOKEN_YES_ANSWERS else "crown_or_phone"
+            # fix round 4 (V02, the lead's decision): a tool of a server that is neither a house server nor a row of
+            # the owner's connector table needs the paired phone when a phone-only word (unlock, disarm, open, camera
+            # ...) is in its full name (server part and tool part) or its arguments. A reading of names only: the
+            # brain cannot know what an unknown connector does; the owner's table is where it gets its class.
+            if table is None and tool_name.startswith("mcp__") and self.outside_phone_words(tool_name, tool_input):
+                by = "phone"
             if table == "confirm" or sensitive:
                 return Decision("ask", "this sends, deletes or shares something; the owner has to allow it",
                                 rule="confirm_sensitive", confirm_by=by)

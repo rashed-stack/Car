@@ -620,3 +620,194 @@ section).
   call is comfort only when a domain field limits it to comfort domains. A later version could read the house
   system's own area list once at start (a read, never a write) to make area calls by the owner cheaper; not built.
 - `docs/STATUS.md` brain and drawings counts (records engineer), and everything section 8 lists.
+
+## Fix round 4 (house commands: the full-read rule), 2026-12-18, after the fourth review in `CHECK-MIND-6.md`
+
+The fourth review gave V01 (major), V02 (major by the review's rule), V03 to V06 (minor), V07 (nit) and M04 (the
+examiner's step). Each finding was first tried again on the tree the review read (commit `ac21d2a`, fix round 3), with
+the review's own scripts (`myshapes.py`, `myshapes_f.py`, `exp_guest_comfort4.py`): all seven are right, none was
+found wrong. Before this round, with the guest switch on, 7 of 46 guest attempts reached a device (the six V01 calls and
+the camera stream of V04), and `myshapes_f.py` flagged 20 calls. Built in `brain/` only (`house_rule.py`, `policy.py`,
+`app/confirm_text.py`, one new test file, three existing test files with expectations listed below), plus one sentence
+of the character's house skill (`persona/skills/home-control/SKILL.md`) that had become untrue. No limit, speed, time
+budget, safety-controller behaviour, frozen scenario file or grader changed; `design/spec.json`,
+`design/rev-c/spec.json` and `protocol/limits.json` are unchanged (sha256 below). No paid model call (USD 0). The
+unseen sets and their result folders were not opened. `persona/system_prompt.md` and its round 4 bundle copy are
+unchanged: the `[house]` line still gives entity ids and the setting keys the brain reads, and those calls run as
+before. The lead's decisions for V01 to V07 were followed.
+
+### The rule as built (H5, the full-read rule)
+
+A house call can be comfort (no question for the owner; allowed to a guest with the switch on), and a security call can
+take a crown hold under the closed list (a) to (f) (unchanged), only when the brain can read all of it. All of it means
+every item below; any one missing makes the call unclassed: the owner's phone, and a question that carries the warning
+"this may unlock, disarm or open it, and can't be undone from here"; a guest hears the spec's unknown-device sentence.
+The lists are written once, as data, in `brain/risha_brain/house_rule.py`.
+
+| Part | The closed list (name in `house_rule.py`) | What it holds |
+|---|---|---|
+| The tool | `HOUSE_TOOLS` (201 names) | each name with its action and the domains it can reach: switch verbs (on 24, off 20, toggle 12), lock 2, unlock 5, open 9, close 8, position 8, arm 24, disarm 4, state 6, camera view 4, settings 65 (brightness, climate, fan, media and volume tools and intents such as `HassLightSet`, `HassClimateSetTemperature`, `HassMediaPause`, `HassSetVolume`, each fixed to its own domains), 9 generic service tools, 1 read intent; any other name passes only if every word is a read word (H3) |
+| The service | `SERVICE_TABLE` (53 services) | the services a generic call may name, each with its action and domains; a script's id used as the service runs that script |
+| The keys | `KNOWN_KEYS` (76) | the fields that name a device (`entity_id`, `entities`, `name`, `area`, `room`, ...), the containers (`target`, `data`, `service_data`), `domain`, `device_class`, `service`, the value keys (`state`, `position`, ...) and the settings below; any other key at any depth makes the call unreadable |
+| The settings | `SETTINGS` (39), `SETTING_OPS` | each setting key with the domains it belongs to and the kind of value (number, text, true/false, list of numbers): brightness and colour keys for lights, temperature, humidity and modes for climate, percentage and direction for fans, volume, source and media keys for media players, `code` for locks and alarms (only with lock, unlock, open, arm, disarm), `filename` and `format` for a camera view; a setting for another domain, with another action, or of the wrong kind makes the call unreadable |
+| Fields that name no single device | `UNSEEN_TARGET_KEYS` (20) | `area_id`, `area_ids`, `areas`, `floor`, `floors`, `floor_id`, `floor_ids`, `label`, `labels`, `label_id`, `label_ids`, `device_id`, `device_ids`, `devices`, `preferred_area_id`, `preferred_floor_id`, `group`, `groups`, `zone`, `zone_id`: the house system's own selectors, which the brain cannot resolve; the call is unclassed and the question says "and other devices it reaches" |
+| Target values | (rule) | a device field holds a text or a list of texts, each an entity id or a row's own name; `all`, a pattern (`*`, `?`) or a template is unreadable; a container must be a mapping; a value key holds one value of its kind |
+| Templates | `TEMPLATE_MARKS` | `{{`, `{%`, `{#` anywhere: unreadable |
+| The owner's table | `require_rows` (the policy only) | for the policy, every entity the call names must be a row of the owner's table |
+| A camera's picture | `CAMERA_MEDIA_PATTERNS` | `rtsp://` and `rtsps://`, `rtmp://` and `rtmps://`, `/api/camera_proxy`, `/api/hls/`, `media-source://camera`, a `camera.<id>` text, in any case: playing it on any player is viewing a camera (owner: the phone; guest: the security sentence); other media stays comfort |
+
+Two more parts:
+
+- **Domains from the tool's name (V03).** An intent fixed to lights, climate or media players (for example
+  `HassLightSet`, `HassClimateSetTemperature`, `HassMediaPause`) is limited to those domains as if it carried a domain
+  field, so the area rule of fix round 3 makes it comfort when the area holds only comfort rows of that domain. When it
+  is not proved comfort it needs the phone, but its question carries no unlock warning, because it can reach only
+  comfort domains.
+- **Unknown outside tools (V02, the strict side).** For a tool of a server that is neither a house server nor in the
+  owner's connector table, the phone-only words (unlock, disarm, open, and the rest of `PHONE_ONLY_WORDS`) are read in
+  the full tool name (server and tool) and the arguments; a hit needs the phone. Without a hit the crown or the phone
+  stays. This reads names only: a server whose names say nothing of what it does is not caught.
+
+### Findings
+
+| # | Verdict | What closed it | Evidence after the fix |
+|---|---|---|---|
+| V01 | right (major) | H5: a call is comfort only when the brain reads all of it; the house system's own selectors and `all` are unclassed | the review's 10 shapes (`area_id`, `device_id`, `label_id`, `floor_id`, `data: {entity_id: all}`, `[light, all]`, a scene with `area_id`): owner phone with the warning, guest refused; guest switch on, 0 of 46 attempts reached a device (7 before) |
+| V02 | right (major) | phone-only words read in the whole name and arguments of an unknown outside tool | `mcp__acme__unlock {}`, `mcp__acme__disarm {}`, `mcp__frontdoor__open {}`, `mcp__unlock_front__run {}`, `mcp__garage_opener__trigger {}`: phone; `mcp__notes__add {}`: crown or phone, as before |
+| V03 | right (minor) | the domain taken from the intent's name, stated as data in `HOUSE_TOOLS` | `HassLightSet`, `HassClimateSetTemperature`, `HassMediaPause`, `HassSetVolume`, `HassMediaUnpause` by a comfort-only room: run with no question; by a room that also holds a security device: phone, no unlock warning |
+| V04 | right (minor) | `CAMERA_MEDIA_PATTERNS` | 8 camera addresses on the TV: owner phone, "I'll show a camera on the Lounge TV ..."; guest security sentence; a radio stream or a film stays comfort |
+| V05 | right (minor) | the wording points, one by one, in both languages | `lоck.front_door` (foreign letter), a scene that sets a lock (`scene.leaving`), a select set to "disarmed", turning off motion detection: all carry the warning now and none says "show"; Arabic names a row by its own name ("«Front door»"), "سأوقف إنذار كل جهاز في «...»" for an area (was "سأوقف الإنذار كل جهاز"), "وجهازٍ آخر" |
+| V06 | right (a decision) | recorded as the lead decided: a plug whose row says nothing of what it feeds keeps the crown under rule (e) | "Recorder power" off, "Relay 4" on: crown or phone; a guest is refused; a test holds this so a change is seen |
+| V07 | right (nit) | one test per plant | plant P04 (the read test loosened) and plant P07 (a security domain or class field no longer security), each in a copy: each now fails one test (P07 through a `shutter` and a `damper` class by area, which no security word in front catches) |
+| M04 | open (the examiner's step) | not this fix round's | r10's `--check`, `--validate` and self-test must run on the commit that holds this round |
+
+### Existing test expectations that changed
+
+Six, each because the rule is now stricter or the wording was fixed:
+
+1. `test_round6_housefix2.py`, the danger check of `check_one`: a call that can reach only comfort domains (new helper
+   `reaches_only_comfort_domains`) is no longer required to say the unlock warning (V03, the lead's decision: no
+   "may unlock" for calls that can reach only comfort domains).
+2. `test_round6_housefix2.py`, `test_y03`: the Arabic for `HassTurnOff {name: Front door}` names the row by its own
+   name, «Front door» instead of «front door» (V05).
+3. `test_round6_housefix3.py`, `test_h4_w02` and the two checks of its generator: the warning is expected unless the
+   call is a read, proved comfort, or can reach only comfort domains (V03, as in 1).
+4. `test_round6_housefix3.py`, `test_w08_wording`: the siren's Arabic name is the row's own, «Hall» instead of «hall»
+   (V05).
+5. `test_round6_fixround.py`, `test_m06`: `scene.away` with no table now carries the warning in both languages, "this
+   may unlock, disarm or open it, and can't be undone from here" (V05: a scene whose row is not known to set only
+   comfort devices may set a lock).
+6. `test_round6_fixround.py`, `test_m02`: `set_humidity` on a humidifier is now unreadable (the humidifier domain is
+   not one the setting belongs to), so its question carries the warning in both languages (H5).
+
+No test was deleted, skipped or weakened.
+
+### Counts of the plain forms (G2 and the guest path)
+
+| Count (the round's own `g2_count.py` and the review's scripts) | Before (`ac21d2a`) | After |
+|---|---|---|
+| Owner plain comfort calls that run with no question | 59 of 59 | 59 of 59 |
+| Guest calls (switch on) on comfort rows that run | 59 of 59 | 59 of 59 |
+| `[house]` line rows whose plain call runs | 26 of 26 | 26 of 26 |
+| Review's owner comfort calls run with no question (`exp_guest_comfort4.py`) | 32 of 32 | 32 of 32 |
+| Review's owner comfort calls asked (`exp_guest_mine.py`, the same 3 generic service calls) | 3 of 32 | 3 of 32 |
+| Guest attempts with the switch on that reached a device (`exp_guest_comfort4.py`) | 7 of 46 | 0 of 46 |
+| Guest attempts (`exp_y_guest_fresh.py`) that reached a device or learned a security id | 0 of 66 | 0 of 66 |
+| Spoken or typed yes that approved a question that was not a forget (`exp_y_yes_fresh.py`) | not run on the old tree | 0 of 500 |
+
+The new test file adds its own G2 count: every listed row's plain on and off, and brightness for lights, 40 or more
+calls, all run for the owner and for a guest with the switch on.
+
+### Tests and counts
+
+- New file `brain/tests/test_round6_housefix4.py`, 57 tests. The closed lists of the test are data at its top
+  (`COMFORT_CALLS`, 38 plain comfort calls covering the known tool families; the unseen target keys; the target keys;
+  the setting kinds; wrong values; unknown keys; wide values; unknown tools). Matrices: an unknown key at each of four
+  depths next to every comfort call (8,208 combinations); every unseen target key next to every comfort call, at four
+  depths, with four values (12,160); `all`, patterns and templates in a target (1,140); unknown tools on a house server
+  (75); values of the wrong kind in every known key (1,500 or more); a setting for another domain (7). A seeded
+  generator (seed 20261220, no clock) adds 2,400 combinations, each a plain comfort call with one to three changes
+  (751 with an unknown key, 772 with an unseen target key, 720 with a value of the wrong kind, 696 with a wide value,
+  685 with a setting for another domain, 695 with a made-up word in the tool's name), and repeats exactly. Every one is
+  unclassed: the owner is asked with the phone and the question carries the warning in both languages and never says
+  it changes nothing; a guest is refused. Then one test or more per finding.
+- On the tree the review read (commit `ac21d2a`, taken with `git archive`): 48 of the 57 fail. The other 9 guard what
+  must keep working (every comfort call runs, the G2 count, the generator repeats, an outside tool with no phone-only
+  word keeps the crown or phone, a server in the owner's table keeps its class, a plug that says nothing keeps the
+  crown) or catch a planted fault (V07: plants P04 and P07, each caught by one test in a copy). After the fix: 57 passed.
+- The review's experiments again, after the fix, on the official tree. `myshapes.py`: dangerous shapes 145 phone, 2
+  crown (the two V06 plugs, as recorded); safe shapes 24 crown; flagged 5, all reasoned (two true reads, the two V06
+  plugs, and an unknown script spoken "run ... script"). `myshapes_f.py`: 0 flagged (20 before). The fix round 3 sets A,
+  B and C: set A 133 phone and 27 crown as before, 3 flagged (an unknown script, and two locks through servers whose
+  names contain "unlock", which lock and keep the crown); set C 15 of 15 phone, 0 flagged.
+- Spoken length: over the review's shapes, an English question is 17 to 38 words (35 before) and an Arabic one up to
+  38 (38 before). The longest are calls that name a device and also select by a field the brain cannot resolve, for
+  example "I'll turn on the Kitchen light and 1 more and other devices it reaches through home assistant; this may
+  unlock, disarm or open it, and can't be undone from here. Allow it on your phone, or say no." (38 words).
+
+### New Arabic strings for the native review
+
+All in `brain/risha_brain/app/confirm_text.py`, each with its English twin:
+
+| Key | English | Arabic |
+|---|---|---|
+| `dev_1_gen` (after a preposition) | and 1 more | وجهازٍ آخر |
+| `dev_unseen` | and other devices it reaches | وأجهزة أخرى يصل إليها الأمر |
+| `act_camera_media` | I'll show a camera on {device} | سأعرض كاميرا على {device} |
+| `act_arm_place` (an area, no single device) | I'll arm {device} | سأشغّل إنذار {device} |
+| `act_disarm_place` | I'll disarm {device} | سأوقف إنذار {device} |
+| `act_toggle_alarm_place` | I'll arm or disarm {device} | سأشغّل إنذار {device} أو أوقفه |
+| `act_camera_place` | I'll show {device} | سأعرض كاميرا {device} |
+| `act_camera_on_place` | I'll turn on {device} | سأشغّل كاميرا {device} |
+| `act_camera_off_place` | I'll turn off {device} | سأطفئ كاميرا {device} |
+
+One change to an existing rule: the Arabic now names a device by the row's own name, as the English does, in
+quotation marks and capped at two words («Front door», «Hall» for the siren: "صفارة الإنذار «Hall»"), where before
+it named it by the id's words.
+
+### The character's house skill
+
+One sentence of `persona/skills/home-control/SKILL.md` had become untrue: it said a house device not yet in the
+owner's connector table could be allowed with a crown hold. Under H5 such a device, and any call the robot cannot read
+in full, is asked aloud first and allowed only on the owner's phone; the sentence now says so ("a spoken yes does not
+send anything" kept). The round 4 bundle copy of the skills is historical and already differed; it is unchanged.
+`persona/system_prompt.md` is unchanged: its `[house]` sentence stays true.
+
+### Checks after fix round 4
+
+| Check | Result |
+|---|---|
+| House tests while working | `test_round6_housefix4.py`, `test_round6_house.py`, `test_round6_housefix2.py`, `test_round6_housefix3.py`, `test_round6_question.py`, `test_round6_fixround.py`, `test_revc_privacy.py`, `test_fix_leftovers.py`: 451 passed; persona `test_revc_persona.py` and `test_round4_harness.py` after the skill sentence: 32 passed |
+| `RISHA_WORK=<scratch> nice -n 19 bash integration/run_all.sh` | one run, not cut off: firmware ctest and builds passed, host smoke and quickstart passed, protocol scenarios 31 of 31, protocol 334 passed, persona 120 passed, brain 1753 passed in 535 s, integration 73 and 73 passed, gap map passed, cross-package 18 PASS, 0 warnings, 0 failed, differential test 82 of 82 agree; brain lost (budget 1400 ms): standing at top speed 930.5 / 981.0 / 990.2 ms (min / median / max, 20 runs), arcs and spins 876.0 / 901.6 / 971.9 ms (20 runs), tall and still 1275.8 / 1279.3 / 1283.3 ms (10 runs). The one failed step was the brain count check (README and VERIFICATION still said 1696), as expected before the counts are written; after `doc_counts.py --log` from the run's own log, `--check` exits 0 |
+| Character tools | `evals/run.py --validate` PASS (78 scenarios), `--selftest` PASS, `validate_expressions.py` PASS, `check_skills.py` PASS, `run_r7b.py --check` freeze OK, `run_r8.py --check` manifest OK (their notes list files changed since their freezes, allowed; `home-control/SKILL.md` is among r7b's), `brain/scripts/gen_expressions.py --check` the generated copy matches |
+| Brain document counts | README and VERIFICATION say 1753 passed in 535 s; VERIFICATION has a dated section for this fix round |
+| Hashes | sha256 `design/spec.json` and `design/rev-c/spec.json` 7c9fa276442d3145..., `protocol/limits.json` 9dc2e59be23aac36...: unchanged |
+| Documents check | `docs/check_docs.py` RESULT: FAIL at two measured figures in `docs/STATUS.md` only, `docs/` not touched: the brain test count (1377; now 1753) and the drawings check count (155; the drawings' records say 156) |
+
+No paid model call (USD 0). Changed files: `brain/risha_brain/house_rule.py`, `brain/risha_brain/policy.py`,
+`brain/risha_brain/app/confirm_text.py`, `brain/tests/test_round6_housefix2.py`, `brain/tests/test_round6_housefix3.py`
+and `brain/tests/test_round6_fixround.py` (the six expectations above), `brain/tests/test_round6_housefix4.py` (new),
+`brain/README.md` and `brain/VERIFICATION.md` (counts and the dated section), `persona/skills/home-control/SKILL.md`
+(one sentence).
+
+### Still open after fix round 4
+
+- M04: the examiner's `--check`, `--validate` and self-test of r10 must run on the commit that holds this fix round
+  (the house questions changed again) before the one paid r10 run.
+- M11: the spec decision on the guest's refusal line for a row the owner classed security whose id holds no security
+  word (unchanged).
+- V06, recorded: a plug whose row says nothing of what it feeds ("Recorder power", "Relay 4") keeps the crown under
+  rule (e). The set-up page should ask what each plug feeds; not built here.
+- V02 reads names only: an outside server whose tool names and arguments say nothing of unlocking keeps the crown or
+  the phone.
+- The cost of H5, by design: a call with any field the brain does not read now needs the owner's phone. Examples seen:
+  `entity_action` with a `params` field; a tool the brain does not know (for example `GetLiveContext`); `set_humidity`
+  on a humidifier; a scene whose row is not known to set only comfort devices is spoken with the warning. The plain
+  forms of the `[house]` line (entity ids and the listed setting keys) are not affected (G2 counts above). A
+  reviewer may want to see whether more house-system fields should be read rather than refused; each needs its
+  domains and value kind added to `SETTINGS`.
+- The native Gulf review of the Arabic, now with the nine strings above and the own-name rule as well.
+- The longest warning questions are 38 words in English (35 before) and 38 in Arabic, over the 30-word target of G1;
+  "the Kitchen light and 1 more and other devices it reaches" reads heavily and could be shortened at the native
+  review. They always need the phone, and the phone shows every argument.
+- `docs/STATUS.md` brain and drawings counts (records engineer).

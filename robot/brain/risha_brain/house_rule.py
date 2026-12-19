@@ -14,6 +14,16 @@ The same reading builds the spoken question (app/confirm_text.py), so that the q
 "it changes nothing" only for a provable read, the plain verb when the call can be named, and for a lock, alarm
 panel, camera or door it cannot name, the tool's own words and a plain warning.
 
+Fix round 4 (the full-read rule, H5): the brain acts on a house call only as far as it can read ALL of it. A call is
+readable only when its tool is on the closed list of house tools below (HOUSE_TOOLS, with what each does), every
+argument key at every depth is a key whose meaning the brain knows for that tool (targets, the domain and the service,
+the plain settings of SETTINGS for the domains that take them), every value that can widen the call or change what it
+does is of the kind expected, and (for the policy) every target resolves to rows of the owner's table. Every key the
+house system selects devices by is a target key; one that selects by anything but a row's own id or own name
+(UNSEEN_TARGET_KEYS: area ids, floors, labels, device ids ...) names no single device. A call that is not readable is
+unclassed (policy.house_class): the owner's paired phone with the warning question, a guest's "unknown device"
+sentence; never comfort, never on the crown list.
+
 Pure: no model call, no clock, no file, no network.
 """
 from __future__ import annotations
@@ -40,6 +50,7 @@ HOUSE_DOMAINS = frozenset((
     "update", "image", "text", "time", "date", "datetime", "todo", "calendar", "weather", "siren", "group",
     "timer", "counter", "homeassistant"))
 STRICT_DOMAINS = (LOCK, ALARM, CAMERA, VALVE, COVER, SIREN)
+_L, _C, _F, _M = ("light",), ("climate",), ("fan",), ("media_player",)     # comfort domains, as tuples
 GENERIC_DOMAINS = ("scene", "script", "automation", "notify", "button", "input_button", "shell_command",
                    "rest_command", "homeassistant", "persistent_notification")
 ARMED_STATES = ("armed_away", "armed_home", "armed_night", "armed_vacation", "armed_custom_bypass")
@@ -109,6 +120,81 @@ READ_WORDS = ("get", "read", "list", "status")
 READ_VOCAB = frozenset(READ_WORDS + ("state", "states", "entity", "entities", "device", "devices", "hass", "ha",
                                      "all", "info", "details", "current"))
 WRITE_WORDS = ("set", "update", "write", "change", "call")
+
+# ------------------------------------------------------------------ H5 (1): the closed list of house tools
+# What each operation does, and the domains the house system lets it act on (None: whatever domain the device has).
+OP_DOMAINS = {
+    "on": None, "off": None, "toggle": None,   # homeassistant.turn_on / turn_off / toggle and each domain's own
+    "lock": (LOCK,), "unlock": (LOCK,),        # lock.lock, lock.unlock
+    "open": (LOCK, COVER, VALVE),              # lock.open (unlatches a lock), cover.open_cover, valve.open_valve
+    "close": (COVER, VALVE),                   # cover.close_cover, valve.close_valve
+    "arm": (ALARM,), "disarm": (ALARM,),       # alarm_control_panel.alarm_arm_*, alarm_disarm
+    "position": (COVER, VALVE),                # cover.set_cover_position, valve.set_valve_position, HassSetPosition
+    "state": None,                             # a state write: any entity
+    "view": (CAMERA,),                         # camera.snapshot, camera.play_stream: shows the camera's picture
+}
+# The house system's comfort services and assistant intents that change a setting of a light, a thermostat, a fan or
+# a media player ("setting"), by name, with the domains they act on (the intents fix their own domain).
+SETTING_TOOLS = {
+    "set_temperature": _C, "set_hvac_mode": _C, "set_fan_mode": _C, "set_humidity": _C, "set_swing_mode": _C,
+    "set_preset_mode": _C + _F,
+    "set_percentage": _F, "oscillate": _F, "set_direction": _F, "increase_speed": _F, "decrease_speed": _F,
+    "media_play": _M, "media_pause": _M, "media_play_pause": _M, "media_stop": _M, "media_next_track": _M,
+    "media_previous_track": _M, "volume_set": _M, "volume_up": _M, "volume_down": _M, "volume_mute": _M,
+    "play_media": _M, "select_source": _M, "shuffle_set": _M, "repeat_set": _M,
+    "hass_light_set": _L, "hass_climate_set_temperature": _C, "hass_media_pause": _M, "hass_media_unpause": _M,
+    "hass_media_next": _M, "hass_media_previous": _M, "hass_set_volume": _M, "hass_media_search_and_play": _M,
+    "hass_fan_set_speed": _F, "hass_media_player_mute": _M, "hass_media_player_unmute": _M,
+    "hass_set_volume_relative": _M,
+    "hass_vacuum_start": ("vacuum",), "hass_vacuum_return_to_base": ("vacuum",),
+}
+# Scenes and scripts switched on by a tool named for their domain (the house system's scene.turn_on, script.turn_on)
+DOMAIN_ON_TOOLS = {"scene_turn_on": ("scene",), "scene_activate": ("scene",), "activate_scene": ("scene",),
+                   "script_turn_on": ("script",)}
+# Reads with a fixed domain whose words are not all read words (the read conditions of H3 still apply)
+READ_TOOLS = {"hass_climate_get_temperature": _C}
+# Tools that show a camera's picture
+VIEW_TOOLS = ("snapshot", "camera_snapshot", "play_stream", "camera_play_stream")
+_DOMAIN_NAMED = ("camera", "switch", "light", "fan", "siren", "media_player", "climate", "input_boolean")
+
+
+def _tool_table() -> dict:
+    """name -> (operation, domains or None, what it does): the closed list of house tools (H5 (1)). Besides these, a
+    tool whose every word is a read word (READ_VOCAB, with get, read, list or status) is a read; GENERIC_NAMES take
+    their operation from a service or action field, which must be on SERVICE_TABLE."""
+    out = {}
+    for n, op in NAME_OPS.items():
+        dom = OP_DOMAINS[op]
+        for d in _DOMAIN_NAMED:                  # "light_turn_on", "camera_off": that domain only
+            if n in (f"{d}_turn_on", f"{d}_turn_off", f"{d}_toggle", f"{d}_on", f"{d}_off") \
+                    and n not in ("switch_on", "switch_off"):
+                dom = (d,)
+        out[n] = (op, dom, {"on": "switches on", "off": "switches off", "toggle": "switches to the other state",
+                            "lock": "locks", "unlock": "unlocks", "open": "opens or unlatches", "close": "closes",
+                            "arm": "arms", "disarm": "disarms", "position": "moves to a position",
+                            "state": "writes a state"}[op])
+    for n, dom in SETTING_TOOLS.items():
+        out[n] = ("setting", dom, "changes a setting")
+        if not n.startswith("hass_"):
+            for d in dom:                        # "climate_set_temperature", "media_player_volume_set"
+                out[f"{d}_{n}"] = ("setting", (d,), "changes a setting")
+    for n, dom in DOMAIN_ON_TOOLS.items():
+        out[n] = ("on", dom, "switches on (sets a scene, runs a script)")
+    for n, dom in READ_TOOLS.items():
+        out[n] = ("read", dom, "reads a state")
+    for n in VIEW_TOOLS:
+        out[n] = ("view", (CAMERA,), "shows a camera's picture")
+    for n in GENERIC_NAMES:
+        out[n] = ("generic", None, "runs the service or action named in its arguments")
+    return out
+
+
+HOUSE_TOOLS = _tool_table()
+# The services a generic tool may name (the house system's own service names, and the plain action words of an entity
+# action): service -> (operation, domains or None). A service not here cannot be read.
+SERVICE_TABLE: dict[str, tuple] = {s: (op, OP_DOMAINS[op]) for s, op in SERVICE_OPS.items()}
+SERVICE_TABLE.update({s: ("setting", dom) for s, dom in SETTING_TOOLS.items() if not s.startswith("hass_")})
+SERVICE_TABLE.update({"snapshot": ("view", (CAMERA,)), "play_stream": ("view", (CAMERA,))})
 # The keys a readable call may carry; any other key, at any depth, makes it unreadable (phone)
 ENTITY_KEYS = ("entity_id", "entity_ids", "entity", "entities")
 # fix round 3 (W02): a name names a row by the row's own name; an area (or a name that is only an area's) names every
@@ -120,8 +206,57 @@ SELECTOR_KEYS = ENTITY_KEYS + ("name", "area", "device_class", "domain", "target
 SERVICE_FIELDS = ("service", "action", "service_name")
 CONTAINER_KEYS = ("data", "service_data", "target")
 VALUE_KEYS = {"state": "state", "position": "position", "tilt_position": "position"}
-KNOWN_KEYS = frozenset(SELECTOR_KEYS + SERVICE_FIELDS + CONTAINER_KEYS + tuple(VALUE_KEYS) + ("code",))
+
+# ------------------------------------------------------------------ H5: the full-read rule (fix round 4), as data
+# (2) Every key the house system selects devices by, other than a row's own id or own name. The owner's table does not
+# record area ids, floors, labels or device ids, so a call that carries one of these names no single device: it may
+# reach any device there (the house system's generic switch-on opens every cover it reaches). Values must be a text
+# or a list of texts; even then the call names no single device (unclassed; the area rule of fix round 3 can apply only
+# to an "area" or "room" by the name the table records).
+UNSEEN_TARGET_KEYS = ("area_id", "area_ids", "areas", "floor", "floors", "floor_id", "floor_ids", "label", "labels",
+                      "label_id", "label_ids", "device_id", "device_ids", "devices", "preferred_area_id",
+                      "preferred_floor_id", "group", "groups", "zone", "zone_id")
+# Every key whose value selects devices (H5 (1): a target value is a text or a list of texts)
+TARGET_KEYS = ENTITY_KEYS + NAME_KEYS + UNSEEN_TARGET_KEYS
+
+# (1) The plain settings the brain knows: key -> (the domains whose services take it, the kind of value). A setting
+# is readable only on a call whose every device (or domain filter, or the tool's own domain) is one of these domains,
+# with a value of this kind, and (except "code" and "transition") only on a switch-on or a setting call. Each is a
+# field of the house system's own service for that domain (light.turn_on, climate.set_temperature, fan.set_percentage,
+# media_player.volume_set / play_media / select_source, lock.lock / alarm_control_panel.alarm_arm_*), or a slot of its
+# assistant intents (HassLightSet brightness, color, temperature; HassClimateSetTemperature temperature; HassSetVolume
+# volume_level; HassFanSetSpeed percentage; HassMediaSearchAndPlay search_query, media_class).
+SETTINGS: dict[str, tuple] = {
+    "brightness": (_L, "number"), "brightness_pct": (_L, "number"), "brightness_step": (_L, "number"),
+    "brightness_step_pct": (_L, "number"), "color_name": (_L, "text"), "color": (_L, "text"),
+    "rgb_color": (_L, "numbers"), "color_temp_kelvin": (_L, "number"), "kelvin": (_L, "number"),
+    "color_temp": (_L, "number"), "effect": (_L, "text"), "flash": (_L, "text"), "transition": (_L, "number"),
+    "temperature": (_C + _L, "number"),          # a climate set point; HassLightSet's colour temperature
+    "target_temp_high": (_C, "number"), "target_temp_low": (_C, "number"), "humidity": (_C, "number"),
+    "hvac_mode": (_C, "text"), "fan_mode": (_C, "text"), "swing_mode": (_C, "text"), "preset_mode": (_C + _F, "text"),
+    "percentage": (_F, "number"), "percentage_step": (_F, "number"), "oscillating": (_F, "bool"),
+    "direction": (_F, "text"),
+    "volume_level": (_M, "number"), "is_volume_muted": (_M, "bool"), "media_content_id": (_M, "text"),
+    "media_content_type": (_M, "text"), "enqueue": (_M, "text"), "announce": (_M, "bool"), "source": (_M, "text"),
+    "search_query": (_M, "text"), "media_class": (_M, "text"), "shuffle": (_M, "bool"), "repeat": (_M, "text"),
+    "code": (("lock", "alarm_control_panel"), "code"),   # the code a lock or an alarm panel asks for
+    "filename": (("camera",), "text"), "format": (("camera",), "text"),   # camera.snapshot, camera.play_stream
+}
+SETTING_OPS = {"code": ("lock", "unlock", "open", "arm", "disarm"), "transition": ("on", "off", "toggle", "setting"),
+               "filename": ("view",), "format": ("view",)}
+SETTING_OPS_DEFAULT = ("on", "setting")
+
+KNOWN_KEYS = frozenset(SELECTOR_KEYS + SERVICE_FIELDS + CONTAINER_KEYS + tuple(VALUE_KEYS) + UNSEEN_TARGET_KEYS
+                       + tuple(SETTINGS))
 MAX_DEPTH = 6
+
+# (4, V04, the lead's decision) A media call whose content is a camera's picture is viewing a camera: an RTSP or RTMP
+# address, the house system's camera proxy or stream paths, its HLS stream path, or a media source that names a camera.
+CAMERA_MEDIA_PATTERNS = (r"\brtsps?://", r"\brtmps?://", r"/api/camera_proxy", r"/api/hls/",
+                         r"media-source://camera", r"\bcamera\.[a-z0-9_]+")
+_CAMERA_MEDIA_RE = re.compile("|".join(CAMERA_MEDIA_PATTERNS), re.I)
+# A value written as one of the house system's templates is worked out by the house system, not read by the brain
+TEMPLATE_MARKS = ("{{", "{%", "{#")
 _ENTITY_RE = re.compile(r"(?<![a-z0-9_.])([a-z_]+)\.([a-z0-9_]+)(?![a-z0-9_.])")
 _WHOLE_ENTITY_RE = re.compile(r"^[a-z_]+\.[a-z0-9_]+$")
 
@@ -174,7 +309,8 @@ def words_of(name: str) -> list[str]:
 @dataclass
 class Reading:
     """What a house call does, as far as the brain can prove it."""
-    op: str = "other"            # on off toggle lock unlock arm disarm open close position state read list other
+    op: str = "other"            # on off toggle lock unlock arm disarm open close position state read list view
+    #                              setting other
     values: list = field(default_factory=list)     # the values of a state or position write
     entities: list = field(default_factory=list)   # entity ids named (lower case, trimmed), in order
     candidates: list = field(default_factory=list)  # rows a name or area matched (one or several)
@@ -184,11 +320,26 @@ class Reading:
     areas: list = field(default_factory=list)      # areas the call selects by (fix round 3, W02)
     unreadable: str = ""         # why the arguments cannot be read ("" when they can)
     tool_words: list = field(default_factory=list)
+    # fix round 4 (H5)
+    tool_domains: tuple | None = None   # the domains the tool (or its service) acts on; None: the device decides
+    unseen: list = field(default_factory=list)     # target keys the owner's table cannot resolve (UNSEEN_TARGET_KEYS)
+    camera_media: bool = False   # a media value that is a camera's picture (V04)
+    settings: list = field(default_factory=list)   # the plain setting keys the call carries
+    wide: bool = False           # an entity field holds "all", a pattern or a template: it may reach any device
 
     @property
     def devices(self) -> list:
         """Every device the call may reach: the entity ids, then the rows a name or area matched."""
         return self.entities + [c for c in self.candidates if c not in self.entities]
+
+    @property
+    def domain_filter(self) -> list:
+        """Fix round 4 (V03): the domains an area call is limited to: the call's own domain fields, else the domains
+        the tool itself fixes (a light intent reaches lights only)."""
+        given = [d for d in self.domains if d != "homeassistant"]
+        if given:
+            return given
+        return list(self.tool_domains) if self.tool_domains else []
 
 
 def row_names(want: str, table: dict) -> list:
@@ -241,17 +392,43 @@ def _device_string(e: str, table: dict) -> bool:
     return domain_of(e) in HOUSE_DOMAINS or e in (table or {})
 
 
-def _service_op(value: str, domains: list) -> str:
-    v = value                                  # exact: "ON" or " lock" is no service of the house system
-    if "." in v:
-        d, v = v.split(".", 1)
-        domains.append(d)
-    return SERVICE_OPS.get(v, "other")
+def _is_read_name(words) -> bool:
+    """H3: every word of the tool's name is a read word, at least one says get, read, list or status, none says set,
+    update, write, change or call (a closed vocabulary, so a closed list of names)."""
+    ws = set(words)
+    return bool(ws & set(READ_WORDS)) and ws <= READ_VOCAB and not ws & set(WRITE_WORDS)
 
 
-def read_call(short: str, args, table: dict | None = None) -> Reading:
+def _number(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def _kind_ok(v, kind: str) -> bool:
+    """H5 (1): a setting's value is of the kind the house system expects for it."""
+    if kind == "number":
+        return _number(v)
+    if kind == "text":
+        return isinstance(v, str)
+    if kind == "bool":
+        return isinstance(v, bool)
+    if kind == "numbers":
+        return isinstance(v, (list, tuple)) and bool(v) and all(_number(x) for x in v)
+    if kind == "code":
+        return isinstance(v, str) or _number(v)
+    return False
+
+
+def _texts_only(v) -> bool:
+    return isinstance(v, str) or (isinstance(v, (list, tuple)) and all(isinstance(x, str) for x in v))
+
+
+def read_call(short: str, args, table: dict | None = None, *, require_rows: bool = False) -> Reading:
     """Read a house call. `short` is the tool's own name (no server prefix), `table` the owner's rows (entity id ->
-    row with name and area) for calls that name a device by name or area. Never raises."""
+    row with name and area) for calls that name a device by name or area. With `require_rows` (the policy), a device
+    the table does not hold makes the call unreadable (H5 (1): every target resolves to rows of the owner's table).
+    Fix round 4 (H5): a call is readable only when its tool is on HOUSE_TOOLS (or a read name), every key is known
+    for it, every target and setting value is of the kind expected, and its service (if any) is on SERVICE_TABLE;
+    otherwise `unreadable` says why and `op` is "other". Never raises."""
     r = Reading(tool_words=words_of(short))
     table = table or {}
     if args is None:
@@ -262,10 +439,14 @@ def read_call(short: str, args, table: dict | None = None) -> Reading:
     services: list = []
     values: dict[str, list] = {"state": [], "position": []}
     keys: set = set()
+    settings: dict[str, list] = {}
+
+    def bad(why: str):
+        r.unreadable = r.unreadable or why
 
     def walk(v, key: str | None, depth: int):
         if depth > MAX_DEPTH:
-            r.unreadable = "the arguments nest too deep to read"
+            bad("the arguments nest too deep to read")
             return
         if isinstance(v, dict):
             for k, x in v.items():
@@ -275,6 +456,20 @@ def read_call(short: str, args, table: dict | None = None) -> Reading:
                 # device the call reaches (the key itself is unknown, so the call stays unreadable)
                 if _WHOLE_ENTITY_RE.match(k2) and _device_string(k2, table) and k2 not in r.entities:
                     r.entities.append(k2)
+                # H5 (1): a target value is a text or a list of texts; a container is a set of named fields
+                if k2 in TARGET_KEYS and not _texts_only(x):
+                    bad(f"a {k2[:30]} that is not a text or a list of texts")
+                if k2 in VALUE_KEYS and isinstance(x, (list, tuple, dict)):
+                    bad(f"a {k2} value that is not one value")
+                if k2 in CONTAINER_KEYS and not isinstance(x, dict):
+                    bad(f"a {k2} field that is not a set of named fields")
+                # H5 (1, 2): a key that selects devices by area id, floor, label, device id ...: no single device
+                if k2 in UNSEEN_TARGET_KEYS:
+                    if k2 not in r.unseen:
+                        r.unseen.append(k2)
+                    r.unresolved = True
+                if k2 in SETTINGS:
+                    settings.setdefault(k2, []).append(x)
                 walk(x, k2, depth + 1)
             return
         if isinstance(v, (list, tuple)):
@@ -285,27 +480,29 @@ def read_call(short: str, args, table: dict | None = None) -> Reading:
             if isinstance(v, str):
                 services.append(v)
             else:
-                r.unreadable = f"the {key} field is not a name"
+                bad(f"the {key} field is not a name")
             return
         if key == "domain":
             if isinstance(v, str):
                 r.domains.append(v)              # exact: "Lock" is no domain of the house system
             else:
-                r.unreadable = "the domain field is not a name"
+                bad("the domain field is not a name")
             return
         if key == "device_class":
             if isinstance(v, str):
                 r.device_classes.append(v)       # fix round 3 (W01): checked against every device it may reach
             else:
-                r.unreadable = "the device class field is not a name"
+                bad("the device class field is not a name")
             return
         if key in VALUE_KEYS:
             values[VALUE_KEYS[key]].append(v)
             return
         if not isinstance(v, str):
-            if key in ENTITY_KEYS + NAME_KEYS:
-                r.unresolved = True
-            return
+            return                               # a setting's kind is checked below; a target's above
+        if any(m in v for m in TEMPLATE_MARKS):
+            bad("a template, which the brain cannot read")
+        if key not in TARGET_KEYS and _CAMERA_MEDIA_RE.search(v):
+            r.camera_media = True                # V04: a camera's picture played elsewhere is viewing a camera
         found = [f"{m.group(1)}.{m.group(2)}" for m in _ENTITY_RE.finditer(v.strip().lower())]
         if key not in ENTITY_KEYS:
             found = [e for e in found if _device_string(e, table)]     # fix round 3 (W08): "snap.jpg" is no device
@@ -315,7 +512,8 @@ def read_call(short: str, args, table: dict | None = None) -> Reading:
         if key in ENTITY_KEYS:
             parts = [p for p in re.split(r"[,;\s]+", v.strip().lower()) if p]
             if not parts or not all(_WHOLE_ENTITY_RE.match(p) for p in parts):
-                r.unreadable = r.unreadable or "an entity field that is not only entity ids"
+                bad("an entity field that is not only entity ids")     # "all", "*", a template, a pattern
+                r.wide = True
         elif key in NAME_KEYS and not found:
             # fix round 3 (W02): a name is a row's own name; an area (or a name that is only an area's) selects every
             # device the house system has there, which the brain cannot see, so it names no single device
@@ -334,32 +532,85 @@ def read_call(short: str, args, table: dict | None = None) -> Reading:
     walk(args, None, 0)
     unknown = sorted(k for k in keys if k not in KNOWN_KEYS)
     if unknown:
-        r.unreadable = r.unreadable or f"an argument the brain cannot read ({unknown[0][:30]})"
+        bad(f"an argument the brain cannot read ({unknown[0][:30]})")
     name = "_".join(r.tool_words)
-    ops = {_service_op(s, r.domains) for s in services}
-    if name in GENERIC_NAMES:
-        op = ops.pop() if len(ops) == 1 else "other"
-    elif name in NAME_OPS:
-        op = NAME_OPS[name]
+    # the services named (generic tools, or a service field beside a named tool): each must be on SERVICE_TABLE
+    named = []
+    for s in services:
+        v = s                                    # exact: "ON" or " lock" is no service of the house system
+        if "." in v:
+            d, v = v.split(".", 1)
+            r.domains.append(d)
+        entry_s = SERVICE_TABLE.get(v)
+        if entry_s is None and "script" in r.domains and re.fullmatch(r"[a-z0-9_]+", v):
+            # the house system runs script.<id> when its id is called as a service of the script domain
+            entry_s = ("on", None)
+            if f"script.{v}" not in r.entities:
+                r.entities.append(f"script.{v}")
+        named.append(entry_s)
+    if any(x is None for x in named):
+        bad("a service the brain does not know")
+    ops = {x[0] for x in named if x}
+    no_values = not values["state"] and not values["position"]
+    entry = HOUSE_TOOLS.get(name)
+    if entry is not None and entry[0] == "generic":
+        if len(ops) == 1:
+            op = next(iter(ops))
+            r.tool_domains = next(x[1] for x in named if x)
+        else:
+            op = "other"
+            bad("a service call that names no service, or several")
+    elif entry is not None:
+        op, r.tool_domains = entry[0], entry[1]
         if ops and ops != {op}:
             op = "other"                         # the name and a service field disagree
-    elif (set(r.tool_words) & set(READ_WORDS) and set(r.tool_words) <= READ_VOCAB
-          and not set(r.tool_words) & set(WRITE_WORDS) and not services
-          and keys <= set(SELECTOR_KEYS) and not values["state"] and not values["position"]):
+            bad("the tool's name and its service field disagree")
+        if op == "read" and not (not services and keys <= set(SELECTOR_KEYS) and no_values):
+            bad("a read that carries more than the fields that name a device")
+    elif _is_read_name(r.tool_words):
+        if not services and keys <= set(SELECTOR_KEYS) and no_values:
+            op = "read"
+        else:
+            op = "other"
+            bad("a read that carries more than the fields that name a device")
+    else:
+        op = "other"
+        bad("a tool the brain does not know")
+    if op == "read":
         # fix round 3 (W04): a read that names no device is a list only when the tool's words say list; "get_state"
         # with no device reads every device's state, the cameras' included
         op = "list" if ("list" in r.tool_words and not (r.entities or r.candidates or r.unresolved)) else "read"
-    else:
-        op = "other"
-    # a value key belongs only to its own kind of write
+    # a value key belongs only to its own kind of write, and is of the kind expected
     if values["state"] and op != "state":
-        r.unreadable = r.unreadable or "a state value in a call that is not a state write"
+        bad("a state value in a call that is not a state write")
     if values["position"] and op != "position":
-        r.unreadable = r.unreadable or "a position value in a call that is not a position call"
+        bad("a position value in a call that is not a position call")
     if op == "state":
         r.values = values["state"]
+        if not r.values or not all(isinstance(v, str) for v in r.values):
+            bad("a state write whose value is not a text")
     elif op == "position":
         r.values = values["position"]
+        if not r.values or not all(_number(v) for v in r.values):
+            bad("a position call whose position is not a number")
+    # (A domain's own service acts only on devices of that domain in the house system, so a device of another domain
+    # named beside it is not reached by it; the closed list and the comfort rule judge every device named anyway.)
+    given = [d for d in r.domains if d != "homeassistant"]
+    # H5 (1): a setting is readable only for the domains that take it, with a value of its kind
+    reach = {domain_of(e) for e in r.entities} | set(given)
+    if not reach and r.tool_domains:
+        reach = set(r.tool_domains)
+    for k, vals in settings.items():
+        doms, kind = SETTINGS[k]
+        if op not in SETTING_OPS.get(k, SETTING_OPS_DEFAULT):
+            bad(f"a {k} setting in a call that does not take it")
+        elif not reach or not reach <= set(doms):
+            bad(f"a {k} setting for a device that does not take it")
+        elif not all(_kind_ok(v, kind) for v in vals):
+            bad(f"a {k} value that is not a {kind}")
+        r.settings.append(k)
+    if require_rows and any(e not in table for e in r.entities):
+        bad("a device the owner's table does not hold")
     r.op = "other" if r.unreadable else op
     return r
 
@@ -411,6 +662,8 @@ def confirm_by(r: Reading, entity_class, plain_words_ok: bool, table: dict | Non
     `entity_class(entity)` gives 'comfort', 'security' or 'unclassed' from the owner's table; `table` is that table
     (for the device-class check); `row_words_ok(entity)` is False when the row's own id, name or area holds a word of
     the spec's security class (rule (e), fix round 3, W07)."""
+    if r.camera_media:
+        return "phone", "a camera's picture played on another device"          # V04: viewing a camera
     if r.op == "list" and not r.devices and not r.unresolved:
         if CAMERA in r.domains or CAMERA in r.device_classes:
             return "phone", "a list of the cameras"

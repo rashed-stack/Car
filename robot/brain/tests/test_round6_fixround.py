@@ -251,14 +251,17 @@ def test_m06_scripts_and_scenes_are_named_and_not_called_undoable():
     q = S.confirm_question_text(R(HA + "turn_on", {"entity_id": "script.open_everything"}, "r", "owner"))
     assert q.startswith("I'll run the open everything script through home assistant; it can't be undone."), q
     q = S.confirm_question_text(R(HA + "turn_on", {"entity_id": "scene.away"}, "r", "owner"))
-    assert q.startswith("I'll set the away scene through home assistant; it can't be undone."), q
+    # fix round 4 (V05): with no table the brain cannot tell what a scene sets: the warning, still "can't be undone"
+    assert q.startswith("I'll set the away scene through home assistant; this may unlock, disarm or open it, and "
+                        "can't be undone from here."), q
     q = S.confirm_question_text(R(HA + "turn_on", {"entity_id": "scene.away"}, "r", "owner"),
                                 names={"scene.away": {"name": "Away scene"}})
     assert q.startswith("I'll set the Away scene through"), q
     q = S.confirm_question_text(R(HA + "turn_on", {"entity_id": "automation.night"}, "r", "owner"), "ar")
     assert q.startswith("سأشغّل الأتمتة «night» عبر نظام المنزل، ولا يمكن التراجع عن ذلك."), q
     q = S.confirm_question_text(R(HA + "turn_on", {"entity_id": "scene.away"}, "r", "owner"), "ar")
-    assert q.startswith("سأفعّل المشهد «away» عبر نظام المنزل، ولا يمكن التراجع عن ذلك."), q
+    assert q.startswith("سأفعّل المشهد «away» عبر نظام المنزل، وقد يفتح ذلك القفل أو الباب أو يوقف الإنذار، ولا يمكن "
+                        "التراجع عنه من هنا."), q                     # fix round 4 (V05)
 
 
 # ------------------------------------------------------------------ M09: the Arabic as the review reworded it
@@ -393,10 +396,13 @@ def test_m12_policy_and_limits_untouched_by_the_fix_round():
 def test_m02_unknown_house_tool_names_its_device():
     q = S.confirm_question_text(R(HA + "set_humidity", {"entity_id": "humidifier.bedroom", "humidity": 40}, "r",
                                   "owner"))
-    assert q.startswith("I'll set humidity on the bedroom through home assistant; it can't be undone."), q
+    # fix round 4 (H5 (2)): a humidity setting on a humidifier is not on the closed lists, so the call cannot be read:
+    # the warning question, still naming the tool's words and the device
+    assert q.startswith("I'll set humidity on the bedroom through home assistant; this may unlock, disarm or open it, "
+                        "and can't be undone from here."), q
     q = S.confirm_question_text(R(HA + "set_humidity", {"entity_id": "humidifier.bedroom", "humidity": 40}, "r",
                                   "owner"), "ar")
-    assert q.startswith("سأنفّذ أداة على «bedroom» من نظام المنزل، اسمها على الهاتف، ولا يمكن"), q
+    assert q.startswith("سأنفّذ أداة على «bedroom» من نظام المنزل، اسمها على الهاتف، وقد يفتح ذلك القفل"), q
 
 
 # ------------------------------------------------------------------ fix round 2 (Y04): the end-of-turn half of M01

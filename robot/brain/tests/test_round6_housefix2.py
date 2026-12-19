@@ -240,6 +240,36 @@ def ask(p, tool, args):
     return d, qs
 
 
+COMFORT_FILTER = ("light", "climate", "fan", "media_player")
+PLAIN_SWITCH_TOOLS = ("HassTurnOn", "HassTurnOff", "HassToggle", "turn_on", "turn_off", "toggle")
+
+
+def reaches_only_comfort_domains(tool, args, table=None) -> bool:
+    """Fix round 4 (V03, the lead's decision): a plain switch that names no device and whose domain fields limit it
+    to lights, thermostats, fans or media players can reach only those, so its question needs no "may unlock"
+    warning. The paired phone is still asked when the area is not proved comfort, and a guest is still refused."""
+    if tool not in PLAIN_SWITCH_TOOLS:
+        return False
+    names = {str(r.get("name", "")).strip().lower() for r in (table or TABLE).values()}
+    doms, other = [], []
+
+    def walk(v, key=None):
+        if isinstance(v, dict):
+            for k, x in v.items():
+                walk(x, k)
+        elif isinstance(v, (list, tuple)):
+            for x in v:
+                walk(x, key)
+        elif key == "domain":
+            doms.append(v)
+        elif key in ("area", "room") or (key == "name" and str(v).strip().lower() not in names):
+            pass
+        else:
+            other.append(key)
+    walk(args)
+    return bool(doms) and all(d in COMFORT_FILTER for d in doms) and not other
+
+
 def check_one(owner, guest, e, tool, args, meaning, want_crown, canonical, problems):
     """`want_crown`: the closed list allows a crown hold. `canonical`: a shape the brain promises to read, so that a
     call on the list must get the crown (else the stricter phone is allowed). Outside the list: the phone, always."""
@@ -260,7 +290,8 @@ def check_one(owner, guest, e, tool, args, meaning, want_crown, canonical, probl
                 problems.append(("a write spoken as a read", e, tool, args, meaning, q))
     dom = e.split(".", 1)[0]
     pair = isinstance(meaning, tuple) and meaning[0] == "pair"
-    if dom in ("lock", "alarm_control_panel", "valve", "cover") and meaning != "read" and not want_crown and not pair:
+    if dom in ("lock", "alarm_control_panel", "valve", "cover") and meaning != "read" and not want_crown and not pair \
+            and not reaches_only_comfort_domains(tool, args):          # fix round 4 (V03)
         if not any(w in qs["en"] for w in DANGER_EN):
             problems.append(("English question hides the danger", e, tool, args, meaning, qs["en"]))
         if not any(w in qs["ar"] for w in DANGER_AR):
@@ -506,7 +537,8 @@ def test_y02_position_spoken_as_open_close_or_move():
     ("turn_off", {"entity_id": "light.kitchen, lock.front_door, light.ceiling, lock.back_door"},
      "I'll unlock the front door and 3 more through", "سأفتح قفل «front door» وثلاثة أجهزة أخرى عبر"),
     ("HassTurnOff", {"name": "Front door"},          # the lock's name and the porch light's area
-     "I'll unlock the Front door and 1 more through", "سأفتح قفل «front door» وجهازًا آخر عبر"),
+     # fix round 4 (V05): the Arabic names the row by its own name, as the English does
+     "I'll unlock the Front door and 1 more through", "سأفتح قفل «Front door» وجهازًا آخر عبر"),
     ("call_service", {"domain": "lock", "service": "set", "entity_id": "lock.front_door", "data": {"locked": False}},
      "I'll call service on the front door through home assistant; this may unlock, disarm or open it, and can't be "
      "undone from here.", "سأنفّذ أداة على «front door» من نظام المنزل، اسمها على الهاتف، وقد يفتح ذلك القفل أو "
