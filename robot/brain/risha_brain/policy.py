@@ -891,7 +891,10 @@ class Policy:
         dc = str((row or {}).get("device_class") or "").lower()
         if domain == "cover":
             return dc not in COMFORT_COVER_CLASSES
-        return domain in set(hc.get("security_domains", ())) or dc in set(hc.get("security_device_classes", ()))
+        # fix round 8 (S02): the strict domains of house_rule (an image entity among them, a camera's picture) are
+        # security whatever the row says, as the security domains of the defaults are
+        return domain in set(hc.get("security_domains", ())) | set(house_rule.STRICT_DOMAINS) \
+            or dc in set(hc.get("security_device_classes", ()))
 
     def entity_class(self, entity: str, _depth: int = 0) -> str:
         """'comfort', 'security' or 'unclassed' for one Home Assistant entity, from the owner's table."""
@@ -1116,7 +1119,13 @@ class Policy:
         holds cctv, cam and the Arabic words): a plug named "Porch CCTV power" feeds a camera, and switching it off
         needs the paired phone."""
         from .app.house_line import _security_hint
-        return not _security_hint(entity, self.house_table.get(entity) or {})
+        row = self.house_table.get(entity) or {}
+        # fix round 8 (S04, the lead's decision): the camera words (house_rule.CAMERA_SOURCE_WORDS, English and Arabic,
+        # matched as H10 (2) matches them: "NVR1", "IPCam", "Blue Iris") in the row's own entity id or name also keep
+        # rule (e) off it: a plug that powers a video recorder feeds the cameras (the spec: "cameras and their power")
+        if any(house_rule._camera_word(t) for t in (entity, str(row.get("name") or ""))):
+            return False
+        return not _security_hint(entity, row)
 
     def _house_plain_words(self, texts: list) -> bool:
         """Rule (e) of house_rule: True when no security word or phrase of the existing lists (policy_defaults

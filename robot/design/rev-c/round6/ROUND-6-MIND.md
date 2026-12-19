@@ -1368,3 +1368,201 @@ None. No spoken string was added or changed; the T03 and H10 questions use the e
   reached.
 - The native Gulf review of the Arabic (no new string this round).
 - `docs/STATUS.md` brain and drawings counts (records engineer).
+
+## Fix round 8 (house commands: the four minor points of the eighth review (S01 to S04), the last fix round), 2026-12-19
+
+Source: the eighth review (`CHECK-MIND-6.md`, "Eighth review": verdict "ready after fixes", minor points S01 to S04,
+nits S05 and S06) and the lead's decisions of this fix round, which are binding: close the four minor points on the
+strict side by the rules already built, and change nothing else. Before: commit `21e778f` (committed and clean); its
+`brain/` is byte for byte that of `77c9ecf`, the commit the paid measuring of round 6 ran on. Every finding was first
+tried on a private copy of `77c9ecf` (`git archive` of `brain/`, the two spec files, `protocol/` and the evaluation
+owner table only; no unseen set): all four minor points and both nits are right as the review states them; none was
+found wrong. One more case of S02 turned up while reproducing it: an image entity the owner classed comfort was read
+with NO question and given to a guest; the same fix closes it. Built in `brain/` only (`house_rule.py`, `policy.py`,
+`app/confirm_text.py`, one new test file, three existing test files with the expectations listed below, the test
+counts in `brain/README.md` and `brain/VERIFICATION.md`). Nothing in `persona/`, `integration/`, `docs/`,
+`firmware/` or `protocol/` changed; the character's prompt and the home-control skill hold no sentence that is now
+untrue (they name no media class, input or image entity). No limit, speed, time budget, safety-controller behaviour,
+frozen scenario file or grader changed. No paid model call (USD 0). The unseen sets and their result folders were not
+opened or read. One slip, said plainly: one search over `persona/` (a `grep -r` for the media keys) ran without the
+exclusions for the unseen sets' folders; it matched nothing and printed nothing, so nothing of those sets was seen;
+every later search carried the exclusions.
+
+### The rule as built
+
+**H11: what KIND of thing a player is told to play (S01).** The media class of a search (the assistant's
+`HassMediaSearchAndPlay` `media_class`) and the media type of `play_media` (`media_content_type`) are judged by ONE
+closed list (`house_rule.PLAIN_MEDIA_CLASSES`, `MEDIA_CLASS_KEYS`), matched squeezed (case folded; spaces, hyphens and
+underscores out, so `tv_show` and `tvshow` are one entry):
+
+| Class or type | Verdict | Reason |
+|---|---|---|
+| album, artist, composer, contributing_artist, track, playlist, genre, podcast, music, movie, episode, season, tv_show, video | plain | the player's own music and film library |
+| app, apps, application, activity, input, source | the words (a search) or the content (`play_media`) name an app: plain only when that name is on H10's list of plain names (`PLAIN_SOURCE_NAMES`); a camera word gives the camera question; any other name is unreadable; an app search with no words names no app (unreadable) | H10 |
+| the media type form of T06 (`audio/...`, `video/...`, `image/...`) | read by its top type: audio as music, video as video (plain), image as image (unreadable) (`MEDIA_TYPE_TOP_CLASS`) | one list, not two |
+| every other class or type: image, directory, url, channel, game, an unknown word, a value that is not a text | unreadable (H5 (2)): the owner's paired phone with the warning form; a guest is refused with the sentence for a device the robot does not know | the lead's decision |
+
+A search with no media class is as before (T02: search words are words). The app types of `play_media` that fix round
+7 named `APP_TYPES` are now the "app" entry of this one list (the name is kept for readers).
+
+**S02: an image entity is a camera's picture.** `house_rule.CAMERA_DOMAINS` = camera, image. Rule (d) of the crown
+list (a provable read) excludes both; `image` is one of `STRICT_DOMAINS`; a list of image entities is a list of the
+cameras; the policy keeps every strict domain security whatever the owner's row says (`_locked_security`), so an image
+row the owner classed comfort is security too, and an image id with no row is security by its domain (H9). Reading
+one: the paired phone, spoken with the existing camera question ("I'll show the Front snapshot ..."); a guest hears the
+security sentence.
+
+**S03: mirroring and casting receivers are not plain inputs.** `airplay` and `cast` left `PLAIN_SOURCE_NAMES`
+("inputs"). `house_rule.NOT_PLAIN_SOURCE_NAMES` states, for the reader, the receivers that show another device's
+screen or stream (airplay, cast, chromecast, googlecast, miracast, screenmirroring, smartview, mirror); none of them is
+on the list, so each is unreadable by itself, as a source, as an app of `play_media` and as an app search. The generic
+wired and radio inputs and the listed music and film services stay.
+
+**S04: the camera words keep rule (e) off a plug.** `policy._row_words_ok`, the test rule (e) of the crown list uses
+for a row, now also refuses a row whose own entity id or name carries a camera word of `CAMERA_SOURCE_WORDS` (English
+and Arabic, matched as H10 (2) matches them: with digits after or before, camelCase split, the camera systems' names
+in any spacing). A switch, plug or other plain-switch device such as `switch.nvr_power`, `switch.dvr`,
+`switch.ipcam_plug` or a plug named "NVR1 power" or «مراقبة الحديقة» takes the paired phone for on, off and toggle,
+with or without a row. A plug whose id and name say nothing of what it feeds keeps the crown hold (V06, as recorded).
+
+### Findings
+
+| # | Verdict | What closed it | Evidence after the fix |
+|---|---|---|---|
+| S01 (minor) | right | H11 above (closed list of media classes and types, one list for both keys) | the review's four calls and F8's 60 calls in the classes app, image, directory, url, channel, game: the paired phone, a guest refused; "UniFi Protect" as an app search: "I'll show a camera on the Apple TV"; the others: the warning form in both languages. "Netflix" as an app search and every plain class: as before (no question) |
+| S02 (minor) | right (and the comfort-classed image row, found while reproducing it) | `CAMERA_DOMAINS`, image in `STRICT_DOMAINS`, `_locked_security` | `get_state` of `image.front` (security row), `image.garden` (owner's comfort row), `image.doorbell` and `image.spare_unit` (no row): phone, "I'll show ..." / «سأعرض الكاميرا ...», never "it changes nothing"; a guest hears the security sentence. Before: crown, crown, crown, and NO question for the comfort row |
+| S03 (minor) | right | `airplay` and `cast` off the list; `NOT_PLAIN_SOURCE_NAMES` | `select_source` "AirPlay", "Cast" (and 10 more spellings and receivers), the same as an app and as an app search: phone with the warning, a guest refused |
+| S04 (minor) | right | the camera words in rule (e) | `turn_off` of `switch.nvr_power` (no row), `switch.dvr` "Recorder", `switch.ipcam_plug`: phone (before: crown); `switch.relay_4`, `switch.pool_pump`, `light.porch` with no row: crown hold as before |
+| S05 (nit) | right; kept as built (the lead) | recorded beside M11 below | a guest asking for a no-row id of a lock, alarm panel, camera, siren, valve, cover (and now image) hears the security sentence; every id of that domain hears the same, so nothing is learned |
+| S06 (nit) | right; not built (the lead) | recorded for the wording pass | the English question would need only the existing domain words, but the Arabic has no noun for a lock, a light, a cover and so on in the question strings; the lead's decision: no new Arabic string now. The phone text shows the whole id |
+
+### Existing test expectations that changed
+
+Each is a place where the rule is now stricter, as the lead decided:
+
+1. `test_round6_housefix4.py`, `test_v06_a_plug_whose_row_says_nothing_keeps_the_crown_as_recorded`: `switch.nvr_power`
+   ("nvr" is a camera word) now asserts the paired phone (S04); `switch.relay_4` keeps the crown hold as before.
+2. `test_round6_housefix6.py`, `TEXT_KEYS["media_content_type"]` (the plain values of the type key, used by
+   `test_h8_plain_values_of_every_text_key_run_with_no_question` and `test_h8_g2_the_plain_forms_are_counted`):
+   "channel" and "image/jpeg" left the plain values (S01, H11); "music", "video", "playlist", "audio/mpeg",
+   "video/mp4" stay. The G2 test there still counts 40 or more calls, all with no question.
+3. `test_round6_housefix7.py`: the test's own stated lists follow the lead's decisions: `PLAIN_INPUTS` without
+   "airplay" and "cast", which joined `NEVER_PLAIN` (with "chromecast" and "smartview"); "AirPlay" and "Cast" moved
+   from `PLAIN_NAMES` to `NOT_PLAIN_NAMES` (so the parametrised plain-name test has 2 cases fewer, and the
+   not-plain checks 2 names more) (S03); `READ_OK` (rule (d)) excludes image as well as camera (S02).
+
+No test was deleted, skipped, marked to fail or weakened.
+
+### The equivalence proof (what lets the paid figures stand)
+
+`equiv8.py` (kept in the round 6 scratch folder `housefix8/exp/`, for the examiner) runs every house call shape the
+product itself gives the model and the reviewers' plain comfort sets through the real `Policy.decide` and the real
+question builder, on the private copy of `77c9ecf` and on the fixed tree, and compares the owner's decision, its
+confirmation, both spoken questions and a guest's decision with the switch on and off: the `[house]`-line rows of four
+fixture tables with the known setting keys (254 calls), the home-control skill's examples (32), the smoke list's
+fixtures (the evaluation household's entity ids with the evaluation harness's house tools, 57), and the seventh and
+eighth reviews' `g2count` sets (242 and 28): 613 calls.
+
+| | Calls | Identical | Different |
+|---|---|---|---|
+| all | 613 | 605 | 8 |
+
+The 8 that differ are one shape, all S01: `play_media` with `media_content_type` "channel" and the content "12345" on
+four media players (the `g2count7`/`g2count8` form, in two sets). Before: no question, a guest with the switch on
+allowed. Now: the paired phone with the warning form; a guest is refused with the unclassed sentence (also when the
+switch is off, where before the guest heard the guests-off sentence). No other decision and no other spoken question
+changed; no call became looser.
+
+### Counts of the plain forms (G2 and the guest path)
+
+| Set of plain calls | Calls | Owner, no question: before / after | Guest (switch on) allowed: before / after |
+|---|---|---|---|
+| the lead's G2 list (`g2_calls` of the new test: search by words with no class and with each of the 14 plain classes, plain titles, the listed apps by search and by source, the generic inputs, play_media by music types, lights, climate, a fan, blinds, volume, pause) | 60 | 60 / 60 | 60 / 60 |
+| the equivalence set above | 613 | 586 / 578 | 586 / 578 |
+| the seventh review's `g2count7`: fixture table / its own table | 46 / 81 | 46 / 46; 81 / 78 | 46 / 46; 81 / 78 |
+| the eighth review's `g2count8`: fixture table / its own table | 46 / 107 | 46 / 46; 107 / 104 | 46 / 46; 107 / 104 |
+
+The calls that fell are exactly the "channel" calls of the equivalence proof (3 in each review table). That is what
+the lead's list says ("channel" is not a plain class), and it is a cost the founder should know: tuning a TV to a
+channel by number through `play_media` now asks the owner's phone, and a guest cannot do it. The lead may put
+"channel" on the plain list with a reason if that is wanted; it was not put there here, because the decision names it
+as unreadable. A guest with the switch off was allowed 0 calls before and after.
+
+### Tests and counts
+
+- New file `brain/tests/test_round6_housefix8.py`: 62 tests. On `77c9ecf` 54 of them fail (every S01 to S04 point)
+  and 8 pass (the guards that must hold on both trees: the plain plugs keep the crown, other reads keep theirs, the G2
+  count, the generator repeats); on the fixed tree 62 pass. They hold: the closed lists stated once as data and
+  checked against the code; the review's searches and its F8 calls; a matrix of every media class of the house system
+  (and its media types), 20 made-up classes, 9 spellings and 5 values that are not a text, times 32 search words
+  (plain titles, listed apps, unlisted apps, camera names, addresses), for the owner and a guest with the switch on
+  (1,824 calls; a plain class must decide exactly as no class); the same list for the media type of `play_media`
+  (320 calls, the T06 form included); 2,400 further calls from a seeded generator (seed 20261227, no clock); S02 on
+  rows, the comfort-classed row and no-row ids with three read tools, the list, and the reads that keep the crown;
+  S03 with 12 spellings and receivers by three routes; S04 with 10 no-row ids and 4 rows, every camera word of the
+  code, and 4 plain plugs that keep the crown; G2 with 60 calls.
+- Planted faults (`plants_fix8.py`, each in its own fresh copy, run against the round 6 house test files,
+  `test_round6_fixround.py` and `test_policy.py`, 843 tests): the class list opened, caught by 9 tests; image dropped
+  from the camera treatment, 14; "cast" put back on the inputs, 9 (fix rounds 7 and 8); the camera words dropped from
+  rule (e), 15 (fix rounds 4 and 8). 4 of 4 caught; the clean files were unchanged after.
+- Round 6 brain tests (12 files): 912 passed (852 collected before this round in 11 files; +62 new, -2 moved names).
+- Whole brain suite: 2289 passed in 681 s (2229 before this fix round); `brain/README.md` and `brain/VERIFICATION.md`
+  set by `scripts/doc_counts.py`, its `--check` passes.
+- Persona tests: 120 passed (unchanged; nothing in `persona/` changed).
+
+### New Arabic strings for the native review
+
+None. No spoken string was added or changed: S01 and S03 use the existing warning form, S02 the existing camera
+question («سأعرض الكاميرا ...»), S04 the existing switch verbs with the warning.
+
+### Checks
+
+- The whole check (`integration/run_all.sh`, once, not cut off; the machine was quiet, load below 1): every step passed
+  except two. (1) The brain count check, stale (2229) before the counts were written; it passes after. (2) The
+  differential test of the virtual and the C++ controller: 81 of 82 agree; `b_emergency_stop_step` differed after the
+  test client itself paused its heartbeats for 93 ms (the virtual controller then saw the link lost). Nothing in this
+  fix round touches either controller or the differential (only the house rule, the policy's house checks and the
+  question text changed). Run alone 3 times as the landing record says (`run_diff.py b_emergency_stop_step --repeat
+  3`): 3 of 3 agree exactly. Recorded as a timing miss of the test client under its own scheduling, not a fault; the
+  limit was not touched. The other steps: firmware 187 of 187, host smoke and quick start passed, protocol scenarios
+  passed, protocol 334 passed, persona 120, brain 2289 (no speed test missed), integration 73 and 73, the gap map
+  passed, cross-package 18 pass with 0 warnings and 0 failures, brain-lost standing 931.8 / 983.0 / 989.2 ms, arcs
+  and spins 876.5 / 901.3 / 974.3 ms, the tall case 1275.9 / 1280.1 / 1334.1 ms (budget 1400 ms).
+- Character validators: `validate_expressions.py`, `check_skills.py`, `evals/run.py --validate` (78 scenarios),
+  `evals/run.py --selftest`, `heldout_r7b/run_r7b.py --check`, `heldout_r8/run_r8.py --check` and
+  `gen_expressions.py --check` all pass (r7b and r8 note files changed since their freeze, allowed, as before).
+- `docs/check_docs.py` fails only on `docs/STATUS.md`'s brain test count (2229, now 2289), as expected; `docs/` was not
+  touched.
+- sha256 unchanged: `design/spec.json` and `design/rev-c/spec.json` 7c9fa276442d314586af05a4d58c400a8ea370070bc9c825b1998711a2ce1059,
+  `protocol/limits.json` 9dc2e59be23aac36ebc850c6a0a868ef521a249f0a4d6f6401bdf9e4fffc2204. `git status` shows changes in
+  `brain/` and this file only.
+
+### Still open
+
+- The cost of S01, for the lead: `play_media` of a TV channel by number (media type "channel") now asks the owner's
+  phone and a guest cannot do it (8 calls of the reviewers' plain sets; above). The lead's list names "channel" as not
+  plain; putting it on the plain list, with a reason, is the lead's call.
+- S05 (nit), kept as built by the lead's decision, beside M11 (a spec decision, open): a guest who names an id with no
+  row of a lock, alarm panel, camera, image, siren, valve or cover hears the security sentence rather than the
+  unclassed sentence H9 (2) names. Every id of that domain hears the same sentence, so nothing is learned.
+- S06 (nit), for the wording pass: name the kind of a device with no row in the question ("the side lock", "the porch
+  light"). It needs new Arabic nouns in the question strings, which the lead deferred; the phone text already shows the
+  whole id.
+- V06 (what each plug feeds), the set-up page that marks a player's own inputs and apps, and the owner setting for
+  plain-media hosts: open, as before. A plug whose id and name say nothing still takes the crown hold.
+- What the house system and its players do with each media class, an image entity's state and a casting input is taken
+  from their documentation as known here; nothing was tried on a real house server or TV.
+- The native Gulf review of the Arabic (no new string this round).
+- `docs/STATUS.md` brain count (records engineer).
+- The scripts of this fix round, kept for the examiner in the round 6 scratch folder `housefix8/exp/`: `repro8.py`
+  (the findings before and after), `equiv8.py` (the equivalence proof), `g2count_fix8.py`, `plants_fix8.py`, with
+  their outputs.
+
+### The lead's decision on "channel" (2026-12-19, after fix round 8)
+
+"channel" stays off the plain list. Tuning a TV to a channel by number through the play command asks the owner's
+phone with the warning form, and a guest cannot do it. The reason: in a house whose camera recorder is fed into the
+TV distribution, a channel number shows a camera, and the brain cannot tell such a channel from a broadcast one. The
+cost is a convenience cost for one kind of command (the 8 calls above); no security rule gets looser. It is the same
+open point as the plugs, the player's own inputs and the plain-media hosts: when the set-up page can ask the owner
+which channels, inputs and plugs are plain, "channel" can come back for the ones the owner names.

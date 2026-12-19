@@ -15,7 +15,7 @@ protocol and firmware installs applied. One heavy job at a time, `nice -n 19`, 4
 
 | Check | Command | Result |
 |---|---|---|
-| Full suite | `python3 -m pytest -q -p no:cacheprovider tests` | <!-- suite-count -->2229 passed in 672 s (2026-12-19)<!-- /suite-count -->, 0 failed, 0 skipped |
+| Full suite | `python3 -m pytest -q -p no:cacheprovider tests` | <!-- suite-count -->2289 passed in 681 s (2026-12-19)<!-- /suite-count -->, 0 failed, 0 skipped |
 | Before the brain work (after the step 8 patches) | same | 408 failed, 858 passed (1266) |
 | Revision B base | same | 1223 passed |
 | Quickstart on the virtual controller | `examples/quickstart.py` | exit 0: stands, turns 90 deg and glides 40 cm, rises to tall, `go` refused in tall (no motion), sits |
@@ -165,6 +165,20 @@ closed list of generic inputs and music, radio and film services; everything els
 to a guest. Search words may hold "/" and ":" as words (T02). No limit, speed, time budget or safety-controller
 behaviour changed.
 
+### Round 6, fix round 8: house commands, the four minor points of the eighth review (S01 to S04) (2026-12-19), after the eighth review in `design/rev-c/round6/CHECK-MIND-6.md`
+
+| Check | Result |
+|---|---|
+| Full suite | 2289 passed in 681 s, 0 failed, 0 skipped (2229 before), inside `integration/run_all.sh` (the brain count check failed only until README and VERIFICATION were brought to this run's count; no speed test missed) |
+| New tests | 62 in `test_round6_housefix8.py` (S01: one closed list of media classes and media types, a matrix of 1,824 searches and 320 `play_media` calls, 2,400 further calls from a seeded generator; S02: image entities read like cameras; S03: 12 mirroring and casting names by three routes; S04: camera words in a plug's id or name; G2 with 60 plain calls). On the tree the review read (commit `77c9ecf`): 54 fail, 8 pass (the 8 guard what must keep working) |
+| Changed tests | 3 files: in `test_round6_housefix4.py` `switch.nvr_power` now needs the phone (S04); in `test_round6_housefix6.py` the media type "channel" and "image/jpeg" left the plain values (S01); in `test_round6_housefix7.py` the test's lists follow S02 and S03 ("AirPlay" and "Cast" moved from the plain names to the names off the list, so its parametrised plain-name test has 2 cases fewer) |
+
+Stricter only: a search or a `play_media` call is plain only for a media class or type of the player's own music and film
+library, or an app class whose app is on the short list; every other class (image, directory, url, channel, game, an
+unknown word) needs the paired phone and is refused to a guest. An image entity is read like a camera (the phone). AirPlay
+and Cast are not plain inputs. A plug whose id or name carries a camera word needs the phone. No limit, speed, time budget
+or safety-controller behaviour changed.
+
 ## 0a. Review fixes, 2026-12-04
 
 Run in the project container (Linux x86-64, 4 cores shared with background CAD and simulation jobs),
@@ -200,7 +214,7 @@ Nothing was run on hardware.
 
 ## 1. The test suite
 
-Latest run: <!-- suite-count -->2229 passed in 672 s (2026-12-19)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
+Latest run: <!-- suite-count -->2289 passed in 681 s (2026-12-19)<!-- /suite-count --> (written by `scripts/doc_counts.py`; the revision B record below is kept as it was).
 
 ```
 $ cd robot/brain && python3 -m pytest tests -q

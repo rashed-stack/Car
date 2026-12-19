@@ -469,9 +469,15 @@ def test_v06_a_plug_whose_row_says_nothing_keeps_the_crown_as_recorded():
     """V06 (recorded, the rule as written): a plug whose id, name and area say nothing of what it feeds is switched
     with a crown hold; a guest never gets it."""
     owner, guest = owner_guest()
-    for tool, args in (("turn_off", {"entity_id": "switch.nvr_power"}), ("turn_on", {"entity_id": "switch.relay_4"})):
+    for tool, args in (("turn_on", {"entity_id": "switch.relay_4"}),):
         d = owner.decide(HA + tool, args)
         assert d.behavior == "ask" and d.confirm_by == "crown_or_phone", d
+        assert guest.decide(HA + tool, args).behavior == "deny"
+    # fix round 8 (S04, the lead's decision): "nvr" in the id is a camera word (house_rule.CAMERA_SOURCE_WORDS), so
+    # switch.nvr_power no longer "says nothing": it powers the cameras' recorder and needs the paired phone
+    for tool, args in (("turn_off", {"entity_id": "switch.nvr_power"}),):
+        d = owner.decide(HA + tool, args)
+        assert d.behavior == "ask" and d.confirm_by == "phone", d
         assert guest.decide(HA + tool, args).behavior == "deny"
 
 

@@ -57,7 +57,9 @@ TEXT_KEYS = {
                           "spotify:track:4uLU6hMCjMI75M1A2tKUQC", "37i9dQZF1DXcBWIGoYBM5M", "Morning news", "5",
                           "Mission: Impossible", "Vol. 2", "Simon & Garfunkel", "فيروز", "Don’t Stop Me Now"]),
     "media_content_type": ("play_media", {"entity_id": TV, "media_content_id": "spotify:playlist:evening"},
-                           ["music", "video", "playlist", "channel", "audio/mpeg", "video/mp4", "image/jpeg"]),
+                           # fix round 8 (S01, H11: one closed list of media classes and types): "channel" and
+                           # "image/jpeg" (an image) left the plain values; they are unreadable now
+                           ["music", "video", "playlist", "audio/mpeg", "video/mp4"]),
     "source": ("select_source", {"entity_id": TV}, ["HDMI 1", "Radio", "Netflix", "Disney+", "TV", "Live TV"]),
     "search_query": ("HassMediaSearchAndPlay", {"entity_id": TV},
                      ["jazz for a rainy evening", "Mission: Impossible", "فيروز", "the news", "example.com"]),

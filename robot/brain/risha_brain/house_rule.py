@@ -49,7 +49,13 @@ HOUSE_DOMAINS = frozenset((
     "humidifier", "water_heater", "remote", "lawn_mower", "device_tracker", "person", "zone", "notify", "event",
     "update", "image", "text", "time", "date", "datetime", "todo", "calendar", "weather", "group",
     "timer", "counter", "homeassistant"))
-STRICT_DOMAINS = (LOCK, ALARM, CAMERA, VALVE, COVER, SIREN)
+# Fix round 8 (S02, the lead's decision): the domains whose read is VIEWING A CAMERA. "camera": the house system's live
+# camera; "image": its image entities, which are most often a camera's snapshot, and whose state carries a link (with
+# an access token) to that picture. Both are treated alike wherever the camera is: never on rule (d) of the crown list,
+# a strict domain, a list of them is a list of the cameras, and a guest hears the security sentence.
+IMAGE = "image"
+CAMERA_DOMAINS = (CAMERA, IMAGE)
+STRICT_DOMAINS = (LOCK, ALARM, CAMERA, VALVE, COVER, SIREN, IMAGE)
 # Fix round 5 (H6, the closed list of rule (e)): the domains whose switch on, off and toggle in the house system switch
 # the device itself on or off, and nothing else: a plug or relay (switch), a light, a fan, a helper toggle
 # (input_boolean), a media player, a thermostat, a humidifier, a remote. A row of one of these that is security only by
@@ -70,7 +76,7 @@ CROWN_LIST = {
     ALARM: {"ops": ("arm",), "state": ARMED_STATES},                          # (b) arming an alarm panel
     COVER: {"ops": ("close", "off"), "state": ("closed",), "position": CLOSED_POSITION},   # (c) closing
     VALVE: {"ops": ("close", "off"), "state": ("closed",), "position": CLOSED_POSITION},   # (c) closing
-    "read": "a provable read of a device that is not a camera",              # (d)
+    "read": "a provable read of a device that is not a camera (CAMERA_DOMAINS: camera, image)",   # (d)
     "plain_switch": ("on", "off", "toggle"),                                  # (e) other domains, no security word
     "list": "a read-only list of devices",                                    # (f)
 }
@@ -402,14 +408,13 @@ SEARCH_RULE = {
 # name, a streaming box opens the app of that name), and the content of play_media when its type says it names an
 # app, an input or a source (APP_TYPES; the player then opens that app).
 SOURCE_NAME_KEYS = ("source",)
-APP_TYPES = ("app", "apps", "application", "activity", "input", "source")      # squeezed, case folded
+# The app types of play_media (squeezed, case folded) are now the "app" entry of H11's one list (PLAIN_MEDIA_CLASSES).
 PLAIN_SOURCE_NAMES = {
     # (a) generic inputs of a TV, a receiver or a speaker, each with an optional number of one or two digits ("HDMI 2",
     # "AV1"): the name of a socket or a tuner, which the player has whatever is plugged in; it opens no app
     "inputs": (("hdmi", "hdmiarc", "hdmiearc", "tv", "livetv", "antenna", "aerial", "cable", "satellite", "av", "aux",
                 "component", "composite", "optical", "coaxial", "usb", "bluetooth", "tuner", "radio", "fm", "am",
-                "dab", "dab+", "cd", "phono", "linein", "analog", "analogue", "digital", "game", "pc", "dvd", "bluray",
-                "airplay", "cast"),
+                "dab", "dab+", "cd", "phono", "linein", "analog", "analogue", "digital", "game", "pc", "dvd", "bluray"),
                "a socket, a tuner or a receiver of the player itself; the name says which, not what feeds it"),
     # (b) well-known music, radio and film services that show no picture of the home: each plays its own catalogue
     # from its own servers. NOT on the list: a browser, a home-control app, a camera maker's or a doorbell's app, a
@@ -418,6 +423,15 @@ PLAIN_SOURCE_NAMES = {
                   "primevideo", "amazonprimevideo", "amazonmusic", "disney+", "tunein", "tuneinradio", "deezer",
                   "tidal", "anghami", "shahid"),
                  "a music, radio or film service that plays its own catalogue and shows no picture of the home"),
+}
+# Fix round 8 (S03, the lead's decision): receivers that show ANOTHER device's screen or stream are no plain input: what
+# they show is whatever someone sends (a phone mirroring a camera app included). Stated for the reader; none of them is
+# on the list above, so each is unreadable by itself (squeezed, as the list is matched).
+NOT_PLAIN_SOURCE_NAMES = {
+    "airplay": "the TV's receiver for another device's mirrored screen or stream (left the list in fix round 8)",
+    "cast": "the TV's receiver for a stream another device casts to it (left the list in fix round 8)",
+    "chromecast": "a casting receiver", "googlecast": "a casting receiver", "miracast": "screen mirroring",
+    "screenmirroring": "screen mirroring", "smartview": "a maker's screen mirroring", "mirror": "screen mirroring",
 }
 _INPUT_NUMBER_RE = re.compile(r"\d{1,2}")
 
@@ -445,6 +459,39 @@ def plain_source_name(text: str) -> bool:
 #     which is judged by its own key. Lower-case ASCII, one of three top types, no parameters.
 MEDIA_TYPE_KEYS = ("media_content_type",)
 MEDIA_TYPE_RE = re.compile(r"(audio|video|image)/[a-z0-9][a-z0-9.+\-]{0,40}")
+
+# ------------------------------------------------------------------ H11: what KIND of thing is played (fix round 8, S01)
+# The media class of a search (the assistant's HassMediaSearchAndPlay `media_class`) and the media type of play_media
+# (`media_content_type`) select what kind of thing the player finds or plays. ONE closed list for both keys, matched
+# squeezed (NFKC, case folded, spaces, hyphens and underscores out: "tv_show" and "tvshow" are one entry).
+MEDIA_CLASS_KEYS = ("media_class", "media_content_type")
+PLAIN_MEDIA_CLASSES = {
+    # (a) the player's own music and film library: a title, an artist, a series; it shows no picture of the home
+    "plain": (("album", "artist", "composer", "contributingartist", "track", "playlist", "genre", "podcast", "music",
+               "movie", "episode", "season", "tvshow", "video"),
+              "the player's own music and film library"),
+    # (b) the words or the content name an app, an input or a source of the player: plain only when that name is on
+    #     H10's closed list of plain source and app names (PLAIN_SOURCE_NAMES, squeezed); any other name is unreadable
+    "app": (("app", "apps", "application", "activity", "input", "source"),
+            "names an app, an input or a source: judged by the closed list of plain names (H10)"),
+}
+# Every other class or type (image, directory, url, channel, game, anything unknown, anything that is not a text) makes
+# the call unreadable (H5 (2)): the owner's paired phone with the warning form; a guest is refused.
+# The media type form of T06 ("audio/mpeg", "video/mp4", "image/jpeg") is judged by the same list through its top type:
+MEDIA_TYPE_TOP_CLASS = {"audio": "music", "video": "video", "image": "image"}
+APP_TYPES = PLAIN_MEDIA_CLASSES["app"][0]          # the name fix round 7 gave the app types of play_media (one list)
+
+
+def media_class_kind(value) -> tuple[str, str]:
+    """H11 (fix round 8): ("plain" | "app" | "unreadable", why) for a media class or a media type."""
+    if not isinstance(value, str):
+        return "unreadable", "a media class that is not a text"
+    m = MEDIA_TYPE_RE.fullmatch(value)
+    sq = MEDIA_TYPE_TOP_CLASS[m.group(1)] if m else squeeze(value)
+    for kind, (names, _why) in PLAIN_MEDIA_CLASSES.items():
+        if sq in names:
+            return kind, ""
+    return "unreadable", "a media class or type the brain does not read as music, film or a listed app"
 CAMERA_SOURCE_WORDS = {
     "camera": "a camera", "cameras": "cameras", "cam": "a camera", "cams": "cameras", "webcam": "a camera",
     "ipcam": "a camera", "cctv": "closed-circuit cameras", "nvr": "a network video recorder (the cameras' recorder)",
@@ -979,10 +1026,20 @@ def read_call(short: str, args, table: dict | None = None, *, require_rows: bool
         elif not all(_kind_ok(v, kind) for v in vals):
             bad(f"a {k} value that is not a {kind}")
         r.settings.append(k)
+    # H11 (fix round 8, S01): the media class of a search and the media type of play_media are on one closed list
+    for k in MEDIA_CLASS_KEYS:
+        for t in settings.get(k, []):
+            if media_class_kind(t)[0] == "unreadable":
+                bad(media_class_kind(t)[1])
     # H10 (fix round 7): play_media told to open an app, an input or a source names it by its content: the same
-    # closed list of plain names as a source
-    if any(isinstance(t, str) and squeeze(t) in APP_TYPES for t in settings.get("media_content_type", [])):
-        for v in contents:
+    # closed list of plain names as a source. H11 (fix round 8, S01): so do the search words of a search whose class
+    # names an app; a search for an app that gives no words names no app the brain can read.
+    app_named = [(k, w) for k, w in (("media_content_type", contents), ("media_class", settings.get("search_query", [])))
+                 if any(media_class_kind(t)[0] == "app" for t in settings.get(k, []))]
+    for k, words in app_named:
+        if not words:
+            bad("an app named by no words the brain can read")
+        for v in words:
             ak, why = source_kind(v)
             if ak == "camera":
                 r.camera_media = True
@@ -1033,7 +1090,7 @@ def entity_on_list(r: Reading, entity: str, *, plain_words_ok: bool = True) -> b
     if any(g not in ("homeassistant", d) for g in r.domains):
         return False                             # a domain field that is not this device's: cannot be read
     if r.op == "read":
-        return d != CAMERA                       # (d)
+        return d not in CAMERA_DOMAINS           # (d); fix round 8 (S02): an image entity is a camera's picture
     rule = CROWN_LIST.get(d)
     if isinstance(rule, dict):                   # (a), (b), (c)
         if r.op in rule["ops"]:
@@ -1057,7 +1114,7 @@ def confirm_by(r: Reading, entity_class, plain_words_ok: bool, table: dict | Non
     if r.camera_media:
         return "phone", "a camera's picture played on another device"          # V04: viewing a camera
     if r.op == "list" and not r.devices and not r.unresolved:
-        if CAMERA in r.domains or CAMERA in r.device_classes:
+        if any(c in r.domains or c in r.device_classes for c in CAMERA_DOMAINS):     # fix round 8 (S02)
             return "phone", "a list of the cameras"
         return "crown_or_phone", "a read-only list of devices"                     # (f)
     if r.unreadable:

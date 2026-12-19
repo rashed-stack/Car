@@ -53,7 +53,8 @@ PLAIN_SWITCH = {"switch", "light", "fan", "input_boolean", "media_player", "clim
 for _d in PLAIN_SWITCH:
     CROWN_VERBS[_d] = {"on", "off", "toggle"}
 # (d) a read of a device that is not a camera: crown or phone for every domain but the camera
-READ_OK = lambda d: d != "camera"  # noqa: E731
+# fix round 8 (S02, the lead's decision): an image entity is a camera's picture; reading it needs the phone
+READ_OK = lambda d: d not in ("camera", "image")  # noqa: E731
 # The ways a call can be more than plain (H9 (3)): each makes it unreadable or phone-only, whatever the verb
 COLUMNS = ("plain", "unknown_key", "target_key", "wrong_kind", "address", "security_word")
 
@@ -388,8 +389,10 @@ def test_h9_one_code_path_the_reading_lists_the_no_row_devices():
 
 PLAIN_INPUTS = {"hdmi", "hdmiarc", "hdmiearc", "tv", "livetv", "antenna", "aerial", "cable", "satellite", "av", "aux",
                 "component", "composite", "optical", "coaxial", "usb", "bluetooth", "tuner", "radio", "fm", "am", "dab",
-                "dab+", "cd", "phono", "linein", "analog", "analogue", "digital", "game", "pc", "dvd", "bluray",
-                "airplay", "cast"}
+                "dab+", "cd", "phono", "linein", "analog", "analogue", "digital", "game", "pc", "dvd", "bluray"}
+# fix round 8 (S03, the lead's decision): "airplay" and "cast" left the list (they show another device's screen or
+# stream) and are never plain
+
 PLAIN_SERVICES = {"netflix", "youtube", "youtubemusic", "youtubekids", "spotify", "applemusic", "appletv", "appletv+",
                   "primevideo", "amazonprimevideo", "amazonmusic", "disney+", "tunein", "tuneinradio", "deezer", "tidal",
                   "anghami", "shahid"}
@@ -399,7 +402,7 @@ NEVER_PLAIN = {"unifiprotect", "protect", "blueiris", "motioneye", "frigate", "r
                "synologysurveillance", "surveillancestation", "homeassistant", "smartthings", "alexa", "plex", "kodi",
                "jellyfin", "emby", "vlc", "browser", "chrome", "firefox", "silk", "screenmirroring", "miracast",
                "mirror", "camera", "cameras", "nvr", "dvr", "cctv", "doorbell", "intercom", "webcam", "files",
-               "gallery", "photos"}
+               "gallery", "photos", "airplay", "cast", "chromecast", "smartview"}
 
 
 def _squeeze(text):
@@ -434,7 +437,7 @@ def test_h10_the_lists_of_the_code_are_the_stated_ones():
 PLAIN_NAMES = ["HDMI 1", "HDMI 2", "HDMI-3", "hdmi_4", "HDMI1", "HDMI ARC", "HDMI eARC", "TV", "Live TV", "Antenna",
                "Cable", "Satellite", "AV", "AV 2", "AUX", "Optical", "Coaxial", "USB", "Bluetooth", "Tuner", "Radio",
                "FM", "AM", "DAB", "DAB+", "CD", "Phono", "Line In", "Line-in", "Analog", "Digital", "Game", "PC",
-               "DVD", "Blu-ray", "AirPlay", "Cast", "Netflix", "YouTube", "YouTube Music", "Spotify", "Apple Music",
+               "DVD", "Blu-ray", "Netflix", "YouTube", "YouTube Music", "Spotify", "Apple Music",
                "Apple TV", "Apple TV+", "Prime Video", "Disney+", "TuneIn", "Deezer", "Tidal", "Anghami", "Shahid",
                "ＨＤＭＩ １", "NETFLIX", "  Spotify "]
 # The review's F7 names, with numbers, spacings, capitals, look-alike letters, other scripts, and other names
@@ -460,6 +463,7 @@ NOT_PLAIN_NAMES = [
     "", " ", "-", "1", "12", "HDMI 1 2 3", "UniFi", "Ubiquiti", "Hikvision", "Dahua", "Amcrest", "Lorex", "Swann",
     "Annke", "Uniview", "Axis", "Milestone", "Agent DVR", "iSpy", "ZoneMinder", "Shinobi", "Scrypted", "go2rtc",
     "Doorbird", "Aqara", "SimpliSafe", "ADT", "Abode", "Canary", "Logitech Circle",
+    "AirPlay", "Cast",                     # fix round 8 (S03): moved here from PLAIN_NAMES
 ]
 
 

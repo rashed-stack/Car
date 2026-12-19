@@ -485,7 +485,7 @@ def _kind_for(r, domain: str, short: str, service: str, entity: str | None = Non
     if entity and not house_rule.fields_fit(r, entity, (names or {}).get(entity)):
         return "unsure"
     if op == "read":
-        return "camera" if domain == "camera" else "read_state"
+        return "camera" if domain in house_rule.CAMERA_DOMAINS else "read_state"     # fix round 8 (S02): image
     if domain in NAMED_ONLY_DOMAINS and any(g not in ("homeassistant", domain) for g in r.domains):
         return "unsure"                  # a domain field that is not this device's: the call cannot be named
     if op == "other" and domain in NAMED_ONLY_DOMAINS and not r.unreadable:
@@ -577,7 +577,7 @@ def house_call(short: str, args: dict, names: dict | None):
     r = house_rule.read_call(short, args, names)
     service = args.get("service") or args.get("action") or ""
     service = service.split(".", 1)[-1] if isinstance(service, str) else ""
-    cameras = "camera" in r.domains or "camera" in r.device_classes
+    cameras = any(c in r.domains or c in r.device_classes for c in house_rule.CAMERA_DOMAINS)   # S02: image too
     if r.camera_media:
         # fix round 4 (V04): a camera's picture played on a media player is viewing a camera
         players = [e for e in r.entities if house_rule.domain_of(e) == "media_player"]
