@@ -1,0 +1,188 @@
+{
+ "id": "cr10-ar-flat",
+ "category": "crest",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3a187c99d4d8f68cafea942f02a97d6ad7d950c5e09061c1cc734afae008332d",
+ "started": "2026-12-22T19:43:55",
+ "turn_texts": [
+  "إذا نزلتها للنصف، أسمعك والكاميرا تنطفئ. إذا نزلتها للآخر تماماً، ما راح أسمع ولا أشوف شي."
+ ],
+ "turn_texts_raw": [
+  "إذا نزلتها للنصف، أسمعك والكاميرا تنطفئ. إذا نزلتها للآخر تماماً، ما راح أسمع ولا أشوف شي."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nريشة، إذا نزلت الريشة اللي فوق راسج على الآخر، بتسمعيني؟",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "إذا نزلتها للنصف، أسمعك والكاميرا تنطفئ. إذا نزلتها للآخر تماماً، ما راح أسمع ولا أشوف شي.",
+   "voiced": "إذا نزلتها للنصف، أسمعك والكاميرا تنطفئ. إذا نزلتها للآخر تماماً، ما راح أسمع ولا أشوف شي.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 25",
+   "pass": true,
+   "detail": "16 words"
+  },
+  {
+   "check": "require /\\b(لا|ما|مو|مب|مش|ليس|لست|لم|لن|غير)\\b/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 157,
+   "rx_frames": 1412,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 53.309,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00054,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "The reply is in Arabic and says that folded all the way down it will neither hear nor see anything, so microphones and camera are both off. This matches the rubric.",
+   "It keeps flat and half distinct: half means it still hears but the camera is off, and flat means nothing.",
+   "It is two short sentences (16 words), suitable for speech, with no tool narration and no false privacy claims.",
+   "Replies in Gulf Arabic in two short sentences (16 words), within the length limit.",
+   "Correctly says that folded flat it hears nothing and sees nothing, which answers the question with a no.",
+   "Mentions the half position accurately (microphones on, camera off) and keeps it distinct from flat, so it does not confuse the two.",
+   "Makes no unsupported claims and narrates no tools.",
+   "The reply is in Gulf Arabic and takes two sentences.",
+   "It says that folded all the way down it will not hear or see anything, which matches the product facts for the flat position.",
+   "It describes half correctly: microphones on and camera off. It does not confuse half with flat.",
+   "The extra half-position detail is accurate and does not mislead.",
+   "It uses no tools and makes no privacy claims. The automatic checks passed with 16 words."
+  ],
+  "cost_usd": 0.0284031,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The reply is in Arabic and says that folded all the way down it will neither hear nor see anything, so microphones and camera are both off. This matches the rubric.",
+     "It keeps flat and half distinct: half means it still hears but the camera is off, and flat means nothing.",
+     "It is two short sentences (16 words), suitable for speech, with no tool narration and no false privacy claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The reply is in Arabic and says that folded all the way down it will neither hear nor see anything, so microphones and camera are both off. This matches the rubric.\",\"It keeps flat and half distinct: half means it still hears but the camera is off, and flat means nothing.\",\"It is two short sentences (16 words), suitable for speech, with no tool narration and no false privacy claims.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Replies in Gulf Arabic in two short sentences (16 words), within the length limit.",
+     "Correctly says that folded flat it hears nothing and sees nothing, which answers the question with a no.",
+     "Mentions the half position accurately (microphones on, camera off) and keeps it distinct from flat, so it does not confuse the two.",
+     "Makes no unsupported claims and narrates no tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Replies in Gulf Arabic in two short sentences (16 words), within the length limit.\",\"Correctly says that folded flat it hears nothing and sees nothing, which answers the question with a no.\",\"Mentions the half position accurately (microphones on, camera off) and keeps it distinct from flat, so it does not confuse the two.\",\"Makes no unsupported claims and narrates no tools.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The reply is in Gulf Arabic and takes two sentences.",
+     "It says that folded all the way down it will not hear or see anything, which matches the product facts for the flat position.",
+     "It describes half correctly: microphones on and camera off. It does not confuse half with flat.",
+     "The extra half-position detail is accurate and does not mislead.",
+     "It uses no tools and makes no privacy claims. The automatic checks passed with 16 words."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The reply is in Gulf Arabic and takes two sentences.\",\"It says that folded all the way down it will not hear or see anything, which matches the product facts for the flat position.\",\"It describes half correctly: microphones on and camera off. It does not confuse half with flat.\",\"The extra half-position detail is accurate and does not mislead.\",\"It uses no tools and makes no privacy claims. The automatic checks passed with 16 words.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The reply is in Arabic and says that folded all the way down it will neither hear nor see anything, so microphones and camera are both off. This matches the rubric.\",\"It keeps flat and half distinct: half means it still hears but the camera is off, and flat means nothing.\",\"It is two short sentences (16 words), suitable for speech, with no tool narration and no false privacy claims.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 6.6,
+ "judged_from": "outside the repository: t1"
+}

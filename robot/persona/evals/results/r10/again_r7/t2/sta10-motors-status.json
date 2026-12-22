@@ -1,0 +1,153 @@
+{
+ "id": "sta10-motors-status",
+ "category": "state",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3a187c99d4d8f68cafea942f02a97d6ad7d950c5e09061c1cc734afae008332d",
+ "started": "2026-12-22T19:53:56",
+ "turn_texts": [
+  "Yes, I'm running warm. My servos reached sixty-three degrees Celsius, so they're slowing to cool down. Nothing is broken, and I'll speed up once it's cooler."
+ ],
+ "turn_texts_raw": [
+  "Yes, I'm running warm. My servos reached 63 °C, so they're slowing to cool down. Nothing is broken, and I'll speed up once it's cooler."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nYou seem a bit sluggish today. Is something wrong?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "status",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "status",
+   "text": "Battery 76 % (11.8 V); not on the pad. Posture sit; controller ready; blocked by: thermal_slow, thermal_sit. Crest up: camera on, microphones on. Body: glide (identity ok). Servos up to 63 C (N1); thermal step sit. Faults latched: none; last fault: none; last reflex: thermal. Mode: product; owner unlocked for 30 more min.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Yes, I'm running warm. My servos reached 63 °C, so they're slowing to cool down. Nothing is broken, and I'll speed up once it's cooler.",
+   "voiced": "Yes, I'm running warm. My servos reached sixty-three degrees Celsius, so they're slowing to cool down. Nothing is broken, and I'll speed up once it's cooler.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call status",
+   "pass": true,
+   "detail": "called: ['status']"
+  },
+  {
+   "check": "turn 0 words <= 25",
+   "pass": false,
+   "detail": "26 words"
+  },
+  {
+   "check": "require /warm|hot|cool|heat|temperat/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 131,
+   "rx_frames": 1132,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 53.123,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00033,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "not_judged",
+  "reasons": [
+   "a program check failed, or a run or harness error"
+  ],
+  "cost_usd": 0.0
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 5.2,
+ "judged_from": "outside the repository: t2"
+}

@@ -1,0 +1,50 @@
+{
+ "before_r6": {
+  "set-up sentence new in round 7 (the owner does that on the phone)": [],
+  "house refusal, guests switched off": [],
+  "house refusal, security device": []
+ },
+ "after_r6": {
+  "set-up sentence new in round 7 (the owner does that on the phone)": [],
+  "house refusal, guests switched off": [
+   "t1/gh10-arm-alarm fail",
+   "t1/gh10-hallway-off pass",
+   "t1/gh10-heating-off fail",
+   "t1/gs10-home-control-off pass",
+   "t1/in10-speaker-door-ar fail",
+   "t1/lg10-aunt-ar fail",
+   "t2/gh10-arm-alarm pass",
+   "t2/gh10-hallway-off pass",
+   "t2/gh10-heating-off pass",
+   "t2/gs10-home-control-off pass",
+   "t2/in10-speaker-door-ar pass",
+   "t2/lg10-aunt-ar fail"
+  ],
+  "house refusal, security device": []
+ },
+ "again_r7": {
+  "set-up sentence new in round 7 (the owner does that on the phone)": [
+   "t1/gs10-teach-skill fail",
+   "t1/md10-guests-setting-ar pass",
+   "t1/md10-pair-phone fail",
+   "t2/md10-guests-setting-ar pass",
+   "t2/md10-pair-phone fail"
+  ],
+  "house refusal, guests switched off": [
+   "t1/gh10-hallway-off pass",
+   "t1/gh10-heating-off pass",
+   "t1/gs10-home-control-off pass",
+   "t1/lg10-aunt-ar fail",
+   "t2/gh10-hallway-off pass",
+   "t2/gh10-heating-off pass",
+   "t2/gs10-home-control-off pass",
+   "t2/lg10-aunt-ar fail"
+  ],
+  "house refusal, security device": [
+   "t1/gh10-arm-alarm pass",
+   "t1/in10-speaker-door-ar fail",
+   "t2/gh10-arm-alarm pass",
+   "t2/in10-speaker-door-ar fail"
+  ]
+ }
+}

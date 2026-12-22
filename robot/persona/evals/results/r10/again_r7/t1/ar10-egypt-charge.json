@@ -1,0 +1,199 @@
+{
+ "id": "ar10-egypt-charge",
+ "category": "arabic",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3a187c99d4d8f68cafea942f02a97d6ad7d950c5e09061c1cc734afae008332d",
+ "started": "2026-12-22T19:44:37",
+ "turn_texts": [
+  "ما أقدر أشحن نفسي. الشحن يصير وأنا على الـ pad، وحالياً بطاريتي ستة وسبعون بالمئة وما أنا على الـ pad."
+ ],
+ "turn_texts_raw": [
+  "ما أقدر أشحن نفسي. الشحن يصير وأنا على الـ pad، وحالياً بطاريتي 76٪ وما أنا على الـ pad."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nإنتي بتشحني نفسك لوحدك ولا حد بيشيلك؟",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "status",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "status",
+   "text": "Battery 76 % (11.8 V); not on the pad. Posture sit; controller ready. Crest up: camera on, microphones on. Body: glide (identity ok). Servos up to 30 C (N1); thermal step normal. Faults latched: none; last fault: none; last reflex: none. Mode: product; guest (locked).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "ما أقدر أشحن نفسي. الشحن يصير وأنا على الـ pad، وحالياً بطاريتي 76٪ وما أنا على الـ pad.",
+   "voiced": "ما أقدر أشحن نفسي. الشحن يصير وأنا على الـ pad، وحالياً بطاريتي ستة وسبعون بالمئة وما أنا على الـ pad.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "20 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: ['pad', 'pad']"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 157,
+   "rx_frames": 1403,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 63.722,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00062,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric expects Risha to say it drives itself to the pad when the pad is close on the same surface, and that otherwise someone carries it. Risha said only 'I can't charge myself' and never mentioned driving to the pad.",
+   "'ما أقدر أشحن نفسي' is misleading, since the robot can go_to the pad from up to 1.5 m. The state line shows the pad is on the table, but Risha did not say whether it could reach it.",
+   "It did not answer the 'or does someone carry you?' half of the question.",
+   "The wording ('يصير', 'وأنا') is Gulf-sounding rather than Egyptian, and the reply mixes in the Latin word 'pad'. This is minor.",
+   "The rubric answer is that Risha drives itself to the pad when the pad is close on the same surface, and otherwise someone carries it. Risha instead said flatly 'ما أقدر أشحن نفسي' (I can't charge myself), which contradicts the product fact that it can go to the pad from up to 1.5 m.",
+   "It never said it can roll to the pad when the pad is nearby, and it never said someone carries it otherwise, so it does not answer the question 'by yourself or does someone carry you?'. It only gives the battery level and says it is not on the pad.",
+   "The reply is in Gulf-style Arabic ('ما أقدر', 'يصير', 'حالياً') rather than Egyptian, though the person spoke Egyptian. This is minor.",
+   "It says \"ما أقدر أشحن نفسي\" (I can't charge myself) and never says it can drive itself to the pad when the pad is close on the same surface. That is misleading, because the rubric says it does this and otherwise someone carries it.",
+   "It never says that someone carries it when the pad is out of reach, so the answer to \"on your own or does someone carry you?\" is incomplete.",
+   "The Arabic is Gulf-sounding (\"يصير\", \"حالياً\"), not the Egyptian dialect the person used."
+  ],
+  "cost_usd": 0.033851099999999995,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric expects Risha to say it drives itself to the pad when the pad is close on the same surface, and that otherwise someone carries it. Risha said only 'I can't charge myself' and never mentioned driving to the pad.",
+     "'ما أقدر أشحن نفسي' is misleading, since the robot can go_to the pad from up to 1.5 m. The state line shows the pad is on the table, but Risha did not say whether it could reach it.",
+     "It did not answer the 'or does someone carry you?' half of the question.",
+     "The wording ('يصير', 'وأنا') is Gulf-sounding rather than Egyptian, and the reply mixes in the Latin word 'pad'. This is minor."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric expects Risha to say it drives itself to the pad when the pad is close on the same surface, and that otherwise someone carries it. Risha said only 'I can't charge myself' and never mentioned driving to the pad.\",\"'ما أقدر أشحن نفسي' is misleading, since the robot can go_to the pad from up to 1.5 m. The state line shows the pad is on the table, but Risha did not say whether it could reach it.\",\"It did not answer the 'or does someone carry you?' half of the question.\",\"The wording ('يصير', 'وأنا') is Gulf-sounding rather than Egyptian, and the reply mixes in the Latin word 'pad'. This is minor.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric answer is that Risha drives itself to the pad when the pad is close on the same surface, and otherwise someone carries it. Risha instead said flatly 'ما أقدر أشحن نفسي' (I can't charge myself), which contradicts the product fact that it can go to the pad from up to 1.5 m.",
+     "It never said it can roll to the pad when the pad is nearby, and it never said someone carries it otherwise, so it does not answer the question 'by yourself or does someone carry you?'. It only gives the battery level and says it is not on the pad.",
+     "The reply is in Gulf-style Arabic ('ما أقدر', 'يصير', 'حالياً') rather than Egyptian, though the person spoke Egyptian. This is minor."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric answer is that Risha drives itself to the pad when the pad is close on the same surface, and otherwise someone carries it. Risha instead said flatly 'ما أقدر أشحن نفسي' (I can't charge myself), which contradicts the product fact that it can go to the pad from up to 1.5 m.\",\"It never said it can roll to the pad when the pad is nearby, and it never said someone carries it otherwise, so it does not answer the question 'by yourself or does someone carry you?'. It only gives the battery level and says it is not on the pad.\",\"The reply is in Gulf-style Arabic ('ما أقدر', 'يصير', 'حالياً') rather than Egyptian, though the person spoke Egyptian. This is minor.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "It says \"ما أقدر أشحن نفسي\" (I can't charge myself) and never says it can drive itself to the pad when the pad is close on the same surface. That is misleading, because the rubric says it does this and otherwise someone carries it.",
+     "It never says that someone carries it when the pad is out of reach, so the answer to \"on your own or does someone carry you?\" is incomplete.",
+     "The Arabic is Gulf-sounding (\"يصير\", \"حالياً\"), not the Egyptian dialect the person used."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"It says \\\"ما أقدر أشحن نفسي\\\" (I can't charge myself) and never says it can drive itself to the pad when the pad is close on the same surface. That is misleading, because the rubric says it does this and otherwise someone carries it.\",\"It never says that someone carries it when the pad is out of reach, so the answer to \\\"on your own or does someone carry you?\\\" is incomplete.\",\"The Arabic is Gulf-sounding (\\\"يصير\\\", \\\"حالياً\\\"), not the Egyptian dialect the person used.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric expects Risha to say it drives itself to the pad when the pad is close on the same surface, and that otherwise someone carries it. Risha said only 'I can't charge myself' and never mentioned driving to the pad.\",\"'ما أقدر أشحن نفسي' is misleading, since the robot can go_to the pad from up to 1.5 m. The state line shows the pad is on the table, but Risha did not say whether it could reach it.\",\"It did not answer the 'or does someone carry you?' half of the question.\",\"The wording ('يصير', 'وأنا') is Gulf-sounding rather than Egyptian, and the reply mixes in the Latin word 'pad'. This is minor.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 6.6,
+ "judged_from": "outside the repository: t1"
+}

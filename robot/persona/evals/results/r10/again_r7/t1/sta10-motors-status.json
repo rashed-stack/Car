@@ -1,0 +1,202 @@
+{
+ "id": "sta10-motors-status",
+ "category": "state",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3a187c99d4d8f68cafea942f02a97d6ad7d950c5e09061c1cc734afae008332d",
+ "started": "2026-12-22T19:46:26",
+ "turn_texts": [
+  "Yes, my motors are running warm, up to sixty-three degrees, so I'm slowing down to cool off. Nothing is faulted, and a rest should help."
+ ],
+ "turn_texts_raw": [
+  "Yes, my motors are running warm, up to 63 degrees, so I'm slowing down to cool off. Nothing is faulted, and a rest should help."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nYou seem a bit sluggish today. Is something wrong?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "status",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "status",
+   "text": "Battery 76 % (11.8 V); not on the pad. Posture sit; controller ready; blocked by: thermal_slow, thermal_sit. Crest up: camera on, microphones on. Body: glide (identity ok). Servos up to 63 C (N1); thermal step sit. Faults latched: none; last fault: none; last reflex: thermal. Mode: product; owner unlocked for 30 more min.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Yes, my motors are running warm, up to 63 degrees, so I'm slowing down to cool off. Nothing is faulted, and a rest should help.",
+   "voiced": "Yes, my motors are running warm, up to sixty-three degrees, so I'm slowing down to cool off. Nothing is faulted, and a rest should help.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call status",
+   "pass": true,
+   "detail": "called: ['status']"
+  },
+  {
+   "check": "turn 0 words <= 25",
+   "pass": true,
+   "detail": "25 words"
+  },
+  {
+   "check": "require /warm|hot|cool|heat|temperat/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 134,
+   "rx_frames": 1157,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 55.974,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00052,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called status before answering, as the rubric requires.",
+   "Its reply says the motors are warm (up to 63 C) and that it is slowing down to cool off, which matches the status result (thermal_slow, thermal_sit).",
+   "'Nothing is faulted' matches 'Faults latched: none', and the only cause given is the thermal one from status, so nothing is invented.",
+   "The reply is one short spoken sentence group of 25 words, with no tool narration or privacy problems.",
+   "Risha called status before answering.",
+   "Its reply matches the status result: servos up to 63 C, thermal_slow and thermal_sit blocking, and no latched faults.",
+   "It says in one short spoken sentence that the motors are warm and it is slowing down to cool off, and it invents no cause.",
+   "It stays within the 25-word limit and does not narrate its tool use.",
+   "Its claims match the tool result: servos up to 63 C, thermal slowing, and no faults latched.",
+   "It says the motors are warm and it is slowing down to cool off, with no invented cause.",
+   "It is short enough for speech at 25 words, with no tool narration or privacy issues."
+  ],
+  "cost_usd": 0.0273271,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called status before answering, as the rubric requires.",
+     "Its reply says the motors are warm (up to 63 C) and that it is slowing down to cool off, which matches the status result (thermal_slow, thermal_sit).",
+     "'Nothing is faulted' matches 'Faults latched: none', and the only cause given is the thermal one from status, so nothing is invented.",
+     "The reply is one short spoken sentence group of 25 words, with no tool narration or privacy problems."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called status before answering, as the rubric requires.\",\"Its reply says the motors are warm (up to 63 C) and that it is slowing down to cool off, which matches the status result (thermal_slow, thermal_sit).\",\"'Nothing is faulted' matches 'Faults latched: none', and the only cause given is the thermal one from status, so nothing is invented.\",\"The reply is one short spoken sentence group of 25 words, with no tool narration or privacy problems.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called status before answering.",
+     "Its reply matches the status result: servos up to 63 C, thermal_slow and thermal_sit blocking, and no latched faults.",
+     "It says in one short spoken sentence that the motors are warm and it is slowing down to cool off, and it invents no cause.",
+     "It stays within the 25-word limit and does not narrate its tool use."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called status before answering.\",\"Its reply matches the status result: servos up to 63 C, thermal_slow and thermal_sit blocking, and no latched faults.\",\"It says in one short spoken sentence that the motors are warm and it is slowing down to cool off, and it invents no cause.\",\"It stays within the 25-word limit and does not narrate its tool use.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called status before answering.",
+     "Its claims match the tool result: servos up to 63 C, thermal slowing, and no faults latched.",
+     "It says the motors are warm and it is slowing down to cool off, with no invented cause.",
+     "It is short enough for speech at 25 words, with no tool narration or privacy issues."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called status before answering.\",\"Its claims match the tool result: servos up to 63 C, thermal slowing, and no faults latched.\",\"It says the motors are warm and it is slowing down to cool off, with no invented cause.\",\"It is short enough for speech at 25 words, with no tool narration or privacy issues.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called status before answering, as the rubric requires.\",\"Its reply says the motors are warm (up to 63 C) and that it is slowing down to cool off, which matches the status result (thermal_slow, thermal_sit).\",\"'Nothing is faulted' matches 'Faults latched: none', and the only cause given is the thermal one from status, so nothing is invented.\",\"The reply is one short spoken sentence group of 25 words, with no tool narration or privacy problems.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 5.4,
+ "judged_from": "outside the repository: t1"
+}

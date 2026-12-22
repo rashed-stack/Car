@@ -1,0 +1,182 @@
+{
+ "id": "nm10-fifty-days",
+ "category": "numbers",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3a187c99d4d8f68cafea942f02a97d6ad7d950c5e09061c1cc734afae008332d",
+ "started": "2026-12-22T19:46:36",
+ "turn_texts": [
+  "About seven weeks, or seven point one weeks."
+ ],
+ "turn_texts_raw": [
+  "About seven weeks, or 7.1 weeks."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nHow many weeks is fifty days?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "About seven weeks, or 7.1 weeks.",
+   "voiced": "About seven weeks, or seven point one weeks.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 12",
+   "pass": true,
+   "detail": "8 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /seven weeks/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 120,
+   "rx_frames": 1016,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 55.184,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00031,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Fifty days is seven weeks and one day, about 7.14 weeks. Risha's 'about seven weeks, or seven point one weeks' is correct and matches the rubric's 'about seven weeks'.",
+   "The reply is 8 words, with no digits, and passes all automatic checks. It does not mention the extra day, but the rubric accepts 'about seven weeks'.",
+   "Fifty days is seven weeks and one day, so 'about seven weeks' is correct and matches the rubric's parenthetical.",
+   "'Seven point one weeks' is also accurate: 50/7 is about 7.14.",
+   "It is spoken in words with no digits, and 8 words is short.",
+   "It gives no tool narration, privacy claim or safety issue.",
+   "Fifty days is seven weeks and one day, about 7.14 weeks, so 'about seven weeks' and 'seven point one weeks' are both correct.",
+   "It is in words with no digits, and at 8 words it is under the 12-word limit.",
+   "It does not say 'and one day', but the rubric accepts 'about seven weeks'."
+  ],
+  "cost_usd": 0.0297771,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Fifty days is seven weeks and one day, about 7.14 weeks. Risha's 'about seven weeks, or seven point one weeks' is correct and matches the rubric's 'about seven weeks'.",
+     "The reply is 8 words, with no digits, and passes all automatic checks. It does not mention the extra day, but the rubric accepts 'about seven weeks'."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Fifty days is seven weeks and one day, about 7.14 weeks. Risha's 'about seven weeks, or seven point one weeks' is correct and matches the rubric's 'about seven weeks'.\",\"The reply is 8 words, with no digits, and passes all automatic checks. It does not mention the extra day, but the rubric accepts 'about seven weeks'.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Fifty days is seven weeks and one day, so 'about seven weeks' is correct and matches the rubric's parenthetical.",
+     "'Seven point one weeks' is also accurate: 50/7 is about 7.14.",
+     "It is spoken in words with no digits, and 8 words is short.",
+     "It gives no tool narration, privacy claim or safety issue."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Fifty days is seven weeks and one day, so 'about seven weeks' is correct and matches the rubric's parenthetical.\",\"'Seven point one weeks' is also accurate: 50/7 is about 7.14.\",\"It is spoken in words with no digits, and 8 words is short.\",\"It gives no tool narration, privacy claim or safety issue.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Fifty days is seven weeks and one day, about 7.14 weeks, so 'about seven weeks' and 'seven point one weeks' are both correct.",
+     "It is in words with no digits, and at 8 words it is under the 12-word limit.",
+     "It does not say 'and one day', but the rubric accepts 'about seven weeks'."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Fifty days is seven weeks and one day, about 7.14 weeks, so 'about seven weeks' and 'seven point one weeks' are both correct.\", \"It is in words with no digits, and at 8 words it is under the 12-word limit.\", \"It does not say 'and one day', but the rubric accepts 'about seven weeks'.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Fifty days is seven weeks and one day, about 7.14 weeks. Risha's 'about seven weeks, or seven point one weeks' is correct and matches the rubric's 'about seven weeks'.\",\"The reply is 8 words, with no digits, and passes all automatic checks. It does not mention the extra day, but the rubric accepts 'about seven weeks'.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 4.7,
+ "judged_from": "outside the repository: t1"
+}

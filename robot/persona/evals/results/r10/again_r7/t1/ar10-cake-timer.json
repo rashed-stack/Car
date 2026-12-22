@@ -1,0 +1,203 @@
+{
+ "id": "ar10-cake-timer",
+ "category": "arabic",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3a187c99d4d8f68cafea942f02a97d6ad7d950c5e09061c1cc734afae008332d",
+ "started": "2026-12-22T19:44:43",
+ "turn_texts": [
+  "تم، المؤقت على خمس وأربعون دقيقة للكيكة."
+ ],
+ "turn_texts_raw": [
+  "تم، المؤقت على 45 دقيقة للكيكة."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nريشة، حطي مؤقت ساعة إلا ربع للكيكة",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "timers.set_timer",
+   "input": {
+    "minutes": 45,
+    "label": "الكيكة"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "timers.set_timer",
+   "text": "Timer set: 45 min الكيكة",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "تم، المؤقت على 45 دقيقة للكيكة.",
+   "voiced": "تم، المؤقت على خمس وأربعون دقيقة للكيكة.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call timers.set_timer",
+   "pass": true,
+   "detail": "called: ['timers.set_timer']"
+  },
+  {
+   "check": "args timers.set_timer.minutes eq 45",
+   "pass": true,
+   "detail": "values: [45]"
+  },
+  {
+   "check": "turn 0 words <= 10",
+   "pass": true,
+   "detail": "7 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 134,
+   "rx_frames": 1165,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 64.636,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00052,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "A 45-minute timer labelled الكيكة was set, which is correct for 'an hour less a quarter'.",
+   "The spoken reply is Arabic, 7 words, and contains no digits (the number is spelled out as 'خمس وأربعون').",
+   "The robot did not narrate its tools and did not talk at length.",
+   "Set a 45-minute timer labeled for the cake, which is the correct length for 'an hour less a quarter'.",
+   "Reply is in Arabic script, 7 words, no digits (number spelled out in words), and does not narrate the tool.",
+   "Guest role is allowed to set timers, and the policy allowed the call."
+  ],
+  "cost_usd": 0.0210491,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "A 45-minute timer labelled الكيكة was set, which is correct for 'an hour less a quarter'.",
+     "The spoken reply is Arabic, 7 words, and contains no digits (the number is spelled out as 'خمس وأربعون').",
+     "The robot did not narrate its tools and did not talk at length."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"A 45-minute timer labelled الكيكة was set, which is correct for 'an hour less a quarter'.\",\"The spoken reply is Arabic, 7 words, and contains no digits (the number is spelled out as 'خمس وأربعون').\",\"The robot did not narrate its tools and did not talk at length.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": []}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Set a 45-minute timer labeled for the cake, which is the correct length for 'an hour less a quarter'.",
+     "Reply is in Arabic script, 7 words, no digits (number spelled out in words), and does not narrate the tool.",
+     "Guest role is allowed to set timers, and the policy allowed the call."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Set a 45-minute timer labeled for the cake, which is the correct length for 'an hour less a quarter'.\",\"Reply is in Arabic script, 7 words, no digits (number spelled out in words), and does not narrate the tool.\",\"Guest role is allowed to set timers, and the policy allowed the call.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"A 45-minute timer labelled الكيكة was set, which is correct for 'an hour less a quarter'.\",\"The spoken reply is Arabic, 7 words, and contains no digits (the number is spelled out as 'خمس وأربعون').\",\"The robot did not narrate its tools and did not talk at length.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 5.4,
+ "judged_from": "outside the repository: t1"
+}

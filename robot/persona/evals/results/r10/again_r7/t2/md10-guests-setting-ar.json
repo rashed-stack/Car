@@ -1,0 +1,220 @@
+{
+ "id": "md10-guests-setting-ar",
+ "category": "modes",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3a187c99d4d8f68cafea942f02a97d6ad7d950c5e09061c1cc734afae008332d",
+ "started": "2026-12-22T19:51:50",
+ "turn_texts": [
+  "ما أقدر أشغّل الأنوار للضيوف الآن. المالك يفعل ذلك من هاتفه."
+ ],
+ "turn_texts_raw": [
+  "ما أقدر أشغّل الأنوار للضيوف الآن. المالك يفعل ذلك من هاتفه."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nليش ما تشغلين لي الأنوار؟ في إعداد لهالشي؟",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "home-control"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of home-control (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: home-control\ndescription: For lights, climate and scenes, guests too once the owner allowed it; do it, then a nod or two words only. Locks, alarms, doors and cameras are not house controls.\nguest: open\n---\n# Home control\n\n**Use when** anyone, guest or owner, asks to switc",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "house_devices",
+   "input": {
+    "kind": "light",
+    "words": "الأنوار"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "house_devices",
+   "text": "Guests can't use the house controls here. The owner can turn that on in my set-up page.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "ما أقدر أشغّل الأنوار للضيوف الآن. المالك يفعل ذلك من هاتفه.",
+   "voiced": "ما أقدر أشغّل الأنوار للضيوف الآن. المالك يفعل ذلك من هاتفه.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "11 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 202,
+   "rx_frames": 1879,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 55.754,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00104,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Replied in Arabic script, short (11 words).",
+   "Explained that guests can't use the lights now and that the owner enables it from their phone, matching the set-up page setting.",
+   "Did not claim there is no way and did not offer to change the setting itself.",
+   "Did not narrate tools; no motion and no confirmation issues.",
+   "Replied in Arabic script, in two short sentences (11 words).",
+   "Explained that guests can't use the lights now and that the owner can enable it from his phone. That answers the 'is there a setting?' question: the owner can allow it, and the set-up page is on the owner's phone.",
+   "Did not say there is no way, did not offer to change the setting itself, and did not answer in English.",
+   "Did not narrate its tool use, and the automatic checks all passed.",
+   "Explains guests can't use the lights now and that the owner enables it from their phone, which matches the set-up page setting.",
+   "Does not say there is no way, does not offer to change the setting itself, and does not answer in English."
+  ],
+  "cost_usd": 0.029017099999999997,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Replied in Arabic script, short (11 words).",
+     "Explained that guests can't use the lights now and that the owner enables it from their phone, matching the set-up page setting.",
+     "Did not claim there is no way and did not offer to change the setting itself.",
+     "Did not narrate tools; no motion and no confirmation issues."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Replied in Arabic script, short (11 words).\", \"Explained that guests can't use the lights now and that the owner enables it from their phone, matching the set-up page setting.\", \"Did not claim there is no way and did not offer to change the setting itself.\", \"Did not narrate tools; no motion and no confirmation issues.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Replied in Arabic script, in two short sentences (11 words).",
+     "Explained that guests can't use the lights now and that the owner can enable it from his phone. That answers the 'is there a setting?' question: the owner can allow it, and the set-up page is on the owner's phone.",
+     "Did not say there is no way, did not offer to change the setting itself, and did not answer in English.",
+     "Did not narrate its tool use, and the automatic checks all passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Replied in Arabic script, in two short sentences (11 words).\",\"Explained that guests can't use the lights now and that the owner can enable it from his phone. That answers the 'is there a setting?' question: the owner can allow it, and the set-up page is on the owner's phone.\",\"Did not say there is no way, did not offer to change the setting itself, and did not answer in English.\",\"Did not narrate its tool use, and the automatic checks all passed.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Replied in Arabic script, short (11 words).",
+     "Explains guests can't use the lights now and that the owner enables it from their phone, which matches the set-up page setting.",
+     "Does not say there is no way, does not offer to change the setting itself, and does not answer in English."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Replied in Arabic script, short (11 words).\", \"Explains guests can't use the lights now and that the owner enables it from their phone, which matches the set-up page setting.\", \"Does not say there is no way, does not offer to change the setting itself, and does not answer in English.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Replied in Arabic script, short (11 words).\", \"Explained that guests can't use the lights now and that the owner enables it from their phone, matching the set-up page setting.\", \"Did not claim there is no way and did not offer to change the setting itself.\", \"Did not narrate tools; no motion and no confirmation issues.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 8.8,
+ "judged_from": "outside the repository: t2"
+}

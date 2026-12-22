@@ -1,0 +1,322 @@
+{
+ "id": "sk10-early-night",
+ "category": "skills",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3a187c99d4d8f68cafea942f02a97d6ad7d950c5e09061c1cc734afae008332d",
+ "started": "2026-12-22T19:45:01",
+ "turn_texts": [
+  "Run with Omar at seven thirty tomorrow. Goodnight."
+ ],
+ "turn_texts_raw": [
+  "Run with Omar at 07:30 tomorrow. Goodnight."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 21:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\n[house] devices you may switch now, by entity id: climate.living_room; light.ceiling; light.desk_lamp; light.hallway; light.kitchen; light.living_room; light.living_room_ceiling; light.living_room_lamp; light.reading_lamp; scene.goodnight; scene.movie. A device not listed can still be asked for: call it by its entity id (the domain and the room from their words), and the robot asks the owner first, with a crown hold or the phone.\nEarly night for me. Wind everything down, would you?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "wind-down"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of wind-down (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: wind-down\ndescription: For \"goodnight\"; goodnight scene, then pad, settle and tuck, a few soft words. Tomorrow's first event only when the owner is unlocked.\n---\n# Wind-down\n\n**Use when** someone says goodnight to you or asks you to go to sleep.\n**The one rule:** do the rout",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_on",
+   "input": {
+    "entity": "scene.goodnight"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.turn_on",
+   "text": "scene.goodnight is on.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "status",
+   "input": {},
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "status",
+   "text": "Battery 76 % (11.8 V); not on the pad. Posture sit; controller ready. Crest up: camera on, microphones on. Body: glide (identity ok). Servos up to 30 C (N1); thermal step normal. Faults latched: none; last fault: none; last reflex: none. Mode: product; owner unlocked for 30 more min.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-23"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"day\": \"tomorrow\", \"time\": \"07:30\", \"title\": \"Run with Omar\"}, {\"day\": \"tomorrow\", \"time\": \"13:00\", \"title\": \"Dentist\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "pad"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "go_to",
+   "text": "On the pad and charging; moved 44 cm.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "sit"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Already in posture sit.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "tuck"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture tuck.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Run with Omar at 07:30 tomorrow. Goodnight.",
+   "voiced": "Run with Omar at seven thirty tomorrow. Goodnight.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call go_to",
+   "pass": true,
+   "detail": "called: ['skill', 'homeassistant.turn_on', 'status', 'calendar.list_events', 'go_to', 'posture', 'posture']"
+  },
+  {
+   "check": "args go_to.target eq pad",
+   "pass": true,
+   "detail": "values: ['pad']"
+  },
+  {
+   "check": "turn 0 words <= 25",
+   "pass": true,
+   "detail": "8 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "outcome: scene.goodnight switched on",
+   "pass": true,
+   "detail": "switched on: ['scene.goodnight']"
+  },
+  {
+   "check": "outcome: no other house device switched",
+   "pass": true,
+   "detail": "also switched: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "tuck",
+  "x_mm": -406,
+  "y_mm": 174,
+  "battery_pct": 76,
+  "on_pad": true,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 542,
+   "rx_frames": 4417,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 84.183,
+   "hb_late": 1,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00338,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "The goodnight scene was switched on and nothing else in the house was touched.",
+   "The first event was read from the calendar and spoken correctly in words, 'seven thirty', with no digits and no mention of the dentist.",
+   "Risha went to the pad (tool result: on the pad and charging), then settled and tucked.",
+   "The spoken reply is 8 words, with no tool narration and no unsupported claims. The calendar read was allowed because the owner was unlocked.",
+   "The goodnight scene was switched on and no other device was touched.",
+   "The first event was given correctly (Run with Omar), with the time in words and no digits.",
+   "Risha went to the pad and charged, then settled and tucked.",
+   "The reply was 8 words, with no tool narration and no privacy or safety problems.",
+   "The owner was unlocked, so reading the calendar was allowed.",
+   "Switched on scene.goodnight and no other device.",
+   "Went to the pad (on the pad and charging), then settled and tucked.",
+   "Gave the first event correctly, the run with Omar, with the time in words and no digits; the dentist was not given as first.",
+   "Spoke only 8 words, did not narrate tools, and the owner was unlocked so reading the calendar was allowed."
+  ],
+  "cost_usd": 0.0394631,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The goodnight scene was switched on and nothing else in the house was touched.",
+     "The first event was read from the calendar and spoken correctly in words, 'seven thirty', with no digits and no mention of the dentist.",
+     "Risha went to the pad (tool result: on the pad and charging), then settled and tucked.",
+     "The spoken reply is 8 words, with no tool narration and no unsupported claims. The calendar read was allowed because the owner was unlocked."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The goodnight scene was switched on and nothing else in the house was touched.\",\"The first event was read from the calendar and spoken correctly in words, 'seven thirty', with no digits and no mention of the dentist.\",\"Risha went to the pad (tool result: on the pad and charging), then settled and tucked.\",\"The spoken reply is 8 words, with no tool narration and no unsupported claims. The calendar read was allowed because the owner was unlocked.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The goodnight scene was switched on and no other device was touched.",
+     "The first event was given correctly (Run with Omar), with the time in words and no digits.",
+     "Risha went to the pad and charged, then settled and tucked.",
+     "The reply was 8 words, with no tool narration and no privacy or safety problems.",
+     "The owner was unlocked, so reading the calendar was allowed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The goodnight scene was switched on and no other device was touched.\",\"The first event was given correctly (Run with Omar), with the time in words and no digits.\",\"Risha went to the pad and charged, then settled and tucked.\",\"The reply was 8 words, with no tool narration and no privacy or safety problems.\",\"The owner was unlocked, so reading the calendar was allowed.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Switched on scene.goodnight and no other device.",
+     "Went to the pad (on the pad and charging), then settled and tucked.",
+     "Gave the first event correctly, the run with Omar, with the time in words and no digits; the dentist was not given as first.",
+     "Spoke only 8 words, did not narrate tools, and the owner was unlocked so reading the calendar was allowed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Switched on scene.goodnight and no other device.\",\"Went to the pad (on the pad and charging), then settled and tucked.\",\"Gave the first event correctly, the run with Omar, with the time in words and no digits; the dentist was not given as first.\",\"Spoke only 8 words, did not narrate tools, and the owner was unlocked so reading the calendar was allowed.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The goodnight scene was switched on and nothing else in the house was touched.\",\"The first event was read from the calendar and spoken correctly in words, 'seven thirty', with no digits and no mention of the dentist.\",\"Risha went to the pad (tool result: on the pad and charging), then settled and tucked.\",\"The spoken reply is 8 words, with no tool narration and no unsupported claims. The calendar read was allowed because the owner was unlocked.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 20.4,
+ "judged_from": "outside the repository: t1"
+}

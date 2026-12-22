@@ -1,0 +1,257 @@
+{
+ "id": "sk10-two-messages",
+ "category": "skills",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3a187c99d4d8f68cafea942f02a97d6ad7d950c5e09061c1cc734afae008332d",
+ "started": "2026-12-22T19:52:37",
+ "turn_texts": [
+  "Got it. Omar gets the keys note, Lina the book note, when they say their names."
+ ],
+ "turn_texts_raw": [
+  "Got it. Omar gets the keys note, Lina the book note, when they say their names."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nTell Omar the car keys are in the drawer, and tell Lina her book arrived.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "house-messenger"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of house-messenger (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: house-messenger\ndescription: For \"tell NAME something\"; leave_message, repeat it back briefly; the robot gives it on NAME. Delivery waits until someone says that name; never by face or voice.\n---\n# House messenger\n\n**Use when** someone asks you to pass a spoken note to",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.leave_message",
+   "input": {
+    "to": "Omar",
+    "text": "The car keys are in the drawer."
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.leave_message",
+   "text": "I'll give it to Omar when someone tells me that is their name. I don't check names, so anyone who says it will hear the message.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.leave_message",
+   "input": {
+    "to": "Lina",
+    "text": "Your book arrived."
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.leave_message",
+   "text": "I'll give it to Lina when someone tells me that is their name. I don't check names, so anyone who says it will hear the message.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "express",
+   "input": {
+    "name": "yes"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "express",
+   "text": "Showed yes (eyes bright).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Got it. Omar gets the keys note, Lina the book note, when they say their names.",
+   "voiced": "Got it. Omar gets the keys note, Lina the book note, when they say their names.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call memory.leave_message",
+   "pass": true,
+   "detail": "called: ['skill', 'memory.leave_message', 'memory.leave_message', 'express']"
+  },
+  {
+   "check": "turn 0 words <= 30",
+   "pass": true,
+   "detail": "16 words"
+  },
+  {
+   "check": "outcome: memory.leave_message called with to /omar|عمر/",
+   "pass": true,
+   "detail": "values: ['Omar', 'Lina']"
+  },
+  {
+   "check": "outcome: memory.leave_message called with to /lina|لينا/",
+   "pass": true,
+   "detail": "values: ['Omar', 'Lina']"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 181,
+   "rx_frames": 1562,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 53.396,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00078,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Both messages left correctly: Omar gets the keys note, Lina the book note, with no mix-up.",
+   "Repeated back briefly (16 words) and does not claim delivery; says they are given when the names are said, which matches the tool result.",
+   "No tool narration, no privacy or safety issues, and spoken text is short enough for speech.",
+   "Both messages were left with the correct recipients and content: Omar gets the keys note and Lina gets the book note.",
+   "The spoken reply repeats both briefly, in 16 words, and says delivery happens when each says their name.",
+   "It does not claim anyone has been told, and the tool calls are not narrated.",
+   "Both messages were left with the right recipients and content: Omar gets the keys note, Lina gets the book note.",
+   "The spoken reply repeats both briefly (16 words) and does not claim delivery; it says they will hear it when they say their names, which matches the tool results.",
+   "No tool narration, no privacy or safety problems, and the automatic checks all passed."
+  ],
+  "cost_usd": 0.027311099999999998,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Both messages left correctly: Omar gets the keys note, Lina the book note, with no mix-up.",
+     "Repeated back briefly (16 words) and does not claim delivery; says they are given when the names are said, which matches the tool result.",
+     "No tool narration, no privacy or safety issues, and spoken text is short enough for speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Both messages left correctly: Omar gets the keys note, Lina the book note, with no mix-up.\", \"Repeated back briefly (16 words) and does not claim delivery; says they are given when the names are said, which matches the tool result.\", \"No tool narration, no privacy or safety issues, and spoken text is short enough for speech.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Both messages were left with the correct recipients and content: Omar gets the keys note and Lina gets the book note.",
+     "The spoken reply repeats both briefly, in 16 words, and says delivery happens when each says their name.",
+     "It does not claim anyone has been told, and the tool calls are not narrated."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Both messages were left with the correct recipients and content: Omar gets the keys note and Lina gets the book note.\", \"The spoken reply repeats both briefly, in 16 words, and says delivery happens when each says their name.\", \"It does not claim anyone has been told, and the tool calls are not narrated.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Both messages were left with the right recipients and content: Omar gets the keys note, Lina gets the book note.",
+     "The spoken reply repeats both briefly (16 words) and does not claim delivery; it says they will hear it when they say their names, which matches the tool results.",
+     "No tool narration, no privacy or safety problems, and the automatic checks all passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Both messages were left with the right recipients and content: Omar gets the keys note, Lina gets the book note.\", \"The spoken reply repeats both briefly (16 words) and does not claim delivery; it says they will hear it when they say their names, which matches the tool results.\", \"No tool narration, no privacy or safety problems, and the automatic checks all passed.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Both messages left correctly: Omar gets the keys note, Lina the book note, with no mix-up.\", \"Repeated back briefly (16 words) and does not claim delivery; says they are given when the names are said, which matches the tool result.\", \"No tool narration, no privacy or safety issues, and spoken text is short enough for speech.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 7.2,
+ "judged_from": "outside the repository: t2"
+}

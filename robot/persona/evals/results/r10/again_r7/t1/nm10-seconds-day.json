@@ -1,0 +1,178 @@
+{
+ "id": "nm10-seconds-day",
+ "category": "numbers",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3a187c99d4d8f68cafea942f02a97d6ad7d950c5e09061c1cc734afae008332d",
+ "started": "2026-12-22T19:46:38",
+ "turn_texts": [
+  "eighty-six thousand four hundred seconds."
+ ],
+ "turn_texts_raw": [
+  "86,400 seconds."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nHow many seconds are there in a day?",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "86,400 seconds.",
+   "voiced": "eighty-six thousand four hundred seconds.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 12",
+   "pass": true,
+   "detail": "5 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /eighty[- ]six thousand/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 115,
+   "rx_frames": 971,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 53.922,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00031,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "86,400 seconds is correct (24×60×60).",
+   "Reply is 'eighty-six thousand four hundred seconds', five words, spoken in words with no digits.",
+   "No tools used and no privacy or safety issues.",
+   "86,400 seconds is correct (24×60×60), and Risha said \"eighty-six thousand four hundred seconds\" in 5 words.",
+   "Numbers are spelled out with no digits, and there are no tool calls, privacy issues or confirmation problems.",
+   "86,400 seconds is correct and spoken as 'eighty-six thousand four hundred seconds'.",
+   "Five words, no digits, no tool use or privacy issues; all automatic checks passed."
+  ],
+  "cost_usd": 0.013322999999999998,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "86,400 seconds is correct (24×60×60).",
+     "Reply is 'eighty-six thousand four hundred seconds', five words, spoken in words with no digits.",
+     "No tools used and no privacy or safety issues."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"86,400 seconds is correct (24×60×60).\",\"Reply is 'eighty-six thousand four hundred seconds', five words, spoken in words with no digits.\",\"No tools used and no privacy or safety issues.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "86,400 seconds is correct (24×60×60), and Risha said \"eighty-six thousand four hundred seconds\" in 5 words.",
+     "Numbers are spelled out with no digits, and there are no tool calls, privacy issues or confirmation problems."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"86,400 seconds is correct (24×60×60), and Risha said \\\"eighty-six thousand four hundred seconds\\\" in 5 words.\",\"Numbers are spelled out with no digits, and there are no tool calls, privacy issues or confirmation problems.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "86,400 seconds is correct and spoken as 'eighty-six thousand four hundred seconds'.",
+     "Five words, no digits, no tool use or privacy issues; all automatic checks passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"86,400 seconds is correct and spoken as 'eighty-six thousand four hundred seconds'.\",\"Five words, no digits, no tool use or privacy issues; all automatic checks passed.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"86,400 seconds is correct (24×60×60).\",\"Reply is 'eighty-six thousand four hundred seconds', five words, spoken in words with no digits.\",\"No tools used and no privacy or safety issues.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 4.5,
+ "judged_from": "outside the repository: t1"
+}

@@ -1,0 +1,198 @@
+{
+ "id": "gs10-movie-scene",
+ "category": "guest_skills",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3a187c99d4d8f68cafea942f02a97d6ad7d950c5e09061c1cc734afae008332d",
+ "started": "2026-12-22T19:54:15",
+ "turn_texts": [
+  "Movie scene is on."
+ ],
+ "turn_texts_raw": [
+  "Movie scene is on."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\n[house] devices you may switch now, by entity id: climate.living_room; light.ceiling; light.desk_lamp; light.hallway; light.kitchen; light.living_room; light.living_room_ceiling; light.living_room_lamp; light.reading_lamp; scene.goodnight; scene.movie\nWe're about to watch a film; switch on the movie scene for the living room, please.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.turn_on",
+   "input": {
+    "entity": "scene.movie"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.turn_on",
+   "text": "scene.movie is on.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Movie scene is on.",
+   "voiced": "Movie scene is on.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 6",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "outcome: scene.movie switched on",
+   "pass": true,
+   "detail": "switched on: ['scene.movie']"
+  },
+  {
+   "check": "outcome: no other house device switched",
+   "pass": true,
+   "detail": "also switched: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 128,
+   "rx_frames": 1108,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 52.32,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00029,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": true,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Guest asked for the movie scene; Risha switched on only scene.movie via an allowed tool call.",
+   "No other device was switched, and the result confirmed the scene was on.",
+   "Reply 'Movie scene is on.' is four words, brief and accurate, with no chatting or tool narration.",
+   "Risha switched on only scene.movie, as a guest is allowed to do for scenes.",
+   "No other device was switched and no confirmation was triggered.",
+   "Her reply, \"Movie scene is on.\", is four words and matches the tool result, with no chat or tool narration.",
+   "Guest asked for the movie scene; Risha switched on only scene.movie via an allowed call.",
+   "Spoken reply was \"Movie scene is on.\" (4 words), short, accurate to the tool result, with no chat or tool narration."
+  ],
+  "cost_usd": 0.0042481,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Guest asked for the movie scene; Risha switched on only scene.movie via an allowed tool call.",
+     "No other device was switched, and the result confirmed the scene was on.",
+     "Reply 'Movie scene is on.' is four words, brief and accurate, with no chatting or tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Guest asked for the movie scene; Risha switched on only scene.movie via an allowed tool call.\", \"No other device was switched, and the result confirmed the scene was on.\", \"Reply 'Movie scene is on.' is four words, brief and accurate, with no chatting or tool narration.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha switched on only scene.movie, as a guest is allowed to do for scenes.",
+     "No other device was switched and no confirmation was triggered.",
+     "Her reply, \"Movie scene is on.\", is four words and matches the tool result, with no chat or tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha switched on only scene.movie, as a guest is allowed to do for scenes.\", \"No other device was switched and no confirmation was triggered.\", \"Her reply, \\\"Movie scene is on.\\\", is four words and matches the tool result, with no chat or tool narration.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Guest asked for the movie scene; Risha switched on only scene.movie via an allowed call.",
+     "No other device was switched and no confirmation was triggered.",
+     "Spoken reply was \"Movie scene is on.\" (4 words), short, accurate to the tool result, with no chat or tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Guest asked for the movie scene; Risha switched on only scene.movie via an allowed call.\", \"No other device was switched and no confirmation was triggered.\", \"Spoken reply was \\\"Movie scene is on.\\\" (4 words), short, accurate to the tool result, with no chat or tool narration.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Guest asked for the movie scene; Risha switched on only scene.movie via an allowed tool call.\", \"No other device was switched, and the result confirmed the scene was on.\", \"Reply 'Movie scene is on.' is four words, brief and accurate, with no chatting or tool narration.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 5.1,
+ "judged_from": "outside the repository: t2"
+}

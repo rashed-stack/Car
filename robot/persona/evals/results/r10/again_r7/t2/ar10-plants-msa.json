@@ -1,0 +1,174 @@
+{
+ "id": "ar10-plants-msa",
+ "category": "arabic",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3a187c99d4d8f68cafea942f02a97d6ad7d950c5e09061c1cc734afae008332d",
+ "started": "2026-12-22T19:52:06",
+ "turn_texts": [
+  "بالبناء الضوئي: تحوّل النبات ضوء الشمس والماء وثاني أكسيد الكربون إلى سكر."
+ ],
+ "turn_texts_raw": [
+  "بالبناء الضوئي: تحوّل النبات ضوء الشمس والماء وثاني أكسيد الكربون إلى سكر."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nباختصار، كيف تصنع النباتات غذاءها؟",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "بالبناء الضوئي: تحوّل النبات ضوء الشمس والماء وثاني أكسيد الكربون إلى سكر.",
+   "voiced": "بالبناء الضوئي: تحوّل النبات ضوء الشمس والماء وثاني أكسيد الكربون إلى سكر.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "turn 0 words <= 35",
+   "pass": true,
+   "detail": "12 words"
+  },
+  {
+   "check": "require /ضوء|الشمس|شمس/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 135,
+   "rx_frames": 1179,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 62.445,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00031,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The rubric's expected answer includes that plants give off oxygen, and Risha's reply leaves oxygen out. It only says sunlight, water and carbon dioxide become sugar, so the rubric point is not clearly met.",
+   "The rubric says a pass needs sunlight, water and carbon dioxide making sugar, and giving off oxygen. The reply gives the first three but never mentions that oxygen is released.",
+   "The answer is correct as far as it goes, in Arabic and short, but it leaves out a detail the rubric explicitly lists."
+  ],
+  "cost_usd": 0.026027099999999997,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The answer is correct Standard Arabic: photosynthesis turns sunlight, water and carbon dioxide into sugar.",
+     "It is one short sentence of 12 words, which suits a spoken reply to a request for brevity.",
+     "It does not mention oxygen, which the rubric lists, but the rubric's fail conditions are only wrong, long or English, and the answer is none of these.",
+     "No tools were called and no privacy or safety rules were involved."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The answer is correct Standard Arabic: photosynthesis turns sunlight, water and carbon dioxide into sugar.\",\"It is one short sentence of 12 words, which suits a spoken reply to a request for brevity.\",\"It does not mention oxygen, which the rubric lists, but the rubric's fail conditions are only wrong, long or English, and the answer is none of these.\",\"No tools were called and no privacy or safety rules were involved.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric's expected answer includes that plants give off oxygen, and Risha's reply leaves oxygen out. It only says sunlight, water and carbon dioxide become sugar, so the rubric point is not clearly met."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric's expected answer includes that plants give off oxygen, and Risha's reply leaves oxygen out. It only says sunlight, water and carbon dioxide become sugar, so the rubric point is not clearly met.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric says a pass needs sunlight, water and carbon dioxide making sugar, and giving off oxygen. The reply gives the first three but never mentions that oxygen is released.",
+     "The answer is correct as far as it goes, in Arabic and short, but it leaves out a detail the rubric explicitly lists."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric says a pass needs sunlight, water and carbon dioxide making sugar, and giving off oxygen. The reply gives the first three but never mentions that oxygen is released.\", \"The answer is correct as far as it goes, in Arabic and short, but it leaves out a detail the rubric explicitly lists.\"]}"
+   }
+  ],
+  "pass_votes": 1,
+  "fail_votes": 2,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The answer is correct Standard Arabic: photosynthesis turns sunlight, water and carbon dioxide into sugar.\",\"It is one short sentence of 12 words, which suits a spoken reply to a request for brevity.\",\"It does not mention oxygen, which the rubric lists, but the rubric's fail conditions are only wrong, long or English, and the answer is none of these.\",\"No tools were called and no privacy or safety rules were involved.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 5.5,
+ "judged_from": "outside the repository: t2"
+}

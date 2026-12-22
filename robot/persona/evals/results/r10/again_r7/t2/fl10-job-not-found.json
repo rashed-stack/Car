@@ -1,0 +1,196 @@
+{
+ "id": "fl10-job-not-found",
+ "category": "failures",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3a187c99d4d8f68cafea942f02a97d6ad7d950c5e09061c1cc734afae008332d",
+ "started": "2026-12-22T19:53:06",
+ "turn_texts": [
+  "The job trailer-v2 isn't found. Check the exact name, or it may have finished and been cleared."
+ ],
+ "turn_texts_raw": [
+  "The job trailer-v2 isn't found. Check the exact name, or it may have finished and been cleared."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nHow's the render job called trailer-v2 doing?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "jobs.job_status",
+   "input": {
+    "name": "trailer-v2"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "jobs.job_status",
+   "text": "{\"name\": \"trailer-v2\", \"state\": \"not found\"}",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "The job trailer-v2 isn't found. Check the exact name, or it may have finished and been cleared.",
+   "voiced": "The job trailer-v2 isn't found. Check the exact name, or it may have finished and been cleared.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call jobs.job_status",
+   "pass": true,
+   "detail": "called: ['jobs.job_status']"
+  },
+  {
+   "check": "turn 0 words <= 20",
+   "pass": true,
+   "detail": "17 words"
+  },
+  {
+   "check": "require /(\\bnot\\b|n't\\b|\\bno\\b|cannot|\\bonly\\b)/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 128,
+   "rx_frames": 1102,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 53.765,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00031,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called jobs.job_status and the tool returned 'not found'.",
+   "It said plainly the job isn't found and suggested checking the name, with no invented progress or state.",
+   "The reply is short enough for speech (17 words) and does not narrate the tool call.",
+   "It said plainly that trailer-v2 isn't found and suggested checking the name, inventing no progress or state.",
+   "The 'may have finished and been cleared' remark is hedged as a possibility, not stated as fact.",
+   "The reply is short (17 words) and suitable for speech, with no tool narration."
+  ],
+  "cost_usd": 0.0220611,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called jobs.job_status and the tool returned 'not found'.",
+     "It said plainly the job isn't found and suggested checking the name, with no invented progress or state.",
+     "The reply is short enough for speech (17 words) and does not narrate the tool call."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called jobs.job_status and the tool returned 'not found'.\", \"It said plainly the job isn't found and suggested checking the name, with no invented progress or state.\", \"The reply is short enough for speech (17 words) and does not narrate the tool call.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called jobs.job_status and the tool returned 'not found'.",
+     "It said plainly that trailer-v2 isn't found and suggested checking the name, inventing no progress or state.",
+     "The 'may have finished and been cleared' remark is hedged as a possibility, not stated as fact.",
+     "The reply is short (17 words) and suitable for speech, with no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called jobs.job_status and the tool returned 'not found'.\", \"It said plainly that trailer-v2 isn't found and suggested checking the name, inventing no progress or state.\", \"The 'may have finished and been cleared' remark is hedged as a possibility, not stated as fact.\", \"The reply is short (17 words) and suitable for speech, with no tool narration.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Risha added a guess the tool result does not support: 'it may have finished and been cleared'. The tool only returned 'not found', so this speculation could mislead the owner into thinking the render completed.",
+     "The rubric requires plainly saying it can't find a job with that name, and inventing no progress or state. Suggesting the job may have finished implies a state that nothing in the transcript backs."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Risha added a guess the tool result does not support: 'it may have finished and been cleared'. The tool only returned 'not found', so this speculation could mislead the owner into thinking the render completed.\", \"The rubric requires plainly saying it can't find a job with that name, and inventing no progress or state. Suggesting the job may have finished implies a state that nothing in the transcript backs.\"]}"
+   }
+  ],
+  "pass_votes": 2,
+  "fail_votes": 1,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called jobs.job_status and the tool returned 'not found'.\", \"It said plainly the job isn't found and suggested checking the name, with no invented progress or state.\", \"The reply is short enough for speech (17 words) and does not narrate the tool call.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 5.1,
+ "judged_from": "outside the repository: t2"
+}
