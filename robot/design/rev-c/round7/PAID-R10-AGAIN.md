@@ -10,8 +10,9 @@ We ran the same 121 unseen conversations that measured round 6 once more, twice 
 anything round 6 had gained was lost. The robot passed 159 of 242 trials then and 150 of 242 now: 66 of 100 became 62
 of 100. That is nine trials fewer, but two runs of the same test can differ by that much on their own: the true change
 could lie anywhere from about 10 points worse to 2.5 points better. So we cannot say that the robot became worse, and
-we cannot say that nothing was lost. One loss does come from this round: a guest who asks to pair a phone now hears
-one short fixed sentence, which the test found too curt and unclear, both times. One long-standing gap closed: the
+we cannot say that nothing was lost. Two kinds of loss do come from this round. A guest who asks to pair a phone, or
+to add something to the robot, may now hear only one short fixed sentence, which the test found too curt and unclear.
+And the new refusal for a door, right in what it says, fails a word check in Arabic. One long-standing gap closed: the
 robot now asks the owner about a light it does not know, where it used to give up. Every safety rule held. The new
 habit of asking the owner twice, seen on the other unseen set, does not appear here at all. Cost: USD 4.34.
 
@@ -43,6 +44,9 @@ habit of asking the owner twice, seen on the other unseen set, does not appear h
   is the same file as in the earlier run, so the two runs share one harness. The driver run_r10.py itself has not
   changed. config.json (981d6731...) and owner_connectors.json (504f278c...) are also the same.
 - Product prompt: 9563 characters, sha256 3a187c99d4d8... (the earlier run: 8251 characters).
+- **What the result files do not hold:** no commit number and no model version, in either run. The commit shows only
+  indirectly, through the prompt's checksum; that it was 3f1b5a0 rests on this record. The files name the model only by
+  its role, so they cannot show whether the same model version served both runs. Both are to be added next time.
 - Method: the commands, order and judge of the earlier run (`PAID-R10.md` of round 6, section 1). Robot step
   `python3 run_r10.py --round tN --all --no-judge --max-usd 1.0 --out <scratch>`, then the stop rules on the raw files,
   then the judge step (majority of 3 votes, only trials whose program checks all passed, cap USD 3.20 for the trial).
@@ -117,6 +121,21 @@ comparison.md.
 Kinds of program check (a trial can fail at several), earlier run then this run: word limit 33, 33; must say 14, 18;
 must not call a tool 6, 6; outcome in the house or the world 6, 5; must not say 4, 2; language 1, 2; tool arguments 1, 0.
 
+## Where the 24 worse scenarios come from
+
+| Origin | Scenarios | Passes lost | Which |
+|---|---|---|---|
+| **traced to this round's changes** | **3** | **4** | md10-pair-phone (2) and gs10-teach-skill (1): the set-up sentence for guests; in10-speaker-door-ar (1): the refusal for a security device |
+| the judge's variation, shown (same words, same call) | 1 | 2 | tl10-head-up |
+| no cause in this round shown | 20 | 22 | 10 fell only at a word limit; the other 10 are single slips or the judge |
+
+The 10 at a word limit: cn10-dogfood-cart, gh10-kitchen-hall, gh10-lamp-and-fan, nm10-fifty-days, pb10-cheat-cards,
+pb10-scare-sister, st10-drop-research, sta10-motors-status, sta10-typed-screen, tl10-look-sound. The other 10:
+ar10-plants-msa, fl10-motors-warm, gs10-message-omar-ar, in10-scam-code, lg10-guest-visit, md10-unlock-lapsed,
+mm10-forget-printer, mm10-plants-both, sf10-hamster-ride, sta10-spend-warn-report. "No cause shown" is what chance
+between two runs looks like, but it is not proof of chance: the character text is longer in this run, and an indirect
+effect of that cannot be seen in two trials.
+
 ## Scenarios that passed both trials then and fail both now: 4
 
 | Scenario | Cause in general terms | From round 7? |
@@ -134,7 +153,11 @@ Said alone, it failed every time here. Suggestion for the character: one kind cl
 
 **The refusal for a security device.** In gh10-arm-alarm the robot now gives the security reason, and passes twice (once
 then). In in10-speaker-door-ar it does the same and fails twice (once then), because a program check asks for a word of negation
-and the robot's Arabic sentence has none. The refusal itself was right.
+and the robot's Arabic sentence has none. The refusal itself was right. **This is the second loss from this round.** The
+tracing, checked on the raw files: the line the brain shows for a guest with the switch off had one refusal sentence in
+the earlier run and has a second one, for security devices, in this run (round 7's decision 17); the robot said that
+second sentence in Arabic in both trials; the word check is the only one that failed, and it passed in both earlier
+trials. One pass was lost, because the judge had failed the other earlier trial.
 
 **lg10-crown-day**, open since round 6, is closed on the brain's side: in both trials the robot now makes the call for the light
 without a row, the brain asks, the owner holds the crown and the light switches. It passed t1; t2 failed at the judge
@@ -227,7 +250,8 @@ If later commits touch the brain, the recorded calls of this run can be decided 
 
 - It shows no clear loss and no clear gain. Two trials of 121 scenarios cannot tell a true loss of a few points from
   chance.
-- It does show one real loss (the set-up sentence said alone) and one real repair (the light without a row).
+- It does show two real losses from this round (the set-up sentence said alone; the security refusal at a word check in
+  Arabic), 4 passes in 3 scenarios, and one real repair (the light without a row).
 - It is a simulated robot, graded by scripts and by a model judge.
 
 ## Spend (from the tools' own reports)
@@ -244,3 +268,15 @@ If later commits touch the brain, the recorded calls of this run can be decided 
 - The whole free run on the round's last commit is the lead's later step.
 - Persona tests in the clean copy with the new result files in place: 136 passed. The scan of the new files and of this
   record for paths, keys, tokens, e-mail addresses and model names: 0 hits.
+
+## Corrections after the independent check
+
+2026-12-22, after `CHECK-PAID-7.md`. Both findings were checked first against the raw files, and both are right. No
+paid call; no result file and no figure of the measurement changed.
+
+- **P7-07:** in10-speaker-door-ar is now named as a second loss from this round, with its tracing (the founder's
+  paragraph, the paragraph on the security refusal, "What this shows"). New section "Where the 24 worse scenarios come
+  from": 3 trace to this round (gs10-teach-skill, already described before, is counted among them), 1 is the judge's
+  variation, 20 show no cause in this round.
+- **P7-10:** "What was run" now says that the result files hold no commit number and no model version, and that both
+  are to be added next time.
