@@ -969,3 +969,101 @@ Nothing else differs in what was compared:
 
 One slip: a search for one word over the Python files under `persona/` was run once without leaving out the unseen sets. The
 ten lines it printed came from set r7 and from tests, none from the unseen sets. Every later search left them out.
+
+## Stage S1, part A: fix round 6
+
+Written 2026-12-22 by the SETUP lane, after part 1 of re-check 5 (S1A-R501, major, and R502 to R505, minor) and the
+lead's decision N23. **Part A only.** The floods of thousands of connections wait for the lead's word (part B), because paid
+measurements ran on this computer: here never more than 300 connections were open at once, opened at no more than 50 a
+second. Built and tested on a private copy of `robot/brain` from commit `0c59e72`. Only `risha_setup` and `tests/setup`
+changed, so the whole brain suite was not run. MB is 1,048,576 bytes. All figures are on Python 3.11, the robot's version, unless
+3.13 is named. Cost: USD 0.
+
+### What was found
+
+- **The kernel held the memory, not the program.** What the program sends and a visitor does not read waits in the system's
+  kernel, about 1 MB a connection. The unit's limit counts it; the program's guard cannot see it.
+- **It stayed after the connection was closed**: 113 s when the visitor's computer had gone silent, 340 s when it was there
+  and did not read. So each new connection of a slow attacker added to the old ones.
+- **A program that did not stop** (found here, in no re-check). When the program was told to stop while a visitor left its
+  answers unread, it ran on until it was killed. The old code did that from about 400 unread requests a visitor on; with
+  this round's small buffers 60 were enough. Fixed: it stops in 0.3 s.
+
+### What changed, finding by finding
+
+| Finding | State | What was done | Test that fails without it |
+|---|---|---|---|
+| S1A-R501 (major) the kernel's memory for connections drives the unit past 128 MB | fixed for every small attack; the floods are part B | Small fixed kernel buffers for every connection (16 kB out, 8 kB in; the kernel takes twice that). At most 128 wait in the system's queue for a port (2,048 before). A closed connection waits at most 10 s for its visitor, at most 32 for a port, then it is cut off. The transport below TLS keeps 8 kB, not 64. At the end the program hangs up on everybody | `test_setup_review6.py`, 10 tests `test_s1ar501_*` (11 cases) |
+| S1A-R502 (minor) a test left out too much | fixed | The memory test now leaves out only the table of interned names, and each connection first reads 40 answers. "Every answer kept" is caught | `test_s1ar301_a_held_connection_takes_little` |
+| S1A-R503 (minor) numbers of the gate that no test held | fixed | Two tests pin the numbers, their sum (102 MB), and that port 80 tells the gate; 5 plants | `test_s1ar503_*` |
+| S1A-R504 (minor) figures without a log, rates not given for each number of addresses | fixed | Design 1.7 gives each rate with its addresses. One figure without a log is withdrawn (below) | |
+| S1A-R505 (minor) measured on 3.13, the robot runs 3.11 | small attacks done; the floods on 3.11 are part B | Everything here is measured on 3.11 and tested on both. The remark on how 3.11 accepts connections is corrected in the code and in 2.9 | the TLS session test now holds on both |
+
+### Before and after: small attacks
+
+Each line is one run of the real program (`--fake`, loopback) of 30 to 45 s, 13 new connections a second for each port, with
+a paired and unlocked owner asking all the time. "Total" is the program's highest memory (VmHWM), plus the kernel's
+highest for the connections, plus its records of them. A supervisor killed the program when program and kernel together
+passed 128 MB. Packets of 1,500 bytes, as on a home network; the last two lines 65,536.
+
+| Attack | Before: kernel, total, kills | After: program, kernel, total, kills | Unlock before | Unlock after |
+|---|---|---|---|---|
+| 128 connections, answers unread | 62.7 MB, past 128 MB, 1 | 62.7 MB, 8.4 MB, 71.9 MB, 0 | gone after 11.6 s | kept |
+| the same, a visitor with a very small window | not measured | 74.6 MB, 3.8 MB, 79.1 MB, 0 | | kept |
+| both ports, answers unread | 85.9 MB, past 128 MB, 53 | 65.7 MB, 13.8 MB, 79.9 MB, 0 | gone after 6.5 s | kept |
+| both ports, bodies whose last byte never comes | 0.1 MB, 65.0 MB, 0 | 64.2 MB, 0.1 MB, 65.6 MB, 0 | kept | kept |
+| both ports, answers unread and data sent on | 47.6 MB, 125.4 MB, 0 | 82.2 MB, 9.4 MB, **92.8 MB**, 0 | kept | kept |
+| 250 connections one after the other, answers unread | 85.7 MB, past 128 MB, 49 | 62.6 MB, 10.6 MB, 74.0 MB, 0 | gone after 15.8 s | kept |
+| 65,536: answers unread | 86.0 MB, past 128 MB, 77 | 62.5 MB, 7.8 MB, 71.1 MB, 0 | gone after 3.1 s | kept |
+| 65,536: both ports, answers unread | not measured | 68.8 MB, 12.8 MB, 82.9 MB, 0 | | kept |
+
+- **How it was counted.** This computer's kernel counts program and connections apart, the robot's counts them together. So the
+  common limit was played by the supervisor, which looks every 10 ms. Besides, the kernel itself limited the program to 112 MB,
+  with 16 MB set aside for the connections: it never had to act (both ports unread, and both ports with bodies).
+- **Several runs.** Where a line ran more than once, before and after the last change (the stop), each number is the highest seen,
+  so the parts need not add up to the total.
+- **The owner.** After the fix every request was answered. One run stopped the program on purpose for 12 s to fill the waiting
+  queue: there one new connection and one old one ran out of time.
+- **On Python 3.13** (four lines): totals of 62.3 to 83.9 MB, 0 kills.
+- **A step back, corrected here.** At first a refused connection was cut off at once. An earlier test then failed now and
+  then on 3.11, because the refusal reached the visitor before its own connecting was done. Refused ones now end in order.
+
+### The owner does not pay for it in speed
+
+Old and new code in turn, 8 rounds at 1,500 and 8 at 65,536 bytes, quiet computer, Python 3.11.
+
+| What | Before | After |
+|---|---|---|
+| One visit to the page, middle of 60 (range over the rounds) | 9.5 to 11.9 ms | 9.8 to 11.8 ms |
+| 200 requests on one connection, mean of the 16 rounds (range) | 138 ms (119 to 152) | 141 ms (109 to 165) |
+| The largest file, 12 kB, read at 20 kB a second | 627 to 629 ms | 627 to 629 ms |
+
+The difference is within the scatter. A slow radio link (delay) cannot be played on this computer. The largest file fits
+whole into the kernel's buffer, so an answer does not wait for a round trip; a test holds that.
+
+### Results of the end checks (final code)
+
+| What | Result |
+|---|---|
+| `tests/setup` on Python 3.11 | 508 passed, 0 failed in 428 s |
+| `tests/setup` on Python 3.13 | 508 passed, 0 failed in 419 s |
+| Left out of both, for part B | 2 tests, which open 600 and 2,000 connections |
+| Planted faults, Python 3.11 | 182 plants (162 earlier, 20 new). 2 left for part B (their tests open 600 and 2,000 connections). Of the other 180, 178 caught, 0 baseline failures. The 2 not caught break the store of TLS sessions, and this Python 3.11's OpenSSL keeps no sessions, so nothing can go wrong there; both are caught on 3.13 |
+| Planted faults, Python 3.13 | the 20 new ones and those 2: 22 of 22 caught |
+| Browser check (Chromium), program on 3.11 | 10 of 10 passed; E2E-07 opens about 800 connections: part B |
+
+The burst test of round 5 now sets the waiting queue back to 2,048 for itself, so that all its 600 can wait; what it asks
+for is unchanged. It is one of the two tests left for part B.
+
+### Correction to "Set-up core: fix round 5"
+
+The table "Besides the matrix" there gives silent connections "80 of 80 answered at each of the six rates". Its log was
+not kept (S1A-R504). It is not to be relied on until part B has measured it again. The flood figures of that round
+were taken on Python 3.13 and without the kernel's memory.
+
+### Left open
+
+- **Part B**, after the lead's word: each kind of attack from 150 addresses for 60 s, then all at once for 120 s, on 3.11,
+  with the kernel's memory counted; the silent connections; the owner's new connections with the shorter waiting queue; the two tests,
+  their two plants and E2E-07. Until then no bound is claimed for a flood.
+- Needs the robot: the size at rest there, and one run under its own limit, which counts program and kernel together.

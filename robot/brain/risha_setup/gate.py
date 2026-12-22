@@ -13,12 +13,17 @@ One device that opened 32 connections and sent nothing used to lock everyone out
 The table holds the connections themselves, not the client's address and port: the same client port can be connected
 to two addresses of the robot at once, and both count (S1A-R201). A request finds its connection by both ends.
 Before the handshake (S1A-R401) a connection is cheap to open and dear to hold, and asyncio takes every waiting one at
-once. So a connection the other side has already left is closed before anything is built for it; at most HANDSHAKES_MAX
-are in their handshake, for HANDSHAKE_S; and while ENDING_MAX that were hung up on have not ended yet, no more are
-accepted: the next ones wait in the system's queue.
+once (Python 3.13; that of 3.11, the robot's, ends its round at the first one that is refused here: S1A-R505). So a
+connection the other side has already left is closed before anything is built for it; at most HANDSHAKES_MAX are in their
+handshake, for HANDSHAKE_S; and while ENDING_MAX that were hung up on have not ended yet, no more are accepted: the next
+ones wait in the system's queue, LISTEN_BACKLOG at most.
 MemoryGuard is the last wall under the unit's 128 MB (S1A-R301): while the program's memory is full, whatever the
 cause, the gate lets in one newcomer a second and keeps few connections. Before that, from MEMORY_GIVE_BACK on, it gives
 memory back after every GIVE_BACK_ACCEPTS connections, and from MEMORY_RAISED on takes at most RAISED_ACCEPTS_S a second.
+What the system's kernel holds for the connections counts against the unit's 128 MB too (S1A-R501), and no guard in the
+program sees it. So it is bounded by its size: every connection has a small fixed buffer each way in the kernel
+(CONN_SNDBUF, CONN_RCVBUF), and no connection is left to the kernel with something still on its way to a visitor who does
+not take it: at most LINGER_MAX of those wait, for LINGER_S, and are then cut off.
 Every refusal is audited through the throttle (`request_refused`, check `connections`), so it cannot fill a file.
 LogLimit keeps the server's own log short: at most LOG_LINES_MIN lines of one text a minute, the rest counted."""
 from __future__ import annotations
@@ -30,6 +35,7 @@ import logging
 import os
 import select
 import socket
+import struct
 
 from . import config as C
 
@@ -37,13 +43,37 @@ from . import config as C
 class _Conn(socket.socket):
     """An accepted connection that tells the gate when it is closed (asyncio closes it when the transport ends)."""
     gate = None
+    unread = False                                   # the other side did not read its answer in time
 
     def close(self):
         gate, self.gate = self.gate, None
         _let_go(self.fileno())
-        super().close()
+        if gate is None:
+            super().close()
+        elif self.unread or not gate.linger(self):
+            self.cut_off()
         if gate is not None:
             gate.closed(self)
+
+    def cut_off(self) -> None:
+        """Close now: the kernel lets go of whatever it holds for this connection. Without this it goes on offering it to
+        the other side for a minute or more after the program has closed it (S1A-R501)."""
+        if self.fileno() >= 0:
+            try:
+                self.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+            except OSError:
+                pass
+        super().close()
+
+    def on_its_way(self) -> bool:
+        """After a shutdown: the other side has not yet confirmed everything that was sent to it."""
+        try:
+            return self.getsockopt(socket.IPPROTO_TCP, socket.TCP_INFO, 1)[0] in UNCONFIRMED
+        except OSError:
+            return False
+
+
+UNCONFIRMED = (4, 9, 11)                             # the kernel's states FIN_WAIT1, LAST_ACK and CLOSING
 
 
 def _let_go(fd) -> None:
@@ -69,16 +99,18 @@ class _Listener(socket.socket):
 
     def accept(self):
         if self.gate.must_pause():
-            raise BlockingIOError("the connections that were hung up on end first")   # asyncio asks again at once
+            raise BlockingIOError("the connections that were hung up on end first")   # asyncio asks again next round
         fd, addr = self._accept()
         conn = _Conn(self.family, self.type, self.proto, fileno=fd)
         self.gate.accepted()
         if _left(conn):
-            conn.close()
+            conn.cut_off()
             raise ConnectionAbortedError("the other side has gone")
         if not self.gate.admit(conn, addr, conn.getsockname()):
-            conn.close()
-            raise ConnectionAbortedError("refused by the connection gate")     # asyncio goes on to the next one
+            if not self.gate.linger(conn):
+                conn.cut_off()
+            # asyncio of Python 3.11 (the robot's) looks again in its next round, that of 3.13 goes on to the next one
+            raise ConnectionAbortedError("refused by the connection gate")
         return conn, addr
 
 
@@ -169,6 +201,8 @@ class ConnectionGate:
         self.on_refused, self.memory = on_refused, memory
         self.entries: dict = {}            # the connection itself -> _Entry
         self.ending: dict = {}             # the same for those hung up on in their handshake and not closed yet
+        self.ended = False                 # the server has ended: nothing is kept any more
+        self.lingering: dict = {}          # closed, but something is still on its way to the visitor -> since when
         self.refused = self.dropped = 0
 
     # ---- at accept
@@ -249,6 +283,46 @@ class ConnectionGate:
         self.entries.pop(conn, None)
         self.ending.pop(conn, None)
 
+    # ---- the last of a connection
+    def linger(self, conn) -> bool:
+        """End `conn` in order. False: the caller cuts it off (nothing more can come of it). At most LINGER_MAX wait for
+        the visitor to confirm the last bytes; for one more, the one that has waited longest is cut off."""
+        try:
+            conn.shutdown(socket.SHUT_RDWR)
+        except OSError:                              # the other side has reset it
+            return False
+        if self.ended or not conn.on_its_way():
+            socket.socket.close(conn)
+            return True
+        self.lingering[conn] = self.clock.mono()
+        if len(self.lingering) > C.LINGER_MAX:
+            self._sweep()
+        while len(self.lingering) > C.LINGER_MAX:
+            self._stop_waiting(next(iter(self.lingering)), cut=True)
+        return True
+
+    def _stop_waiting(self, conn, cut) -> None:
+        del self.lingering[conn]
+        conn.cut_off() if cut else socket.socket.close(conn)
+
+    def _sweep(self) -> None:
+        now = self.clock.mono()
+        for conn, since in list(self.lingering.items()):
+            if not conn.on_its_way():
+                self._stop_waiting(conn, cut=False)
+            elif now - since >= C.LINGER_S:
+                self._stop_waiting(conn, cut=True)
+
+    def stop(self) -> None:
+        """The server has ended: whoever still waits is left to the system. Every connection that is left is hung up on:
+        uvicorn would wait without an end for a visitor that does not read, and the program would not stop."""
+        self.ended = True
+        for conn in list(self.lingering):
+            self._stop_waiting(conn, cut=False)
+        for e in list(self.entries.values()):
+            e.conn.unread = e.active > 0
+            self._drop(e)
+
     def handshaken(self, client, server=None) -> None:
         """From the server: this connection is through its handshake (on port 80, which has none: it is set up)."""
         e = self._find(client, server)
@@ -288,10 +362,12 @@ class ConnectionGate:
         """S1A-R202: the other side does not read its answer; a paired phone's connection too (it opens a new one)."""
         e = self._find(client, server)
         if e:
+            e.conn.unread = True
             self._drop(e)
 
     # ---- the 1 s tick
     def tick(self) -> None:
+        self._sweep()
         now = self.clock.mono()
         for e in list(self.entries.values()):
             if e.active == 0 and now - e.since >= self.idle_s:
@@ -309,6 +385,8 @@ class ConnectionGate:
         try:
             s.gate = self
             s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, C.CONN_SNDBUF)     # S1A-R501: every connection accepted
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, C.CONN_RCVBUF)     # here has them too, and they never grow
             if family == socket.AF_INET6:
                 s.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 1)
             s.bind(addr)

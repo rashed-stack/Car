@@ -59,7 +59,9 @@ def comes(gate, i, peer=None):
 # ---- the real server: a burst
 def test_s1ar401_a_burst_of_connections_is_not_taken_all_at_once(monkeypatch):
     """600 connections wait when the program looks (a broken-off handshake each, still open): before, all of them were
-    given a TLS layer at once, also those the gate had hung up on. The owner's page still opens afterwards."""
+    given a TLS layer at once, also those the gate had hung up on. The owner's page still opens afterwards. The system's
+    queue is as long here as it was then (it is 128 since S1A-R501), so that all 600 can wait: the gate alone must hold."""
+    monkeypatch.setattr(C, "LISTEN_BACKLOG", 2048)
     alive, most = [0], [0]
     make, end = sslproto.SSLProtocol.__init__, sslproto.SSLProtocol.connection_lost
 

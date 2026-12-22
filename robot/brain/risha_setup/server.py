@@ -32,6 +32,8 @@ class PageProtocol(H11Protocol):
         super().connection_made(transport)
         if self.scheme == "https":                   # asyncio's own: 256 kB in and 512 kB out for each connection
             transport.set_read_buffer_limits(C.CONN_BUFFER)
+            # the socket's own transport, below the TLS layer, would keep 64 kB more (S1A-R501)
+            transport._ssl_protocol._transport.set_write_buffer_limits(C.CONN_BUFFER)
         else:
             transport.max_size = C.CONN_BUFFER       # read at most so much at a time
         transport.set_write_buffer_limits(C.CONN_BUFFER)
@@ -81,14 +83,14 @@ def https_config(core, host: str, port: int) -> uvicorn.Config:
     return TlsConfig(build_app(core), host=host, port=port, ssl_keyfile=str(core.key_path),
                      ssl_certfile=str(core.cert_path), proxy_headers=False, server_header=False, date_header=False,
                      access_log=False, log_config=None, ws="none", http=PageProtocol, lifespan="off",
-                     limit_concurrency=UVICORN_LIMIT,
+                     limit_concurrency=UVICORN_LIMIT, backlog=C.LISTEN_BACKLOG,
                      timeout_keep_alive=5, h11_max_incomplete_event_size=16384)
 
 
 def http_config(core, host: str, port: int) -> uvicorn.Config:
     return uvicorn.Config(redirect_app(core), host=host, port=port, proxy_headers=False, server_header=False,
                           date_header=False, access_log=False, log_config=None, ws="none", http=PageProtocol,
-                          lifespan="off", limit_concurrency=UVICORN_LIMIT, timeout_keep_alive=5)
+                          lifespan="off", limit_concurrency=UVICORN_LIMIT, backlog=C.LISTEN_BACKLOG, timeout_keep_alive=5)
 
 
 class GatedServer(uvicorn.Server):
@@ -105,7 +107,10 @@ class GatedServer(uvicorn.Server):
             except OSError as e:
                 log.error("cannot listen on port %s: %s", self.config.port, e.strerror)
                 sys.exit(1)
-        await super().serve(sockets)
+        try:
+            await super().serve(sockets)
+        finally:
+            self.gate.stop()
 
 
 def small_tls_buffers() -> None:
