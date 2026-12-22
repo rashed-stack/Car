@@ -643,6 +643,8 @@ def _camera_word(text: str) -> bool:
 # device's name into a lower-case id ("FrontDoorCam plug" -> "frontdoorcam_plug"), so a joined word is no whole word.
 # Fix round 1 (H7-04, H7-06): kamera, monitor (a baby monitor) and rtsp, for a declared name and for R01 alike.
 LONG_CAMERA_WORDS = ("camera", "cctv", "nvr", "dvr", "ipcam", "webcam", "doorbell", "kamera", "monitor", "rtsp")
+# N20: for a plug (R01) the bare word "monitor" is a screen; only the phrase "baby monitor", joined or not, counts
+PLUG_CAMERA_WORDS = tuple(w for w in LONG_CAMERA_WORDS if w != "monitor") + ("babymonitor",)
 # The short word "cam" counts only at the END of a part of the name ("frontdoorcam", "porchcam2"): the first of the four
 # attempts of round 6's ninth review holds none of the long words.
 # Camera and surveillance in the Arabic alphabet in their common spellings (Persian and Urdu too), as arabic_fold leaves
@@ -734,12 +736,12 @@ def _spellings(text) -> list:
     return out
 
 
-def joined_camera_word(text) -> bool:
+def joined_camera_word(text, long_words=LONG_CAMERA_WORDS) -> bool:
     """R01: a long camera word stands anywhere in this id or name, joined to other words or not; or a part of it ends in
     "cam" or "cams". Fix round 1 (H7-06): read in every spelling of _spellings, the Arabic alphabet included."""
     for t in _spellings(text):
         sq = "".join(c for c in t if c.isalnum())
-        if any(w in sq for w in LONG_CAMERA_WORDS + LONG_CAMERA_WORDS_AR) or any(
+        if any(w in sq for w in long_words + LONG_CAMERA_WORDS_AR) or any(
                 w.rstrip("0123456789").endswith(("cam", "cams")) for w in re.split(r"[\W_]+", t)):
             return True
     return False
@@ -756,20 +758,30 @@ CAMERA_APP_NAMES = tuple(dict.fromkeys((
     "scrypted", "foscam", "vivotek", "zoneminder", "shinobi", "agentdvr", "ispy")
     + tuple(k for k, v in MEDIA_SOURCES.items() if v[0] == "camera" and k not in ("camera", "image"))
     + CAMERA_SYSTEM_NAMES + ("frigate", "unifiprotect", "reolink", "motioneye", "blueiris")))
-# Fix round 1 (H7-06): the same makers in the id or a name of a PLUG (R01), as whole words only, without those that are
-# ordinary English words: a "ring light" or a "nest of tables lamp" is no camera. The owner's `feeds` answer is the
-# remedy for a plug whose name says one of these and that does feed a camera.
-NOT_FOR_PLUGS = {
-    "ring": "a ring light, a ring lamp", "blink": "a blinking light", "nest": "a bird's nest, a nest of tables",
-    "canary": "a bird; a yellow", "yi": "too short to say anything",
+# Fix round 1 (H7-06), narrowed by the lead's N20: the same names in the id or a name of a PLUG (R01), as whole words. R01
+# acts on every plug with no `feeds` answer, so a name counts there only when it is marked "camera only": its maker or
+# program makes cameras or recorders and no plugs. Every name of the one list is marked here; in doubt "also plugs", and a
+# name with no mark does not count. The owner's `feeds` answer is the remedy for a plug with such a name that does feed a
+# camera.
+CAMERA_ONLY, ALSO_PLUGS, ORDINARY_WORD = "camera only", "also plugs", "an ordinary word, or too short"
+MAKER_MARKS = {
+    **dict.fromkeys(("agentdvr", "annke", "arlo", "blueiris", "dahua", "doorbird", "eufysecurity", "frigate", "frigatenvr",
+                     "gdmss", "hikconnect", "hikvision", "ispy", "ivms", "lorex", "motioneye", "reolink", "scrypted",
+                     "shinobi", "simplisafe", "surveillancestation", "unifiprotect", "v380", "vivotek", "xmeye", "ycc365",
+                     "zoneminder"), CAMERA_ONLY),
+    # plugs, bulbs, heating or network gear under the same name, or it may be so
+    **dict.fromkeys(("amcrest", "eufy", "ezviz", "foscam", "imou", "kasa", "netatmo", "smartlife", "swann", "tapo", "tuya",
+                     "ubiquiti", "unifi", "wyze"), ALSO_PLUGS),
+    # a ring light, a blinking light, a nest of tables, a canary lamp
+    **dict.fromkeys(("ring", "blink", "nest", "canary", "yi"), ORDINARY_WORD),
 }
-_PLUG_MAKERS = frozenset(CAMERA_APP_NAMES) - frozenset(NOT_FOR_PLUGS)
+_PLUG_MAKERS = frozenset(n for n in CAMERA_APP_NAMES if MAKER_MARKS.get(n) == CAMERA_ONLY)
 
 
 def plug_feeds_camera(text) -> bool:
-    """R01 (fix round 1, H7-06): this id or name of a plug says a camera: a camera word in any spelling, or a camera
-    maker's or app's name as whole words ("arlo", "blue iris")."""
-    if joined_camera_word(text):
+    """R01 (fix round 1, H7-06; N20): this id or name of a plug says a camera: a camera word in any spelling, or as whole
+    words the name of a maker or app that makes cameras and no plugs ("arlo", "blue iris")."""
+    if joined_camera_word(text, PLUG_CAMERA_WORDS):
         return True
     for t in _spellings(text):
         ws = [w for w in re.split(r"[\W_]+", t) if w]

@@ -631,7 +631,7 @@ No test was dropped and no limit was widened.
 
 ### What this means for the robot
 
-The owner may hear some more phone questions: for a plug with "monitor" or a camera maker in its name, and for every
+The owner may hear some more phone questions: for a plug with a camera maker's name (narrowed by N20, below), and for every
 cover until a real house server confirms what it is. A mistake in the owner's file is said at once, by the key's name.
 
 ### Ports that need the robot
@@ -648,3 +648,38 @@ cover until a real house server confirms what it is. A mistake in the owner's fi
 - A camera maker or word on no list is still caught only by the owner's answer.
 - Look-alike letters of one single alphabet (a whole word in Cyrillic letters) are not read as Latin.
 - The mind lane's open sentence: `ROUND-7-MIND.md`, "Leftovers after the second re-check".
+
+### R01's maker names, narrowed (N20)
+
+The table of honest names above showed the price of the maker rule: 18 of my 68 honest plug names asked for the phone. By
+the lead's decision N20, a plug with no `feeds` answer now counts as a camera's only when its id or name has a camera word
+(as before, and "baby monitor" as a phrase, joined or not), or the name of a maker or program that makes cameras or
+recorders and no plugs. The bare word "monitor" does not count. `house_rule.MAKER_MARKS` marks every name of the one list:
+
+- **Camera only (these count):** Agent DVR, Annke, Arlo, Blue Iris, Dahua, DoorBird, Eufy Security, Frigate, gDMSS,
+  Hik-Connect, Hikvision, iSpy, iVMS, Lorex, motionEye, Reolink, Scrypted, Shinobi, SimpliSafe, Surveillance Station,
+  UniFi Protect, V380, Vivotek, XMEye, YCC365, ZoneMinder.
+- **Also plugs, or in doubt (these do not):** Amcrest, Eufy, Ezviz, Foscam, Imou, Kasa, Netatmo, Smart Life, Swann, Tapo,
+  Tuya, Ubiquiti, UniFi, Wyze. ("Foscam" is still caught, because it ends in "cam".) The marks are from general
+  knowledge of the makers, not looked up.
+- **Ordinary words (as before, these do not):** ring, blink, nest, canary, yi.
+
+For a plug with a general maker's name, or an innocent one, that does feed a camera, the owner's `feeds` answer is the
+remedy. For the names an owner declares plain on a player nothing changed: every maker and "monitor" still refuse there.
+
+| Measure | Before N20 | After |
+|---|---|---|
+| My 68 honest plug names caught | 18 | 1 (`Webcam light`, a camera word) |
+| The 245 plug names of the earlier reviews caught | 75 | the same 75, all of them camera names; none lost |
+| The 327 inputs, apps and channels of the earlier reviews accepted as plain | 115 | the same 115 |
+| The 613 shapes against 50ade95 | 613 identical | 613 identical |
+| The reviewer's 21,327 decisions | | the same as before N20 in every one |
+| Looser than 50ade95 | decision 12, N4, N5 only | the same; nothing through R01 |
+
+Not caught by R01, before and after, among the reviewers' names: `camplug`, `front_door_camplug` ("cam" inside a part of
+the name), `caamera`, `webcm`, and "Camera plug" with a Cyrillic first letter. For these too, `feeds` is the remedy.
+
+Tests: `test_h7_06_*` (8 camera names and 12 honest ones added; `Netatmo`, expected to be caught before, taken out, since
+it is marked "also plugs") and
+`test_n20_every_name_of_the_one_list_is_marked_and_a_players_names_are_judged_as_before`. Nine planted faults, both ways:
+9 caught. Whole brain suite: 3,374 passed, 0 failed in 1,614 s (20 cases more), no speed test missed.

@@ -75,7 +75,9 @@ round 1").** It wins over the note above and the sections below where they diffe
 20. **R01 and declared names** read Arabic, Persian and Urdu spellings, look-alike digits, `kamera`, `monitor` and
    `rtsp`; R01 also the camera makers' names as whole words, but for `ring`, `blink`, `nest`, `canary` and `yi`, which
    are ordinary words. The owner's `feeds` answer "comfort" is the remedy for a plug that is caught wrongly. A name
-   marked as a camera's on one player is not accepted as plain on any other.
+   marked as a camera's on one player is not accepted as plain on any other. **Narrowed for R01 (N20):** a maker's or a
+   program's name counts for a plug only when it makes cameras or recorders and no plugs (`house_rule.MAKER_MARKS`), and
+   "monitor" only in "baby monitor". Declared names are judged as before.
 21. **Money servers and "never" rows** are found however the server's name is written ("Big Bank" is `mcp__Big_Bank__`).
 
 ## 0. What this is, and the rules a builder must keep
@@ -1288,7 +1290,7 @@ spec's 13 (U1 TAB-14); the call-time check is the MIND lane's.
 #### 4.2.4 The new keys of the table file and what the brain does with each (decisions 11, 12, 14)
 
 (Read with the dated notes of 2026-12-22 at the top of this file, which win. From the second one: the R01 row also
-takes `kamera`, `monitor`, `rtsp`, the Arabic camera words and the makers' names; `CAMERA_APP_NAMES` is one list with
+takes `kamera`, `rtsp`, "baby monitor", the Arabic camera words and the names of makers of cameras only (N20); `CAMERA_APP_NAMES` is one list with
 every camera maker and app the brain knows; a `camera_sources` name counts for every player; `money_servers` names are
 compared folded; and a key of this table at another level refuses the file.)
 

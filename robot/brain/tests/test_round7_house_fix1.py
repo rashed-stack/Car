@@ -774,7 +774,8 @@ def test_h7_05_a_camera_s_input_on_one_player_is_plain_on_none():
 
 @pytest.mark.parametrize("name", ["Kamera", "\u0643\u0627\u0645\u064a\u0631\u0627 \u0627\u0644\u0628\u0627\u0628",
                                   "\u0645\u0642\u0628\u0633 \u0643\u064e\u0627\u0645\u064a\u0631\u0627", "\u06a9\u0627\u0645\u06cc\u0631\u0627",
-                                  "Arlo plug", "Blue Iris PC", "Reolink", "Baby monitor", "C4mera", "Netatmo"])
+                                  "Arlo plug", "Blue Iris PC", "Reolink", "Baby monitor", "C4mera", "babymonitor_plug", "Porch cam",
+                                  "UniFi Protect", "Eufy Security", "Tapo camera", "Kasa cam 2", "Hikvision", "Recorder NVR"])
 def test_h7_06_a_plug_named_like_a_camera_in_either_language(name):
     rows = {**ROWS, "switch.x1": {"class": "comfort", "name": name}}
     assert decide("turn_off", {"entity_id": "switch.x1"}, rows) == PHONE
@@ -784,10 +785,22 @@ def test_h7_06_a_plug_named_like_a_camera_in_either_language(name):
 
 
 @pytest.mark.parametrize("name", ["Ring light", "Blink lamp", "Nest of tables", "Canary lamp", "Carlo's lamp", "Heater",
+                                  "Tapo P100", "Kasa plug", "Tuya plug 3", "Smart Life plug", "SmartLife heater", "UniFi switch",
+                                  "Ubiquiti router", "monitor plug", "Desk monitor", "Heart monitor", "Wyze plug", "Eufy lamp",
                                   "\u0645\u0635\u0628\u0627\u062d \u0627\u0644\u0645\u0643\u062a\u0628"])
 def test_h7_06_ordinary_words_are_no_camera(name):
     rows = {**ROWS, "switch.x1": {"class": "comfort", "name": name}}
     assert decide("turn_off", {"entity_id": "switch.x1"}, rows) == PLAIN
+
+
+def test_n20_every_name_of_the_one_list_is_marked_and_a_players_names_are_judged_as_before():
+    assert set(HR.MAKER_MARKS) == set(HR.CAMERA_APP_NAMES)
+    assert set(HR.MAKER_MARKS.values()) == {HR.CAMERA_ONLY, HR.ALSO_PLUGS, HR.ORDINARY_WORD}
+    for name, mark in HR.MAKER_MARKS.items():
+        assert HR.plug_feeds_camera(name) == (mark == HR.CAMERA_ONLY or name == "foscam"), name      # it ends in "cam"
+        assert policy()._declared_why(name), name                       # decision 12: every one still refused for a player
+    for name in ("Monitor", "Second monitor", "Tapo", "Smart Life", "UniFi", "Kasa"):
+        assert policy()._declared_why(name), name
 
 
 # ------------------------------------------------------------------ H7-09: a group is read like a scene
