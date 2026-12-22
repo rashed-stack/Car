@@ -58,7 +58,7 @@ class OutboxEyes:
 
 
 class Attempt:
-    __slots__ = ("id", "cookie_sha", "token", "created_mono", "state", "why", "name", "peer", "tag",
+    __slots__ = ("id", "cookie_sha", "token", "created_mono", "state", "code_busy", "why", "name", "peer", "tag",
                  "code_entered_mono", "code_entered_wall", "pending", "two_devices", "approver", "finished")
 
     def __init__(self, aid, cookie_sha, token, created_mono, peer):
@@ -66,6 +66,7 @@ class Attempt:
         self.state, self.why, self.name, self.tag = "wait", None, None, None
         self.code_entered_mono = self.code_entered_wall = None
         self.pending, self.two_devices, self.approver, self.finished = None, False, None, False
+        self.code_busy = False                      # S1A-R108: a code of this attempt is being answered
 
 
 class SetupCore:
@@ -101,6 +102,7 @@ class SetupCore:
     def _init(self, cfg, clock, ports, fault, eyes):
         store.remove_temps(self.dir)
         folder_bad, fixed = store.check_folder(self.dir)      # S1A-11
+        store.set_aside(self.dir, folder_bad)                 # S1A-R110: nothing below meets a FIFO, link or folder
         self.audit = SetupAudit(self.dir / "audit.jsonl", clock, fault=fault)
         for name, mode in fixed:
             self.audit.record("file_mode_fixed", file=name, was=oct(mode))
@@ -118,6 +120,7 @@ class SetupCore:
         self.secret = self._secret_key()
         self.outbox: list = []
         self.eyes = eyes if eyes is not None else OutboxEyes(self.outbox)
+        self.gate, self.gates = None, []      # the listeners' connection gates (server.make_gates; S1A-R109)
         self.link = None
         self.mind_up = False
         self.mind_status: dict = {}
@@ -174,7 +177,7 @@ class SetupCore:
     def _secret_key(self) -> bytes:
         p = self.dir / "secret.key"
         try:
-            data = p.read_bytes()
+            data = store.read_plain(p)
             if len(data) == 32:
                 return data
         except OSError:
@@ -217,7 +220,7 @@ class SetupCore:
         seen = (me or {}).get("seen_upto") or ""
         out = []
         try:
-            text = (self.dir / "notices.jsonl").read_text(encoding="utf-8")
+            text = store.read_plain(self.dir / "notices.jsonl").decode("utf-8", "replace")
         except OSError:
             text = ""
         for line in text.splitlines():
@@ -341,7 +344,7 @@ class SetupCore:
             a.finished, a.why = True, why
             if a.state not in ("paired",):
                 a.state = "ended"
-            self.audit.record("pair_attempt_ended", attempt=a.id, why=why)
+            self.audit.record("pair_attempt_ended", attempt=a.id, peer=a.peer, why=why)
 
     def _expire_attempts(self):
         now = self.clock.mono()
@@ -427,7 +430,7 @@ class SetupCore:
         # the right code: dead for every other use; its hash kept until the window ends (DS06)
         until = self.window["end"] if self.window else self.code["born"] + C.CODE_VALID_S
         self.used_code = {"sha": hashlib.sha256(self.code["value"].encode()).hexdigest(), "until": until,
-                          "attempt": a.id}
+                          "attempt": a.id, "told": set()}
         self.code = None
         self.wrong = 0
         self._save_pairing()
@@ -445,7 +448,13 @@ class SetupCore:
 
     def _used_code_again(self, b: Attempt, u: dict):
         x = self.attempts.get(u["attempt"])
-        self.audit.record("pair_two_devices", attempt=b.id, first=u["attempt"], peer=b.peer)
+        # S1A-R102: the first use by each other attempt is always written in full, whatever else is being sent; past
+        # TWO_DEVICES_FULL of them for one code, and for a repeat, the line is `pair_used_code`, an attempt line
+        kind = "pair_used_code"
+        if b.id not in u["told"] and len(u["told"]) < C.TWO_DEVICES_FULL:
+            u["told"].add(b.id)
+            kind = "pair_two_devices"
+        self.audit.record(kind, attempt=b.id, first=u["attempt"], peer=b.peer)
         if x is not None:
             if x.pending is not None and x.pending.cred_sha in self.phones.pending:
                 self.phones.drop_pending(x.pending, "two_devices")
@@ -666,6 +675,9 @@ class SetupCore:
     def tick(self):
         now = self.clock.mono()
         self.audit.roll()
+        self.audit.tidy_if_due()                                                 # S1A-R103
+        for g in self.gates:
+            g.tick()
         if self.code and now >= self.code["end"]:
             self.code = None
         if self.used_code and now >= self.used_code["until"]:
@@ -777,7 +789,21 @@ class SetupCore:
         except MindDown:
             return
         if st.get("ok"):
-            self.mind_status = st
+            self._take_status(st)
+
+    def _take_status(self, st: dict) -> dict:
+        """mindd's status, checked like its events (S1A-R106): a value of the wrong shape is dropped and audited."""
+        st, bad = linkproto.status_checked(st)
+        st.setdefault("question", None)
+        if bad:
+            self._link_refused("status:" + ",".join(bad))
+        self.mind_status = st
+        return st
+
+    def _link_refused(self, what: str):
+        self._bad_events = getattr(self, "_bad_events", 0) + 1
+        if self._bad_events in (1, 10, 100, 1000):
+            self.audit.record("link_event_refused", ev=what, count=self._bad_events)
 
     async def on_link_up(self):
         self.mind_up = True
@@ -785,9 +811,7 @@ class SetupCore:
         try:
             st = await self.link.request("status")
             if st.get("ok"):
-                self.mind_status = st
-                q = st.get("question")
-                self.question = q if q else None
+                self.question = self._take_status(st)["question"]
         except MindDown:
             pass
         self.layer = None
@@ -805,9 +829,7 @@ class SetupCore:
 
     def on_event(self, ev: dict):
         if not linkproto.event_ok(ev, self.clock.mono()):                      # S1A-08: shapes and values first
-            self._bad_events = getattr(self, "_bad_events", 0) + 1
-            if self._bad_events in (1, 10, 100, 1000):
-                self.audit.record("link_event_refused", ev=str(ev.get("ev"))[:32], count=self._bad_events)
+            self._link_refused(str(ev.get("ev"))[:32])
             return
         name = ev.get("ev")
         if name == "asked":

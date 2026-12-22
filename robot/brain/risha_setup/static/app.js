@@ -62,7 +62,9 @@
           $("pair-tag").hidden = false; $("pair-tag").textContent = j.tag; $("pair-msg").textContent = say("wait_approval");
           return;
         }
-        var why = j.why;
+        var why = String(j.why);
+        if (why === "code_busy") { return; }                  // a second tap: the first one's answer is on its way
+        if (why.indexOf("name_") === 0) { $("pair-msg").textContent = say("name_refused"); return; }
         $("pair-msg").textContent = say(why === "used_code" ? "used_code" : why === "locked_out" ? "locked_out" : "wrong_code");
       });
   }
@@ -162,17 +164,47 @@
       });
     });
   }
+  // review S1A-R101: every place of the activity answer has its own list and its own "older" button. The kept lines
+  // (wrong codes, lockouts, two devices on one code, phones, unlocks) are all shown as they come; of the others 50 at
+  // a time. No line of one list ever takes the place of a line of another.
+  var SHOW = 50;
+  var RUN = 200;                                    // PAGE_LINES of the server: a shorter run has nothing older
+  var lists = {};
+  function newestFirst(x, y) { return x.ts < y.ts ? 1 : (x.ts > y.ts ? -1 : 0); }
+  function drawActivity(place) {
+    var a = lists[place];
+    var run = place === "kept" ? a.run : a.run.slice(0, a.shown);
+    var ids = {};
+    run.forEach(function (x) { if (x.id) { ids[x.id] = true; } });
+    var ul = $("act-" + place); ul.textContent = "";
+    run.concat(a.pinned.filter(function (x) { return !ids[x.id]; })).sort(newestFirst).forEach(function (x) {
+      var what = x.kind === "audit_summary" ? x.of_kind + " x" + x.count : x.kind;
+      li(ul, x.ts + "  " + what + (x.check ? " (" + x.check + ")" : "") + (x.peer ? "  " + x.peer : ""));
+    });
+    $("older-" + place).hidden = a.end && run.length === a.run.length;
+  }
   function showActivity() {
     get("/api/activity").then(function (r) {
-      var ul = $("activity"); ul.textContent = "";
-      // review S1A-01: the pairing record keeps its own 50 places; other lines never push it off the page
-      var rows = r.body || [];
-      var pairing = rows.filter(function (a) { return a.group === "pairing"; }).slice(0, 50);
-      var other = rows.filter(function (a) { return a.group !== "pairing"; }).slice(0, 50);
-      pairing.concat(other).sort(function (x, y) { return x.ts < y.ts ? 1 : (x.ts > y.ts ? -1 : 0); }).forEach(function (a) {
-        var what = a.kind === "audit_summary" ? a.of_kind + " x" + a.count : a.kind;
-        li(ul, a.ts + "  " + what + (a.check ? " (" + a.check + ")" : "") + (a.peer ? "  " + a.peer : ""));
+      if (r.status !== 200 || !r.body) { return; }
+      ["kept", "brain", "attempts", "general"].forEach(function (place) {
+        var rows = r.body.filter(function (x) { return x.place === place; });
+        var run = rows.filter(function (x) { return !x.pinned; });
+        lists[place] = { run: run, pinned: rows.filter(function (x) { return x.pinned; }), shown: SHOW,
+          end: place === "brain" || run.length < RUN };
+        drawActivity(place);
       });
+    });
+  }
+  function older(place) {
+    var a = lists[place];
+    if (!a) { return; }
+    a.shown += SHOW;
+    if (a.end || (place !== "kept" && a.shown <= a.run.length)) { drawActivity(place); return; }
+    get("/api/activity?place=" + place + "&before=" + encodeURIComponent(a.run[a.run.length - 1].id)).then(function (r) {
+      if (r.status !== 200 || !r.body || lists[place] !== a) { return; }
+      a.run = a.run.concat(r.body);
+      a.end = r.body.length < RUN;
+      drawActivity(place);
     });
   }
   function longPoll() {
@@ -192,6 +224,9 @@
     });
     $("notices-seen").addEventListener("click", function () {
       if (lastNotice) { post("/api/notices/seen", { upto: lastNotice }).then(refresh); }
+    });
+    ["kept", "brain", "attempts", "general"].forEach(function (place) {
+      $("older-" + place).addEventListener("click", function () { older(place); });
     });
     refresh().then(longPoll);
   }

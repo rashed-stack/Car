@@ -1,9 +1,10 @@
 """The request checks of design 2.9, in this order, in one ASGI middleware, before routing:
-peer address, connection slots, Host, method and route, Origin (POST), body (POST), rate, cookie and token by the
+(the connection gate of gate.py stands before all of them) peer address, connection slots, Host, method and route, Origin (POST), body (POST), rate, cookie and token by the
 route's access level. Every refusal writes its audit line (`request_refused`) before answering, inside try/finally.
 Every answer carries the security headers; never an Access-Control-Allow-* header, never HSTS (CH-10)."""
 from __future__ import annotations
 
+import asyncio
 import hmac
 import ipaddress
 import json
@@ -200,11 +201,24 @@ class RequestChecks:
         for k, v in scope.get("headers", []):
             hdr.setdefault(k.decode("latin-1").lower(), v.decode("latin-1"))
         counted = [False]
+
+        def release_slot():
+            """Give the slot back early: a code's answer waits its 250 ms without one (review S1A-R108)."""
+            if counted[0]:
+                counted[0] = False
+                self._release(peer)
+        ctx["release_slot"] = release_slot
+        gate = core.gate
+        if gate is not None:
+            gate.begin(client)
         try:
             await self._checked(scope, receive, send, send_wrapped, ctx, core, peer, method, path, hdr, counted)
         finally:
-            if counted[0]:
-                self._release(peer)
+            release_slot()
+            if ctx.get("code_attempt") is not None:
+                ctx["code_attempt"].code_busy = False
+            if gate is not None:
+                gate.end(client)
 
     async def _refuse(self, send_wrapped, refused, path, method, peer):
         """Every refusal: its answer (with the security headers) and its audit line, inside try/finally."""
@@ -226,6 +240,8 @@ class RequestChecks:
         if refused is not None:
             await self._refuse(send_wrapped, refused, path, method, peer)
             return
+        if ctx["phone"] is not None and core.gate is not None:
+            core.gate.trust(scope["client"])        # a paired phone's connection is never dropped for a newcomer
         await self.app(scope, receive, send_wrapped)
 
     async def _checks(self, scope, receive, ctx, core, peer, method, path, hdr, counted):
@@ -288,8 +304,12 @@ class RequestChecks:
             if cl is not None and int(cl) > C.BODY_MAX:
                 raise Refused(413, "body_size")
             raw = bytearray()
+            by = core.clock.real() + C.BODY_S
             while True:
-                msg = await receive()
+                try:
+                    msg = await asyncio.wait_for(receive(), max(0.0, by - core.clock.real()))
+                except asyncio.TimeoutError:                       # review S1A-R109: never a body without an end
+                    raise Refused(408, "body_slow")
                 if msg["type"] == "http.disconnect":
                     raise Refused(400, "disconnect")
                 raw += msg.get("body", b"")
@@ -350,6 +370,10 @@ class RequestChecks:
                 raise Refused(401, "attempt")
             if method == "POST" and not hmac.compare_digest(token.encode()[:128], a.token.encode()):
                 raise Refused(403, "token")
+            if method == "POST" and route.path == "/api/pair/code":
+                if a.code_busy:                    # review S1A-R108: one code of an attempt in progress at a time
+                    raise Refused(429, "code_busy")
+                a.code_busy, ctx["code_attempt"] = True, a
             ctx["attempt"] = a
             return
         # SESSION and above

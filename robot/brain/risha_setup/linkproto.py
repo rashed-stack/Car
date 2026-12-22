@@ -271,6 +271,24 @@ def event_ok(ev: dict, now=None) -> bool:
     return True
 
 
+def status_checked(st: dict) -> tuple:
+    """-> (status, bad): the values of a `status` reply that setupd uses, each kept only in its shape (re-check
+    S1A-R106: `question` = "x" was taken as a pending question). `question` is null or an object whose `question` is
+    a question id; `name` null or up to 64 characters; `battery` null or a whole percent. `bad` names what was not."""
+    out, bad = dict(st), []
+    q = st.get("question")
+    if q is not None and not (isinstance(q, dict) and set(q) == {"question"}
+                              and _type_ok(_s(QUESTION_RE, 16), q["question"])):
+        bad.append("question")
+    if st.get("name") is not None and not _type_ok(("str", r"(?s)^.*$", 64), st["name"]):
+        bad.append("name")
+    if st.get("battery") is not None and not _type_ok(("int", 0, 100), st["battery"]):
+        bad.append("battery")
+    for k in bad:
+        out[k] = None
+    return out, bad
+
+
 def crown_event_ok(ev: dict, now=None) -> bool:
     """A crown event setupd may act on: held_s a finite number from 0 to 600, started a finite number no more
     than 5 s after now and no more than 10 minutes before it (when `now`, setupd's mono(), is given), layer one of ring,

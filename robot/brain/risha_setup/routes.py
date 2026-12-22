@@ -14,7 +14,7 @@ from . import config as C
 from . import linkproto as L
 from .checks import cookie_header
 from .core import MindDown, MindRefused
-from .audit import KINDS as AUDIT_KINDS
+from .audit import KEPT_PER_KIND, KINDS as AUDIT_KINDS, PAGE_LINES, PLACES
 from .phones import name_problem
 from . import views
 
@@ -101,6 +101,7 @@ async def pair_code(core, request):
     await core.flush()
     # review S1A-06 (DS24): every answer to a code leaves no sooner than PAIR_CODE_FLOOR_S after it was taken, so
     # the time of the answer does not tell a counted wrong code (written and synced) from no live code
+    c["release_slot"]()                      # review S1A-R108: the wait holds no slot a new visitor needs
     rest = C.PAIR_CODE_FLOOR_S - (core.clock.real() - t0)
     if rest > 0:
         await asyncio.sleep(rest)
@@ -259,47 +260,65 @@ async def answer(core, request):
 
 
 ISO = re.compile(L.ISO_RE)
-
-
-ACTIVITY_PAGE = 200
+PLACE_ID = re.compile(L.ISO_RE[:-1] + r"/([0-9]{1,9})$")          # a line's id: its time and its number in that time
 
 
 async def activity(core, request):
-    """The owner's activity list (attempts_logged). Review S1A-01: the pairing record has its own 200 places on the
-    page, so no number of other lines (refused requests, the brain's lines) pushes a pairing line off it;
-    `group=pairing` lists the pairing record only, `kind=` one kind, `before=` (a time) pages back."""
+    """The owner's activity list (attempts_logged), newest first. Each line has a `place`, and each place its own room
+    in the answer, so no number of lines of one place moves a line of another off the page (S1A-01, S1A-R101):
+    `kept` (wrong codes, lockouts, two devices on one code, phones, unlocks: nothing an unpaired device can repeat),
+    `attempts` (what it can), `general` (refused requests, link, start and stop) and `brain`. The first answer holds
+    the newest PAGE_LINES of each place and beside them the newest KEPT_PER_KIND of every kind of line (marked
+    `pinned` when older than that run of newest lines). `group=pairing|general`, `place=` and `kind=` choose lines;
+    `before=` pages back from a line's `id` (or a time). A query that is not understood is a 400, never the newest
+    lines without a word (S1A-R111)."""
     q = request.query_params
-    since, before = q.get("since"), q.get("before")
-    since = since if since is not None and ISO.fullmatch(since) else None
-    before = before if before is not None and ISO.fullmatch(before) else None
-    group = q.get("group") if q.get("group") in ("pairing", "general") else None
-    kind = q.get("kind") if q.get("kind") in AUDIT_KINDS else None
+    since, before, group, place, kind = (q.get(k) for k in ("since", "before", "group", "place", "kind"))
+    at = PLACE_ID.fullmatch(before) if before is not None else None
+    if ((since is not None and not ISO.fullmatch(since)) or (before is not None and not at and not ISO.fullmatch(before))
+            or group not in (None, "pairing", "general") or place not in (None, "brain", *PLACES)
+            or (kind is not None and kind not in AUDIT_KINDS)):
+        return j({"ok": False, "why": "bad_query"}, 400)
+    limit = (before.rsplit("/", 1)[0], int(before.rsplit("/", 1)[1])) if at else (before, -1)
+    first = before is None and kind is None and group is None
 
-    def keep(x):
-        ts = str(x.get("ts", ""))
-        return ((since is None or ts > since) and (before is None or ts < before)
-                and (kind is None or x.get("kind") == kind))
+    def chosen(g):
+        for key, x in core.audit.page_lines(g):
+            if ((since is None or key[0] > since) and (before is None or key < limit)
+                    and (kind is None or x.get("kind") == kind) and (place is None or x["place"] == place)):
+                yield x
 
-    def newest(lines):
-        lines = [x for x in lines if keep(x)]
-        lines.sort(key=lambda x: str(x.get("ts", "")), reverse=True)
-        return lines[:ACTIVITY_PAGE]
+    def room(lines):
+        """The newest PAGE_LINES and, in a first answer, the newest KEPT_PER_KIND of each kind."""
+        got, n = [], {}
+        for i, x in enumerate(lines):
+            n[x.get("kind")] = n.get(x.get("kind"), 0) + 1
+            if i < PAGE_LINES:
+                got.append(x)
+            elif first and n[x.get("kind")] <= KEPT_PER_KIND:
+                got.append(dict(x, pinned=True))
+        return got
     out = []
-    if group in (None, "pairing"):
-        out += newest([dict(x, source="setup", group="pairing") for x in core.audit.lines("pairing")])
-    if group in (None, "general"):
-        other = [dict(x, source="setup", group="general") for x in core.audit.lines("general")]
-        if core.mind_up and before is None and kind is None:
-            try:
-                args = {"limit": ACTIVITY_PAGE}
-                if since:
-                    args["since"] = since
-                r = await core.mind("audit", **args)
-                other += [dict(x, source="brain", group="general") for x in (r.get("lines") or [])
-                          if isinstance(x, dict)]
-            except (MindDown, MindRefused):
-                pass
-        out += newest(other)
+    if group == "pairing":
+        out += list(chosen("pairing"))[:PAGE_LINES]
+    elif group is None and place in (None, "kept", "attempts"):
+        lines = list(chosen("pairing"))
+        for p in ("kept", "attempts"):
+            out += room([x for x in lines if x["place"] == p])
+    if group in (None, "general") and place in (None, "general"):
+        out += room(chosen("general"))
+    if group in (None, "general") and place in (None, "brain") and core.mind_up and before is None and kind is None:
+        try:
+            args = {"limit": PAGE_LINES}
+            if since:
+                args["since"] = since
+            r = await core.mind("audit", **args)
+            brain = [dict(x, source="brain", group="general", place="brain") for x in (r.get("lines") or [])
+                     if isinstance(x, dict)]
+            brain.sort(key=lambda x: str(x.get("ts", "")), reverse=True)
+            out += brain[:PAGE_LINES]
+        except (MindDown, MindRefused):
+            pass
     out.sort(key=lambda x: str(x.get("ts", "")), reverse=True)
     return j(out)
 

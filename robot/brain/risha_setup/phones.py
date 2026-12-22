@@ -25,13 +25,39 @@ import unicodedata
 from . import config as C
 from . import store
 
-BAD_CATEGORIES = ("Cc", "Cf", "Co", "Cs", "Zl", "Zp")
+BAD_CATEGORIES = ("Cc", "Cf", "Cn", "Co", "Cs", "Zl", "Zp")      # Cn: unassigned, so shown as anything or nothing
 # Unicode's Default_Ignorable_Code_Point property (DerivedCoreProperties.txt; the standard library has no lookup for
 # it): characters that show as nothing, the Hangul fillers U+3164, U+115F, U+1160 and U+FFA0 among them; and the
-# braille blank U+2800, which shows as a space but is not one (review S1A-05).
+# braille blank U+2800, which shows as a space but is not one (review S1A-05). Re-check S1A-R105 added others that
+# show as nothing: the null note head U+1D159, the Khitan filler U+16FE4, the Egyptian marks U+13430 to U+13455, and the
+# stand-ins U+FFFC and U+FFFD.
 INVISIBLE = re.compile("[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u202a-\u202e"
-                       "\u2060-\u206f\u2800\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufff8\U0001bca0-\U0001bca3"
-                       "\U0001d173-\U0001d17a\U000e0000-\U000e0fff]")
+                       "\u2060-\u206f\u2800\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufff8\ufffc\ufffd\U00013430-\U00013455\U00016fe4\U0001bca0-\U0001bca3"
+                       "\U0001d159\U0001d173-\U0001d17a\U000e0000-\U000e0fff]")
+
+
+# Re-check S1A-R105: letters of other alphabets drawn like a Latin one, and the Latin characters drawn alike, each
+# taken as one letter when two names are compared (name_key).
+LOOKALIKE = str.maketrans(dict(zip(
+    "\u0410\u0412\u0415\u041a\u041c\u041d\u041e\u0420\u0421\u0422\u0423\u0425\u0406\u0405\u0408\u04ae\u051a\u051c"
+    "\u0430\u0435\u043e\u0440\u0441\u0443\u0445\u0456\u0455\u0458\u04bb\u0501\u051b\u051d\u04cf\u043a"
+    "\u0391\u0392\u0395\u0396\u0397\u0399\u039a\u039c\u039d\u039f\u03a1\u03a4\u03a5\u03a7"
+    "\u03bf\u03bd\u03b9\u03b1\u03c1\u03c5\u03ba\u03c7\u03f2\u03f3"
+    "Il1|0\u06cc\u06a9\u06c1",
+    "ABEKMHOPCTYXISJYQW" "aeopcyxisjhdqwik" "ABEZHIKMNOPTYX" "oviapukxcj" "iiiio\u0649\u0643\u0647"))
+    | {"\u0640": ""})                                        # the Arabic stretching line, which is no letter
+# Alphabets a name may use beside Latin letters: none has letters drawn like Latin ones. Any other pair is refused.
+MIXABLE = frozenset(("ARABIC", "HEBREW", "CJK", "HIRAGANA", "KATAKANA", "KATAKANA-HIRAGANA", "HANGUL", "BOPOMOFO",
+                     "IDEOGRAPHIC", "DEVANAGARI", "BENGALI", "GURMUKHI", "GUJARATI", "TAMIL", "TELUGU", "KANNADA",
+                     "MALAYALAM", "SINHALA", "THAI", "LAO", "TIBETAN", "MYANMAR", "KHMER", "ETHIOPIC", "SYRIAC",
+                     "THAANA", "MODIFIER"))
+
+
+def alphabets(name: str) -> set:
+    """The alphabets of the name's letters that may not be mixed with each other: the first word of each letter's
+    Unicode name (the standard library has no script lookup), those of MIXABLE left out."""
+    return {unicodedata.name(ch, "?").split(" ")[0] for ch in unicodedata.normalize("NFKC", name)
+            if unicodedata.category(ch).startswith("L")} - MIXABLE
 
 
 def iso(t: float) -> str:
@@ -65,14 +91,16 @@ def clean_name(name: str) -> str:
 
 def name_key(name: str) -> str:
     """What two names are compared on: the cleaned name, NFKC (so a full-width or other compatibility look-alike
-    is the same name), case folded, NFKC again."""
-    return unicodedata.normalize("NFKC", unicodedata.normalize("NFKC", clean_name(name)).casefold())
+    is the same name), look-alike letters made one (LOOKALIKE: a Cyrillic or Greek letter drawn like a Latin one is
+    that letter, "I", "l", "1" and "|" are one, "0" and "O" are one), case folded, NFKC again."""
+    n = unicodedata.normalize("NFKC", clean_name(name)).translate(LOOKALIKE)
+    return unicodedata.normalize("NFKC", n.casefold())
 
 
 def name_problem(name, others=()) -> str | None:
     """Design 2.7 (DS06), made stricter by review S1A-05: after clean_name, 1 to 32 characters; no character of the
-    categories Cc, Cf, Co, Cs, Zl, Zp and no default-ignorable (invisible) character; not starting with a combining
-    mark; not blank; not equal to a paired phone's name compared on name_key."""
+    categories Cc, Cf, Cn, Co, Cs, Zl, Zp and no invisible character; not starting with a combining mark; not mixing
+    Latin, Cyrillic, Greek or another alphabet with look-alike letters (S1A-R105); not blank; not equal to a paired phone's name compared on name_key."""
     if type(name) is not str:
         return "name_type"
     n = clean_name(name)
@@ -84,6 +112,8 @@ def name_problem(name, others=()) -> str | None:
         return "name_characters"
     if unicodedata.category(n[0]).startswith("M"):
         return "name_characters"
+    if len(alphabets(n)) > 1:
+        return "name_mixed"
     if not n.strip():
         return "name_blank"
     key = name_key(n)

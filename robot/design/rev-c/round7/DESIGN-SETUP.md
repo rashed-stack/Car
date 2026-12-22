@@ -213,6 +213,24 @@ DS08, DS15, DS04):
   no sooner than 250 ms after the request was taken (`PAIR_CODE_FLOOR_S`), so the time of the answer does not tell
   whether a code is live, unless the card takes longer than 250 ms to write and sync `pairing.json`. A probe that
   lands on a live code costs a counted wrong code (5 end pairing), so the gain to a guesser stays small.
+  Added 2026-12-22 (S1A-R107): the write also holds up the whole program for a moment, so a SECOND connection can
+  still see it (its longest wait was 3.1 to 3.8 ms against a usual 1.7 ms; the no-code side sometimes reaches the same
+  by itself). It is accepted, not fixed: the probe that shows it is itself a counted wrong code, so it tells a
+  guesser nothing that the fifth try would not end; and hiding it by a write when no code is live would let any
+  device in the house wear out the SD card.
+- **Names that only look alike** (added 2026-12-22, S1A-R105). Refused are invisible characters, mixed alphabets and
+  the letters drawn alike in Latin, Cyrillic and Greek. Not refused: accents ("Owner" and "Ownér"), "rn" beside "m",
+  rare Latin letters (small capitals, phonetic signs), Arabic letters that differ only in dots, a different word that
+  reads the same. A new phone is never known by its name alone: the owner approves it by the tag shown on both
+  screens (2.7), and the phone list shows when it was paired and who approved it.
+- **Many devices holding connections at once** (added 2026-12-22, S1A-R109). One device can no longer shut anyone
+  out (2.9 item 0). A device that takes many addresses (easy with IPv6), or many devices together, can still fill
+  the 128 places again and again: a newcomer always gets in, and the owner's page keeps the connection it has, but a
+  visitor's idle connection may be closed and must be opened again, and the robot's processor is kept busy with TLS.
+  Nothing is lost and no check is skipped; the audit names the addresses (16 a minute). The owner finds and removes
+  the device, as with "Pairing kept closed".
+- **Who has the setup user's rights** can plant a pipe or a folder in the store (S1A-R110). That is damage, said on
+  the page; before, it could make the start hang.
 - **The 90 days and the robot's own clock.** Time switched off is counted from the real-time clock at start. A
   robot whose real-time clock is wrong at start (no battery fitted, a bad clock) can count that time wrongly:
   too little (a phone lapses later than 90 days of real time) or too much (phones lapse early). Whether the Pi 5's
@@ -322,7 +340,8 @@ Library: starlette (routing, requests, responses) served by uvicorn (decision 1)
 `server.py` makes `uvicorn.Config(app, host=<each bound address>, port=443, ssl_keyfile, ssl_certfile,
 proxy_headers=False, server_header=False, access_log=False, ws="none", http="h11", lifespan="on",
 limit_concurrency=32, timeout_keep_alive=5, h11_max_incomplete_event_size=16384)` with `load()` overridden to set
-`ssl.minimum_version = TLSv1_2` (shown working in the scratch run). `proxy_headers=False` matters: a
+`ssl.minimum_version = TLSv1_2` (shown working in the scratch run). Corrected 2026-12-22 (S1A-R109):
+`limit_concurrency` is 256 and only a last wall; who may hold a connection is decided by `gate.py` (2.9 item 0). `proxy_headers=False` matters: a
 `X-Forwarded-For` header must never change the peer address. Uvicorn's own logs carry no request lines.
 
 The port-80 listener is a separate tiny ASGI app on the same addresses: every method and path gets
@@ -370,7 +389,7 @@ S1 routes (the S2 and S3 routes are listed in 4.2 and 4.3; all are added to the 
 | POST | `/api/phones/sign-out-all` | PRESENCE | `{"confirm":true}` | 'sign out every phone' (CH-03), after a crown hold at the robot (DS02) |
 | GET | `/api/question` | UNLOCKED | | The pending question as mindd sent it (`question`, `phone_text`, `confirm_by`, `lang`, `left_s`), or null |
 | POST | `/api/question/answer` | UNLOCKED | `{"question","allow"}` | Forwards `answer` to mindd (3.3) |
-| GET | `/api/activity` | SESSION | `?since=` | setupd's audit lines merged with mindd's (link verb `audit`), newest first, 200 at most |
+| GET | `/api/activity` | SESSION | `?since=`, `before=`, `place=`, `group=`, `kind=` | setupd's audit lines merged with mindd's (link verb `audit`), newest first; corrected 2026-12-22 (S1A-R101): 200 places for each `place` of lines (2.12), not 200 in all |
 | GET | `/api/notices` | SESSION | | This phone's notices |
 | POST | `/api/notices/seen` | SESSION | `{"upto":ts}` | Marks them read |
 
@@ -490,6 +509,15 @@ U+FFA0, variation selectors, tags and the rest of that property) and U+2800 (bra
 a combining mark; a name equal to a paired or waiting phone's name compared on NFKC and case folding (so a
 full-width "Ｏｗｎｅｒ" is "Owner"). Tests: `test_setup_review1.py::test_s1a05_*`.
 
+Corrected again 2026-12-22 (re-check S1A-R105: "Оwner" with a Cyrillic O, "Οwner" with a Greek one, "Owner" + U+1D159
+and "Owner" + an unassigned character were accepted beside "Owner"). Refused too: unassigned characters (category Cn)
+and more characters that show as nothing (U+1D159, U+16FE4, U+13430 to U+13455, U+FFFC, U+FFFD); a name that mixes
+Latin letters with Cyrillic, Greek or another alphabet with letters drawn like Latin ones (`name_mixed`; Arabic,
+Hebrew, Chinese, Japanese, Korean, the Indian alphabets, Thai and the like may stand beside Latin letters). When two
+names are compared, Cyrillic and Greek letters drawn like Latin ones count as those, "I", "l", "1" and "|" are one,
+"0" and "O" are one, the Persian yeh and kaf are the Arabic ones, and the Arabic stretching line counts as nothing.
+What is left is in 1.7. Tests: `test_setup_review2.py::test_s1ar105_*`.
+
 Attempts: `POST /api/pair/start` is refused (`409 not_now`) in `DAMAGED` and when 4 phones are paired; otherwise an
 attempt is made and waits (in `IDLE` and `LOCKED_OUT` it simply waits for a window: the answer does not tell a
 guesser when a code is live, DS24). Limits (DS08): at most 16 attempts held robot-wide, at most 2 live attempts and
@@ -564,6 +592,14 @@ or port takes a picture, a voice sample or a fingerprint reading.
 
 ### 2.9 Request checks (in this order, in one middleware, before routing)
 
+0. **The connection gate** (added 2026-12-22, S1A-R109: one device holding 32 silent connections shut everyone out, the
+   owner too, because uvicorn's own limit answered 503 before any check below). `gate.py` decides when a connection is
+   accepted, before TLS: at most 12 from one address (the next is closed at once); a connection with no request in
+   progress for 10 s is closed, an unfinished TLS handshake too; when 128 are held, a newcomer gets in and one
+   connection is closed for it, of the address that holds the most, an idle one first, the oldest first, never one
+   that carried a paired phone's session. Port 80 has its own 128. A request body must have arrived whole within 10 s
+   (408). Refusals are audited through the throttle (check `connections`), and the server's own log takes at most 5
+   lines of one text a minute, the rest counted. Tests: `test_setup_review2.py::test_s1ar109_*`.
 1. **Peer address** (`checks.peer_ok`): `ipaddress.ip_address(scope["client"][0])`, an IPv4-mapped IPv6 address
    unwrapped; allowed: IPv4 `10/8`, `172.16/12`, `192.168/16`, `127/8`, `169.254/16`; IPv6 `::1`, `fe80::/10`,
    `fc00::/7`. Everything else, `100.64/10` and every global IPv6 address included, is refused with 403 and an audit
@@ -590,7 +626,9 @@ or port takes a picture, a voice sample or a fingerprint reading.
    `bool()` of anything); ids, names, codes, tags and versions strings of their exact pattern; numbers integers in
    their range; an unknown field refuses the request. Every refusal writes its audit line (`request_refused`) before
    answering, inside a `try/finally`, so an error cannot skip it.
-6. **Rate and slots** (DS08): PAIR_START as in 2.7; all POSTs at most 60 a minute per session; at most 4 requests in
+6. **Rate and slots** (DS08; corrected 2026-12-22, S1A-R108: the 32 slots are the program's own, counted in
+   `checks.py`; one attempt has at most one code in progress, a second is `429 code_busy`; and the slot is given back
+   before the 250 ms wait of a code's answer): PAIR_START as in 2.7; all POSTs at most 60 a minute per session; at most 4 requests in
    flight per peer address (the long poll counts) and, of uvicorn's 32 connection slots, the last 8 only for requests
    whose session cookie is valid (checked before any other work); else 503 with `Retry-After: 5`.
 7. **Cookie and token**: per the route's access level (2.5); comparisons with `hmac.compare_digest`.
@@ -625,6 +663,34 @@ Reading of the conflict C-02 (`processes[7]` "reachable only from a paired phone
 four facts are not "the page"; recorded in SPEC-PROPOSALS.md.
 
 ### 2.12 The audit log
+
+**Corrected again 2026-12-22 (re-check S1A-R101, major): 96 to 136 pairing requests from unpaired devices pushed the
+wrong codes and the lockout off the owner's page, because attempts and evidence shared the same places.** This
+paragraph replaces what the one after it says about the same points:
+- Every line of the activity answer has a `place`. `kept`: the pairing kinds that matter to the owner (wrong codes,
+  lockouts, two devices on one code, phones paired, approved, renamed, removed, unlocks and the rest). `attempts`: the
+  five kinds an unpaired device can repeat at will (`pair_start`, `pair_attempt_ended`, `peer_limit`, `pair_no_code`,
+  `pair_used_code`). `general`: `setup/audit.jsonl`. `brain`: mindd's lines. The first answer holds the newest 200 of
+  EACH place and, beside them, the newest 50 of each kind in it (`pinned`). The page has one list per place; it draws
+  all the kept lines, and 50 at a time of the others, each list with its own "Older" button.
+- The rule that makes it hold: an unpaired device cannot write a kept kind without a live code, and a live code needs
+  a crown hold at the robot in a window that the owner opened (or a robot with no phone yet). A new pairing kind is
+  kept unless it is named in `ATTEMPT_KINDS`. Inside a window a guesser can write 5 `pair_code_wrong` and 1
+  `pair_lockout`, and those are the lines to be kept.
+- `pair_two_devices` (S1A-R102) is always written in full, with address and attempt: once per other attempt that
+  sends a used code, at most 5 for one code. Repeats, and attempts past the fifth, are `pair_used_code`, throttled. The
+  throttle counts its 16 addresses a minute apart for the two files, and the summary line of refused requests also
+  gives the first path of each check.
+- Past 4 MB (S1A-R103) attempt lines are no longer only counted: the first of each address and kind in an hour is
+  written in full, for at most 16 addresses an hour, the rest counted in one line per kind and hour.
+  `pair_attempt_ended` carries the address too. Measured with the full flood from 16 long IPv6 addresses, the file
+  grows by less than 0.4 MB a day past the cap (`test_s1ar104_*`), so 30 days stay under its first rotation.
+- The tidy by retention days runs daily while setupd runs (S1A-R103), counted on `mono()`, not only at its start.
+- `before=` takes a line's `id` (`<time>/<n>`, n its number among the lines of that time) and skips no line of the
+  same time (S1A-R111); a query that is not understood is a `400 bad_query`, never the newest lines without a word.
+- A limit that stays: counts not yet written (up to a minute, past the cap up to an hour) are lost when the power is
+  cut. The full lines are on the card already.
+Tests: `test_setup_review2.py::test_s1ar101_*` to `test_s1ar104_*`, `test_s1ar111_*`, and E2E-07.
 
 **Corrected 2026-12-22 (review S1A-01, major): an unpaired device on the home network could erase the pairing record.**
 Every refused request wrote a line; 200 of them pushed the pairing lines off the activity page and 15,000 rotated
@@ -1678,3 +1744,23 @@ Notes (each is the rule the code now follows):
   refuses it; numbers must be finite and in range). A crown hold's `held_s` is 0 to 600 s and its `started` no more
   than 10 minutes before setupd's `mono()` and no more than 5 s after it. A refused event is counted and audited
   (`link_event_refused`, at the 1st, 10th, 100th and 1000th). Part B's brain side must send these shapes.
+
+## Corrections after re-check 1 of stage S1, part A (2026-12-22)
+
+The findings are S1A-R101 to S1A-R111 in `CHECK-SETUP-7.md`; the tests are `test_setup_review2.py`. Where this section
+and an older sentence differ, this section holds.
+
+- 2.12, 2.5 (S1A-R101, S1A-R102, S1A-R103, S1A-R111): the activity list, the kept lines, the cap and the daily tidy;
+  see the first paragraph of 2.12.
+- 2.7 (S1A-R105): names; see "Corrected again" there and the rest in 1.7.
+- 2.9 (S1A-R108, S1A-R109): the connection gate, the body deadline, one code of an attempt at a time; items 0 and 6.
+- 3.2 (S1A-R106): mindd's `status` reply is checked like its events. `question` must be null or exactly
+  `{"question": <16 hex>}`, `name` null or a text of up to 64 characters, `battery` null or 0 to 100. A value of
+  another shape is taken as null and audited (`link_event_refused`, `ev` = `status:<fields>`).
+- 1.7 (S1A-R107): the write of a wrong code can still be told by its delay on another connection; a written limit.
+- 2.3 (S1A-R110): setupd reads its files without following links and without waiting (a named pipe in the place of a
+  file made the start hang for ever). At start every bad entry of `setup/` (a link, a pipe, a folder other than `tls`,
+  a file of another owner) is renamed to `<name>.bad` in the same folder, never followed or deleted; the store is
+  DAMAGED, and stays so at every start until a factory reset, because the `.bad` entry is itself a bad entry.
+- 6: the page's activity box has four lists and four "Older" buttons; a refused name says that the name is the
+  problem, no longer that the code is wrong.

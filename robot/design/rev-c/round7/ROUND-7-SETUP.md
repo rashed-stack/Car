@@ -191,3 +191,65 @@ the body, limits, speeds or the safety controller changed. Cost: USD 0.
   start the 16 MB rotation of the pairing record; written in design 2.12.
 - The answer floor of 250 ms hides the write of a wrong code only when the SD card writes faster than that (design
   1.7; needs the robot to measure).
+
+## Stage S1, part A: fix round 2
+
+Written 2026-12-22 by the SETUP lane, after re-check 1 of the core ("Re-check 1 of stage S1, part A" in
+`CHECK-SETUP-7.md`: 1 major, 5 minor, 5 nits). Every finding was first repeated on a copy of the code as the
+re-checker found it, with the re-checker's own scripts, and each one showed. Nothing under `brain/risha_brain` was
+touched, and nothing about limits, speeds, the drive or the safety controller.
+
+### What changed, finding by finding
+
+| Finding | State | What was done | Test that fails without it |
+|---|---|---|---|
+| S1A-R101 (major) attempts push the evidence off the owner's page | fixed at its root | Repeated here on the old code: gone in 9 s, 96 requests, 16 addresses. The lines that matter (wrong codes, lockouts, two devices on one code, phones, unlocks) and the lines an unpaired device can repeat no longer share places: each has its own 200 places in the answer, its own list on the page and its own "Older" button, and beside them the newest 50 of every kind. An unpaired device cannot write a line of the first sort without a live code, which needs the crown | `test_s1ar101_*` (30 minutes from 16 addresses, read in the answer and in what the page's own script draws; every route tried in four states: no line that matters is written), E2E-07 in the browser |
+| S1A-R102 the "second device" line hidden in a count | fixed | That line is always written in full with its address, once per device and at most 5 for one code; repeats are a new kind, `pair_used_code`, which is counted. Junk requests no longer use up the pairing file's places. The count line of refused requests names the first path of each check | `test_s1ar102_*` |
+| S1A-R103 past 4 MB no address; old lines stay | fixed | Past the cap the first line of each address and kind in an hour is still written (16 addresses an hour); "attempt ended" lines carry the address; lines past their 30 days go daily, not only at a start | `test_s1ar103_*` |
+| S1A-R104 three limits without a test | fixed | The record is filled past its real 4 MB and for a day more: no rotation, the first line kept. The page's script is run in a test, with no browser needed (it is skipped where Node is missing) | `test_s1ar104_*`, `test_s1ar101_*`; 3 plants |
+| S1A-R105 names that look like a paired one | fixed; the rest a written limit | Cyrillic and Greek letters drawn like Latin ones count as the same letter; mixed alphabets, unassigned and more invisible characters are refused. Accents, "rn" beside "m" and rare letters are written into design 1.7: the owner approves by the tag, not by the name | `test_s1ar105_*` (15 names refused, 8 honest ones still taken) |
+| S1A-R106 (nit) the brain's status answer not checked | fixed | Question, name and battery are checked for their shape; a wrong one is dropped and audited | `test_s1ar106_*` |
+| S1A-R107 (nit) a wrong code's write can be timed | accepted with reason (design 1.7) | The probe is itself a counted wrong code, and 5 end pairing. Hiding it would need a write for every code sent with no code live, and any device in the house could then wear out the SD card | none: nothing was changed |
+| S1A-R108 (nit) slow code requests keep new phones out | fixed | One code in progress per attempt; its 250 ms wait holds no slot | `test_s1ar108_*` |
+| S1A-R109 one silent device locks everyone out, the owner too | fixed; the rest a written limit | A gate in front of the server (`gate.py`): 12 connections per address, silent ones closed after 10 s, and when all 128 places are taken one unpaired connection makes room for the newcomer. The server's own log is limited too. Many devices together can still slow the page (design 1.7) | `test_s1ar109_*`, E2E-07 |
+| S1A-R110 (nit) a pipe in place of a file hangs the start | fixed | Files are read without waiting and without following links; at start a bad entry is set aside under the name `.bad`, and the store is DAMAGED, at every start until a factory reset | `test_s1ar110_*` (12 file names, 3 kinds of bad entry) |
+| S1A-R111 (nit) paging skips lines; a bad time ignored | fixed | Each line has an id to page from; a query not understood is answered 400 | `test_s1ar111_*` |
+
+### Changes to earlier tests (none weakened)
+
+- `test_setup_review1.py::test_s1a01_the_pairing_record_is_its_own_file_and_attempt_lines_are_capped` expected 0 full
+  lines and a count of 50 past the cap. S1A-R103 asks for the addresses to be kept, so it now expects exactly 3 full
+  lines, one for each of the 3 addresses, and a count of 47: the same 50, none lost.
+- `planted_faults.py`: one plant text follows its line in the code; 26 plants were added.
+- `e2e/pair.mjs`: two checks added (E2E-07a and b).
+
+### New texts for the native Arabic review
+
+`act_kept`, `act_brain`, `act_attempts`, `act_general`, `older`, `name_refused` in `brain/risha_setup/i18n/ar.json`.
+
+### Results (all on this computer, 2026-12-22)
+
+| What | Result |
+|---|---|
+| New tests (`tests/setup/test_setup_review2.py`) on the old code | 87 of 97 failed. The 10 that passed are 8 honest names, one boundary case and one other that already held. Some of the 87 fail only because the new part does not exist there; the planted faults prove those |
+| `tests/setup` after the fixes | 402 passed, 0 failed (305 earlier + 97 new) in 379 s |
+| Planted faults (each alone in its own copy) | 110 plants (84 earlier, 26 new). First run 109 caught: the plant "mixed alphabets accepted" was missed, so two names were added to its test; run again, that plant is caught. All 110 are now caught, 0 baseline failures |
+| The flood over the wire (real program with `--fake`, 15,000 junk requests, then 16 addresses for 240 s) | Old code: the 6 lines gone from the page after 9 s. Now: 6 of 6 still there at the end |
+| 32 silent connections from one device | Old code: 59 of 60 requests of the owner refused, and 59 of 60 new visits. Now: 60 of 60 answered for both |
+| 24 code requests kept in flight | Old code: 58 of 60 new visits refused. Now: 60 of 60 answered |
+| Size of the record past its cap (all five attempt kinds, 16 long addresses) | 305,107 bytes a day, so 30 days stay under the 16 MB of the first rotation |
+| Browser check (Chromium, `tests/setup/e2e/pair.mjs`) | 12 of 12 checks passed |
+| Whole brain suite on the working tree | 2798 passed, 3 failed in 1430 s. The 3 are in `test_round7_wording.py` (the spoken warning texts), which another lane was changing at that time (`risha_brain/app/confirm_text.py`); they do not touch the set-up program. Run again when that lane's edit had moved on, that file passed 117 of 117, 3 times out of 3. The whole suite was not run a second time. No speed test missed |
+
+### What this means for the robot
+
+Whatever a device that is not paired sends, the owner now still sees on the first page who typed wrong codes, when
+pairing was locked, and that two devices used one code. One silent device in the house can no longer keep the owner
+out of the page. Nothing about the body, limits, speeds or the safety controller changed. Cost: USD 0.
+
+### Left open
+
+- Part B must send the `status` answer in the shape design 3.2 now gives (`question` null or `{"question": id}`).
+- The written limits in design 1.7: a wrong code's write can be timed, names that only look alike in ways not
+  covered, many devices together filling the connections. The SD card's real write time needs the robot.
+- The six new Arabic texts need the native reviewer.

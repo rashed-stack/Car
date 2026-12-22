@@ -27,10 +27,10 @@ def make_or_load(tls_dir, clock, fault=None) -> tuple:
     cert_p, key_p = tls_dir / "cert.pem", tls_dir / "key.pem"
     if cert_p.exists() and key_p.exists():
         try:
-            x509.load_pem_x509_certificate(cert_p.read_bytes())
-            serialization.load_pem_private_key(key_p.read_bytes(), password=None)
+            x509.load_pem_x509_certificate(store.read_plain(cert_p))
+            serialization.load_pem_private_key(store.read_plain(key_p), password=None)
             return cert_p, key_p, False
-        except ValueError:
+        except (OSError, ValueError):
             pass     # a spoiled pair is replaced; the phones see a new fingerprint (the page's lost-robot screen)
     store.ensure_dir(tls_dir, 0o700)
     key = ec.generate_private_key(ec.SECP256R1())

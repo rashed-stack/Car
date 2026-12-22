@@ -136,16 +136,18 @@ def test_s1a01_the_pairing_record_is_its_own_file_and_attempt_lines_are_capped(t
     assert sum(1 for l in general if l["kind"] == "request_refused") <= 7 * A.THROTTLE_PEERS * A.THROTTLE_FULL
     assert sum(1 for l in general if l["kind"] == "request_refused") + sum(
         l["count"] for l in general if l["kind"] == "audit_summary") == 30_000
-    # past the attempt cap, attempt lines are counted, record lines are still written in full
+    # past the attempt cap, attempt lines are counted, record lines are still written in full. Since S1A-R103 the first
+    # of each address in an hour is written too, so that a device's address is never lost: 3 written + 47 counted
     monkeypatch.setattr(A, "ATTEMPT_CAP_BYTES", 1)
     for i in range(50):
         a.record("pair_start", attempt="a_%08x" % i, peer="192.168.1.%d" % (i % 3 + 1), state="IDLE")
     a.record("pair_lockout", peer="192.168.1.66", seconds=900)
     a.roll(force=True)
     kinds = [l["kind"] for l in a.lines("pairing")]
-    assert kinds.count("pair_start") == 0 and "pair_lockout" in kinds
+    assert kinds.count("pair_start") == 3 and "pair_lockout" in kinds
+    assert len({l["peer"] for l in a.lines("pairing") if l["kind"] == "pair_start"}) == 3
     summ = [l for l in a.lines("pairing") if l["kind"] == "audit_summary"]
-    assert summ and summ[-1]["of_kind"] == "pair_start" and summ[-1]["count"] == 50 and summ[-1]["peer"] == "capped"
+    assert summ and summ[-1]["of_kind"] == "pair_start" and summ[-1]["count"] == 47 and summ[-1]["peer"] == "capped"
     assert a.pairing.max_bytes == A.PAIRING_MAX_BYTES and a.log.max_bytes == 1_000_000
 
 

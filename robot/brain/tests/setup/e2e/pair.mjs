@@ -1,4 +1,4 @@
-// Round 7, stage S1: the real-browser check (design 3.8, E2E-01 to E2E-06) with the Chromium already on this
+// Round 7, stage S1: the real-browser check (design 3.8, E2E-01 to E2E-07) with the Chromium already on this
 // computer through Playwright. setupd runs with --fake (a FakeMind and fake ports) on 127.0.0.1; the browser maps
 // risha.local to it. The test plays the eye board through the --control socket.
 //
@@ -10,6 +10,7 @@ import { createRequire } from "node:module";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
+import https from "node:https";
 import net from "node:net";
 import path from "node:path";
 import tls from "node:tls";
@@ -45,6 +46,27 @@ function peerCert(port) {
     s.on("error", rej);
   });
 }
+
+// One request of an unpaired device, from its own loopback address, over its own connection.
+function device(addr, method, url, body, dev) {
+  return new Promise((res, rej) => {
+    const headers = { host: `risha.local:${HTTPS}` };
+    if (method === "POST") { headers.origin = ORIGIN; headers["content-type"] = "application/json"; }
+    if (dev && dev.cookie) { headers.cookie = dev.cookie; headers["x-risha-token"] = dev.token; }
+    const r = https.request({ host: "127.0.0.1", port: HTTPS, localAddress: addr, servername: "risha.local",
+      rejectUnauthorized: false, agent: false, method, path: url, headers }, (a) => {
+      let out = ""; a.on("data", (d) => { out += d; });
+      a.on("end", () => { let j = null; try { j = JSON.parse(out); } catch (e) { /* not JSON */ }
+        res({ status: a.statusCode, body: j, cookie: (a.headers["set-cookie"] || [""])[0].split(";")[0] }); });
+    });
+    r.on("error", rej); r.end(method === "POST" ? JSON.stringify(body || {}) : undefined);
+  });
+}
+async function startPairing(addr) {
+  const r = await device(addr, "POST", "/api/pair/start");
+  return r.status === 200 ? { addr, cookie: r.cookie, token: r.body.token } : null;
+}
+const typeCode = (dev, c) => device(dev.addr, "POST", "/api/pair/code", { code: c, name: "Guess", fingerprint_checked: true }, dev);
 
 const HTTPS = await freePort();
 const HTTP = await freePort();
@@ -150,6 +172,45 @@ try {
   const all = new Set([...hosts, ...arHosts, ...unpHosts]);
   check("E2E-05", dir[0] === "rtl" && dir[1] === "rtl" && dir[2] === "ar" && unpDir === "rtl" && all.size === 1 && all.has(`risha.local:${HTTPS}`),
     `dir ${dir[0]}, computed ${dir[1]}, lang ${dir[2]}, unpaired page ${unpDir}; hosts asked: ${[...all].join(" ")}`);
+
+  // E2E-07 (re-check S1A-R101, S1A-R109): a stranger's wrong codes and the lockout stay on the owner's page after a
+  // flood from 16 addresses, and 40 connections held open by one device keep the owner's page from nobody
+  await page.bringToFront();
+  await page.click("#pair-new");
+  await sleep(4000);
+  const guess = await startPairing("127.0.0.66");
+  await control("hold 3.0");
+  let shown = "";
+  for (let i = 0; i < 30 && !/^[0-9]{6}$/.test(shown); i++) { await sleep(100); shown = await control("code"); }
+  const answers = [];
+  for (let i = 1; i <= 5; i++) {
+    answers.push((await typeCode(guess, String((Number(shown) + i) % 1e6).padStart(6, "0"))).body.why);
+  }
+  let sent = 0;
+  await Promise.all(Array.from({ length: 16 }, async (_, i) => {
+    const addr = `127.0.0.${100 + i}`;
+    for (let k = 0; k < 2; k++) {
+      const d = await startPairing(addr); sent++;
+      for (let n = 0; d && n < 6; n++) { await typeCode(d, "000000"); sent++; }
+    }
+    for (let n = 0; n < 40; n++) { await device(addr, "GET", "/nothing"); sent++; }
+  }));
+  const idle = Array.from({ length: 40 }, () => { const s = net.connect({ host: "127.0.0.1", port: HTTPS, localAddress: "127.0.0.67" }); s.on("error", () => {}); return s; });
+  await sleep(300);
+  const again = await page.goto(ORIGIN + "/?lang=en");
+  await page.waitForSelector("#act-kept li");
+  const kept = await page.locator("#act-kept li").allTextContents();
+  const wrong = kept.filter((t) => t.includes("pair_code_wrong") && t.includes("127.0.0.66")).length;
+  const locked = kept.filter((t) => t.includes("pair_lockout")).length;
+  check("E2E-07a", again.status() === 200 && wrong === 5 && locked === 1 && answers[4] === "locked_out",
+    `after ${sent} requests from 16 addresses and with 40 idle connections of one device open: ${wrong} wrong codes and ${locked} lockout on the page`);
+  const n0 = await page.locator("#act-attempts li").count();
+  const more = await page.isVisible("#older-attempts");
+  await page.click("#older-attempts");
+  await sleep(500);
+  const n1 = await page.locator("#act-attempts li").count();
+  check("E2E-07b", more && n1 > n0, `the attempts have their own list, ${n0} lines, and its Older button brings more: ${n1}`);
+  idle.forEach((s) => s.destroy());
 } catch (e) {
   check("E2E-run", false, String(e && e.stack || e));
   console.log(serverLog.split("\n").slice(-25).join("\n"));

@@ -8,6 +8,7 @@ process is gone, nothing is tidied (the temp file stays, as it would on the robo
 temp file and raises; the old file stays."""
 from __future__ import annotations
 
+import errno
 import json
 import os
 import re
@@ -49,6 +50,19 @@ def _write_tmp(tmp: Path, data: bytes, mode: int, fault, step_write, step_fsync,
         os.close(fd)
 
 
+def read_plain(path) -> bytes:
+    """A plain file's bytes. Never through a symbolic link, and never a wait: a FIFO, a folder or a device planted at
+    a file's name is an OSError at once (re-check S1A-R110: a FIFO made the start hang)."""
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise OSError(errno.EINVAL, "not a plain file", str(path))
+        with os.fdopen(os.dup(fd), "rb") as f:
+            return f.read()
+    finally:
+        os.close(fd)
+
+
 def write_atomic(path, data: bytes, mode: int = 0o600, keep_prev: bool = False, fault=None) -> None:
     path = Path(path)
     folder = path.parent
@@ -58,7 +72,7 @@ def write_atomic(path, data: bytes, mode: int = 0o600, keep_prev: bool = False, 
     ptmp = folder / f".{path.name}.prev.tmp{os.getpid()}"
     try:
         if keep_prev and path.exists():
-            old = path.read_bytes()
+            old = read_plain(path)
             for p in (ptmp, tmp):
                 if p.exists():
                     p.unlink()
@@ -98,7 +112,7 @@ def remove_temps(folder) -> int:
 
 def _load(path: Path, check):
     try:
-        raw = path.read_bytes()
+        raw = read_plain(path)
         data = json.loads(raw.decode("utf-8"))
     except (OSError, ValueError, RecursionError, UnicodeDecodeError):
         return None
@@ -123,13 +137,17 @@ def read_json(path, check=None):
     return None, "bad"
 
 
+FOLDERS = ("tls",)                       # the only folder setupd keeps inside setup/
 PUBLIC_FILES = {"cert.pem": 0o644}      # every other file setupd keeps is 0600, every folder 0700 (design 2.3)
+
+
+BAD_NAME = re.compile(r"\.bad\d*$")      # what set_aside names a bad entry
 
 
 def check_folder(folder) -> tuple:
     """Review S1A-11: at start, look at every entry of `setup/` (and of `setup/tls/`) without following links.
-    -> (bad, fixed): `bad` names an entry that is a symbolic link, not a plain file or folder, or not owned by this
-    process (setupd then treats its store as DAMAGED); `fixed` lists (name, old mode) of files and folders whose mode
+    -> (bad, fixed): `bad` names an entry that is a symbolic link, not a plain file (or the folder `tls`), one set aside
+    by an earlier start, or not owned by this process (setupd then treats its store as DAMAGED); `fixed` lists (name, old mode) of files and folders whose mode
     was not the planned one and was put back (0600 for files, 0644 for the certificate, 0700 for folders)."""
     folder = Path(folder)
     bad, fixed = [], []
@@ -148,7 +166,8 @@ def check_folder(folder) -> tuple:
             except OSError:
                 continue
             label = prefix + name
-            if stat.S_ISLNK(st.st_mode) or not (stat.S_ISREG(st.st_mode) or stat.S_ISDIR(st.st_mode)):
+            plain = stat.S_ISDIR(st.st_mode) if label in FOLDERS else stat.S_ISREG(st.st_mode)
+            if not plain or BAD_NAME.search(name):
                 bad.append(label)
                 continue
             if st.st_uid != uid:
@@ -162,6 +181,25 @@ def check_folder(folder) -> tuple:
                 look(p, label + "/")
     look(folder, "")
     return bad, fixed
+
+
+def set_aside(folder, bad) -> list:
+    """Re-check S1A-R110: every bad entry `check_folder` named is renamed to `<name>.bad` in its own folder (a rename
+    follows no link and opens nothing), so nothing that reads or writes the file of that name meets it. It stays in the
+    folder, so every later start finds it and the store stays DAMAGED until a factory reset. The data root's `lock`
+    is never moved. -> the names moved."""
+    moved = []
+    for label in bad:
+        p = Path(folder) / label
+        if label in (".", "lock") or label.endswith("/") or BAD_NAME.search(p.name):
+            continue
+        to = next(q for q in (p.with_name(f"{p.name}.bad{n or ''}") for n in range(1000)) if not os.path.lexists(q))
+        try:
+            os.rename(p, to)
+            moved.append(label)
+        except OSError:
+            pass
+    return moved
 
 
 def ensure_dir(path, mode: int) -> Path:

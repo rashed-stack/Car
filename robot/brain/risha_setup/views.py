@@ -74,6 +74,14 @@ def unpaired_body(core, lang) -> str:
     return "\n".join(parts)
 
 
+def _activity_lists(lang) -> str:
+    """One list per place of /api/activity (review S1A-R101), what matters most first, each with its own button."""
+    heads = (("kept", t(lang, "act_kept")), ("brain", t(lang, "act_brain")), ("attempts", t(lang, "act_attempts")),
+             ("general", t(lang, "act_general")))
+    return "\n".join(f'<h3>{h}</h3><ul id="act-{p}"></ul>'
+                     f'<button id="older-{p}" type="button" hidden>{t(lang, "older")}</button>' for p, h in heads)
+
+
 def paired_body(core, lang) -> str:
     return f'''<section id="home">
 {_facts(core, lang)}
@@ -91,7 +99,8 @@ def paired_body(core, lang) -> str:
 <button id="pair-new" type="button">{t(lang, "pair_a_new_phone")}</button>
 <button id="sign-out-all" type="button">{t(lang, "sign_out_every_phone")}</button> <span class="small">({t(lang, "then_hold_crown")})</span>
 <p class="small">{t(lang, "lost_phone_risk")}</p></section>
-<section id="activity-box"><h2>{t(lang, "activity")}</h2><ul id="activity"></ul></section>
+<section id="activity-box"><h2>{t(lang, "activity")}</h2>
+{_activity_lists(lang)}</section>
 </section>'''
 
 
