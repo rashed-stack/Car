@@ -45,7 +45,7 @@ TABLE = {**TABLE2,
          "switch.relay_4": {"class": "security", "name": "Relay 4", "area": "Driveway"},
          "switch.nvr_power": {"class": "security", "name": "Recorder power"}}
 
-WARN_EN = "may unlock, disarm or open it"
+WARN_EN = "may unlock, disarm or open"   # round 7 wording pass: "this may unlock, disarm or open, and can't be undone"
 WARN_AR = "وقد يفتح ذلك"
 NOTHING = ("it changes nothing", "ولن يتغيّر شيء")
 

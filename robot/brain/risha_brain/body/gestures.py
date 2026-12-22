@@ -69,10 +69,17 @@ def _rest_pose() -> dict:
 _REST = _rest_pose()
 
 
-def expression_duration_s(name: str) -> float:
+def _back_ms(g: dict, driver: str) -> int:
+    """The move back to where the gesture began, in ms (0: none). end_at_start on every path; round 7 (decision 18):
+    end_at_start_tool only when the express tool plays it (any driver but the reflex, which restores the pose
+    itself)."""
+    return int(g.get("end_at_start_ms") or (g.get("end_at_start_tool_ms") if driver != "reflex" else 0) or 0)
+
+
+def expression_duration_s(name: str, driver: str = "agent") -> float:
     """The whole gesture: its frames, plus the move back to where it began for an end_at_start expression."""
     g = EXPRESSIONS[name]
-    return (sum(f["ms"] for f in g["frames"]) + int(g.get("end_at_start_ms") or 0)) / 1000.0
+    return (sum(f["ms"] for f in g["frames"]) + _back_ms(g, driver)) / 1000.0
 
 
 class GestureEngine:
@@ -137,7 +144,7 @@ class GestureEngine:
         else:
             # round 6 (G4): an end_at_start expression (sorry) moves the joints it played back to where they were
             # when it began, as yes and no do; never after a stop or a hold during the gesture
-            back_ms = int(g.get("end_at_start_ms") or 0)
+            back_ms = _back_ms(g, driver)
             if back_ms and played_rel:
                 if body.halted_since(mark, mask):
                     result = _held()

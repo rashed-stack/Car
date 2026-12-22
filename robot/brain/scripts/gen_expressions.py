@@ -82,7 +82,17 @@ def convert_state(name: str, state: dict, emap: dict, rest: dict, max_ms: int) -
         if not any("rel" in f for f in frames):
             raise GenError(f"{name}: end_at_start but no joint is played as an offset ('rel')")
         out_state["end_at_start_ms"] = back_ms
-    total = sum(f["ms"] for f in frames) + int(back_ms or 0)
+    # round 7 (decision 18): the same move back, played only on the express tool's path (not by the reflex)
+    tool_ms = fr.get("end_at_start_express_tool", {}).get(name)
+    if tool_ms is not None:
+        if not isinstance(tool_ms, int) or isinstance(tool_ms, bool) or tool_ms <= 0:
+            raise GenError(f"{name}: end_at_start_express_tool must be a whole number of ms above 0")
+        if back_ms is not None:
+            raise GenError(f"{name}: listed under both end_at_start and end_at_start_express_tool")
+        if not any("rel" in f for f in frames):
+            raise GenError(f"{name}: end_at_start_express_tool but no joint is played as an offset ('rel')")
+        out_state["end_at_start_tool_ms"] = tool_ms
+    total = sum(f["ms"] for f in frames) + max(int(back_ms or 0), int(tool_ms or 0))
     if total > max_ms:
         raise GenError(f"{name}: {total} ms, over the express tool's {max_ms} ms")
     return out_state

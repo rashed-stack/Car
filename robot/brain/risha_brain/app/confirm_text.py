@@ -62,7 +62,7 @@ TEXT: dict[str, tuple[str, str]] = {
     # fix round (M02, M06): the action is taken from the device's domain and the service, never only the tool's name
     "act_camera_on": ("I'll turn on {device}", "سأشغّل الكاميرا {device}"),
     "act_camera_off": ("I'll turn off {device}", "سأطفئ الكاميرا {device}"),
-    "act_toggle": ("I'll switch {device} to its other state", "سأبدّل حالة {device}"),
+    "act_toggle": ("I'll toggle {device}", "سأبدّل حالة {device}"),    # round 7: "toggle" (was "switch ... to its other state")
     "act_toggle_lock": ("I'll lock or unlock {device}", "سأقفل {device} أو أفتح قفله"),
     "act_script": ("I'll run the {device} script", "سأشغّل البرنامج {device}"),
     "act_scene": ("I'll set the {device} scene", "سأفعّل المشهد {device}"),
@@ -95,15 +95,24 @@ TEXT: dict[str, tuple[str, str]] = {
     # fix round 4 (V05): after a preposition ("على «porch» وجهازٍ آخر") the Arabic takes the genitive
     "dev_1_gen": (" and 1 more", " وجهازٍ آخر"),
     # fix round 4 (H5): a call that also selects devices by area id, floor, label or device id
-    "dev_unseen": (" and other devices it reaches", " وأجهزة أخرى يصل إليها الأمر"),
+    # round 7 (wording pass): "and other devices" replaces the count as well ("and 1 more and other devices it
+    # reaches" was 9 words); the phone lists every argument
+    "dev_unseen": (" and other devices", " وأجهزة أخرى"),
     "dev_2": (" and 2 more", " وجهازين آخرين"),
     "dev_few": (" and {n} more", " و{n} أجهزة أخرى"),
     "dev_many": (" and {n} more", " و{n} جهازًا آخر"),
-    "undo_may_open": ("this may unlock, disarm or open it, and can't be undone from here",
-                      "وقد يفتح ذلك القفل أو الباب أو يوقف الإنذار، ولا يمكن التراجع عنه من هنا"),
+    # round 7 (wording pass): 9 words in English (from 13) and 11 in Arabic (from 15), the same three verbs
+    "undo_may_open": ("this may unlock, disarm or open, and can't be undone",
+                      "وقد يفتح ذلك قفلًا أو بابًا أو يوقف إنذارًا بلا رجعة"),
     # a tool with no entry: no verb is guessed. English adds the tool's own words (data); Arabic says a tool will run
     # and that its name is on the phone (the via_unknown entries)
     "act_unknown": ("I'll", "سأنفّذ أداة"),
+    # round 7 (U3-02): a house call the brain cannot name is spoken "I'll operate <device>", a verb that promises no
+    # effect (the tool's own words read oddly, "I'll light turn on with on the Lamp"); the phone shows the tool and
+    # every argument
+    "act_house_command": ("I'll operate {device}", "سأتحكّم في {device}"),
+    # round 7 (U3-22): the house system's generic switch-on of a lock is spoken with the call's own words, not "lock"
+    "act_lock_on": ("I'll turn on {device}", "سأشغّل {device}"),
     # the device of a house call: the owner's name for the row, else the entity's words (P07)
     "device": ("the {name}", "«{name}»"),
     "device_arabic_name": ("the {name}", "{name}"),
@@ -145,6 +154,7 @@ TEXT: dict[str, tuple[str, str]] = {
     "phone_tool": ("Tool: {tool} (account: {account})", "الأداة: {tool} (الحساب: {account})"),
     "phone_to": ("To: {who}", "إلى: {who}"),
     "phone_text": ("Full text: {text}", "النص كاملًا: {text}"),
+    "phone_device": ("Device {entity}: {name}", "الجهاز {entity}: {name}"),      # round 7: the whole name
     # fix round (M09): the reason is written in English for engineers; the Arabic label says so
     "phone_reason": ("Why I ask: {reason}", "سبب السؤال (بالإنجليزية): {reason}"),
     # fix round (M02): every argument of the call, by name and value
@@ -180,7 +190,7 @@ ITEM_KEYS = CONTENT_KEYS + ("product_id", "name") + PATH_KEYS
 FIRST_WORDS = 8
 SERVICE_KEYS = ("service", "action", "domain")   # a generic house call's service fields (never a device)
 FIRST_CHARS = 80                          # fix round (M12): at most this many characters of the first words
-TOOL_WORDS = 4                            # fix round 2: at most this many of a house tool's own words are spoken
+TOOL_WORDS = 4                            # fix round 2 (round 7: no longer spoken; "a house command" instead)
 
 # The verb table, keyed on a tool name's words read from the end (P07, design 2.1 rule 1). kind: how sentence 1 is
 # built; undo: can, cannot, remove_later, days.
@@ -195,7 +205,7 @@ VERBS = {
     "turn on": ("turn_on", "can"), "turn off": ("turn_off", "can"), "disarm": ("disarm", "can"),
     "arm": ("arm", "can"),
 }
-DEVICE_KINDS = ("lock", "unlock", "open", "close", "camera", "turn_on", "turn_off", "arm", "disarm",
+DEVICE_KINDS = ("lock", "lock_on", "unlock", "open", "close", "camera", "turn_on", "turn_off", "arm", "disarm",
                 "camera_on", "camera_off", "toggle", "toggle_lock", "script", "scene", "automation", "read_state",
                 "list_devices", "unknown_device", "move", "toggle_cover", "toggle_alarm", "unsure",
                 "read_all", "read_cameras", "list_cameras", "camera_media", "comfort_call", "read_clock",
@@ -210,7 +220,7 @@ KIND_UNDO = {"script": "cannot", "scene": "cannot", "automation": "cannot", "rea
 KIND_RANK = ("unsure", "unlock", "disarm", "open", "toggle_lock", "toggle_alarm", "toggle_cover", "camera_off",
              "camera_media", "camera", "camera_save", "camera_on", "move", "unknown_device", "script", "automation",
              "scene",
-             "comfort_call", "toggle", "turn_off", "turn_on", "arm", "lock", "close", "read_state")
+             "comfort_call", "toggle", "turn_off", "turn_on", "arm", "lock_on", "lock", "close", "read_state")
 # Fix round 5 (H6, the lead's wording invariant): when the decision for a house call is the paired phone, the question
 # has one of two forms. (a) The NAMED STRICT form: one of these kinds, each a verb that says unlock, disarm, open, or
 # view / switch off a camera, used only where the reading proves that is what the call does. (b) The WARNING form: the
@@ -230,16 +240,36 @@ PHONE_FORM_EXCEPTIONS = {
 }
 # H6 (1 a): the kinds whose effect on a device the reading proves; the named strict form is used only when every
 # device the call names that is not a comfort row has one of these kinds
-PROVED_KINDS = PHONE_NAMED_KINDS + ("lock", "arm", "close", "turn_on", "turn_off", "toggle", "move", "read_state",
+PROVED_KINDS = PHONE_NAMED_KINDS + ("lock", "lock_on", "arm", "close", "turn_on", "turn_off", "toggle", "move", "read_state",
                                     "camera_on")
 # H6 (2): when the decision is the crown hold (or the phone), the question names the safe verb the reading proved
-CROWN_KINDS = ("lock", "arm", "close", "read_state", "list_devices", "turn_on", "turn_off", "toggle")
+CROWN_KINDS = ("lock", "lock_on", "arm", "close", "read_state", "list_devices", "turn_on", "turn_off", "toggle")
 # the domains whose calls the brain names only from house_rule's reading, never from a guessed verb
 NAMED_ONLY_DOMAINS = ("lock", "alarm_control_panel", "camera", "cover", "valve")
 # the English word added to a device of these domains when its name lacks it ("the porch camera", "the house alarm")
 DOMAIN_WORD = {"camera": "camera", "alarm_control_panel": "alarm", "siren": "siren"}
 # fix round 3 (W08): the Arabic word said before a siren's name, whose verb does not carry it ("سأطفئ «hall»")
 DOMAIN_WORD_AR = {"siren": "صفارة الإنذار"}
+# round 7 (S06): the kind noun said with a device that has no row in the owner's table, whose id words lack it ("the
+# porch light", not "the porch"); only the domains whose noun is plain. English after the words; Arabic before the
+# quoted words, in construct ("ضوء «porch»"). The second set: the id words that already say the kind.
+KIND_NOUN = {
+    "lock": ("lock", "قفل", {"lock", "locks", "door", "doors", "gate", "deadbolt"}),
+    "light": ("light", "ضوء", {"light", "lights", "lamp", "lamps", "bulb", "bulbs"}),
+    "fan": ("fan", "مروحة", {"fan", "fans"}),
+    "switch": ("switch", "مفتاح", {"switch", "switches", "plug", "socket", "outlet"}),
+    "climate": ("thermostat", "منظّم الحرارة", {"thermostat", "heating", "heater", "ac", "aircon", "climate"}),
+    "media_player": ("player", "مشغّل الوسائط", {"player", "speaker", "tv", "television", "radio"}),
+    "valve": ("valve", "صمام", {"valve", "valves"}),
+}
+# the Arabic verbs that already carry the lock's noun ("سأفتح قفل «side»"); "سأقفل «side»" needs none
+KIND_NOUN_AR_SKIP = {"lock": ("lock", "unlock", "toggle_lock")}
+# round 7 (decision 15): a spoken name is at most this many characters, cut at a word boundary, keeping a trailing
+# number ("Big living room ceiling light 2" -> "Big living room ceiling 2"); the phone shows the whole name
+NAME_CHARS = 24
+# round 7 (R04): the Arabic keeps the whole Latin name up to this many words, else the first 3 and a trailing number
+# (the same cap holds for every spoken name, in both languages)
+AR_LATIN_WORDS = 4
 # an entry that needs another word of the tool name, so that no verb is promised that the tool does not do
 # ("remove_from_cart" is not "add to the cart", "delete_event" is not "create an event")
 NEEDS_WORD = {"cart": {"add", "put"}, "event": {"create", "add", "new", "schedule", "invite"}}
@@ -495,7 +525,9 @@ def _kind_for(r, domain: str, short: str, service: str, entity: str | None = Non
         if g in ("unlock", "disarm", "open") or (g == "camera" and domain == "camera"):
             return "unlock" if (g == "open" and domain == "lock") else g
     if domain == "lock":
-        if op in ("lock", "on") or (op == "state" and _all(vals, lambda v: v == "locked")):
+        if op == "on":
+            return "lock_on"             # round 7 (U3-22): the generic switch-on, spoken with its own words
+        if op == "lock" or (op == "state" and _all(vals, lambda v: v == "locked")):
             return "lock"
         if op in ("unlock", "open", "off") or (op == "state" and _all(vals, lambda v: v == "unlocked")):
             return "unlock"
@@ -644,7 +676,7 @@ def house_call(short: str, args: dict, names: dict | None):
     more = "unseen" if (r.unseen or r.wide or r.areas) else None
     if r.unresolved and kind in ("turn_on", "turn_off", "toggle", "comfort_call"):
         return kind, "may_open", ent, len(devices) - 1, None, more        # W03: not every device it reaches is known
-    if r.unresolved and kind in ("unknown_device", "lock", "arm", "close", "move", "read_state", "scene", "script",
+    if r.unresolved and kind in ("unknown_device", "lock", "lock_on", "arm", "close", "move", "read_state", "scene", "script",
                                  "automation"):
         kind = "unsure"                  # W03: not every device it reaches is known
     undo = _undo_of(kind)
@@ -730,6 +762,40 @@ def _figure(r, kind):
     return r.values[0] if kind == "move" and r.values else None
 
 
+def _is_number(w: str) -> bool:
+    return bool(re.fullmatch(r"\d+[a-z]?", w, re.IGNORECASE))
+
+
+def spoken_name(name) -> str:
+    """Round 7 (decision 15, U3-02): a device or area name as spoken: at most NAME_CHARS characters, cut at a word
+    boundary (never mid-word), keeping a trailing number; one word longer than that is cut at NAME_CHARS; and at most
+    AR_LATIN_WORDS words (the first 3 and a trailing number). The phone shows the whole name."""
+    words = str(name or "").split()
+    whole = " ".join(words)
+    if len(whole) <= NAME_CHARS:
+        return _ar_latin(whole)
+    tail = [words[-1]] if len(words) > 1 and _is_number(words[-1]) else []
+    room = NAME_CHARS - (len(tail[0]) + 1 if tail else 0)
+    kept: list[str] = []
+    for w in words[:len(words) - len(tail)]:
+        if len(" ".join(kept + [w])) > room:
+            break
+        kept.append(w)
+    if not kept:
+        return whole[:NAME_CHARS]
+    return _ar_latin(" ".join(kept + tail))
+
+
+def _ar_latin(name: str) -> str:
+    """Round 7 (R04): the Latin words of a name in the Arabic question: all of them up to AR_LATIN_WORDS, else the
+    first 3 and a trailing number."""
+    words = name.split()
+    if len(words) <= AR_LATIN_WORDS:
+        return " ".join(words)
+    tail = [words[-1]] if _is_number(words[-1]) else []
+    return " ".join(words[:3] + tail)
+
+
 def _undo_of(kind: str) -> str:
     if kind in KIND_UNDO:
         return KIND_UNDO[kind]
@@ -749,7 +815,9 @@ def _more_devices(n: int, lang: str, gen: bool = False) -> str:
 def _more(n: int, lang: str, place: str | None, gen: bool = False) -> str:
     """The other devices a call names ("and 2 more"), and, for a call that also selects devices by area id, floor,
     label or device id (fix round 4, H5), "and other devices it reaches"."""
-    return _more_devices(n, lang, gen) + (t("dev_unseen", lang) if place == "unseen" else "")
+    if place == "unseen":
+        return t("dev_unseen", lang)       # round 7: "and other devices" also stands for the count
+    return _more_devices(n, lang, gen)
 
 
 def device_phrase(args: dict, kind: str, lang: str, names: dict | None, bare: bool = False,
@@ -761,10 +829,11 @@ def device_phrase(args: dict, kind: str, lang: str, names: dict | None, bare: bo
     if place == "any" and not entity:
         return t("device_unnamed", lang)           # fix round 3 (W03, W08)
     if place and place.startswith("area:") and not entity:
-        area = place[5:]
+        area = spoken_name(place[5:])
         if lang == "ar" and not _ARABIC.search(area):
-            area = "«" + " ".join(area.split()[:2]) + "»"
+            area = "«" + _ar_latin(area) + "»"
         return t("device_area", lang, name=area)
+    noun_ar = ""
     ar_word = ""
     ents = [entity] if entity else _entities(args)
     if not ents:
@@ -776,12 +845,12 @@ def device_phrase(args: dict, kind: str, lang: str, names: dict | None, bare: bo
                      and args[k].strip()), "")
         if not name:
             return t("device_unnamed", lang)
-        ents_name = str(name).strip()[:40]
+        ents_name = spoken_name(name)
     else:
         e = ents[0]
         ar_word = DOMAIN_WORD_AR.get(e.split(".", 1)[0], "") if lang == "ar" else ""
         row = (names or {}).get(e) or {}
-        own = str(row.get("name") or "").strip()[:40]
+        own = spoken_name(row.get("name") or "")
         domain, obj = e.split(".", 1)
         words = " ".join(w for w in obj.split("_") if w)
         if kind == "camera" and "camera" not in words.split():
@@ -791,7 +860,13 @@ def device_phrase(args: dict, kind: str, lang: str, names: dict | None, bare: bo
             if ar_word and lang == "ar" and len(own.split()) > 1 and own.split()[-1].lower() == domain:
                 ents_name = " ".join(own.split()[:-1])      # "صفارة الإنذار «Hall»", not «Hall siren»
         else:
-            ents_name = words
+            ents_name = spoken_name(words)
+            noun = KIND_NOUN.get(domain)
+            if noun and not (set(ents_name.lower().split()) & noun[2]):
+                if lang != "ar":
+                    ents_name += " " + noun[0]          # round 7 (S06): "the porch light"
+                elif kind not in KIND_NOUN_AR_SKIP.get(domain, ()) and not ar_word:
+                    noun_ar = noun[1]
         extra = DOMAIN_WORD.get(domain)
         if lang != "ar" and extra and kind != "camera" and extra not in ents_name.lower().split():
             ents_name += " " + extra
@@ -799,11 +874,11 @@ def device_phrase(args: dict, kind: str, lang: str, names: dict | None, bare: bo
             parts = ents_name.split()
             if len(parts) > 1 and parts[-1].lower() == kind:
                 ents_name = " ".join(parts[:-1])        # "Away scene" -> "the Away scene", not "Away scene scene"
+    ar_word = ar_word or noun_ar
     if lang == "ar" and _ARABIC.search(ents_name):
         return (ar_word + " " if ar_word else "") + t("device_arabic_name", lang, name=ents_name)
     if lang == "ar":
-        latin = ents_name.split()
-        ents_name = " ".join(latin[:2])
+        ents_name = _ar_latin(ents_name)            # round 7 (R04): the whole name, with its number
         if ar_word:
             return ar_word + " " + t("device", lang, name=ents_name)
     if bare and lang != "ar":
@@ -870,19 +945,10 @@ def first_sentence(req, lang: str = "en", names: dict | None = None, undo_days: 
         action = t("act_list_devices", lang)
         item = ""
     elif kind in ("unknown_device", "unsure", "comfort_call"):
-        action = t("act_unknown", lang)
-        tool_words = _words_of(short)
-        if len(tool_words) > TOOL_WORDS and tool_words[0] == "hass":
-            tool_words = tool_words[1:]         # fix round 7 (T05): "media search and play", not "hass media search and"
-        tool_words = tool_words[:TOOL_WORDS]
-        if lang != "ar":
-            action += " " + (" ".join(tool_words) or short)
+        # round 7 (U3-02): "I'll run a house command on ..." in both languages; the tool's own words are on the phone
         dev = device_phrase(args, kind, lang, names, entity=entity, place=place) + _more(others, lang, place,
                                                                                         gen=True)
-        if lang != "ar" and tool_words and tool_words[-1] in ("on", "off"):
-            action += " " + dev                 # "I'll turn on the house alarm", not "turn on on"
-        else:
-            action += t("on_device", lang, device=dev)
+        action = t("act_house_command", lang, device=dev)
         item = ""
     elif kind == "move":
         action = t("act_move", lang, device=device_phrase(args, kind, lang, names, entity=entity, place=place)
@@ -916,7 +982,12 @@ def first_sentence(req, lang: str = "en", names: dict | None = None, undo_days: 
         who = t(key, lang, first=spoken_recipient(rec[0], lang), more=more)
     # through which account
     named = bool(server) and server.lower() not in OWN_SERVERS
-    if kind in ("unknown", "unknown_device", "unsure", "comfort_call"):
+    if house and undo == "may_open":
+        via = ""                        # round 7 (decision 15): the warning form names no account (the phone does), so
+        #                                 that it stays within 30 words for a device name of up to 24 characters
+    elif kind in ("unknown_device", "unsure", "comfort_call"):
+        via = t("via", lang, account=account_name(server, lang)) if named else ""
+    elif kind == "unknown":
         via = t("via_unknown", lang, account=account_name(server, lang)) if named else ""
         if lang == "ar":                # fix round (M09): "سأنفّذ أداة من zoom لـ a، اسمها على الهاتف"
             via, who = via + who + t("unknown_tail", lang), ""
@@ -952,9 +1023,11 @@ def spoken_yes_reminder(by: str, lang: str = "en", how: dict | None = None) -> s
     return f"{t('spoken_yes_reminder', lang)} {answer_line(by, lang, how)}"
 
 
-def confirm_phone_text(req, question: str, lang: str = "en", timeout_s: float | None = None) -> str:
+def confirm_phone_text(req, question: str, lang: str = "en", timeout_s: float | None = None,
+                       names: dict | None = None) -> str:
     """What the paired phone shows (design 2.4): the spoken question, then the tool's full name and account, every
-    recipient in full, the full text, the policy's reason and the answer window. Never written to disk here."""
+    recipient in full, the full text, the policy's reason and the answer window. Never written to disk here.
+    Round 7 (decision 15): the owner's whole name of each device the call names whose spoken name was shortened."""
     lang = "ar" if lang == "ar" else "en"
     args = dict(getattr(req, "tool_input", None) or {})
     server, _short = tool_parts(req.tool_name)
@@ -971,6 +1044,10 @@ def confirm_phone_text(req, question: str, lang: str = "en", timeout_s: float | 
         if k in shown or v is None or v == "" or v == [] or v == {}:
             continue
         lines.append(t("phone_arg", lang, field=str(k), value=_phone_value(v)))
+    for e in _entities(args):
+        full = " ".join(str(((names or {}).get(e) or {}).get("name") or "").split())
+        if full and spoken_name(full) != full:
+            lines.append(t("phone_device", lang, entity=e, name=full))
     if getattr(req, "reason", ""):
         lines.append(t("phone_reason", lang, reason=req.reason))
     if timeout_s:

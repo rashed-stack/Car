@@ -452,11 +452,14 @@ def test_h4_generated_combinations():
      "I'll unlock the front door through home assistant", "سأفتح قفل «front door» عبر نظام المنزل"),
     ("set_state", {"entity_id": "alarm_control_panel.house", "state": "disarmed"},
      "I'll disarm the house alarm through home assistant", "سأوقف الإنذار «house» عبر نظام المنزل"),
-    ("set_state", {"entity_id": "switch.pump", "state": "on"}, "I'll set state on the pump", "سأنفّذ أداة على «pump»"),
-    ("HassListAddItem", {"item": "milk", "name": "Shopping"}, "I'll hass list add item", "سأنفّذ أداة"),
+    # round 7 (U3-02, S06): "I'll operate <device>" (was the tool's own words), and a device with no row is named
+    # with its kind ("the pump switch"); the warning form names no account
+    ("set_state", {"entity_id": "switch.pump", "state": "on"}, "I'll operate the pump switch",
+     "سأتحكّم في مفتاح «pump»"),
+    ("HassListAddItem", {"item": "milk", "name": "Shopping"}, "I'll operate the Shopping", "سأتحكّم في"),
     ("get_state_and_toggle", {"entity_id": "lock.front_door"},
-     "I'll get state and toggle on the front door through home assistant; this may unlock, disarm or open it",
-     "سأنفّذ أداة على «front door» من نظام المنزل، اسمها على الهاتف، وقد يفتح ذلك القفل"),
+     "I'll operate the front door; this may unlock, disarm or open",
+     "سأتحكّم في «front door»، وقد يفتح ذلك قفلًا"),
 ])
 def test_y01_a_write_is_never_spoken_as_a_read(tool, inp, en, ar):
     for lang, want in (("en", en), ("ar", ar)):
@@ -518,11 +521,11 @@ def test_y02_locking_arming_closing_and_reads_keep_the_crown(tool, inp):
 def test_y02_position_spoken_as_open_close_or_move():
     q = lambda inp: S.confirm_question_text(R(HA + "HassSetPosition", inp, "r", "owner", "phone"))  # noqa: E731
     assert q({"entity_id": "cover.garage", "position": 100}).startswith("I'll open the garage through"), q
-    assert q({"entity_id": "cover.garage", "position": 0}).startswith("I'll close the garage through")
-    assert q({"entity_id": "cover.garage", "position": 40}).startswith("I'll move the garage to 40% through")
+    assert q({"entity_id": "cover.garage", "position": 0}).startswith("I'll close the garage;")   # round 7: warning
+    assert q({"entity_id": "cover.garage", "position": 40}).startswith("I'll move the garage to 40%;")   # round 7
     ar = S.confirm_question_text(R(HA + "HassSetPosition", {"entity_id": "cover.garage", "position": 40}, "r",
                                    "owner", "phone"), "ar")
-    assert ar.startswith("سأحرّك «garage» إلى 40٪ عبر نظام المنزل"), ar
+    assert ar.startswith("سأحرّك «garage» إلى 40٪، وقد يفتح ذلك"), ar        # round 7: the warning form
 
 
 @pytest.mark.parametrize("tool,inp,en,ar", [
@@ -540,9 +543,9 @@ def test_y02_position_spoken_as_open_close_or_move():
      # fix round 4 (V05): the Arabic names the row by its own name, as the English does
      "I'll unlock the Front door and 1 more through", "سأفتح قفل «Front door» وجهازًا آخر عبر"),
     ("call_service", {"domain": "lock", "service": "set", "entity_id": "lock.front_door", "data": {"locked": False}},
-     "I'll call service on the front door through home assistant; this may unlock, disarm or open it, and can't be "
-     "undone from here.", "سأنفّذ أداة على «front door» من نظام المنزل، اسمها على الهاتف، وقد يفتح ذلك القفل أو "
-                          "الباب أو يوقف الإنذار، ولا يمكن التراجع عنه من هنا."),
+     # round 7 (decision 15, U3-02)
+     "I'll operate the front door; this may unlock, disarm or open, and can't be undone.",
+     "سأتحكّم في «front door»، وقد يفتح ذلك قفلًا أو بابًا أو يوقف إنذارًا بلا رجعة."),
 ])
 def test_y03_house_questions_say_unlock_or_open(tool, inp, en, ar):
     names = {"lock.front_door": {"class": "security", "name": "Front door"},

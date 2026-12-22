@@ -65,6 +65,7 @@ HOUSE_LINE_SECURITY = ("That's a security device. Locks, alarms, the garage and 
 HOUSE_LINE_UNCLASSED = ("I don't know what kind of device that is yet, so I treat it like a lock: only {owner} "
                         "can use it. They can sort it out on my set-up page.")
 HOUSE_LINE_GUESTS_OFF = "Guests can't use the house controls here. {Owner} can turn that on in my set-up page."
+GUEST_LIST_NONE = "No house device you may switch is set up yet."     # round 7 (decision 17): a guest's empty list
 COMFORT_COVER_CLASSES = ("blind", "shade", "curtain", "awning")
 # Q26: house actions that open the home or show it need the paired phone (not a crown hold)
 PHONE_ONLY_WORDS = ("unlock", "unlocks", "disarm", "open", "opens", "opener", "camera", "cameras", "snapshot",
@@ -588,6 +589,9 @@ class Policy:
         self._disclosed_at: float | None = None
         self._unlock_until = 0.0
         self._unlock_source = None
+        # round 7 (decision 19): counts the owner's unlocks that began from a locked robot, so that work started
+        # in one unlock can tell that the unlock ended, even if the owner has unlocked again since
+        self.unlock_epoch = 0
         self.remote_active = False
         self.remote_owner = None
         self.remote_disclosed = False
@@ -620,6 +624,8 @@ class Policy:
         Returns the time the unlock ends (epoch seconds)."""
         if source not in ("local_page", "remote_control"):
             raise ValueError("unlock source must be local_page or remote_control")
+        if self.clock() >= self._unlock_until:
+            self.unlock_epoch += 1                   # round 7 (decision 19): a new unlock, not an extension
         self._unlock_until = self.clock() + self.config["owner_unlock_minutes"] * 60.0
         self._unlock_source = source
         self.audit.record("unlock", source=source, minutes=self.config["owner_unlock_minutes"])
@@ -1147,6 +1153,23 @@ class Policy:
         self._input_strings(tool_input or {}, texts)
         return any(self.name_words(t)[0] & set(PHONE_ONLY_WORDS) for t in texts)
 
+    def is_device_list_call(self, tool_name: str, tool_input: dict | None = None) -> bool:
+        """Round 7 (decision 17): a house read or list call that names no device, no area and nothing the brain
+        cannot read (list_entities {}, get_states {}, GetLiveContext {}, a list of one domain): the device list."""
+        r = house_rule.read_call(tool_name.split("__")[-1], tool_input or {}, self.house_table, require_rows=True)
+        return (r.op in ("read", "list") and not r.unreadable and not r.devices and not r.areas and not r.unresolved
+                and not r.unseen and not r.wide and not r.no_row)
+
+    def guest_list_text(self) -> str:
+        """Round 7 (decision 17): what a guest hears for the device list: the comfort devices they may switch now
+        (the same ids as their [house] line and house_devices, never a state, never a security row), or the
+        guests-off sentence when the owner has not allowed guests."""
+        from .app.house_line import house_devices_result     # (the app package imports this module)
+        if not self.guest_house_allowed:
+            return self.house_refusal("guests_off")
+        text, _err = house_devices_result(self, {})
+        return text if text.startswith("Devices you may switch") else GUEST_LIST_NONE
+
     def house_refusal(self, klass: str) -> str:
         owner = self.owner_name or "the owner"
         cap = self.owner_name or "The owner"
@@ -1223,7 +1246,11 @@ class Policy:
             klass, why = self.house_class(tool_name, tool_input)
             if role == "guest":
                 if klass != "comfort":
-                    return Decision("deny", self.house_refusal(klass),
+                    # round 7 (decision 17, U3-08): a guest's call for the whole device list stays refused, with
+                    # the comfort-list sentence instead of the lock words (same decision, same rule)
+                    text = (self.guest_list_text() if klass == "unclassed" and self.is_device_list_call(
+                        tool_name, tool_input) else self.house_refusal(klass))
+                    return Decision("deny", text,
                                     rule="house_owner_only" if klass == "security" else "house_unclassed")
                 if not self.guest_house_allowed:
                     return Decision("deny", self.house_refusal("guests_off"), rule="house_guests_off")

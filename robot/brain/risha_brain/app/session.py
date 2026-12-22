@@ -127,6 +127,16 @@ DELEGATE_TOOL = ("delegate", "Hand a multi-step task to the background agent. Sa
 SPEND_CAP_TEXT = NO_MODEL_TEXT["en"]["cap"]
 
 
+# round 7 (decision 19): a background task the owner started ends with the owner's unlock
+BG_UNLOCK_ENDED = "the owner's unlock ended"
+
+
+def bg_unlock_notice(label: str) -> str:
+    """The owner's notice when the unlock ended under a background task: it names the task, never its result."""
+    return (f"I stopped the background task '{label}' because your unlock ended. Nothing of its result was said "
+            "or kept; ask me again when you are back.")
+
+
 def delegate_accepted_text(label: str) -> str:
     """What the delegate tool returns when the task is handed over (shared with the persona evaluation)."""
     return (f"Handed over as '{label}'. The tail ticks until it is done; "
@@ -349,6 +359,9 @@ class RishaApp:
         # carries; the gate refuses their movement commands once anyone has spoken or a stop was sent since
         self._turn_token: int | None = None
         self._bg_token: int | None = None
+        # round 7 (decision 19): a background task started in the owner's unlock, and which unlock it was
+        self._bg_owner = False
+        self._bg_epoch = 0
 
     # ------------------------------------------------------------------ events
 
@@ -612,10 +625,18 @@ class RishaApp:
             log.exception("house line failed")
             return ""
 
+    def _bg_unlock_ended(self) -> bool:
+        """Round 7 (decision 19): the background task was started in the owner's unlock and that unlock has ended
+        (the robot is locked now, or it was locked and unlocked again since)."""
+        return self._bg_owner and (self.policy.role != "owner" or self.policy.unlock_epoch != self._bg_epoch)
+
     def role_wall_check(self) -> bool:
         """Round 6 (P01): if the owner's unlock has ended since the model was last used by the owner, clear the recap
         and mark the model session for a new start (started at once in the background when no turn is running).
-        True when it did so."""
+        True when it did so. Round 7 (decision 19): a background task the owner started is cancelled when the
+        owner's unlock ends; nothing of its result is spoken or kept, and the owner gets a notice naming the task."""
+        if self._bg is not None and not self._bg.done() and self._bg_unlock_ended():
+            self._cancel_background(BG_UNLOCK_ENDED)
         if self._model_role != "owner" or self.policy.role == "owner":
             return False
         self._model_role = "guest"
@@ -888,7 +909,8 @@ class RishaApp:
         timeout = (getattr(policy, "config", None) or {}).get("confirm_timeout_seconds")
         # round 6 (G1, design 2.4): what the paired phone shows; carried in the event only, never written to disk here
         self.emit("confirm_asked", tool=req.tool_name, reason=req.reason, question=q, confirm_by=self._confirm_by,
-                  lang=self._confirm_lang, phone_text=confirm_phone_text(req, q, self._confirm_lang, timeout))
+                  lang=self._confirm_lang, phone_text=confirm_phone_text(req, q, self._confirm_lang, timeout,
+                                                                         names=getattr(policy, "house_table", None)))
         try:
             return await self._confirm_future
         finally:
@@ -1701,6 +1723,7 @@ class RishaApp:
         await self.toolbox.call_tool("task", {"state": "start", "label": label})
         self._bg_token = self._turn_token if self._turn is not None else getattr(self.body, "hold_count", None)
         self._bg_cancel_reason = None
+        self._bg_owner, self._bg_epoch = self.policy.role == "owner", self.policy.unlock_epoch   # round 7 (19)
         self._bg = asyncio.create_task(self._run_background(task, label))
         self.emit("delegate", task=task, label=label)
         return {"content": [{"type": "text", "text": delegate_accepted_text(label)}]}
@@ -1750,6 +1773,12 @@ class RishaApp:
                     spent += est
                     self.policy.spend.add(est, "background task (estimated: cut off before its result)")
                 self.emit("spend_estimated", usd=round(est, 6), background=True, **details)
+        if not cancelled and self._bg_unlock_ended():
+            # round 7 (decision 19): the owner's unlock ended while the task ran (and the periodic check has not
+            # cancelled it yet): the result is dropped here, before it is spoken, shown or written anywhere
+            cancelled, ok, text = True, False, ""
+            self._bg_cancel_reason = BG_UNLOCK_ENDED
+            self.emit("delegate_cancelled", reason=BG_UNLOCK_ENDED)
         try:
             await self.toolbox.call_tool("task", {"state": "done" if ok else "failed", "label": label})
         except Exception:  # noqa: BLE001
@@ -1757,6 +1786,11 @@ class RishaApp:
         self.emit("delegate_done", label=label, ok=ok, cancelled=cancelled, cost_usd=spent or None, text=text[:300],
                   s=round(self.clock() - t, 1), model=role.model,
                   reason=getattr(self, "_bg_cancel_reason", None) if cancelled else None)
+        if cancelled and getattr(self, "_bg_cancel_reason", None) == BG_UNLOCK_ENDED:
+            try:                                               # the owner's notice names the task only
+                self.notify_owner("background_cancelled", bg_unlock_notice(label))
+            except Exception:  # noqa: BLE001
+                log.exception("owner notice failed")
         if cancelled:
             return                                             # stopped: nothing to report aloud
         self.speak(text[:300] if text else f"{label} is done.")

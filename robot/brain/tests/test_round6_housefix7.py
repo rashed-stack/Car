@@ -32,7 +32,7 @@ from test_round6_house import EVAL_TABLE, HA, make  # noqa: E402
 from test_round6_housefix4 import TABLE  # noqa: E402
 from test_round6_housefix5 import CROWN_OPENINGS  # noqa: E402
 
-WARN = {"en": "may unlock, disarm or open it", "ar": "وقد يفتح ذلك"}
+WARN = {"en": "may unlock, disarm or open", "ar": "وقد يفتح ذلك"}   # round 7 wording pass
 NOTHING = {"en": "it changes nothing", "ar": "ولن يتغيّر شيء"}
 CAMERA_OPENING = {"en": "I'll show a camera on", "ar": "سأعرض كاميرا على"}
 UNCLASSED_RULE, SECURITY_RULE = "house_unclassed", "house_owner_only"
@@ -686,7 +686,9 @@ def test_t05_the_search_and_play_question_keeps_play():
     args = {"entity_id": TV, "search_query": "Doorbell"}
     d = owner.decide(HA + "HassMediaSearchAndPlay", copy.deepcopy(args))
     q = _q(owner, "HassMediaSearchAndPlay", args, d)["en"]
-    assert q.startswith("I'll media search and play on the Lounge TV"), q
+    # round 7 (U3-02): a call the brain cannot name is "I'll operate <device>"; the tool's own words ("media search
+    # and play") are on the phone with every argument (was "I'll media search and play on the Lounge TV")
+    assert q.startswith("I'll operate the Lounge TV; this may unlock, disarm or open"), q
 
 
 # ------------------------------------------------------------------ T06: the media type form (plant Z18)

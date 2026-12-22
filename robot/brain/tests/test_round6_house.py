@@ -68,6 +68,7 @@ def make(role="owner", switch=False, table=None, owner_name="Omar"):
 
 
 def listed(line):
+    line = line.replace(H.LINE_OWNER_MORE, "")      # round 7 (decision 17): the owner's line ends with this sentence
     return line.split("by entity id: ", 1)[1].split("; ") if "by entity id: " in line else []
 
 
@@ -83,8 +84,12 @@ def test_line_guest_switch():
     on = H.build_house_line(make("guest", True))
     assert listed(on) == OWNER_ROWS
     off = H.build_house_line(make("guest", False))
-    assert off == ('[house] guests can\'t use the house controls here; if asked, say: "Guests can\'t use the house '
-                   'controls here. Omar can turn that on in my set-up page."')
+    # round 7 (decision 17): the sentence that fits what is asked; for a lock, an alarm, a door or a camera the
+    # security sentence (without its offer of the lights, which a guest cannot have while guests are off)
+    assert off == ('[house] guests can\'t use the house controls here; for lights, heating, music or blinds, if asked, '
+                   'say: "Guests can\'t use the house controls here. Omar can turn that on in my set-up page."; for '
+                   'locks, alarms, doors, the garage or cameras, if asked, say: "That\'s a security device. Locks, '
+                   'alarms, the garage and cameras are only for Omar, from their phone."')
     assert not re.search(r"\b[a-z_]+\.[a-z0-9_]+\b", off), off             # no entity id at all
 
 
@@ -134,8 +139,10 @@ def test_line_200_rows():
 
 def test_line_empty_table_and_not_connected():
     assert H.build_house_line(make("owner", table={})) == ""
-    assert H.build_house_line(make("owner", table={}), True) == H.LINE_NONE
-    assert H.build_house_line(make("owner", table={"lock.x": {"class": "security"}})) == H.LINE_NONE
+    # round 7 (decision 17): the owner's line also says that a device not listed can still be asked for
+    assert H.build_house_line(make("owner", table={}), True) == H.LINE_NONE + H.LINE_OWNER_MORE
+    assert H.build_house_line(make("owner", table={"lock.x": {"class": "security"}})) == H.LINE_NONE + H.LINE_OWNER_MORE
+    assert H.build_house_line(make("guest", True, table={"lock.x": {"class": "security"}})) == H.LINE_NONE
 
 
 def test_house_devices_tool():

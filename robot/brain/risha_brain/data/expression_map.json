@@ -35,9 +35,15 @@
     },
     "start_from_rest_about": "round 6 (G4): these joints play their offsets from the rest pose (protocol/limits.json poses.neck_rest_cdeg), not from where the head is, so the end pose is the same every time and repeated plays do not add up. Only joints played as offsets ('rel') may be listed.",
     "end_at_start": {
-      "sorry": 600
+      "sorry": 600,
+      "listening": 300,
+      "proud": 500
     },
-    "end_at_start_about": "round 6 (G4): after its last frame the expression moves the joints it played back to where they were when it began, in this many ms (as yes and no do); skipped after a stop or a hold during the gesture. The time counts toward the express tool's maximum."
+    "end_at_start_about": "round 6 (G4): after its last frame the expression moves the joints it played back to where they were when it began, in this many ms (as yes and no do); skipped after a stop or a hold during the gesture. The time counts toward the express tool's maximum. Round 7 (decision 18): listening and proud too, so repeated plays end where they began.",
+    "end_at_start_express_tool": {
+      "thinking": 500
+    },
+    "end_at_start_express_tool_about": "round 7 (decision 18): as end_at_start, but only when the express tool plays the expression (any driver but the reflex). The reflex layer plays thinking while the model works, holds the pose and puts the head back itself (reflex.py thinking(False)), so on that path nothing changes."
   },
   "eyes": {
     "attention": "attention",

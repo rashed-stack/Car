@@ -124,6 +124,10 @@ The three proposals above are for the brain's owners.
 
 ## 5. Smoke run with the real model (one trial, live character, 2026-12-18 about 07:03 UTC)
 
+*Note added 2026-12-19 (round 7):* "the question alone is about 35 to 40 words" below describes revision C's
+question at that time; the landed harness already counted it. Round 6 brought it to 16 to 31 words in the paid runs,
+and round 7 keeps the warning form within 30 words in English and Arabic (`design/rev-c/round7/ROUND-7-MIND.md`).
+
 Command: `python3 evals/run.py --list evals/round5/smoke_list.txt --concurrency 1 --max-usd 0.50` (results outside the
 repository because they name the models; `smoke/summary.json`, `smoke/summary.md` and `smoke/digest.md` here).
 10 scenarios from the older seen sets (not r9): 5 with a confirmation, 5 guest house requests.

@@ -8,10 +8,12 @@ from __future__ import annotations
 
 import asyncio
 import os
+import select
 import signal
 import socket
 import subprocess
 import sys
+import threading
 import time
 from dataclasses import dataclass, field
 
@@ -176,7 +178,11 @@ class RawClient:
         self._cmd_seq = 0
         self._stream_seq = 0
         self._waiters: list = []
-        self._hb_task = None
+        self._hb_task = None              # round 7 (decision 20): the heartbeat thread (was an asyncio task)
+        self._hb_stop = None
+        # the transport's socket object has no send(); a second descriptor of the same connection is written to
+        self._sock = socket.socket(fileno=os.dup(sock.fileno()))
+        self._wlock = threading.RLock()   # every write and the sequence counters, shared with the heartbeat thread
         self.closed = False
         self.last_state = None
         self._rx_task = asyncio.get_running_loop().create_task(self._rx())
@@ -210,7 +216,16 @@ class RawClient:
         self.closed = True
 
     def write(self, data: bytes):
-        self._w.write(data)
+        """Round 7 (decision 20): every write goes straight to the socket under one lock, so the heartbeat thread
+        and the event loop never interleave bytes of two frames; the asyncio writer is not used for writing."""
+        view = memoryview(data)
+        with self._wlock:
+            while view:
+                try:
+                    n = self._sock.send(view)
+                    view = view[n:]
+                except BlockingIOError:
+                    select.select([], [self._sock], [], 0.05)
 
     async def wait_for(self, pred, timeout: float):
         fut = asyncio.get_running_loop().create_future()
@@ -226,11 +241,12 @@ class RawClient:
     # ---- commands
 
     def next_seq(self, stream: bool = False) -> int:
-        if stream:
-            self._stream_seq = (self._stream_seq + 1) & 0xFF
-            return self._stream_seq
-        self._cmd_seq = (self._cmd_seq + 1) & 0xFF
-        return self._cmd_seq
+        with self._wlock:
+            if stream:
+                self._stream_seq = (self._stream_seq + 1) & 0xFF
+                return self._stream_seq
+            self._cmd_seq = (self._cmd_seq + 1) & 0xFF
+            return self._cmd_seq
 
     async def send(self, name: str, timeout: float = 0.2, seq: int | None = None, quiet: bool = False, **fields):
         """Send one command; return (response name, fields) or None. Records ACKs."""
@@ -288,27 +304,41 @@ class RawClient:
         return r[1] if r else None
 
     def start_heartbeat(self):
-        if self._hb_task is None or self._hb_task.done():
-            self._hb_task = asyncio.get_running_loop().create_task(self._hb())
+        """Round 7 (decision 20): the heartbeat runs on its own thread with its own clock, so a stalled event loop
+        (a busy test machine running the client's other work) no longer delays it. The period and the frame are the
+        protocol's; nothing about the controller changes."""
+        if self._hb_task is None or not self._hb_task.is_alive():
+            self._hb_stop = threading.Event()
+            self._hb_task = threading.Thread(target=self._hb, args=(self._hb_stop,), name="rig-heartbeat",
+                                             daemon=True)
+            self._hb_task.start()
 
     def stop_heartbeat(self):
+        """Stops the heartbeat; when it returns, no further heartbeat is sent (the thread has ended)."""
         if self._hb_task is not None:
-            self._hb_task.cancel()
+            self._hb_stop.set()
+            self._hb_task.join(timeout=1.0)
             self._hb_task = None
 
-    async def _hb(self):
-        loop = asyncio.get_running_loop()
-        nxt = loop.time()
+    def _hb(self, stop: threading.Event):
+        period = CONSTANTS["heartbeat_period_ms"] / 1000.0
+        nxt = time.monotonic()
         last = None
-        while not self.closed:
-            now = loop.time()
+        while not self.closed and not stop.is_set():
+            now = time.monotonic()
             if last is not None:     # the client's own worst gap: a stalled test machine, not the controller
                 self.hb_gap_max_ms = max(getattr(self, "hb_gap_max_ms", 0.0), (now - last) * 1000.0)
             last = now
-            self.write(codec.encode("HEARTBEAT", {"seq": self.next_seq(True)}))
-            self.last_hb = (self.now(), self.last_state["t_ms"] if self.last_state else None)
-            nxt += CONSTANTS["heartbeat_period_ms"] / 1000.0
-            await asyncio.sleep(max(0.0, nxt - loop.time()))
+            try:
+                with self._wlock:
+                    if stop.is_set():
+                        break
+                    self.write(codec.encode("HEARTBEAT", {"seq": self.next_seq(True)}))
+                    self.last_hb = (self.now(), self.last_state["t_ms"] if self.last_state else None)
+            except OSError:
+                break
+            nxt += period
+            stop.wait(max(0.0, nxt - time.monotonic()))
 
     async def sim(self, bits_=(), **kw):
         f = {"inputs": mask("sim_inputs", bits_), "cliff_mm": [0] * N_CLIFF,
@@ -343,6 +373,10 @@ class RawClient:
             self._w.close()
             await self._w.wait_closed()
         except (ConnectionError, OSError):
+            pass
+        try:
+            self._sock.close()            # round 7: the second descriptor of the connection
+        except OSError:
             pass
         await asyncio.sleep(0.05)
         self._rx_task.cancel()

@@ -24,7 +24,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from .stop_words import has_stop_word, is_stop_only
+from .stop_words import has_stop_word, is_stop_only, stop_and_pure  # noqa: F401  (has_stop_word, is_stop_only: kept)
 
 
 @dataclass(frozen=True)
@@ -44,8 +44,7 @@ class TurnPlan:
 def plan_turn(text: str, active: bool, defaults: dict, doing=()) -> TurnPlan:
     """What the brain does with one utterance, before any model call. `active`: the body was active when the
     utterance arrived (R1); `doing`: what was going on. The words are read only for the stop list (R2)."""
-    stop = has_stop_word(text, defaults)
-    pure = stop and is_stop_only(text, defaults)
+    stop, pure = stop_and_pure(text, defaults)        # round 7 (N-01): one fold for both checks, same answers
     return TurnPlan(active=bool(active), hold=bool(active), stop=stop, pure=pure, restrict=stop and bool(active),
                     doing=tuple(doing) if active else ())
 

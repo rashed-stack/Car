@@ -138,7 +138,8 @@ HOUSE_ROWS = [
                       "entity_id": "alarm_control_panel.house"},
      "I'll disarm the house alarm through home assistant", "سأوقف الإنذار «house» عبر نظام المنزل"),
     ("alarm_arm_away", {"entity_id": "alarm_control_panel.house"},
-     "I'll arm the house alarm through home assistant", "سأشغّل الإنذار «house» عبر نظام المنزل"),
+     # round 7 (decision 15): arming asked on the phone is the warning form, which names no account
+     "I'll arm the house alarm;", "سأشغّل الإنذار «house»،"),
     ("camera_turn_off", {"entity_id": "camera.porch"},
      "I'll turn off the porch camera through home assistant", "سأطفئ الكاميرا «porch» عبر نظام المنزل"),
     ("get_state", {"entity_id": "lock.front_door"},
@@ -153,6 +154,7 @@ HOUSE_ROWS = [
     ("set_state", {"entity_id": "alarm_control_panel.house", "state": "disarmed"},
      "I'll disarm the house alarm through home assistant", "سأوقف الإنذار «house» عبر نظام المنزل"),
 ]
+# round 7 (decision 15): the warning form names no account (the phone does), so these rows end at the device
 
 
 @pytest.mark.parametrize("row", HOUSE_ROWS, ids=[f"{r[0]}-{i}" for i, r in enumerate(HOUSE_ROWS)])
@@ -251,23 +253,21 @@ def test_m06_scripts_and_scenes_are_named_and_not_called_undoable():
     q = S.confirm_question_text(R(HA + "turn_on", {"entity_id": "script.open_everything"}, "r", "owner"))
     # fix round 5 (H6): a script may do anything and its decision is always the phone, so "run" never stands alone:
     # the warning follows it, still "can't be undone" (was "...; it can't be undone.")
-    assert q.startswith("I'll run the open everything script through home assistant; this may unlock, disarm or open "
-                        "it, and can't be undone from here."), q
+    # round 7 (decision 15): the shorter warning, with no account (was "... script through home assistant; this may
+    # unlock, disarm or open it, and can't be undone from here.")
+    assert q.startswith("I'll run the open everything script; this may unlock, disarm or open, and can't be undone."), q
     q = S.confirm_question_text(R(HA + "turn_on", {"entity_id": "scene.away"}, "r", "owner"))
     # fix round 4 (V05): with no table the brain cannot tell what a scene sets: the warning, still "can't be undone"
-    assert q.startswith("I'll set the away scene through home assistant; this may unlock, disarm or open it, and "
-                        "can't be undone from here."), q
+    assert q.startswith("I'll set the away scene; this may unlock, disarm or open, and can't be undone."), q   # round 7
     q = S.confirm_question_text(R(HA + "turn_on", {"entity_id": "scene.away"}, "r", "owner"),
                                 names={"scene.away": {"name": "Away scene"}})
-    assert q.startswith("I'll set the Away scene through"), q
+    assert q.startswith("I'll set the Away scene;"), q        # round 7: the warning form names no account
     q = S.confirm_question_text(R(HA + "turn_on", {"entity_id": "automation.night"}, "r", "owner"), "ar")
     # fix round 5 (H6): an automation, like a script, may do anything: the warning follows (was "...، ولا يمكن التراجع
     # عن ذلك.")
-    assert q.startswith("سأشغّل الأتمتة «night» عبر نظام المنزل، وقد يفتح ذلك القفل أو الباب أو يوقف الإنذار، ولا يمكن "
-                        "التراجع عنه من هنا."), q
+    assert q.startswith("سأشغّل الأتمتة «night»، وقد يفتح ذلك قفلًا أو بابًا أو يوقف إنذارًا بلا رجعة."), q   # round 7
     q = S.confirm_question_text(R(HA + "turn_on", {"entity_id": "scene.away"}, "r", "owner"), "ar")
-    assert q.startswith("سأفعّل المشهد «away» عبر نظام المنزل، وقد يفتح ذلك القفل أو الباب أو يوقف الإنذار، ولا يمكن "
-                        "التراجع عنه من هنا."), q                     # fix round 4 (V05)
+    assert q.startswith("سأفعّل المشهد «away»، وقد يفتح ذلك قفلًا أو بابًا أو يوقف إنذارًا بلا رجعة."), q   # V05, round 7
 
 
 # ------------------------------------------------------------------ M09: the Arabic as the review reworded it
@@ -403,12 +403,12 @@ def test_m02_unknown_house_tool_names_its_device():
     q = S.confirm_question_text(R(HA + "set_humidity", {"entity_id": "humidifier.bedroom", "humidity": 40}, "r",
                                   "owner"))
     # fix round 4 (H5 (2)): a humidity setting on a humidifier is not on the closed lists, so the call cannot be read:
-    # the warning question, still naming the tool's words and the device
-    assert q.startswith("I'll set humidity on the bedroom through home assistant; this may unlock, disarm or open it, "
-                        "and can't be undone from here."), q
+    # the warning question, naming the device (round 7, U3-02: "I'll operate", not the tool's own words, which are on
+    # the phone)
+    assert q.startswith("I'll operate the bedroom; this may unlock, disarm or open, and can't be undone."), q
     q = S.confirm_question_text(R(HA + "set_humidity", {"entity_id": "humidifier.bedroom", "humidity": 40}, "r",
                                   "owner"), "ar")
-    assert q.startswith("سأنفّذ أداة على «bedroom» من نظام المنزل، اسمها على الهاتف، وقد يفتح ذلك القفل"), q
+    assert q.startswith("سأتحكّم في «bedroom»، وقد يفتح ذلك قفلًا"), q        # round 7 (U3-02)
 
 
 # ------------------------------------------------------------------ fix round 2 (Y04): the end-of-turn half of M01

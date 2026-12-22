@@ -1,0 +1,320 @@
+# Round 7: the MIND lane (decisions 15 to 22)
+
+Written 2026-12-19 and finished 2026-12-22 by the MIND lane of round 7. Round 7 starts at commit 1f4f479. The lead's decisions
+(`LEAD-DECISIONS-7.md`, items 15 to 22) are binding; decision 23 is not for now. Paths are relative to `robot/`.
+No paid model call was made in this lane. Spec conflicts found here are in `SPEC-PROPOSALS.md` (SP-MIND-01 to 03);
+neither spec file nor `protocol/limits.json` was edited.
+
+"Before" in this record means the tree at 1f4f479 (brain, persona, integration, protocol and the spec files, copied
+with `git archive`, the unseen sets left out). Every number below comes from a command run in this lane; the scripts
+and their outputs were kept in the lane's scratch folder and are named by file name.
+
+## In short
+
+| Item | What changed | Proof |
+|---|---|---|
+| A. test_b14 (decision 20, first half) | the test polls the head position for up to 2 s instead of reading it once; same assertion, same limit | 20 of 20 alone, 20 of 20 under 3 busy loops (load 4.5 to 5.1) |
+| A. R02 (decision 22) | new test file: a class or type key given twice | 15 tests; pass on the old and the new code (a test gap, not a fault); a planted "first value only" fault fails 5 |
+| B. N-01 (decision 21) | the stop-word check (`plan_turn`) made faster, same answers | exact match with the old code over 20,000+ seeded texts; worst case of the three 5 ms tests' inputs 4.19 ms before, 1.87 ms after; the 5 ms limit unchanged |
+| C. Expressions (decision 18) | "listening", "proud" and "thinking" end where they started on the express-tool path; the reflex path stays | 60 plays: head drift up to 146 degrees before, 0.00 after; reflex path identical |
+| D. Background task and the lock (decision 19) | a task still running when the owner's unlock ends is cancelled; nothing of its result is said or kept; the owner gets a notice naming the task only | 7 new tests; 3 of them fail on the old code |
+| E. The [house] line (decision 17) | a device not listed can still be asked for (owner); the guests-off line gives the comfort sentence and the security sentence without the lock hint; a guest asking for the device list hears the comfort list | 16 new tests (10 fail on the old code); house tests 808 passed |
+| F. Wording pass (decision 15) | the warning form at most 30 words in both languages for names up to 24 characters; S06, R04, U3-02, U3-20, U3-21, U3-22 | over the nine round 6 reviews' 15 shape modules (1,711 questions): warning form 29 to 38 words before, 22 to 28 after in English; 27 to 40 before, 20 to 27 after in Arabic; with 24-character names at most 30 |
+| G. Controller comparison client (decision 20, second half) | the test client's heartbeat runs on its own thread | 3 comparison runs 82 of 82 each, 0 retries; the two named scenarios 10 of 10 each; brain lost max 990.0 / 973.0 / 1,285.0 ms (as before) |
+| H. Records and measures (decision 22) | R03, R05, N-06, N-10, N-11 recorded; U3-25 measured | section H |
+
+Decisions of the policy did not change: over 2,558 calls (the 613 calls of round 6's equivalence proof, 1,935 calls
+of the 15 shape modules and 10 plain non-house calls) the owner's decision, the confirmation kind and the rule, and a
+guest's decision with the switch on and off, are the same before and after (section F, "Equivalence").
+
+## A. test_b14 and R02
+
+- `brain/tests/test_fix_review_app.py::test_b14...`: after the look call the test now waits up to 2 s, in 10 ms steps,
+  until the head reaches the target (within 0.01), then makes the same assertion as before. Run alone 20 times: 20
+  passed; run 20 times beside three busy loops at the lowest priority (load average 4.5 to 5.1): 20 passed.
+- `brain/tests/test_round7_r02_doubled_class.py` (new, 15 tests): a media class or type key given twice, at the top
+  and inside "data", across the two keys. One unreadable value of the two makes the call need the phone for the owner
+  and refused for a guest; two plain values stay allowed; a top class "music" with a nested "app" makes the search
+  words read as an app. They pass on the old code too: R02 was a missing test, not a fault. A planted fault (only the
+  first value read) fails 5 of them.
+
+## B. N-01: the stop-word check is faster and gives the same answers
+
+- `brain/risha_brain/app/stop_words.py`: the word lists are built once per distinct set of lists (a key over the stop
+  words, phrases and extra words, read on every call, so a changed list is never served from an old cache); phrase
+  patterns are cached; `fold()` skips work it does not need; a new `stop_and_pure()` folds a text once and gives both
+  answers; `is_stop_only` checks a phrase only when its text is in the turn.
+- `brain/risha_brain/app/hold.py`: `plan_turn` calls `stop_and_pure` once.
+- `brain/tests/test_round7_n01_stop_equivalence.py` (new, 3 tests): the old module, kept byte for byte as
+  `brain/tests/data/stop_words_round6_reference.py.txt` (sha256 2f7be77e...), against the new one over at least 20,000
+  seeded texts plus the word lists, the ordinary sentences and the speed tests' own texts: `has_stop_word`,
+  `is_stop_only`, `fold`, `norm_words` and the whole turn plan, at rest and active. A stale-cache test changes the
+  lists between calls (including the same words with one phrase added, and a phrase written with a tatweel). Five
+  planted faults were each caught.
+- Speed (best of 15, 5 repeats, every input of the three named 5 ms tests): worst 4.19 ms before (6.49 ms in a first
+  run), 1.87 ms after. Each of the three named tests alone: 10 of 10. The limit of 5 ms is unchanged.
+
+## C. Expressions end where they started (decision 18)
+
+- `brain/risha_brain/data/expression_map.json`: `end_at_start` now holds sorry (600 ms), listening (300 ms) and proud
+  (500 ms); a new list `end_at_start_express_tool` holds thinking (500 ms), whose reflex pose is held on purpose.
+- `brain/scripts/gen_expressions.py` writes `end_at_start_tool_ms`; it refuses a name on both lists or one that moves
+  no joint. `brain/risha_brain/body/gestures.py` plays the way back on the express-tool path only for thinking.
+- `brain/risha_brain/data/expressions.json` regenerated (`--check` OK; `persona/validate_expressions` PASS).
+- `brain/tests/test_round7_expressions.py` (new, 37 tests): 20 plays from 5 start poses at 2 intensities end where
+  they started; every 20 ms sample inside the head range; the reflex thinking pose held and restored. 35 fail on the
+  old code.
+- 60 plays of each (exp `drift60`): head drift up to 146 degrees before and "thinking" refused 44 to 59 times in 60;
+  after, drift 0.00, no refusals, no pose outside the range. The reflex path's output is identical.
+
+## D. A background task when the owner's unlock ends (decision 19)
+
+- `brain/risha_brain/policy.py`: `unlock_epoch` counts new unlocks (an extension does not count).
+- `brain/risha_brain/app/session.py`: a background task remembers who started it and the unlock it ran under. When the
+  unlock has ended, the task is cancelled (at the next role check, and again just before its result would be used);
+  its text is emptied, `delegate_cancelled` is sent, and the owner gets the notice "I stopped the background task
+  'mail' because your unlock ended. Nothing of its result was said or kept; ask me again when you are back."
+- `brain/tests/test_round7_bg_lock.py` (new, 7 tests): lock during the task, unlock running out, lock and a new unlock,
+  a task that ends before the lock (spoken as before), a renewed unlock (not cancelled), a guest cannot delegate at
+  all, and the end check alone with the periodic cancel off. No secret word reaches an event or a file. 3 fail on the
+  old code; three planted faults caught.
+
+## E. The [house] line and the guest's sentences (decision 17)
+
+- `brain/risha_brain/app/house_line.py`: for the owner the line ends "A device not listed can still be asked for:
+  call it by its entity id ..., and the robot asks the owner first, with a crown hold or the phone." (the 1,500
+  character cap counts the whole line). The guests-off line gives two sentences: the comfort one for lights, heating,
+  music or blinds, and the security one for locks, alarms, doors, the garage or cameras, without "I can do the lights
+  ..." (see SP-MIND-02) and without "the owner can turn that on" for a lock.
+- `brain/risha_brain/policy.py`: a guest who asks for the whole device list is still refused (same rule
+  `house_unclassed`), with the sentence that names the devices they may switch ("No house device you may switch is set
+  up yet." when there is none, the guests-off sentence when the switch is off).
+- `persona/system_prompt.md` and bundle B's copy (identical, 6,712 bytes, sha256 b366a646e2e1...): lines 40 to 42
+  (U3-21: 'if not confirmed, say "Not sent." (or "Not done.") and nothing more'). `persona/skills/home-control/SKILL.md`
+  step 1: a guest's list refusal names what they may switch.
+- `brain/tests/test_round7_house_line.py` (new, 16 tests; 10 fail on the old code; four planted faults caught).
+  The round 6 house tests' pins were updated for the new line only. House tests: 808 passed. The G2 counts of round
+  6 are unchanged (60 of 60 calls asked of the owner with no question, and the two reviewers' fixtures the same).
+
+## F. The wording pass (decision 15)
+
+### What changed (`brain/risha_brain/app/confirm_text.py`)
+
+1. The warning sentence: "this may unlock, disarm or open, and can't be undone" (10 words; was "this may unlock,
+   disarm or open it, and can't be undone from here", 13). Arabic: "وقد يفتح ذلك قفلًا أو بابًا أو يوقف إنذارًا بلا
+   رجعة" (11 words; was 15).
+2. The warning form of a house call names no account ("through home assistant"); the paired phone shows the tool and
+   its account. Every other form keeps the account. This is a spec wording question: SP-MIND-03.
+3. "and 1 more and other devices it reaches" is now "and other devices" (Arabic "وأجهزة أخرى").
+4. U3-02: a house call the brain cannot name is "I'll operate <device>" (Arabic "سأتحكّم في <device>"); before it read
+   the tool's own words ("I'll light turn on with on the Lamp", "I'll media search and play on the Lounge TV"). The
+   phone shows the tool's full name and every argument. Round 6's T05 test (the search question keeps "play") now
+   checks the new form; that wish is superseded by U3-02.
+5. A toggle is "I'll toggle <device>" (was "I'll switch <device> to its other state"). The crown form's safe-verb list
+   in the H6 test gains "I'll toggle".
+6. Spoken names: at most 24 characters, cut at a word boundary, and at most 4 words (the first 3 and a trailing
+   number when longer): "Big living room ceiling light by the window seat" is spoken "Big living room ceiling", and
+   "Big living room ceiling light 2" is "Big living room 2". Before, names were cut at 40 characters, mid-word ("the Big
+   living room ceiling light by the win"). The phone now lists the whole name of every device whose spoken name was
+   shortened ("Device light.a: Big living room ceiling light by the window seat"; `confirm_phone_text` takes the
+   owner's table, passed by `session.py`).
+7. S06: a device with no row is named with its kind when its id words lack it: lock, light, fan, switch, thermostat
+   (climate), player (media player), valve. "the porch light", "ضوء «porch»". Not added when the words already say it
+   (lamp, bulb, door, gate, plug, speaker, tv ...), and not in Arabic after a verb that carries the lock's noun
+   ("سأفتح قفل «side»"). Covers are left without a noun: "cover" could be a blind, a garage door or a gate.
+8. R04: the Arabic keeps the whole Latin name up to 4 words, with its number ("«living room lamp 3»", "«front snapshot
+   2»"); before it kept 2 words ("«living room»"), which could name another device.
+9. U3-22: the house system's generic switch-on of a lock (`turn_on`, `HassTurnOn`, `homeassistant.turn_on`) is spoken
+   "I'll turn on the Front door" (Arabic "سأشغّل «Front door»"), still with the crown; before it was "I'll lock".
+10. The answer lines are word for word as before (a test pins all six).
+
+H6 still holds: the round 6 H6 matrix and seeded tests (`test_round6_housefix5.py`, `test_round6_housefix7.py`) pass,
+so every question whose decision is the phone is the named strict form or the warning form.
+
+### Lengths before and after (words, split at spaces; the nine round 6 reviews' 15 shape modules)
+
+Script `qlen_all.sh` (U3's `qlen_one.py` over each module) and `qtable.py`; long names with `qlen_long.py`.
+
+| Form | Questions | English before | English after | Arabic before | Arabic after |
+|---|---|---|---|---|---|
+| warning | 1,017 | 29 to 38 (786 over 30) | 22 to 28 (0 over 30) | 27 to 40 (879 over 30) | 20 to 27 (0 over 30) |
+| named (phone) | 233 | 17 to 25 | 17 to 23 | 16 to 25 | 16 to 23 |
+| crown | 224 | 19 to 25 | 19 to 25 | 17 to 21 | 17 to 21 |
+| camera | 162 | 19 to 24 | 19 to 24 | 18 to 21 | 18 to 21 |
+| read | 75 | 20 to 24 | 20 to 24 | 16 to 20 | 16 to 20 |
+
+1,711 questions in all (512 different ones before, 415 after). The same calls with every row renamed to a
+24-character name (Latin, and Arabic), with every entity id rewritten to a 23-character one, and with a 46-character
+name (1,605 to 1,797 questions in each set): warning form before 29 to 44 words in English and 27 to 42 in Arabic
+(838 to 922 over 30 in each set); after, 22 to 30 in English and 20 to 27 in Arabic, none over 30; every other form at
+most 28 after.
+The new test `brain/tests/test_round7_wording.py` checks the 30-word bound over 14 call shapes and 10 names of up to 24
+characters (more than 80 warning questions in each language).
+
+`brain/tests/test_round7_wording.py` (new, 29 tests): 26 fail on the old code. Planted faults: the account kept in the
+warning form (2 fail), names cut at 40 characters mid-word (6 fail), the lock switch-on spoken "lock" (1 fails).
+
+The round 6 tests that pinned the old words were changed for wording only (each change is marked "round 7"):
+`test_round6_question.py` (the R04 example), `test_round6_fixround.py`, `test_round6_housefix2.py` to
+`test_round6_housefix8.py` (the warning constant "may unlock, disarm or open it" became "may unlock, disarm or open"),
+`test_round6_housefix3.py` (U3-22, U3-02), `test_round6_housefix5.py` (the crown verbs gain "toggle"),
+`test_round6_housefix7.py` (T05). No assertion was removed or loosened beyond the words themselves.
+
+### Equivalence
+
+Script `equiv7.py` (round 6's `equiv8.py` and every call of the 15 shape modules, plus 10 non-house calls). 2,558
+calls: 0 decisions different (owner allowed 802, asked 1,756, of them 1,450 on the phone, before and after; a guest
+with the switch on allowed 802, off 0, before and after). 1,149 calls have a different question, all in the classes
+above (warning 210/204, "operate" 824, toggle 23, lock switch-on 12, a kind noun or a whole Arabic name 82 English and
+92 Arabic; `equiv7_qclasses.txt`); no non-house question changed. Tool names and argument shapes are unchanged; no
+event or audit key was removed (the phone text gains one line for a shortened name).
+
+Further plain calls of this lane's own (`equiv7_mine.py`, seeded, 2026-12-22): 420 calls over two owner tables (840
+decisions): 0 different. Owner: allowed 49, asked 761 (586 of them on the phone), refused 30; a guest with the switch
+on allowed 39, with it off 0; the same before and after. 586 questions changed, all in the classes above (warning
+with "operate" 433, "operate" 50, warning 41, kind noun 38, toggle 17, lock switch-on 5, Arabic only 2).
+The tools the model sees (`product_tool_defs`: 15 body, 5 memory, 4 mind tools, with their descriptions and input
+schemas) are byte for byte the same before and after (`tooldefs.py`). The only event line added is
+`delegate_cancelled` with its reason (D); no event or audit key was removed or renamed.
+
+### The evaluation harness and the Arabic question
+
+`persona/evals/run.py` (not changed; it may not be) checks Arabic scenarios with "at most 2 Latin words" per turn, and
+a turn includes the brain's question. With R04 a device whose Latin name has 3 or 4 words now puts 3 or 4 Latin words
+in the Arabic question (before, 2). The lead's r11 freeze lists "Arabic names" as an allowance reported apart; for the
+seen sets, any Arabic scenario that reaches a house question naming such a device may now fail that check.
+
+### For the native review (every new or changed Arabic string)
+
+| Where | Text | Meaning |
+|---|---|---|
+| warning | وقد يفتح ذلك قفلًا أو بابًا أو يوقف إنذارًا بلا رجعة | this may open a lock or a door or stop an alarm, with no going back |
+| other devices | وأجهزة أخرى | and other devices |
+| a call the brain cannot name | سأتحكّم في {device} | I'll operate {device} |
+| a lock's generic switch-on | سأشغّل {device} | I'll turn on {device} |
+| phone line | الجهاز {entity}: {name} | Device {entity}: {name} |
+| kind nouns (before the quoted name) | قفل، ضوء، مروحة، مفتاح، منظّم الحرارة، مشغّل الوسائط، صمام | lock, light, fan, switch, thermostat, media player, valve |
+| Latin names | up to 4 Latin words in «», then the first 3 and a trailing number | (R04) |
+
+Removed from house questions (still used for non-house tools): "سأنفّذ أداة" and "، اسمها على الهاتف".
+
+### U3-20 and U3-21
+
+- U3-20: dated notes added to `persona/README.md` (the round 5 smoke paragraph, and the prompt size line) and
+  `persona/evals/round5/NOTES.md` section 5: the landed harness already counted the brain's question; round 6 brought
+  it to 16 to 31 words; round 7 keeps the warning form within 30. U3 also names `design/rev-c/landing/ROUND-5.md`
+  line 40; this lane may not edit `design/` beyond this record and SPEC-PROPOSALS.md, so that note is left for the
+  records engineer.
+- U3-21: done in E (the prompt gives "Not sent." or "Not done.").
+- The composed product prompt with no memory (`prompt_size.py`): 7,833 characters before, 8,104 after (+271).
+
+## G. The controller comparison's test client (decision 20)
+
+What changed (test code only; no product timing, no firmware source):
+
+- `integration/harness/rig.py`: the test client's heartbeat now runs on its own thread with its own clock, instead of
+  as a task of the client's event loop. Every write goes to the socket under one lock, so the heartbeat and the other
+  frames never mix bytes; the sequence counters share that lock. The period (the protocol's heartbeat period) and the
+  frame are unchanged. Stopping the heartbeat waits for the thread to end, so no heartbeat follows a stop.
+- `integration/diff/run_diff.py`: each attempt's client gap is printed and kept in the results. A scenario whose every
+  attempt broke the brain's 80 ms heartbeat rule on the client's side is now called "inconclusive", never "agree";
+  the retry rule and the 80 ms figure are as before.
+- `integration/tests/test_round7_rig_heartbeat.py` (new, 3 tests, no controller needed): with the event loop blocked
+  for 400 ms the heartbeats keep arriving, every gap under 80 ms; heartbeats and commands written at the same time
+  all decode whole with the heartbeat numbers in order; no heartbeat after a stop. Passed 3 of 3 runs. On the old
+  client the first test fails (no heartbeat at all during the stall; the gap around it was 451 ms). Planted faults:
+  a stop that does not stop (1 fails), writes without the lock, byte by byte (1 fails, 27 broken frames).
+
+The runs (script `g_runs.sh`, log `g_runs.log` and `g_logs/`, 2026-12-22 01:09 to 01:49 UTC, every command at the
+lowest priority; the machine's load average was 0.9 to 4.3 while other engineers worked):
+
+| Run | Now (round 7 client) | Before (quoted figures) |
+|---|---|---|
+| comparison, 82 scenarios, 3 runs | 82, 82 and 82 agree exactly; 0 retried, 0 inconclusive; the client's worst heartbeat gap 56, 61 and 55 ms | 82 of 82 agree (`integration/VERIFICATION.md` section C); round 6's last whole run had one retry after a 93 ms client gap (U3-12) |
+| `b_emergency_stop_step` alone, 10 times | 10 of 10 agree; worst client gap 51 ms | the one disagreement of round 6 came after that 93 ms client gap |
+| `b_slope_while_driving` alone, 10 times | 10 of 10 agree; worst client gap 54 ms | one miss seen once (6 mm against 5 mm; `apply/OPEN-ITEMS.md` "Other timing misses") |
+| brain lost, standing, straight at 180 mm/s (20 runs) | min 931.1 / median 982.2 / max 990.0 ms | 930.9 / 984.0 / 989.8 and 930.5 / 983.1 / 990.5 ms; quoted max 994.1 ms |
+| brain lost, arcs at 30 deg/s and spins at 50 deg/s (20 runs) | 875.6 / 900.8 / 973.0 ms | 876.1 / 922.8 / 973.8 and 876.0 / 902.8 / 969.8 ms |
+| brain lost, tall, not moving (10 runs) | 1,275.5 / 1,282.8 / 1,285.0 ms | 1,275.7 / 1,279.9 / 1,284.2 and 1,277.3 / 1,282.9 / 1,285.0 ms; quoted max 1,285.2 ms |
+
+Every brain-lost run is inside the 1,400 ms budget (100 ms detection and 1,300 ms sit) and the 1,500 ms promise. The
+figures are the same as before within a few milliseconds: the client change did not move the product's timing, and
+the comparison no longer depends on the test machine being quiet. The figures quoted in `docs/STATUS.md` and
+`integration/VERIFICATION.md` need no change; those files belong to the records engineer.
+
+## H. Records and measures (decision 22)
+
+- **R03 (record, for setupd).** The media class "video" is plain: a search with class "video" runs with no question,
+  also for a guest with the switch on. The house system's own media source lists a camera's live stream as an item of
+  class "video"; the search intent asks the player's own integration, and no integration known to round 6 answers a
+  search from that media source. For the set-up program: when setupd reads the house server, it should note whether
+  the media source lists camera streams, so a later round can make "video" need the phone in that house.
+- **R05 (record).** The eighth review's count of forgets: approved 118 of 118 (1 after the question, 117 with none).
+- **N-06 (record).** A stall (R4) cannot be put into the differential test: SIM_INPUT has no stall field, and adding
+  one is a protocol change. Not in round 7; it needs a protocol decision.
+- **N-10 (record).** The owner's whole device list (`list_entities`) still asks for the crown hold (or the phone), by
+  design: round 6 answered the open question with the `[house]` line, so the character never needs to ask for the
+  list first; the hold stays.
+- **N-11 (found: the harness, not a fault).** U3's drift harness started "tall" and ended "sit". The body's idle rule
+  R22 sits the robot after `idle_sit_s` = 20 s (`protocol/limits.json` line 281) with no hip or wheel motion; head
+  expressions do not count (`brain/risha_brain/virtual_mcu/core.py` line 2078, "R22 idle sit"). `n11_sit.py`: tall at
+  t = 0, the sit transition begins at t = 20.00 s, posture "sit" at 21.25 s. The harness ran longer than 20 s with head
+  moves only.
+- **U3-25 (measured only; no new setting keys).** `u3_25.py` over comfort rows, owner unlocked and a guest with the
+  switch on:
+
+| Setting | Owner | Guest (switch on) |
+|---|---|---|
+| light brightness, colour temperature, colour, colour name, effect, transition | allowed | allowed |
+| fan speed with the fan's own tool (`fan_set_percentage`) | allowed | allowed |
+| fan speed, preset mode or oscillation through `call_service` | phone | refused |
+| humidifier on | allowed | allowed |
+| humidifier humidity (own tool or `call_service`) | phone | refused |
+| thermostat temperature | allowed | allowed |
+| thermostat mode, fan mode, humidity, preset | phone | refused |
+| media volume or pause through `call_service` | phone | refused |
+| `entity_action` with `params` | phone | refused |
+| `GetLiveContext` | phone | refused |
+
+  So the settings a household is likely to use beyond on, off, brightness, colour and temperature (humidity, fan
+  presets, thermostat modes, a player's volume) need the phone today. Adding any of them is for the lead to decide.
+
+## Checks at the end
+
+Run on 2026-12-22 on the whole working tree (other lanes' new files included), at the lowest priority, one heavy job
+at a time.
+
+| Check | Result |
+|---|---|
+| `RISHA_WORK=<scratch> bash integration/run_all.sh` (01:51 to 02:27 UTC, no model) | every step passed but one: the brain test count in `brain/README.md` and `brain/VERIFICATION.md` (they say 2,289; the run had 2,604). That step is stale on purpose: the figure is the records engineer's to write at the end of the round, and it also holds the set-up lane's tests |
+| brain tests (inside that run) | 2,604 passed in 850 s, 0 failed. That is 2,289 at the start of round 7, 107 new tests of this lane (R02 15, N-01 3, expressions 37, background task 7, house line 16, wording 29) and 208 of the set-up lane (`brain/tests/setup`). The three named 5 ms speed tests passed inside the run |
+| persona tests | 120 passed (unchanged count) |
+| integration tests | 76 passed on the C++ controller and 76 on the virtual one (73 before; 3 new: `test_round7_rig_heartbeat.py`) |
+| other steps of the run | firmware ctest 187 of 187; host smoke test passed; quickstart passed; protocol scenarios 31 of 31; protocol tests 334; cross-package checks pass; comparison 82 of 82 agree, 0 inconclusive; brain lost max 987.4 / 975.1 / 1,284.7 ms (standing / arcs and spins / tall), all under 1,400 ms |
+| character tools | `validate_expressions.py` PASS, `check_skills.py` PASS, `evals/run.py --validate` PASS (78 scenarios), `--selftest` PASS, `run_r7b.py --check` freeze OK, `run_r8.py --check` manifest OK (both note files changed since their freeze, which they allow), `gen_expressions.py --check` the generated copy matches |
+| spec files and limits | `design/spec.json` and `design/rev-c/spec.json` sha256 7c9fa276..., `protocol/limits.json` 9dc2e59b...; no difference from 1f4f479 |
+| the tools the model sees | byte for byte the same as before (section F, "Equivalence") |
+| scan of every added line (rule 11) | 2,483 added lines (tracked changes and new files of this lane): no model name, no person's name, no email address, no token or key, no home or session path |
+
+No paid model call was made. Nothing under `firmware/`, `protocol/`, `sim/`, `cad/`, `drawings/`, `docs/` or
+`brain/risha_setup` was changed by this lane.
+
+## Rule slip (rule 4)
+
+At about 17:05 UTC a search command (`grep -rln` for two phrases over `brain/tests` and `persona`, files `*.py`) walked
+`persona/` without the exclusions of the unseen sets. It printed one file name, `persona/evals/heldout_r10/
+make_scenarios.py`. No content of that file was printed or read, and nothing from it was used. Every later command
+over `persona/` carried the exclusions.
+
+## What is left
+
+- The brain test count in `brain/README.md` and `brain/VERIFICATION.md`, and every quoted count in `docs/`: for the
+  records engineer (this lane's changes: brain tests +107, integration tests +3, persona tests unchanged).
+- U3-20's note in `design/rev-c/landing/ROUND-5.md` line 40: outside this lane's files; for the records engineer.
+- The native review of the Arabic strings listed under "For the native review".
+- SP-MIND-01 to 03 in `SPEC-PROPOSALS.md`: for the next spec change.
+- N-06 (a stall in the comparison) needs a protocol decision; R03 is a note for the set-up program; U3-25's settings
+  that need the phone today are for the lead to decide.
+- Decision 23 (the character learns the set-up facts) comes after the set-up program exists; not part of this task.
+- The examiner should know that the house questions' words changed (F); the r11 freeze lists Arabic names as an
+  allowance reported apart.

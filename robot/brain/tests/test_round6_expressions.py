@@ -189,13 +189,17 @@ async def test_no_move_back_when_halted_in_the_last_frame():
 def test_generator_keeps_fields():
     doc = json.loads(gen.generate(PERSONA, LIMITS))["expressions"]
     emap = load_data("expression_map.json")["frames"]
-    assert emap["end_at_start"] == {"sorry": 600}
+    # round 7 (decision 18) adds listening and proud to end_at_start and thinking to end_at_start_express_tool
+    # (tests/test_round7_expressions.py); sorry, attention and sleepy are as round 6 made them
+    assert emap["end_at_start"] == {"sorry": 600, "listening": 300, "proud": 500}
+    assert emap["end_at_start_express_tool"] == {"thinking": 500}
     assert emap["start_from_rest"] == {"attention": ["N1", "N2"], "sleepy": ["N2", "H2"]}
     assert doc["sorry"]["end_at_start_ms"] == 600
     assert doc["attention"]["start_from_rest"] == ["N1", "N2"]
     assert doc["sleepy"]["start_from_rest"] == ["N2", "H2"]
-    others = set(doc) - {"sorry", "attention", "sleepy"}
-    assert not any("start_from_rest" in doc[n] or "end_at_start_ms" in doc[n] for n in others)
+    others = set(doc) - {"sorry", "attention", "sleepy", "listening", "proud", "thinking"}
+    assert not any("start_from_rest" in doc[n] or "end_at_start_ms" in doc[n] or "end_at_start_tool_ms" in doc[n]
+                   for n in others)
     # the move back counts toward the express tool's maximum, which is not widened
     assert G.expression_duration_s("sorry") == pytest.approx(
         (sum(f["ms"] for f in doc["sorry"]["frames"]) + 600) / 1000.0)

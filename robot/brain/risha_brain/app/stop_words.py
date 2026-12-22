@@ -71,11 +71,23 @@ _CF = re.compile("[" + "".join(re.escape(chr(c)) for r in (range(0x20000), range
                                if unicodedata.category(chr(c)) == "Cf") + "]")
 
 
+_CF_CHARS = frozenset(chr(c) for r in (range(0x20000), range(0xE0000, 0xE1000)) for c in r
+                      if unicodedata.category(chr(c)) == "Cf")
+_FOLD_KEYS = frozenset(chr(c) for c in _FOLD_LETTERS)
+
+
 def fold(text: str) -> str:
-    """One spelling for matching (module notes). Used on the utterance and on every list entry."""
+    """One spelling for matching (module notes). Used on the utterance and on every list entry.
+    Round 7 (N-01): the format-character pass and the letter table run only when the text holds such a character
+    (a set test on the text's own letters); the result is the same string as before."""
     t = text if unicodedata.is_normalized("NFKC", text) else unicodedata.normalize("NFKC", text)
-    t = _CF.sub("", t)                                                  # zero-width and direction marks
-    t = _AR_MARKS.sub("", t).translate(_FOLD_LETTERS).lower()
+    chars = set(t)
+    if not _CF_CHARS.isdisjoint(chars):
+        t = _CF.sub("", t)                                              # zero-width and direction marks
+    t = _AR_MARKS.sub("", t)
+    if not _FOLD_KEYS.isdisjoint(chars):
+        t = t.translate(_FOLD_LETTERS)
+    t = t.lower()
     t = _SPELLED.sub(lambda m: re.sub(r"[.\s\-]", "", m.group(0)), t)       # s-t-o-p, s.t.o.p first
     return _HYPHEN_JOIN.sub("", t) if "-" in t or "\u2010" in t or "\u2011" in t else t
 
@@ -84,10 +96,25 @@ def norm_words(text: str) -> list[str]:
     return _TOKEN.findall(fold(text))
 
 
+def _key(defaults: dict) -> tuple:
+    """Round 7 (N-01): the parts of the defaults the stop check reads, as a hashable key. It is built from the
+    defaults on every call (a few microseconds), so a changed defaults dict is never read from a stale cache."""
+    return (tuple(defaults["local_stop_words"]), tuple(defaults.get("local_stop_phrases", ())),
+            tuple(defaults.get("stop_only_extra_words", ())))
+
+
 def _lists(defaults: dict) -> tuple[set, list, set]:
-    words = _Words(fold(w) for w in defaults["local_stop_words"])
-    phrases = sorted({fold(p) for p in defaults.get("local_stop_phrases", [])}, key=len, reverse=True)
-    extra = {fold(w) for w in defaults.get("stop_only_extra_words", [])}
+    return _lists_for(_key(defaults))
+
+
+@lru_cache(maxsize=8)
+def _lists_for(key: tuple) -> tuple[set, list, set]:
+    """The folded lists of one set of defaults (round 7, N-01: folded once per set of lists, not on every call;
+    the result is the same as before). The returned sets are shared: callers never change them."""
+    stop_words, stop_phrases, extra_words = key
+    words = _Words(fold(w) for w in stop_words)
+    phrases = sorted({fold(p) for p in stop_phrases}, key=len, reverse=True)
+    extra = {fold(w) for w in extra_words}
     return words, phrases, extra
 
 
@@ -118,6 +145,7 @@ class _Words(set):
         self.na = _non_ascii(self)
 
 
+@lru_cache(maxsize=1024)
 def _phrase_rx(p: str) -> re.Pattern:
     return re.compile(r"(?<!\S)" + re.escape(p) + r"(?!\S)")
 
@@ -133,31 +161,50 @@ def has_stop_word(text: str, defaults: dict) -> bool:
     return _rule_fold(text, defaults, folded) or _rule_stems(text, folded, defaults)
 
 
+def stop_and_pure(text: str, defaults: dict) -> tuple[bool, bool]:
+    """Round 7 (N-01): (has_stop_word(text), has_stop_word(text) and is_stop_only(text)) with the text folded once
+    for both. The same answers as the two functions called one after the other (an exact-match test holds it)."""
+    b02 = _rule_b02(text, defaults)
+    folded = fold(text)
+    if not (b02 or _rule_fold(text, defaults, folded) or _rule_stems(text, folded, defaults)):
+        return False, False
+    key = _key(defaults)
+    words, _phrases, _extra = _lists_for(key)
+    extra, phrase_rxs = _only_tables(key)
+    return True, _stop_only(_fold2(text, folded), defaults, words, extra, phrase_rxs)
+
+
 def _rule_fold(text: str, defaults: dict, folded: str | None = None) -> bool:
     """Fix round 1 (V2): the lists of app_defaults.json after fold()."""
     words, phrases, _extra = _lists(defaults)
     toks = _TOKEN.findall(fold(text) if folded is None else folded)
-    if any(_is_stop_token(t, words) for t in toks):
+    if any(_is_stop_token(t, words) for t in set(toks)):    # round 7 (N-01): each different word once
         return True
     joined = " ".join(toks)
-    return any(_phrase_rx(p).search(joined) for p in phrases)
+    return any(p in joined and _phrase_rx(p).search(joined) for p in phrases)   # (the pattern holds p itself)
 
 
 def _rule_b02(text: str, defaults: dict) -> bool:
     """The rule of review B02 on the text as written, kept so that the newer rules can only add stops (a
     vowel mark glued between two words, for example, would otherwise join them into one)."""
     toks = re.findall(r"[^\W_]+(?:'[^\W_]+)?", _HYPHEN_JOIN.sub("", text.lower()))     # (W5.5: wait-list)
-    words = set(defaults["local_stop_words"])
+    words, na = _b02_words(tuple(defaults["local_stop_words"]))        # round 7 (N-01): built once per list
     if any(t in words for t in toks):
         return True
     joined = " " + " ".join(toks) + " "
     if any(f" {p} " in joined for p in defaults.get("local_stop_phrases", [])):
         return True
-    na = _non_ascii(words)                              # an Arabic word, alone or with و or ف in front
+    # (na: an Arabic word, alone or with و or ف in front)
     return any(t in na or (t[:1] in _JOINED and t[1:] in na) for t in set(toks) if not t.isascii())
 
 
 _earlier_rule = _rule_b02          # the name the fix round 1 tests use
+
+
+@lru_cache(maxsize=8)
+def _b02_words(stop_words: tuple) -> tuple[frozenset, frozenset]:
+    words = frozenset(stop_words)
+    return words, _non_ascii(words)
 
 
 # ----------------------------------------------------------------------------- fix rounds 2 and 3: grammar
@@ -252,6 +299,22 @@ def _by_one(vocab: set) -> dict:
 _RUN_ANY = re.compile(r"(.)\1*")
 
 
+def _runs(t: str) -> tuple[str, list]:
+    """The token with every run of one letter read as one letter, and the length of each run: what
+    _RUN2.sub(r"\1", t) and the lengths of _RUN_ANY.finditer(t) give for a token with no line break."""
+    letters: list = []
+    lens: list = []
+    prev = None
+    for ch in t:
+        if ch == prev:
+            lens[-1] += 1
+        else:
+            letters.append(ch)
+            lens.append(1)
+            prev = ch
+    return "".join(letters), lens
+
+
 @lru_cache(maxsize=8192)
 def _cands(t: str) -> tuple:
     """The ways to read a token: as written, and with each run of three or more of the same letter as one or as
@@ -259,11 +322,15 @@ def _cands(t: str) -> tuple:
     words). Only the readings that are words of the table are
     kept: a table word with every run read as one letter is looked up, then each of its runs must be no longer
     than the token's run and at most two letters. So the cost does not grow with the number of runs."""
-    one = _RUN2.sub(r"\1", t)
+    if "\n" in t:                                       # (the patterns' "." skips a line break: the old way)
+        one, tr = _RUN2.sub(r"\1", t), None
+    else:
+        one, tr = _runs(t)                              # round 7 (N-01): one pass instead of two patterns
     words = _grammar()["by_one"].get(one)
     if not words:
         return (t,)
-    tr = [len(m.group(0)) for m in _RUN_ANY.finditer(t)]
+    if tr is None:
+        tr = [len(m.group(0)) for m in _RUN_ANY.finditer(t)]
     out = [t]
     for w, wr in words:
         if w != t and all(wl == tl or (tl >= 3 and wl <= 2) for tl, wl in zip(tr, wr)):   # a run of 2 stays 2
@@ -352,14 +419,32 @@ def is_stop_only(text: str, defaults: dict) -> bool:
     robot's name and polite or filler words (stop_only_extra_words in app_defaults.json and stop_stems.json)
     are taken out, nothing is left. Every repeat of a phrase is taken out ("hold on hold on hold on"; fix
     round 1, V8). An 'alone' word that may also be an answer ("Easy.") stops the body but is not a pure stop."""
-    words, phrases, extra = _lists(defaults)
+    key = _key(defaults)
+    words, _phrases, _extra = _lists_for(key)
+    extra, phrase_rxs = _only_tables(key)
+    return _stop_only(_fold2(text), defaults, words, extra, phrase_rxs)
+
+
+@lru_cache(maxsize=8)
+def _only_tables(key: tuple) -> tuple[set, tuple]:
+    """Round 7 (N-01): is_stop_only's word set and phrase patterns, built once per set of lists (the same
+    construction as before, in the same order)."""
+    _words_, phrases, extra = _lists_for(key)
     g = _grammar()
     extra = extra | g["extra"] | {_fold2(w) for w in extra}
-    toks = _TOKEN2.findall(_fold2(text))
+    rxs = tuple((p, _phrase_rx(p)) for p in sorted(set(phrases) | {_fold2(p) for p in phrases}, key=len,
+                                                   reverse=True))
+    return extra, rxs
+
+
+def _stop_only(folded2: str, defaults: dict, words, extra: set, phrase_rxs: tuple) -> bool:
+    toks = _TOKEN2.findall(folded2)
     joined = " ".join(toks)
     found = False
-    for p in sorted(set(phrases) | {_fold2(p) for p in phrases}, key=len, reverse=True):
-        joined, n = _phrase_rx(p).subn(" \x00 ", joined)      # the phrases of app_defaults.json
+    for p, rx in phrase_rxs:
+        if p not in joined:
+            continue                                            # (the pattern holds p itself: no match)
+        joined, n = rx.subn(" \x00 ", joined)                 # the phrases of app_defaults.json
         found = found or n > 0
     toks = joined.split()
     marks, alone, alone_pure = _marks(toks, defaults)

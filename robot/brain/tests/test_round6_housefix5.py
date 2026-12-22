@@ -35,7 +35,7 @@ from risha_brain.policy import ConfirmRequest as R  # noqa: E402
 from test_round6_house import HA, make  # noqa: E402
 from test_round6_housefix4 import COMFORT_CALLS, TABLE  # noqa: E402
 
-WARN = {"en": "may unlock, disarm or open it", "ar": "وقد يفتح ذلك"}
+WARN = {"en": "may unlock, disarm or open", "ar": "وقد يفتح ذلك"}   # round 7 wording pass
 NOTHING = {"en": "it changes nothing", "ar": "ولن يتغيّر شيء"}
 K = "light.kitchen"
 
@@ -81,7 +81,7 @@ OPENINGS = {
 }
 # H6 (2): the openings a crown question may have (the safe verbs: lock, arm, close, read, list, the plain switch)
 CROWN_OPENINGS = {"en": ("I'll lock ", "I'll arm ", "I'll close ", "I'll read ", "I'll turn on ", "I'll turn off ",
-                         "I'll switch "),
+                         "I'll switch ", "I'll toggle "),   # round 7: "toggle" (was "switch ... to its other state")
                   "ar": ("سأقفل ", "سأشغّل الإنذار ", "سأشغّل إنذار ", "سأغلق ", "سأقرأ ", "سأشغّل ", "سأطفئ ", "سأبدّل ")}
 
 # Every row of the fixture table that is not comfort for the policy (security by domain, by class or by the owner)

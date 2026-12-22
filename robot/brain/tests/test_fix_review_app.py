@@ -457,7 +457,13 @@ def test_b14_every_expression_keyframe_and_look_stay_in_the_head_pitch_range(tmp
             await s.toolbox.call_tool("express", {"name": name, "intensity": 1.0})
             low.append(s.body.state.joints_deg["H2"])
         r = await s.toolbox.call_tool("look", {"target": "angles", "yaw_deg": 0, "pitch_deg": -30})
+        # Round 7 (decision 20): poll the state (up to 2 s of STATE frames) instead of reading it once; a loaded host
+        # can deliver the frame that shows the finished move late. The assertion below is the same as before.
         h2 = s.body.state.joints_deg["H2"]
+        deadline = asyncio.get_running_loop().time() + 2.0
+        while abs(h2 - lo) > 0.01 and asyncio.get_running_loop().time() < deadline:
+            await asyncio.sleep(0.01)
+            h2 = s.body.state.joints_deg["H2"]
         await s.close()
         return low, r, h2
     low, r, h2 = run(main())

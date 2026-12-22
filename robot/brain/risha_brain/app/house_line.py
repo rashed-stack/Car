@@ -37,7 +37,15 @@ SECURITY_WORDS_AR = ("قفل", "إنذار", "انذار", "كراج", "جراج
                      "صفارة", "سارينة", "خزنة", "لوحة المفاتيح", "رمز", "انتركم", "إنتركم", "جرس", "صمام", "ماء",
                      "مياه", "غاز", "أمن")
 
-LINE_GUESTS_OFF = '[house] guests can\'t use the house controls here; if asked, say: "{sentence}"'
+# round 7 (decision 17): the guests-off line gives the sentence that fits what a guest asks for, so a guest who asks
+# for a lock, an alarm, a door or a camera never hears that the owner can turn it on; the security sentence is the
+# spec's security_to_guest without its last sentence ("I can do the lights ..."), which is not true while guests are
+# off (design/rev-c/round7/SPEC-PROPOSALS.md)
+LINE_GUESTS_OFF = ('[house] guests can\'t use the house controls here; for lights, heating, music or blinds, if asked, '
+                   'say: "{sentence}"; for locks, alarms, doors, the garage or cameras, if asked, say: "{security}"')
+# round 7 (decision 17, U3-07): the owner's line says that a device it does not list can still be asked for
+LINE_OWNER_MORE = (". A device not listed can still be asked for: call it by its entity id (the domain and the room "
+                   "from their words), and the robot asks the owner first, with a crown hold or the phone.")
 LINE_NONE = "[house] no house devices you may switch are set up yet"
 LINE_LIST = "[house] devices you may switch now, by entity id: {rows}"
 LINE_COUNT = ("[house] {n} devices you may switch now; find the one meant with house_devices (words from the "
@@ -105,16 +113,27 @@ def build_house_line(policy, is_connected: bool | None = None) -> str:
     """The [house] line for this turn, or "" when the house is not set up."""
     if not (connected(policy) if is_connected is None else is_connected):
         return ""
-    if getattr(policy, "role", "guest") != "owner" and not getattr(policy, "guest_house_allowed", False):
-        return LINE_GUESTS_OFF.format(sentence=policy.house_refusal("guests_off"))
+    owner = getattr(policy, "role", "guest") == "owner"
+    if not owner and not getattr(policy, "guest_house_allowed", False):
+        return LINE_GUESTS_OFF.format(sentence=policy.house_refusal("guests_off"),
+                                      security=security_sentence_guests_off(policy))
+    more = LINE_OWNER_MORE if owner else ""
     rows = usable_rows(policy)
     if not rows:
-        return LINE_NONE
+        return LINE_NONE + more
     if len(rows) <= MAX_LISTED:
-        line = LINE_LIST.format(rows="; ".join(_row_text(e, n) for e, n in rows))
-        if len(line) <= MAX_CHARS:
+        line = LINE_LIST.format(rows="; ".join(_row_text(e, n) for e, n in rows)) + more
+        if len(line) <= MAX_CHARS:                 # the cap counts the whole line
             return line
-    return LINE_COUNT.format(n=len(rows))
+    return LINE_COUNT.format(n=len(rows)) + more
+
+
+def security_sentence_guests_off(policy) -> str:
+    """The spec's security_to_guest sentence (as the policy says it) up to its offer of the lights, heating, music
+    or blinds, which a guest cannot have while the owner has not allowed guests."""
+    full = policy.house_refusal("security")
+    cut = full.split(" I can do ", 1)[0]
+    return cut if cut != full else full
 
 
 class HouseLine:

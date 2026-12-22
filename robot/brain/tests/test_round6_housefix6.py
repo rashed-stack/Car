@@ -30,7 +30,7 @@ from risha_brain.policy import ConfirmRequest as R  # noqa: E402
 from test_round6_house import HA, make  # noqa: E402
 from test_round6_housefix4 import TABLE  # noqa: E402
 
-WARN = {"en": "may unlock, disarm or open it", "ar": "وقد يفتح ذلك"}
+WARN = {"en": "may unlock, disarm or open", "ar": "وقد يفتح ذلك"}   # round 7 wording pass
 NOTHING = {"en": "it changes nothing", "ar": "ولن يتغيّر شيء"}
 CAMERA_OPENING = {"en": "I'll show a camera on", "ar": "سأعرض كاميرا على"}
 TV, K, AC, FAN = "media_player.lounge_tv", "light.kitchen", "climate.lounge", "fan.study"

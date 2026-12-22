@@ -174,13 +174,15 @@ def test_q_unknown_tool_no_guess():
 
 
 def test_q_arabic_script_rule():
-    """Every Arabic question of the table passes the harness's rule of at most 2 Latin words."""
+    """Every Arabic question of the table passes the harness's rule of at most 2 Latin words.
+    Round 7 (R04): a device's own Latin name is kept whole up to 4 words (it was cut to 2, which could name another
+    device); longer, the first 3 words and a trailing number."""
     for tool, inp, ar_inp, by, *_ in ROWS:
         q = S.confirm_question_text(R(tool, {**inp, **ar_inp}, "r", "owner", by), "ar")
         assert len(latin_words(q)) <= 2, (latin_words(q), q)
     q = S.confirm_question_text(R("mcp__homeassistant__lock_lock", {"entity_id": "lock.big_green_front_door"},
                                   "r", "owner"), "ar")
-    assert "«big green»" in q and len(latin_words(q)) <= 2, q
+    assert "«big green front door»" in q and len(latin_words(q)) <= 4, q      # round 7 (R04): was «big green»
     q = S.confirm_question_text(R("mcp__homeassistant__lock_lock", {"entity_id": "lock.front_door"}, "r", "owner"),
                                 "ar", names={"lock.front_door": {"name": "الباب الأمامي"}})
     assert q.startswith("سأقفل الباب الأمامي عبر"), q

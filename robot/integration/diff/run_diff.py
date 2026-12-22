@@ -331,11 +331,13 @@ async def main():
     for name in names:
         for rep in range(args.repeat):
             retried = None
+            gaps = []                       # round 7 (decision 20): each attempt's client gap, printed
             for attempt in range(2):
                 py = await run_one("py", name)
                 cpp = await run_one("cpp", name)
                 diffs = compare(py, cpp)
                 gap = max(py["client_hb_gap_max_ms"], cpp["client_hb_gap_max_ms"])
+                gaps.append(gap)
                 # The brain's own rule (protocol B2) keeps heartbeat gaps under 80 ms. If this test
                 # client broke it (the test machine stalled), the run says nothing about the
                 # controllers: run it once more and say so.
@@ -345,13 +347,19 @@ async def main():
                 print(f"{name}: {retried}", flush=True)
             key = name if args.repeat == 1 else f"{name}#{rep + 1}"
             results[key] = {"rows": SCENARIOS[name]["rows"], "py": py, "cpp": cpp, "diffs": diffs,
-                            "retried": retried}
+                            "retried": retried, "client_gaps_ms": gaps}
             ctx = {"sensor_marks": set(py.get("sensor_marks") or ()) & set(cpp.get("sensor_marks") or ())}
             verdict, tags = classify(name, diffs, ctx)
+            if gaps[-1] >= CLIENT_GAP_MAX_MS:
+                # round 7 (decision 20): every attempt broke the brain's 80 ms rule on the test client's side; the
+                # run says nothing about the controllers, so it is neither an agreement nor a pass
+                verdict = f"INCONCLUSIVE: test client heartbeat gaps {gaps} ms (limit {CLIENT_GAP_MAX_MS} ms)"
+                n_bad += 1
             results[key]["verdict"] = verdict
             n_bad += verdict.startswith("DIFFER")
             n_exact += verdict == "agree"
-            print(f"{key:40s} {verdict}  [py {py['wall_s']} s, cpp {cpp['wall_s']} s]", flush=True)
+            print(f"{key:40s} {verdict}  [py {py['wall_s']} s, cpp {cpp['wall_s']} s, client gaps {gaps} ms]",
+                  flush=True)
             for x in diffs:
                 print(f"    - {x}", flush=True)
             rows.append(f"| {key} | {SCENARIOS[name]['rows']} | {fmt_reactions(py)} | {fmt_reactions(cpp)} | "
@@ -363,8 +371,10 @@ async def main():
         f.write("| Scenario | Rows | Virtual (py) reactions, ms | C++ reactions, ms | Verdict | Differences |\n")
         f.write("|---|---|---|---|---|---|\n")
         f.write("\n".join(rows) + "\n")
+    n_inc = sum(r["verdict"].startswith("INCONCLUSIVE") for r in results.values())
     print(f"\n{n_exact} of {len(results)} agree exactly, {len(results) - n_bad - n_exact} differ only in known, "
-          f"recorded ways, {n_bad} have unexplained differences; results in {path}")
+          f"recorded ways, {n_bad - n_inc} have unexplained differences, {n_inc} inconclusive (test client "
+          f"heartbeat); results in {path}")
     return 0 if n_bad == 0 else 1
 
 

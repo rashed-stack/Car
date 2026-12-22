@@ -55,8 +55,8 @@ SECURITY_FIELDS = {"domain": ("lock", "alarm_control_panel", "camera", "cover", 
                               "automation", "switch", "scene", "button", "Lock", " lock"),
                    "device_class": ("garage", "gate", "door", "window", "water", "gas", "shutter", "damper", "lock",
                                     "camera", "outlet", "GATE", "")}
-WARN_EN = "may unlock, disarm or open it"
-WARN_AR = "وقد يفتح ذلك القفل"
+WARN_EN = "may unlock, disarm or open"   # round 7 wording pass: "this may unlock, disarm or open, and can't be undone"
+WARN_AR = "وقد يفتح ذلك"   # round 7 wording pass
 
 
 def ask(p, tool, args, server=HA):
@@ -533,12 +533,13 @@ def test_w06_camera_read_by_a_plain_name_or_area():
     ("call_service", {"domain": "script", "service": "open_everything"}, "en", "I'll run the open everything script"),
     # fix round 5 (H6 (2)): a crown question names the safe verb the reading proved; the lock (switched on: locked)
     # leads, the comfort scene is the one more (was "I'll set the movie scene and 1 more")
+    # round 7 (U3-22): the house system's generic switch-on of a lock is spoken with its own words, still the crown
     ("turn_on", {"entity_id": "scene.movie", "target": {"entity_id": "lock.front_door"}}, "en",
-     "I'll lock the Front door lock and 1 more"),
+     "I'll turn on the Front door lock and 1 more through"),
     # fix round 6 (H8): a file path is not a plain form, so the call cannot be read in full: the tool's own words and
     # the warning (was "I'll show the porch camera through"; U04: without a path it is "I'll save a picture from")
     ("camera_snapshot", {"entity_id": "camera.porch", "filename": "/tmp/snap.jpg"}, "en",
-     "I'll camera snapshot on the porch camera through"),
+     "I'll operate the porch camera; this may unlock"),                 # round 7 (U3-02)
     ("turn_off", {"entity_id": "siren.hall"}, "ar", "سأطفئ صفارة الإنذار «Hall»"),     # fix round 4 (V05): own name
     ("call_service", {"domain": "lock", "service": "unlock"}, "ar", "سأفتح قفل كل جهاز في المنزل يصل إليه الأمر"),
     ("turn_off", {}, "ar", "سأطفئ كل جهاز في المنزل يصل إليه الأمر"),
