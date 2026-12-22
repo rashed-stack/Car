@@ -240,7 +240,8 @@ figure: `evals/round5/NOTES.md`.
   after the device list was refused, with the switch on as well); a guest asking to unlock the door was refused.
   *Note added 2026-12-19 (round 7):* the landed harness already counted the brain's question in these word limits;
   revision C made the question longer, round 6 brought it to 16 to 31 words in the paid runs, and round 7's wording
-  pass keeps the warning form within 30 words in English and Arabic (`design/rev-c/round7/ROUND-7-MIND.md`).
+  pass keeps the warning form within 30 words in English and Arabic (`design/rev-c/round7/ROUND-7-MIND.md`), except
+  when a device's long name must be said whole because its short form is another device's.
 
 ## Round 5: the unseen set, one run (2026-12-18)
 

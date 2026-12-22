@@ -212,3 +212,25 @@ def test_n01_changed_lists_are_never_read_from_a_stale_cache():
     assert not live.has_stop_word("zap", m)
     m["local_stop_words"].append("zap")                     # changed in place
     assert live.has_stop_word("zap", m) and ref.has_stop_word("zap", m)
+
+
+TAGS = ("\U000e0001", "\U000e0020", "\U000e0041", "\U000e007f", "\U00020001", "\U000e0fff")
+
+
+def test_tag_characters_give_the_old_answers():
+    """Fix round 1 (M7-106): the invisible tag characters (U+E0000 to U+E0FFF), which no text of the corpus above holds:
+    each in turn inside, before and after every list word, and as the only special character of the text."""
+    ref, d = _oracle(), defaults()
+    rnd = random.Random(SEED + 1)
+    words = _vocab(d) + list(ORDINARY_EN) + list(ORDINARY_AR) + list(LATIN_AR)
+    n = changed = 0
+    for w in words:
+        for tag in TAGS:
+            i = rnd.randint(0, len(w))
+            for text in (w[:i] + tag + w[i:], tag + w, w + tag + " please"):
+                n += 1
+                assert live.fold(text) == ref.fold(text), ascii(text)
+                assert live.has_stop_word(text, d) == ref.has_stop_word(text, d), ascii(text)
+                assert live.is_stop_only(text, d) == ref.is_stop_only(text, d), ascii(text)
+                changed += live.fold(text) != text.lower()
+    assert n >= 5000 and changed >= 1000, (n, changed)

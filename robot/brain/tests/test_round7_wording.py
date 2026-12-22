@@ -148,7 +148,8 @@ def test_u3_22_a_generic_switch_on_of_a_lock_is_turn_on_with_the_crown():
         d, en = ask(table, tool, args, "en")
         _d, ar = ask(table, tool, args, "ar")
         assert d.confirm_by == "crown_or_phone", (tool, d)
-        assert en.startswith("I'll turn on the Front door through home assistant; it can be undone."), en
+        # fix round 1 (N9): never "it can be undone" about a security device (it said so before)
+        assert en.startswith("I'll turn on the Front door through home assistant; it can't be undone."), en
         assert "I'll lock" not in en and ar.startswith("سأشغّل «Front door» عبر نظام المنزل"), ar
     # the lock service itself is still "lock"
     d, en = ask({}, "lock", {"entity_id": "lock.front_door"}, "en")
@@ -179,11 +180,14 @@ CALLS = [
 ]
 
 
-def _table(name):
+def _table(name, lead=None):
+    """Every row of the calls; with `lead` only that row has the name (and is in the area of that name), the others
+    have short names of their own, so that no name is another row's; without it, every row has the same name."""
     rows = {"light.a": "comfort", "light.b": "comfort", "lock.front_door": "security", "switch.x": "comfort",
             "cover.garage": "security", "fan.c": "comfort", "script.s": "comfort", "scene.away": "comfort",
             "alarm_control_panel.h": "security", "media_player.t": "comfort"}
-    return {e: {"class": c, "name": name, "area": name} for e, c in rows.items()}
+    return {e: {"class": c, "name": name if lead in (None, e) else f"Other {i}", "area": name}
+            for i, (e, c) in enumerate(rows.items())}
 
 
 def test_the_warning_form_is_at_most_30_words_for_names_up_to_24_characters():
@@ -191,16 +195,34 @@ def test_the_warning_form_is_at_most_30_words_for_names_up_to_24_characters():
     for name in NAMES_24:
         assert len(name) <= 24, name
         for tool, args in CALLS:
+            # fix round 1 (N8): every row of the call in turn has the name; when ALL rows have it, see the next test
+            named = [e for e in _table(name) if e in str(args)] or ["light.a"]
+            for lead in named:
+                for lang in ("en", "ar"):
+                    d, q = ask(_table(name, lead), tool, args, lang)
+                    if q is None:
+                        continue
+                    if d.confirm_by == "phone":
+                        if WARN[lang] in q:
+                            seen[lang] += 1
+                            assert words(q) <= 30, (words(q), name, tool, q)
+                    assert words(q) <= 30, (words(q), name, tool, q)
+    assert seen["en"] >= 200 and seen["ar"] >= 200, seen      # not vacuous (80 of each before fix round 1)
+
+
+def test_only_a_colliding_name_takes_a_question_over_30_words():
+    """N8 and N11: every row of the table has the same name. A name whose short form is the name itself stays within 30
+    words; one that is longer than its short form is said whole (its short form is another row's too), and only such a
+    question may be longer. The cases are counted."""
+    over = {"en": 0, "ar": 0}
+    for name in NAMES_24:
+        for tool, args in CALLS:
             for lang in ("en", "ar"):
-                d, q = ask(_table(name), tool, args, lang)
-                if q is None:
-                    continue
-                if d.confirm_by == "phone":
-                    if WARN[lang] in q:
-                        seen[lang] += 1
-                        assert words(q) <= 30, (words(q), name, tool, q)
-                assert words(q) <= 30, (words(q), name, tool, q)
-    assert seen["en"] >= 80 and seen["ar"] >= 80, seen      # not vacuous
+                _d, q = ask(_table(name), tool, args, lang)
+                if q is not None and words(q) > 30:
+                    assert CT.spoken_name(name) != name and name in q, (words(q), name, tool, q)
+                    over[lang] += 1
+    assert over == {"en": 11, "ar": 11}, over
 
 
 def test_the_warning_form_names_no_account_and_the_named_form_keeps_it():
@@ -209,4 +231,166 @@ def test_the_warning_form_names_no_account_and_the_named_form_keeps_it():
                                         "data": {"locked": False}}, "en")
     assert WARN["en"] in q and "through" not in q, q
     _d, q = ask(table, "unlock", {"entity_id": "lock.front_door"}, "en")
-    assert q.startswith("I'll unlock the Front door through home assistant; it can be undone."), q
+    assert q.startswith("I'll unlock the Front door through home assistant; it can't be undone."), q
+
+
+@pytest.mark.parametrize("name", ["Big room lamp 12", "1 2 3 4 5 6 7 8 9 10 11", "a b c d e", "Upstairs hall wide panel"])
+@pytest.mark.parametrize("tool,args", [
+    ("call_service", {"domain": "homeassistant", "service": "toggle", "area_id": "x",
+                      "target": {"entity_id": ["alarm_control_panel.l24", "light.x", "light.y"]}}),
+    ("toggle", {"entity_id": ["alarm_control_panel.l24", "light.x"], "area_id": "x"}),
+    ("toggle", {"entity_id": ["alarm_control_panel.l24", "light.x"], "floor_id": "x"}),
+])
+def test_m7_104_the_added_word_alarm_stays_within_30_words(name, tool, args):
+    table = {"alarm_control_panel.l24": {"class": "security", "name": name}, "light.x": {"class": "comfort", "name": "Hall"},
+             "light.y": {"class": "comfort", "name": "Desk"}}
+    for lang in ("en", "ar"):
+        d, q = ask(table, tool, args, lang)
+        assert d.confirm_by == "phone" and WARN[lang] in q and words(q) <= 30, (words(q), q)
+    assert "alarm and other devices" in ask(table, tool, args, "en")[1]
+
+
+def test_m7_104_a_lock_with_no_row_and_a_long_id_stays_within_30_words():
+    for e in ("lock.a_b_c_d", "lock.big_side_hall_unit_2", "alarm_control_panel.a_b_c_d"):
+        for lang in ("en", "ar"):
+            _d, q = ask({}, "toggle", {"entity_id": [e, "light.x"], "area_id": "x"}, lang)
+            assert WARN[lang] in q and words(q) <= 30, (words(q), q)
+
+
+# ------------------------------------------------------------------ fix round 1, N8: the name said is one row's only
+
+def _heard(text) -> str:
+    """This test's own folding: letter case, spacing and punctuation are not heard."""
+    return " ".join(re.sub(r"[\W_]+", " ", str(text).lower()).split())
+
+
+COLLIDING = [
+    # the reviewer's S-1 to S-3, then: two long names with one beginning, a number at the end, Arabic, mixed tables, a
+    # word longer than 24 characters, another letter case and spacing
+    ("switch.printer_b", {"switch.printer_a": "Office printer plug left", "switch.printer_b": "Office printer plug left side"}),
+    ("lock.front_door_2", {"lock.main": "Front door lock", "lock.front_door_2": "Front door lock 2 garage side"}),
+    ("light.kids_lamp_a", {"light.kids_lamp_a": "Kids room lamp by bed", "light.kids_lamp_b": "Kids room lamp"}),
+    ("switch.a", {"switch.a": "Big living room ceiling light", "switch.b": "Big living room ceiling fan"}),
+    ("switch.a", {"switch.a": "Big living room ceiling light 2", "switch.b": "Big living room floor light 2"}),
+    ("switch.a", {"switch.a": "Big living room ceiling light 2", "switch.b": "Big living room 2"}),
+    ("lock.a", {"lock.a": "قفل باب المدخل الرئيسي الكبير", "lock.b": "قفل باب المدخل الرئيسي"}),
+    ("lock.a", {"lock.a": "قفل باب المدخل الخلفي للمبنى 2", "lock.b": "قفل باب المدخل 2"}),
+    ("lock.a", {"lock.a": "Main باب المدخل من جهة الشارع", "lock.b": "main باب المدخل من جهة"}),
+    ("switch.a", {"switch.a": "Supercalifragilisticexpialidocious plug", "switch.b": "Supercalifragilisticexpiration"}),
+    ("switch.a", {"switch.a": "Office printer plug left side", "switch.b": "OFFICE  printer-plug LEFT"}),
+]
+
+
+@pytest.mark.parametrize("entity,names", COLLIDING, ids=[f"{i}" for i in range(len(COLLIDING))])
+@pytest.mark.parametrize("tool", ["turn_on", "turn_off", "toggle", "lock", "unlock", "weird_tool_name"])
+def test_n8_a_colliding_name_is_said_whole_and_shown_whole(entity, names, tool):
+    table = {e: {"class": "security", "name": n} for e, n in names.items()}
+    whole = names[entity]
+    assert CT.spoken_name(whole) != whole                        # it would be shortened
+    for lang in ("en", "ar"):
+        d, q = ask(table, tool, {"entity_id": entity}, lang)
+        assert whole in q, (d.confirm_by, q)
+        phone = CT.confirm_phone_text(R(HA + tool, {"entity_id": entity}, d.reason, "owner", d.confirm_by), q, lang,
+                                      names=table)
+        assert phone.startswith(q) and CT.t("phone_device", lang, entity=entity, name=whole) in phone, phone
+    alone = {entity: table[entity]}                              # with no other row the short form is said
+    assert CT.spoken_name(whole) in ask(alone, tool, {"entity_id": entity}, "en")[1]
+    assert whole not in ask(alone, tool, {"entity_id": entity}, "en")[1]
+
+
+def test_n8_an_alias_and_a_row_with_no_name_count_too():
+    long = "Office printer plug left side"
+    for other in ({"switch.a": {"class": "comfort", "name": "Desk", "aliases": ["Office printer plug left"]}},
+                  {"switch.office_printer_plug_left": {"class": "comfort"}}):
+        q = ask({"switch.b": {"class": "security", "name": long}, **other}, "turn_off", {"entity_id": "switch.b"}, "en")[1]
+        assert q.startswith(f"I'll turn off the {long} through"), q
+
+
+def test_n8_a_device_with_no_row_is_not_named_like_a_row():
+    table = {"lock.main": {"class": "security", "name": "Front door"}}
+    for lang in ("en", "ar"):
+        _d, q = ask(table, "lock", {"entity_id": "lock.front_door"}, lang)
+        assert "lock front door)" in q, q
+        _d, q = ask(table, "lock", {"entity_id": "lock.main"}, lang)
+        assert "lock main" not in q, q
+
+
+def test_n8_two_rows_with_one_name_are_told_apart_by_the_entity_id():
+    table = {"switch.a": {"class": "security", "name": "Heater"}, "switch.b": {"class": "security", "name": "heater"},
+             "camera.hall": {"class": "security", "name": "Hall"}, "switch.c": {"class": "security", "name": "Hall camera"}}
+    for e, en in (("switch.a", "the Heater (id switch a)"), ("switch.b", "the heater (id switch b)")):
+        d, q = ask(table, "turn_off", {"entity_id": e}, "en")
+        assert d.confirm_by == "crown_or_phone" and q.startswith(f"I'll turn off {en} through"), q
+        _d, q = ask(table, "turn_off", {"entity_id": e}, "ar")
+        assert f"(معرّفه switch {e[-1]})" in q, q
+        # by name: both are reached, the phone lists both with their ids
+        d, q = ask(table, "turn_off", {"name": "Heater"}, "en")
+        phone = CT.confirm_phone_text(R(HA + "turn_off", {"name": "Heater"}, d.reason, "owner", d.confirm_by), q, "en",
+                                      names=table)
+        assert "Device switch.a: Heater" in phone and "Device switch.b: heater" in phone, phone
+    # the word the question adds can make the name another row's: "the Hall camera"
+    _d, q = ask(table, "turn_off", {"entity_id": "camera.hall"}, "en")
+    assert "the Hall camera (id camera hall)" in q, q
+
+
+def test_n8_an_area_is_shortened_only_when_it_is_no_other_area():
+    long, short = "Big upstairs guest room east wing", "Big upstairs guest room"
+    assert CT.spoken_name(long) == short
+    one = {"light.a": {"class": "comfort", "name": "A", "area": long}}
+    two = {**one, "light.b": {"class": "comfort", "name": "B", "area": short}}
+    for lang in ("en", "ar"):
+        args = {"area": long}
+        assert long not in ask(one, "turn_off", args, lang)[1]
+        assert long in ask(two, "turn_off", args, lang)[1]
+
+
+def test_n8_seeded_tables_the_name_said_is_never_another_rows():
+    """600 seeded tables of close names in English, Arabic and both: the name in every question is no other row's name
+    and no beginning of one, unless the row's whole name was said."""
+    import random
+    rnd = random.Random(7101)
+    en = ["Office", "printer", "plug", "left", "side", "Kids", "room", "lamp", "by", "bed", "2", "3", "door"]
+    ar = ["مصباح", "غرفة", "النوم", "الكبيرة", "اليسار", "2", "3", "باب", "المدخل"]
+    whole_said = short_said = 0
+    for k in range(600):
+        pool = (en, ar, en + ar)[k % 3]
+        base = [rnd.choice(pool) for _ in range(rnd.randint(2, 5))]
+        table, seen = {}, set()
+        for i in range(rnd.randint(2, 6)):
+            nm = " ".join(base[:rnd.randint(1, len(base))] + [rnd.choice(pool) for _ in range(rnd.randint(0, 4))])
+            if _heard(nm) in seen:
+                continue                                         # two rows with one name: the test above
+            seen.add(_heard(nm))
+            table[f"switch.s{i}"] = {"class": "security", "name": nm}
+        for e, row in table.items():
+            for lang in ("en", "ar"):
+                q = ask(table, "turn_on", {"entity_id": e}, lang)[1]
+                if row["name"] in q:
+                    whole_said += 1
+                    continue
+                m = re.search(r"I'll turn on the (.*?)(?: through|;)" if lang == "en" else r"سأشغّل «?(.*?)»?(?: عبر|،)", q)
+                said = _heard(m.group(1))
+                short_said += 1
+                assert said == _heard(CT.spoken_name(row["name"])), q
+                for o, other in table.items():
+                    if o != e:
+                        for name in (other["name"], CT.spoken_name(other["name"])):
+                            assert not (_heard(name) + " ").startswith(said + " "), (q, row["name"], name)
+    assert whole_said >= 1500 and short_said >= 300, (whole_said, short_said)
+
+
+# ------------------------------------------------------------------ fix round 1, M7-108: the Arabic pronoun
+
+@pytest.mark.parametrize("entity,one,two,many", [
+    ("lock.a", "أو أفتح قفله", "أو أفتح قفليهما", "أو أفتح أقفالها"),
+    ("cover.a", "أو أغلقه", "أو أغلقهما", "أو أغلقها"),
+    ("alarm_control_panel.a", "أو أوقفه", "أو أوقفهما", "أو أوقفها"),
+])
+def test_m7_108_the_arabic_pronoun_agrees_with_the_number_of_devices(entity, one, two, many):
+    for args, want in (({"entity_id": entity}, one), ({"entity_id": [entity, "light.b"]}, two),
+                       ({"entity_id": [entity, "light.b", "light.c"]}, many),
+                       ({"entity_id": entity, "area_id": "x"}, many)):
+        table = {entity: {"class": "security", "name": "One"}, "light.b": {"class": "comfort", "name": "Two"},
+                 "light.c": {"class": "comfort", "name": "Three"}}
+        q = ask(table, "toggle", args, "ar")[1]
+        assert re.search(want + r"(?!\w)", q), (want, q)

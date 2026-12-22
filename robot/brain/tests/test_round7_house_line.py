@@ -117,6 +117,23 @@ def test_other_refused_calls_keep_their_sentences(tool, args, rule):
             tool, args, sw, d)
 
 
+def test_an_area_read_is_not_the_device_list(monkeypatch):
+    """Fix round 1 (M7-106): a read by area is no device list, for every tool and for an area the table does not know.
+    The reading marks an area call as unresolved too, so either mark alone must be enough: each is checked alone."""
+    on = make("guest", True)
+    comfort_list = H.house_devices_result(on, {})[0]
+    for tool in ("list_entities", "get_states", "get_state"):
+        for args in ({"area": "Kitchen"}, {"area": "Nowhere"}, {"room": "Kitchen"}, {"target": {"area": "Kitchen"}}):
+            assert not on.is_device_list_call(HA + tool, copy.deepcopy(args)), (tool, args)
+            d = on.decide(HA + tool, copy.deepcopy(args))
+            assert d.behavior == "deny" and d.reason != comfort_list, (tool, args, d)
+    for marks in ({"areas": ["kitchen"]}, {"unresolved": True}):
+        monkeypatch.setattr(P.house_rule, "read_call", lambda *a, **k: P.house_rule.Reading(op="read", **marks))
+        assert not on.is_device_list_call(HA + "get_states", {}), marks
+    monkeypatch.setattr(P.house_rule, "read_call", lambda *a, **k: P.house_rule.Reading(op="read"))
+    assert on.is_device_list_call(HA + "get_states", {})
+
+
 def test_the_character_text_never_hints_that_the_owner_opens_locks_to_guests():
     text = PROMPT.read_text(encoding="utf-8")
     assert BUNDLE.read_text(encoding="utf-8") == text                # the two copies stay identical

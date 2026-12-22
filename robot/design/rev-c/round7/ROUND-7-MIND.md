@@ -129,7 +129,9 @@ guest's decision with the switch on and off, are the same before and after (sect
 10. The answer lines are word for word as before (a test pins all six).
 
 H6 still holds: the round 6 H6 matrix and seeded tests (`test_round6_housefix5.py`, `test_round6_housefix7.py`) pass,
-so every question whose decision is the phone is the named strict form or the warning form.
+so every question whose decision is the phone is the named strict form or the warning form. *Corrected in fix round 1:
+this was not true for a call that names a device the table does not hold, or that searches for a camera (M7-102). It is
+now; see "Fix round 1".*
 
 ### Lengths before and after (words, split at spaces; the nine round 6 reviews' 15 shape modules)
 
@@ -158,7 +160,9 @@ The round 6 tests that pinned the old words were changed for wording only (each 
 `test_round6_question.py` (the R04 example), `test_round6_fixround.py`, `test_round6_housefix2.py` to
 `test_round6_housefix8.py` (the warning constant "may unlock, disarm or open it" became "may unlock, disarm or open"),
 `test_round6_housefix3.py` (U3-22, U3-02), `test_round6_housefix5.py` (the crown verbs gain "toggle"),
-`test_round6_housefix7.py` (T05). No assertion was removed or loosened beyond the words themselves.
+`test_round6_housefix7.py` (T05). No assertion was removed. One was loosened beyond the words themselves (corrected in
+fix round 1, M7-107): `test_round6_question.py` checked that an Arabic question holds at most 2 Latin words, the
+evaluation harness's rule; since R04 it allows 4 for a device's own name.
 
 ### Equivalence
 
@@ -318,3 +322,109 @@ over `persona/` carried the exclusions.
 - Decision 23 (the character learns the set-up facts) comes after the set-up program exists; not part of this task.
 - The examiner should know that the house questions' words changed (F); the r11 freeze lists Arabic names as an
   allowance reported apart.
+
+## Fix round 1 (2026-12-22)
+
+The independent review (`CHECK-MIND-7.md`) found 3 major, 4 minor and 1 small point. The lead decided how to fix them
+(notes N8 to N11). All eight were seen in the code before the fix, and the three major ones and M7-105 were also
+reproduced by running the reviewer's cases. No permission decision changed.
+
+| Finding | What was wrong | What it does now |
+|---|---|---|
+| M7-101 (major) | a shortened name could be another device's name: "Office printer plug left side" was asked as "Office printer plug left", which is a different plug | a name is shortened only when the short form is no other device's name, alias or short form, and no beginning of one; otherwise the whole name is said. The same for room names |
+| M7-102 (major) | a call naming a device the table does not hold, or searching for a camera, needed the phone but was asked mildly ("it can be undone") | it gets the warning. "It can be undone" is never said about a lock, alarm, door, camera or any other device in the security class, or a device the table does not hold |
+| M7-103 (major) | a background result already waiting to be spoken was still spoken after the owner's lock | it is dropped, with the usual notice. A result being spoken at that moment is cut off |
+| M7-104 | one warning question had 31 words | at most 30 again |
+| M7-105 | a lock at the moment the task board was updated left no notice and an open task | the notice, the event and a closed task are there |
+| M7-106 | three planted faults were caught by no test | three tests added; all three are caught |
+| M7-107 | a test's description and this record were wrong about a changed bound | both corrected, see "For the examiner" |
+| M7-108 | the Arabic pronoun was singular for several devices | dual for two, plural for more |
+
+### Names (N8)
+
+- Letter case, spacing and punctuation do not count as a difference. The rule covers English, Arabic and mixed names,
+  the crown question, the phone question and the text on the phone.
+- Two devices with the *same* whole name are told apart by their entity id: "the Heater (id switch a)". In a long
+  warning question the id is left out of speech, and the phone lists every device with its id.
+- The right name wins over the 30-word target. Counted over the reviews' question collection with six hard names of up
+  to 24 characters:
+
+| Set | Texts (English and Arabic) | Over 30 words |
+|---|---|---|
+| the collection as it is | 3,696 | 0 |
+| one device at a time has the hard name | 26,280 | 0 |
+| every device in the table has the same hard name (the worst case, not a real home) | 23,232 | 5,101, the longest 42 |
+
+  In a further 3,688 texts whose entity ids are 23 characters long, 13 (31 to 34 words) go over, all of them for two
+  devices with the same name. The repository's test counts its own cases: 11 per language, all of this kind.
+
+### Warnings (N9)
+
+- The mild question for a light, climate or media command by room is left only when it names no device, holds no
+  security word, and the room is in the table. In doubt, the warning.
+- **For the lead to know:** followed to the letter, N9 makes the robot say "it can't be undone" for simple things such
+  as turning off a plug that is in the security class, or locking a door. That is cautious rather than exact.
+- A read ("it changes nothing") keeps its own sentence, as before.
+
+### Background tasks (N10)
+
+- Every sentence that comes from such a task carries the unlock it needed. This is checked while it waits, just before
+  it is said, and while it is being said. Words already spoken cannot be taken back, so that notice says the robot
+  stopped, not that nothing was said.
+- The task's own permission questions follow the same rule, and a tool call of the task that arrives after the lock is
+  refused. The turn's record does not hold the result.
+- If the owner locks while the task is being handed over, it does not start.
+
+### Tests
+
+- New or extended tests in six files. On the code before this fix round, 105 of these files' tests fail; now all pass.
+- 23 planted faults, each in a private copy, the reviewer's three included: all caught. One of them was missed at first
+  and got its own test.
+- Three pins in `test_round6_question.py` and two in `test_round7_wording.py` changed from "it can be undone" to "it
+  can't be undone", as N9 orders. The 30-word test's table gave every device the same name; it now gives one device at
+  a time the long name, and a second test counts the same-name table.
+
+### Permission decisions: the same
+
+Compared with commit 1f4f479 and with the code before this fix round, both: 2,558 calls, 840 decisions of this lane's
+seeded calls, 4,200 decisions of the reviewer's seeded calls and 504 of the reviewer's house shapes. **0 different.**
+In the reviewer's seeded calls, 58 refusals to guests have a new reason text since 1f4f479 (decision 17), none since
+the start of this fix round.
+
+### For the examiner
+
+- **The test bound that moved:** `test_round6_question.py::test_q_arabic_script_rule` allowed 2 Latin words in an Arabic
+  question, the same as the evaluation harness. It now allows 4 for a device's own name, because two words could name
+  the wrong device (R04). A name that collides with another is now said whole and can be longer still. Such a question
+  can fail the harness's own check, which was not changed.
+- Questions about security devices now say "it can't be undone" where they said "it can be undone".
+
+### For the native review (new Arabic strings)
+
+| Where | Text | Meaning |
+|---|---|---|
+| two locks, several locks | سأقفل {device} أو أفتح قفليهما / أقفالها | I'll lock or unlock (both / them) |
+| two covers, several covers | سأفتح {device} أو أغلقهما / أغلقها | I'll open or close (both / them) |
+| two alarms, several alarms | سأشغّل الإنذار {device} أو أوقفهما / أوقفها | I'll arm or disarm (both / them) |
+| two devices with one name | {device} (معرّفه {id}) | {device} (id {id}) |
+
+### Left as they are
+
+- "I'll operate the Shopping" and "I'll turn on the Front door": fixing them needs a new rule (which names are lists;
+  another wording than U3-22 decided), so they stay, as N11 allows.
+- The new notices to the owner are in English, like the notice of section D.
+
+### Checks at the end of the fix round
+
+| Check | Result |
+|---|---|
+| `integration/run_all.sh`, once, on the working tree (the set-up lane's unfinished files included), no model | every step passed but one, the brain test count in `brain/README.md` and `brain/VERIFICATION.md` (they say 2,289): the records engineer writes it at the end of the round |
+| brain tests, in that run | 2,904 passed in 1,440 s, 0 failed, the three 5 ms speed tests included. 2,502 are outside the set-up lane's folder (2,396 before this fix round, 106 new) |
+| persona, protocol, firmware, integration tests | 120; 334; 187 of 187; 76 on each controller |
+| controller comparison | 82 of 82 agree; brain lost at most 988.6 / 974.0 / 1,285.3 ms (limit 1,400) |
+| character tools | all pass: expressions, skills, scenarios (validate and selftest), the r7b and r8 freeze checks, the generated copy |
+| spec files, limits, tools the model sees | unchanged (7c9fa276..., 9dc2e59b...; tools byte for byte the same) |
+| scan of the added lines (rule 11) | nothing found |
+
+No paid model call was made and no unseen set was opened. The brain test count for the records engineer is final only
+when the set-up lane has finished.

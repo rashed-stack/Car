@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import asyncio
 import gc
+import contextvars
 import copy
 import datetime as _dt
 import json
@@ -135,6 +136,29 @@ def bg_unlock_notice(label: str) -> str:
     """The owner's notice when the unlock ended under a background task: it names the task, never its result."""
     return (f"I stopped the background task '{label}' because your unlock ended. Nothing of its result was said "
             "or kept; ask me again when you are back.")
+
+
+def bg_cut_notice(label: str) -> str:
+    """The same notice when the robot was already saying the result: it does not claim that nothing was said."""
+    return (f"I stopped while telling you the result of the background task '{label}' because your unlock ended. "
+            "Ask me again when you are back.")
+
+
+BG_NOT_STARTED = "Not started: the owner's unlock has ended."
+BG_CANCEL_AGAIN_S = 1.0        # a background task that has not ended after its cancel is cancelled again this often
+BG_BOARD_WAIT_S = 2.0          # how long a cancelled task waits for its own task-board update
+# True inside a permission question that the background worker's own tool call raised
+_FROM_BACKGROUND: contextvars.ContextVar = contextvars.ContextVar("risha_from_background", default=False)
+
+
+class OwnerSpeech(str):
+    """Round 7, fix round 1 (N10): words out of a background task that ran in the owner's unlock, with that unlock.
+    They are said only while it lasts: checked when they leave the speech queue, and every loop period until then.
+    `event` is the delegate_done event that holds the result's text."""
+    label: str = ""
+    epoch: int = 0
+    result: bool = False                    # the task's result (a notice is due when it is dropped), or a question
+    event: dict | None = None
 
 
 def delegate_accepted_text(label: str) -> str:
@@ -362,6 +386,13 @@ class RishaApp:
         # round 7 (decision 19): a background task started in the owner's unlock, and which unlock it was
         self._bg_owner = False
         self._bg_epoch = 0
+        self._bg_running = False                  # the task's own code has begun (a cancel before that would skip its end)
+        self._bg_cancel_t = 0.0
+        self._bg_cancel_reason: str | None = None
+        self._bg_label = ""
+        self._bg_handlers: dict[str, Callable] = {}
+        self._saying: OwnerSpeech | None = None   # the owner's words of a background task being said now
+        self._owner_speech_waiting = False        # some may be waiting in the speech queue
 
     # ------------------------------------------------------------------ events
 
@@ -572,7 +603,7 @@ class RishaApp:
             except Exception:  # noqa: BLE001
                 pass
 
-    def _servers(self) -> dict:
+    def _servers(self, background: bool = False) -> dict:
         from claude_agent_sdk import create_sdk_mcp_server, tool
 
         def body_fn(n):
@@ -598,7 +629,7 @@ class RishaApp:
             fn = body_fn(n) if server == "body" else mem_fn(n) if server == "memory" else mind[n]
             wrapped = self._wrap(f"{server}.{n}", fn)
             self.handlers[f"{server}.{n}"] = wrapped
-            return wrapped
+            return self._bg_guard(f"{server}.{n}", wrapped) if background else wrapped
 
         defs = product_tool_defs(self.config.defaults)
         self.offered_tools = defs
@@ -628,15 +659,58 @@ class RishaApp:
     def _bg_unlock_ended(self) -> bool:
         """Round 7 (decision 19): the background task was started in the owner's unlock and that unlock has ended
         (the robot is locked now, or it was locked and unlocked again since)."""
-        return self._bg_owner and (self.policy.role != "owner" or self.policy.unlock_epoch != self._bg_epoch)
+        return self._bg_owner and self._unlock_over(self._bg_epoch)
+
+    def _unlock_over(self, epoch: int) -> bool:
+        return self.policy.role != "owner" or self.policy.unlock_epoch != epoch
+
+    def _drop_owner_speech(self, x: OwnerSpeech, *, cut: bool = False):
+        """N10: words of a background task whose unlock has ended are not said (or not said to the end); the result's
+        text leaves the event kept in memory, and the owner's notice names the task only."""
+        self.emit("delegate_cancelled", reason=BG_UNLOCK_ENDED, label=x.label, result_dropped=x.result, cut=cut)
+        if not x.result:
+            return
+        if x.event is not None and not cut:
+            x.event["text"] = ""
+        try:
+            self.notify_owner("background_cancelled", bg_cut_notice(x.label) if cut else bg_unlock_notice(x.label))
+        except Exception:  # noqa: BLE001
+            log.exception("owner notice failed")
+
+    def _owner_speech_check(self):
+        """N10: when the unlock of a background task's words has ended, take them out of the speech queue, and stop
+        them if they are being said."""
+        x = self._saying
+        if x is not None and self._unlock_over(x.epoch):
+            self._saying = None
+            try:
+                self.tts.cancel()
+            except Exception:  # noqa: BLE001
+                log.exception("speech cancel failed")
+            self._drop_owner_speech(x, cut=True)
+        if not self._owner_speech_waiting:
+            return
+        waiting = []
+        while not self._speech_q.empty():
+            waiting.append(self._speech_q.get_nowait())
+        self._owner_speech_waiting = False
+        for x in waiting:                          # the others keep their order
+            if isinstance(x, OwnerSpeech):
+                if self._unlock_over(x.epoch):
+                    self._drop_owner_speech(x)
+                    continue
+                self._owner_speech_waiting = True
+            self._speech_q.put_nowait(x)
 
     def role_wall_check(self) -> bool:
         """Round 6 (P01): if the owner's unlock has ended since the model was last used by the owner, clear the recap
         and mark the model session for a new start (started at once in the background when no turn is running).
         True when it did so. Round 7 (decision 19): a background task the owner started is cancelled when the
         owner's unlock ends; nothing of its result is spoken or kept, and the owner gets a notice naming the task."""
-        if self._bg is not None and not self._bg.done() and self._bg_unlock_ended():
+        if self._bg is not None and not self._bg.done() and self._bg_running and self._bg_unlock_ended() and (
+                self._bg_cancel_reason != BG_UNLOCK_ENDED or self.clock() - self._bg_cancel_t >= BG_CANCEL_AGAIN_S):
             self._cancel_background(BG_UNLOCK_ENDED)
+        self._owner_speech_check()               # fix round 1 (N10): a result that ended before the lock, too
         if self._model_role != "owner" or self.policy.role == "owner":
             return False
         self._model_role = "guest"
@@ -656,7 +730,8 @@ class RishaApp:
 
     # ------------------------------------------------------------------ options and connection
 
-    def options(self, role: RoleModel | None = None, *, system_prompt: str | None = None, servers=None, hook=None):
+    def options(self, role: RoleModel | None = None, *, system_prompt: str | None = None, servers=None, hook=None,
+                can_use=None):
         from claude_agent_sdk import ClaudeAgentOptions, HookMatcher
         role = role or self.voice
         builtin = []                     # revision C (Q15): no shell or file tools in product mode
@@ -665,7 +740,7 @@ class RishaApp:
             mcp_servers=servers if servers is not None else self._servers(),
             tools=builtin, allowed_tools=[], permission_mode="default",
             hooks={"PreToolUse": [HookMatcher(hooks=[hook or self._hook], timeout=2)]},
-            can_use_tool=self._can_use_tool, include_partial_messages=True, setting_sources=[],
+            can_use_tool=can_use or self._can_use_tool, include_partial_messages=True, setting_sources=[],
             env=self._sdk_env(), stderr=self._stderr_line, cwd=str(self.memory.root),
             extra_args={"no-session-persistence": None}, **role.sdk_kwargs())
 
@@ -841,6 +916,12 @@ class RishaApp:
     async def _speech_worker(self):
         while True:
             text = await self._speech_q.get()
+            if isinstance(text, OwnerSpeech):
+                if self._unlock_over(text.epoch):       # N10: checked again just before it is said
+                    self._drop_owner_speech(text)
+                    self._speaking = not self._speech_q.empty()
+                    continue
+                self._saying = text
             self._speaking = True
             try:
                 style, volume = self.policy.speech_voice()       # soft and quiet in quiet hours (B10)
@@ -857,10 +938,24 @@ class RishaApp:
             except Exception:  # noqa: BLE001
                 log.exception("text to speech failed")
             finally:
+                self._saying = None
                 self._speaking = not self._speech_q.empty()
+
+    def _owner_speech(self, text: str, label: str, *, result: bool = False, event: dict | None = None) -> str:
+        """The words of the background task, tied to the owner's unlock it ran in (plain text for a task that needed
+        none)."""
+        if not self._bg_owner:
+            return text
+        x = OwnerSpeech(text)
+        x.label, x.epoch, x.result, x.event = label, self._bg_epoch, result, event
+        return x
 
     def speak(self, text: str):
         if not text:
+            return
+        if isinstance(text, OwnerSpeech):            # not the words of the turn that happens to run: its record
+            self._owner_speech_waiting = True        # (kept after the lock) does not hold them
+            self._speech_q.put_nowait(text)
             return
         if self._turn is not None:
             self._turn.spoken.append(text)
@@ -901,7 +996,7 @@ class RishaApp:
         self._confirm_lang = getattr(self, "_speech_lang", None) or "en"
         self._confirm_by = getattr(req, "confirm_by", "crown_or_phone") or "crown_or_phone"
         self._confirm_reminded = False
-        self.speak(q)
+        self.speak(self._owner_speech(q, self._bg_label) if _FROM_BACKGROUND.get() else q)      # N10
         self._confirm_asked_at = self.clock()
         loop = asyncio.get_running_loop()
         self._confirm_future = loop.create_future()
@@ -1671,6 +1766,7 @@ class RishaApp:
         if bg is None or bg.done():
             return None
         self._bg_cancel_reason = why
+        self._bg_cancel_t = self.clock()
         bg.cancel()
         self.emit("delegate_cancelled", reason=why)
         return bg
@@ -1695,8 +1791,27 @@ class RishaApp:
                                            "permissionDecisionReason": "the background worker does not move the body"}}
         return await self._hook(input_data, tool_use_id, context)
 
+    async def _bg_can_use_tool(self, tool_name, input_data, context=None):
+        """can_use_tool for the background worker: the same decision; its question carries the task's unlock (N10)."""
+        token = _FROM_BACKGROUND.set(True)
+        try:
+            return await self._can_use_tool(tool_name, input_data, context)
+        finally:
+            _FROM_BACKGROUND.reset(token)
+
+    def _bg_guard(self, name: str, fn):
+        """N10: a tool call of the background task that arrives after its unlock has ended (allowed a moment before)
+        is not run: nothing is stored, shown or logged from it."""
+        async def guarded(args):
+            if self._bg_unlock_ended():
+                return {"content": [{"type": "text", "text": "Not done: the owner's unlock has ended."}],
+                        "is_error": True}
+            return await fn(args)
+        self._bg_handlers[name] = guarded
+        return guarded
+
     def _background_servers(self) -> dict:
-        servers = self._servers()
+        servers = self._servers(background=True)
         servers.pop("mind", None)
         from claude_agent_sdk import create_sdk_mcp_server, tool
 
@@ -1706,7 +1821,8 @@ class RishaApp:
             return fn
         defs = [s for s in self.body_specs if s.name in self.BACKGROUND_BODY_TOOLS]
         cfg = create_sdk_mcp_server(name="body", version="0.1.0", tools=[
-            tool(sp.name, sp.description, sp.input_schema)(self._wrap(f"bg.body.{sp.name}", body_fn(sp.name)))
+            tool(sp.name, sp.description, sp.input_schema)(
+                self._bg_guard(f"bg.body.{sp.name}", self._wrap(f"bg.body.{sp.name}", body_fn(sp.name))))
             for sp in defs])
         if self.config.always_load:
             cfg = dict(cfg)
@@ -1720,15 +1836,22 @@ class RishaApp:
         why = delegate_refusal(task, self.policy.spend, bool(self._bg and not self._bg.done()))
         if why:
             return {"content": [{"type": "text", "text": why}], "is_error": True}
+        owner, epoch = self.policy.role == "owner", self.policy.unlock_epoch      # round 7 (19); before any wait (N10)
+        if not owner:                             # allowed in the unlock, which ended before the call got here
+            return {"content": [{"type": "text", "text": BG_NOT_STARTED}], "is_error": True}
         await self.toolbox.call_tool("task", {"state": "start", "label": label})
+        if self._unlock_over(epoch):
+            self._board_failed(label)
+            return {"content": [{"type": "text", "text": BG_NOT_STARTED}], "is_error": True}
         self._bg_token = self._turn_token if self._turn is not None else getattr(self.body, "hold_count", None)
         self._bg_cancel_reason = None
-        self._bg_owner, self._bg_epoch = self.policy.role == "owner", self.policy.unlock_epoch   # round 7 (19)
+        self._bg_owner, self._bg_epoch, self._bg_label, self._bg_running = owner, epoch, label, False
         self._bg = asyncio.create_task(self._run_background(task, label))
         self.emit("delegate", task=task, label=label)
         return {"content": [{"type": "text", "text": delegate_accepted_text(label)}]}
 
     async def _run_background(self, task: str, label: str):
+        self._bg_running = True
         from claude_agent_sdk import AssistantMessage, ResultMessage, TextBlock
         role = self.config.role("agent")
         servers = self._background_servers()
@@ -1741,7 +1864,8 @@ class RishaApp:
         tally = StreamTally()                     # review I-4: a task cut off before its result still costs money
         tally.sent(len(prompt) + len(task))
         try:
-            client = self._make_client(self.options(role, system_prompt=prompt, servers=servers, hook=self._bg_hook))
+            client = self._make_client(self.options(role, system_prompt=prompt, servers=servers, hook=self._bg_hook,
+                                                   can_use=self._bg_can_use_tool))
             async with client:
                 await client.query(task)
                 async for m in client.receive_response():
@@ -1779,11 +1903,17 @@ class RishaApp:
             cancelled, ok, text = True, False, ""
             self._bg_cancel_reason = BG_UNLOCK_ENDED
             self.emit("delegate_cancelled", reason=BG_UNLOCK_ENDED)
-        try:
-            await self.toolbox.call_tool("task", {"state": "done" if ok else "failed", "label": label})
-        except Exception:  # noqa: BLE001
-            log.exception("task board update failed")
-        self.emit("delegate_done", label=label, ok=ok, cancelled=cancelled, cost_usd=spent or None, text=text[:300],
+        if await self._board_end("done" if ok else "failed", label) and not cancelled:
+            cancelled, text = True, ""             # cancelled (a lock, a stop) during the board's update (M7-105)
+        # from here to the end nothing waits, so no lock and no cancel can come in between
+        if not cancelled and self._bg_unlock_ended():       # the lock came during the update, no cancel yet
+            cancelled, text = True, ""
+            self._bg_cancel_reason = BG_UNLOCK_ENDED
+            self.emit("delegate_cancelled", reason=BG_UNLOCK_ENDED)
+        if cancelled:
+            ok = False
+            self._board_failed(label)
+        done = self.emit("delegate_done", label=label, ok=ok, cancelled=cancelled, cost_usd=spent or None, text=text[:300],
                   s=round(self.clock() - t, 1), model=role.model,
                   reason=getattr(self, "_bg_cancel_reason", None) if cancelled else None)
         if cancelled and getattr(self, "_bg_cancel_reason", None) == BG_UNLOCK_ENDED:
@@ -1793,7 +1923,40 @@ class RishaApp:
                 log.exception("owner notice failed")
         if cancelled:
             return                                             # stopped: nothing to report aloud
-        self.speak(text[:300] if text else f"{label} is done.")
+        self.speak(self._owner_speech(text[:300] if text else f"{label} is done.", label, result=True, event=done))
+
+    async def _board_end(self, state: str, label: str) -> bool:
+        """The task board's last update of a background task. A cancel that lands while it runs does not cut the
+        task's end (its event, its notice, the closed board): True when one did."""
+        t = asyncio.ensure_future(self.toolbox.call_tool("task", {"state": state, "label": label}))
+        hit, until = False, None
+        while not t.done():
+            try:
+                await asyncio.wait({t}, timeout=None if until is None else max(0.0, until - time.monotonic()))
+            except asyncio.CancelledError:
+                hit = True
+                until = until or time.monotonic() + BG_BOARD_WAIT_S
+            if until is not None and time.monotonic() >= until:
+                t.cancel()                         # the board is closed directly (_board_failed)
+                break
+        if t.done() and not t.cancelled() and t.exception() is not None:
+            log.error("task board update failed", exc_info=t.exception())
+        return hit
+
+    def _board_failed(self, label: str):
+        """The board says "failed" for this task, whatever its last update said or did."""
+        try:
+            board = self.body.devices.tasks
+            if any(x["label"] == label for x in board.open()):
+                board.update("failed", label)
+                if self.reflex:
+                    self.reflex.tasks_changed()
+            else:
+                last = next((x for x in reversed(board.finished) if x["label"] == label), None)
+                if last is not None:
+                    last["state"] = "failed"
+        except Exception:  # noqa: BLE001
+            log.exception("task board update failed")
 
     async def background_done(self, timeout: float = 120.0) -> bool:
         if not self._bg:

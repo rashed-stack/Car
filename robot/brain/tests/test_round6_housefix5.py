@@ -35,6 +35,7 @@ from risha_brain.policy import ConfirmRequest as R  # noqa: E402
 from test_round6_house import HA, make  # noqa: E402
 from test_round6_housefix4 import COMFORT_CALLS, TABLE  # noqa: E402
 
+UNDOABLE = {"en": "it can be undone", "ar": "ويمكن التراجع"}
 WARN = {"en": "may unlock, disarm or open", "ar": "وقد يفتح ذلك"}   # round 7 wording pass
 NOTHING = {"en": "it changes nothing", "ar": "ولن يتغيّر شيء"}
 K = "light.kitchen"
@@ -194,6 +195,9 @@ def check_question(owner, tool, args, meaning, devices, pure, d, problems, label
         q = S.confirm_question_text(R(HA + tool, copy.deepcopy(args), d.reason, "owner", d.confirm_by), lang,
                                     names=owner.house_table)
         warned = WARN[lang] in q
+        # round 7, fix round 1 (N9): never "it can be undone" about a security kind or a target with no row
+        if sec and UNDOABLE[lang] in q:
+            problems.append((label, lang, "said to be undoable", tool, args, q))
         if NOTHING[lang] in q and meaning != "read":
             problems.append((label, lang, "a write spoken as a read", tool, args, q))
         if d.confirm_by == "phone":
@@ -258,6 +262,79 @@ def test_h6_matrix_every_phone_question_is_named_strict_or_warning():
     for tool, a, meaning, devs, pure, label in combos:
         run_combination(owner, guest, tool, a, meaning, devs, pure, problems, label)
     assert not problems, (len(problems), problems[:5])
+
+
+# Round 7, fix round 1 (N9, the review's M7-102): the target is a NAME. The rows of TABLE never decide these: the name
+# is one the table lacks, or a security word stands in the call; the area forms name no device.
+NO_ROW_NAMES = ("Bedroom TV", "Hall", "Attic heater", "تلفاز الغرفة")
+SECURITY_TEXTS = ("front door camera", "doorbell", "Porch CCTV", "UniFi Protect porch", "garage", "كاميرا الباب")
+COMFORT_TOOLS = [("HassLightSet", {"brightness": 40}), ("HassClimateSetTemperature", {"temperature": 21}),
+                 ("HassMediaPause", {}), ("HassMediaNext", {}), ("HassSetVolume", {"volume_level": 40}),
+                 ("HassTurnOn", {"domain": "light"}), ("HassTurnOff", {"domain": "media_player"}),
+                 ("HassMediaSearchAndPlay", {"search_query": "jazz"}),
+                 ("HassMediaSearchAndPlay", {"search_query": "jazz", "media_class": "video"})]
+
+
+def named_shapes():
+    """(tool, args, whether the mild form of the room exception is allowed)."""
+    out = []
+    for tool, extra in COMFORT_TOOLS:
+        for n in NO_ROW_NAMES:
+            out.append((tool, {"name": n, **extra}, False))
+            out.append((tool, {"name": n, "area": "Kitchen", **extra}, False))
+            out.append((tool, {"device": n, **extra}, False))
+            out.append((tool, {"target": {"name": n}, **extra}, False))
+        out.append((tool, {"area": "Driveway", **extra}, True))
+        out.append((tool, {"area": "Garage door side", **extra}, False))
+        out.append((tool, {"area": "Boat house", **extra}, False))        # no row is recorded there
+    for w in SECURITY_TEXTS:
+        for mc in ({}, {"media_class": "video"}, {"media_class": "music"}):
+            for target in ({"name": "Bedroom TV"}, {"area": "Kitchen"}, {"area": "Driveway"}, {}):
+                out.append(("HassMediaSearchAndPlay", {**target, "search_query": w, **mc}, False))
+    for tool in ("frobnicate", "HassListAddItem", "send_message", "do_the_thing"):
+        for a in ({}, {"name": "Shopping"}, {"name": "Shopping", "item": "milk"}, {"message": "hello there"}):
+            out.append((tool, a, False))
+    return out
+
+
+def test_h6_matrix_names_with_no_row_and_security_words():
+    """Whenever the decision is the phone, the question is the named strict form or the warning; the mild form with "it
+    can be undone" is left only for a comfort call by room that names no device and holds no security word."""
+    owner, guest = owner_guest()
+    n, mild, problems = 0, 0, []
+    for tool, args, room in named_shapes():
+        d = owner.decide(HA + tool, copy.deepcopy(args))
+        assert guest.decide(HA + tool, copy.deepcopy(args)).behavior == "deny" or d.behavior == "allow"
+        if d.behavior != "ask":
+            continue
+        for lang in ("en", "ar"):
+            q = S.confirm_question_text(R(HA + tool, copy.deepcopy(args), d.reason, "owner", d.confirm_by), lang,
+                                        names=owner.house_table)
+            n += 1
+            if d.confirm_by != "phone":
+                continue
+            if WARN[lang] in q:
+                continue
+            if room and UNDOABLE[lang] in q:
+                mild += 1
+                continue
+            if NOTHING[lang] in q or any(q.startswith(p) for v in OPENINGS.values() for p in v[0 if lang == "en" else 1]):
+                if UNDOABLE[lang] not in q:
+                    continue
+            problems.append((lang, tool, args, q))
+    assert not problems, (len(problems), problems[:5])
+    assert n >= 300 and mild >= 8, (n, mild)                    # not vacuous, and the exception is still there
+
+
+def test_h6_a_phone_call_the_reading_has_no_name_for_gets_the_warning(monkeypatch):
+    """The last fallback of the question builder (no call of the matrix reaches it today): the reading gives no kind at
+    all and the decision is the phone."""
+    from risha_brain.app import confirm_text as CT
+    monkeypatch.setattr(CT, "house_call", lambda *a, **k: None)
+    for tool, args in (("frobnicate", {}), ("send_message", {"message": "hello there"})):
+        for lang in ("en", "ar"):
+            q = S.confirm_question_text(R(HA + tool, args, "r", "owner", "phone"), lang)
+            assert WARN[lang] in q and len(q.split()) <= 30, q
 
 
 def _case_variants(e):

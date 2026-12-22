@@ -177,3 +177,274 @@ def test_the_tasks_own_end_drops_the_result_even_if_the_periodic_check_never_ran
         _check_nothing_kept(s, list(s.said), tmp_path)
         await s.close()
     run(main())
+
+
+# ------------------------------------------------------------------ fix round 1 (the lead's N10; M7-103, M7-105, M7-106)
+
+LONG = "Here is a longer sentence that the robot is still saying while the other work ends."
+
+
+async def _until(cond, timeout=8.0):
+    t = asyncio.get_running_loop().time() + timeout
+    while not cond():
+        assert asyncio.get_running_loop().time() < t, "waited too long"
+        await asyncio.sleep(0.005)
+
+
+def _bg_notices(s):
+    return [n["text"] for n in _notices(s) if n["kind"] == "background_cancelled"]
+
+
+def _no_secret(s, tmp_path):
+    for e in s.app.events:
+        assert not any(w in json.dumps(e, ensure_ascii=False) for w in SECRET_WORDS), e
+    assert not any(w in " ".join(s.said) for w in SECRET_WORDS), s.said
+    assert not any(w in _files_text(tmp_path) for w in SECRET_WORDS)
+    assert not any(w in " ".join(x for t in s.app.turns for x in t.spoken) for w in SECRET_WORDS)
+
+
+def _queued(tmp_path, end_unlock, periodic=True, wait=0.2):
+    """The task has ended and its result waits behind a long sentence; then the unlock ends."""
+    async def main():
+        s = await stack(tmp_path, _scripts(wait=wait), owner=True)
+        s.app.tts.simulate_time = True
+        if not periodic:
+            s.app.role_wall_check = lambda: False                  # only the check just before the words are said
+        await s.app.hear("read my newest mail in the background")
+        s.app.speak(LONG)
+        s.app.speak("And this comes after it.")
+        await s.app.background_done(20)
+        dd = [e for e in s.app.events if e["kind"] == "delegate_done"]
+        assert dd and dd[-1]["ok"] and s.app._speech_q.qsize() >= 1  # it did wait in the queue
+        s.app.speak("This one is not the task's.")
+        end_unlock(s)
+        if periodic:
+            await asyncio.sleep(0.1)
+            assert not any("bank" in x for x in list(s.app._speech_q._queue))      # gone from the queue at once
+        s.app.tts.simulate_time = False
+        s.app.tts.cancel()
+        await _until(lambda: any("not the task's" in x for x in s.said))
+        await asyncio.sleep(0.1)
+        _no_secret(s, tmp_path)
+        assert _bg_notices(s) == [S.bg_unlock_notice("mail")]
+        assert any(e["kind"] == "delegate_cancelled" and e["reason"] == S.BG_UNLOCK_ENDED for e in s.app.events)
+        order = [x for x in s.said if "after it" in x or "not the task's" in x or "longer sentence" in x]
+        assert len(order) == 3 and "longer" in order[0] and "after it" in order[1], s.said    # the rest is said, in order
+        assert not s.body.devices.tasks.open()
+        await s.close()
+    run(main())
+
+
+def _expire(s):
+    s.app.policy._unlock_until = s.app.policy.clock() - 1.0
+
+
+def _relock(s):
+    s.app.policy.lock()
+    s.app.policy.unlock_owner("local_page")
+
+
+def test_a_result_waiting_in_the_speech_queue_is_dropped_at_the_lock(tmp_path):
+    _queued(tmp_path, lambda s: s.app.policy.lock())
+
+
+def test_a_waiting_result_is_dropped_when_the_unlock_runs_out(tmp_path):
+    _queued(tmp_path, _expire)
+
+
+def test_a_waiting_result_is_dropped_after_a_lock_and_a_new_unlock(tmp_path):
+    _queued(tmp_path, _relock)
+
+
+def test_a_waiting_result_is_checked_again_just_before_it_is_said(tmp_path):
+    _queued(tmp_path, lambda s: s.app.policy.lock(), periodic=False)
+
+
+def test_a_waiting_result_is_said_while_the_same_unlock_lasts(tmp_path):
+    async def main():
+        s = await stack(tmp_path, _scripts(wait=0.2), owner=True)
+        s.app.tts.simulate_time = True
+        await s.app.hear("read my newest mail in the background")
+        s.app.speak(LONG)
+        await s.app.background_done(20)
+        s.app.policy.unlock_owner("local_page")                      # the same unlock, extended
+        await asyncio.sleep(0.05)
+        s.app.tts.simulate_time = False
+        s.app.tts.cancel()
+        await _until(lambda: any("landlord" in x for x in s.said))
+        assert _bg_notices(s) == []
+        await s.close()
+    run(main())
+
+
+def test_a_result_being_said_at_the_lock_is_cut(tmp_path):
+    """The words already said cannot be taken back: the notice says that the robot stopped, not that nothing was said."""
+    async def main():
+        s = await stack(tmp_path, _scripts(wait=0.1), owner=True)
+        cuts = []
+        s.app.tts.simulate_time = True
+        real = s.app.tts.cancel
+        s.app.tts.cancel = lambda: (cuts.append(1), real())
+        await s.app.hear("read my newest mail in the background")
+        await s.app.background_done(20)
+        await _until(lambda: any("landlord" in x for x in s.said))
+        s.app.policy.lock()
+        await _until(lambda: cuts, 1.0)
+        await asyncio.sleep(0.05)
+        assert len(cuts) == 1 and not s.app._speaking and _bg_notices(s) == [S.bg_cut_notice("mail")]
+        assert not any(w in _bg_notices(s)[0] for w in SECRET_WORDS + ("Nothing",))
+        await s.close()
+    run(main())
+
+
+def test_a_result_that_ends_during_a_turn_is_not_kept_in_the_turns_record(tmp_path):
+    """The turn that handed the task over still runs when the task ends: its record, written after the lock, does not
+    hold the result."""
+    async def main():
+        scripts = _scripts(wait=0.1)
+        scripts[0] += [("sleep", 1.5), ("text", "Anything else?")]
+        s = await stack(tmp_path, scripts, owner=True)
+        s.app.tts.simulate_time = True
+        s.app.speak(LONG)
+        turn = asyncio.create_task(s.app.hear("read my newest mail in the background"))
+        await _until(lambda: any(e["kind"] == "delegate_done" and e["ok"] for e in s.app.events))
+        assert s.app._turn_active and s.app._speech_q.qsize() >= 1
+        s.app.policy.lock()
+        res = await turn
+        assert res.spoken and not any("bank" in x for x in res.spoken), res.spoken
+        s.app.tts.simulate_time = False
+        s.app.tts.cancel()
+        await asyncio.sleep(0.2)
+        _no_secret(s, tmp_path)
+        await s.close()
+    run(main())
+
+
+def _lock_in_board_update(tmp_path, periodic, state="done", delay=0.3):
+    async def main():
+        s = await stack(tmp_path, _scripts(wait=0.2), owner=True)
+        real, hits = s.app.toolbox.call_tool, []
+        if not periodic:
+            s.app._cancel_background = lambda why: None
+
+        async def slow(name, args):
+            if name == "task" and args.get("state") == state:
+                hits.append(1)
+                await asyncio.sleep(0.05)
+                s.app.policy.lock()                                 # the lock lands while the board is updated
+                await asyncio.sleep(delay)
+            return await real(name, args)
+        s.app.toolbox.call_tool = slow
+        await s.app.hear("read my newest mail in the background")
+        await s.app.background_done(20)
+        await s.app.speech_done()
+        await asyncio.sleep(0.2)
+        assert hits == [1]
+        _check_nothing_kept(s, list(s.said), tmp_path)
+        assert s.body.devices.tasks.finished[-1]["state"] == "failed"
+        n = [e for e in s.app.events if e["kind"] == "delegate_done"]
+        assert len(n) == 1
+        assert sum(e["kind"] == "delegate_cancelled" for e in s.app.events) == 1
+        await s.close()
+    run(main())
+
+
+def test_a_lock_during_the_board_update_leaves_the_notice_the_event_and_a_closed_task(tmp_path):
+    _lock_in_board_update(tmp_path, periodic=True)
+
+
+def test_a_lock_during_the_board_update_is_seen_without_the_periodic_check(tmp_path):
+    _lock_in_board_update(tmp_path, periodic=False)
+
+
+def test_a_board_update_that_hangs_is_given_up_after_the_lock(tmp_path, monkeypatch):
+    monkeypatch.setattr(S, "BG_BOARD_WAIT_S", 0.2)
+    _lock_in_board_update(tmp_path, periodic=True, delay=60)
+
+
+def test_a_lock_while_the_task_is_being_handed_over_starts_nothing(tmp_path):
+    async def main():
+        s = await stack(tmp_path, _scripts(wait=0.2), owner=True)
+        real = s.app.toolbox.call_tool
+
+        async def slow(name, args):
+            r = await real(name, args)
+            if name == "task" and args.get("state") == "start":
+                s.app.policy.lock()
+                await asyncio.sleep(0.05)
+            return r
+        s.app.toolbox.call_tool = slow
+        await s.app.hear("read my newest mail in the background")
+        await asyncio.sleep(0.5)
+        assert s.app._bg is None and not s.body.devices.tasks.open()
+        assert not any(e["kind"] == "delegate" for e in s.app.events)
+        _no_secret(s, tmp_path)
+        r = await s.app._delegate_tool({"task": "read my newest mail", "label": "mail"})     # locked before it got here
+        assert r["is_error"] and s.app._bg is None
+        await s.close()
+    run(main())
+
+
+def test_the_task_itself_is_cancelled_at_the_lock_not_only_its_result(tmp_path):
+    """M7-106: decision 19 says cancelled: the worker, which would run for 6 more seconds, has ended (its model
+    connection is closed) within a moment of the lock, and none of its later steps runs."""
+    async def main():
+        scripts = _scripts()
+        scripts[1] = [("sleep", 0.2), ("sleep", 6.0), ("tool", "body.task", {"state": "progress", "label": "late"}),
+                      ("text", SECRET)]
+        s = await stack(tmp_path, scripts, owner=True)
+        await s.app.hear("read my newest mail in the background")
+        await asyncio.sleep(0.3)
+        assert not s.app._bg.done()
+        s.app.policy.lock()
+        await _until(s.app._bg.done, 1.0)
+        assert not any(e["kind"] == "tool_start" and "late" in json.dumps(e) for e in s.app.events)
+        _check_nothing_kept(s, list(s.said), tmp_path)
+        await s.close()
+    run(main())
+
+
+def test_a_question_of_the_background_task_is_not_asked_after_the_lock(tmp_path):
+    """The worker's own permission question holds the first words of what it would send: waiting in the queue at the
+    lock, it is dropped like the result."""
+    async def main():
+        s = await stack(tmp_path, _scripts(wait=3.0), owner=True)
+        s.app.tts.simulate_time = True
+        await s.app.hear("read my newest mail in the background")
+        s.app.speak(LONG)
+        ask = asyncio.create_task(s.app._bg_can_use_tool("mcp__mail__send_email", {"to": "Sam", "body": "zebra42"}))
+        await _until(lambda: any(e["kind"] == "confirm_asked" for e in s.app.events))
+        s.app.policy.lock()
+        await asyncio.sleep(0.1)
+        s.app.tts.simulate_time = False
+        s.app.tts.cancel()
+        await asyncio.sleep(0.2)
+        assert not any("zebra42" in x for x in s.said), s.said
+        s.app._confirm_future.set_result(True)                        # even a yes lets nothing through now
+        assert (await ask).behavior == "deny"
+        # the same question from the person's own turn is an ordinary one
+        assert type(s.app._owner_speech("x", "mail")) is S.OwnerSpeech
+        await s.close()
+    run(main())
+
+
+def test_a_tool_call_of_the_task_that_arrives_after_the_lock_is_not_run(tmp_path):
+    """Allowed a moment before the lock, run a moment after it: nothing is stored or logged."""
+    async def main():
+        s = await stack(tmp_path, _scripts(wait=3.0), owner=True)
+        s.app._cancel_background = lambda why: None                   # before the periodic check gets to it
+        await s.app.hear("read my newest mail in the background")
+        await asyncio.sleep(0.1)
+        tools = s.app._bg_handlers
+        assert "bg.body.task" in tools and any(k.startswith("memory.") for k in tools), sorted(tools)
+        assert not (await tools["bg.body.task"]({"state": "progress", "label": "mail", "progress": 0.5})).get("is_error")
+        s.app.policy.lock()
+        n = len(s.app.events)
+        for name in tools:
+            r = await tools[name]({"text": SECRET, "label": SECRET, "state": "progress", "file": "people"})
+            assert r["is_error"] and "unlock has ended" in r["content"][0]["text"], name
+        assert not any(e["kind"] in ("tool_start", "tool_end") for e in s.app.events[n:])
+        _no_secret(s, tmp_path)
+        s.app._bg.cancel()
+        await s.close()
+    run(main())

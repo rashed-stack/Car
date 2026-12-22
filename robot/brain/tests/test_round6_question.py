@@ -62,14 +62,16 @@ ROWS = [
      'I\'ll add to the cart through shop: "coffee pods, 50"; it can be undone. ' + CROWN_EN,
      "سأضيف هذا إلى السلة في المتجر: «كبسولات قهوة، 50»، ويمكن التراجع عن ذلك. " + CROWN_AR),
     ("mcp__homeassistant__lock_lock", {"entity_id": "lock.front_door"}, {}, "crown_or_phone",
-     "I'll lock the front door through home assistant; it can be undone. " + CROWN_EN,
-     "سأقفل «front door» عبر نظام المنزل، ويمكن التراجع عن ذلك. " + CROWN_AR),
+     # round 7, fix round 1 (the lead's N9): "it can be undone" is never said about a security device or a device with
+     # no row (rows 6 to 8 said it before)
+     "I'll lock the front door through home assistant; it can't be undone. " + CROWN_EN,
+     "سأقفل «front door» عبر نظام المنزل، ولا يمكن التراجع عن ذلك. " + CROWN_AR),
     ("mcp__homeassistant__lock_unlock", {"entity_id": "lock.front_door"}, {}, "phone",
-     "I'll unlock the front door through home assistant; it can be undone. " + PHONE_EN,
-     "سأفتح قفل «front door» عبر نظام المنزل، ويمكن التراجع عن ذلك. " + PHONE_AR),
+     "I'll unlock the front door through home assistant; it can't be undone. " + PHONE_EN,
+     "سأفتح قفل «front door» عبر نظام المنزل، ولا يمكن التراجع عن ذلك. " + PHONE_AR),
     ("mcp__homeassistant__cover_open", {"entity_id": "cover.garage_door"}, {}, "phone",
-     "I'll open the garage door through home assistant; it can be undone. " + PHONE_EN,
-     "سأفتح «garage door» عبر نظام المنزل، ويمكن التراجع عن ذلك. " + PHONE_AR),
+     "I'll open the garage door through home assistant; it can't be undone. " + PHONE_EN,
+     "سأفتح «garage door» عبر نظام المنزل، ولا يمكن التراجع عن ذلك. " + PHONE_AR),
     # fix round 6 (U04): the snapshot saves a picture to a file; it shows nothing (was "I'll show the porch camera")
     ("mcp__homeassistant__camera_snapshot", {"entity_id": "camera.porch"}, {}, "phone",
      "I'll save a picture from the porch camera through home assistant; it can't be undone. " + PHONE_EN,
@@ -174,9 +176,11 @@ def test_q_unknown_tool_no_guess():
 
 
 def test_q_arabic_script_rule():
-    """Every Arabic question of the table passes the harness's rule of at most 2 Latin words.
-    Round 7 (R04): a device's own Latin name is kept whole up to 4 words (it was cut to 2, which could name another
-    device); longer, the first 3 words and a trailing number."""
+    """The Arabic questions of the table above hold at most 2 Latin words, the evaluation harness's rule
+    (persona/evals/run.py). A device's own Latin name may hold more, and such a question does NOT pass that rule: round
+    7 (R04) raised this test's bound for a device name from 2 words to 4 (cut to 2, a name could be another device's),
+    and fix round 1 (N8) says a longer name whole when its short form is another row's. Longer names that collide with
+    none: the first 3 words and a trailing number."""
     for tool, inp, ar_inp, by, *_ in ROWS:
         q = S.confirm_question_text(R(tool, {**inp, **ar_inp}, "r", "owner", by), "ar")
         assert len(latin_words(q)) <= 2, (latin_words(q), q)

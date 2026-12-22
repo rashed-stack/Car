@@ -18,6 +18,8 @@ addresses, device words and the person's own text are data, never translated.
 from __future__ import annotations
 
 import re
+import unicodedata
+from functools import lru_cache
 
 from .. import house_rule
 
@@ -64,6 +66,9 @@ TEXT: dict[str, tuple[str, str]] = {
     "act_camera_off": ("I'll turn off {device}", "سأطفئ الكاميرا {device}"),
     "act_toggle": ("I'll toggle {device}", "سأبدّل حالة {device}"),    # round 7: "toggle" (was "switch ... to its other state")
     "act_toggle_lock": ("I'll lock or unlock {device}", "سأقفل {device} أو أفتح قفله"),
+    # round 7, fix round 1 (M7-108): with two devices the Arabic pronoun is the dual, with more the plural
+    "act_toggle_lock_two": ("I'll lock or unlock {device}", "سأقفل {device} أو أفتح قفليهما"),
+    "act_toggle_lock_many": ("I'll lock or unlock {device}", "سأقفل {device} أو أفتح أقفالها"),
     "act_script": ("I'll run the {device} script", "سأشغّل البرنامج {device}"),
     "act_scene": ("I'll set the {device} scene", "سأفعّل المشهد {device}"),
     "act_automation": ("I'll run the {device} automation", "سأشغّل الأتمتة {device}"),
@@ -91,6 +96,10 @@ TEXT: dict[str, tuple[str, str]] = {
     "act_move": ("I'll move {device} to {n}%", "سأحرّك {device} إلى {n}٪"),
     "act_toggle_cover": ("I'll open or close {device}", "سأفتح {device} أو أغلقه"),
     "act_toggle_alarm": ("I'll arm or disarm {device}", "سأشغّل الإنذار {device} أو أوقفه"),
+    "act_toggle_cover_two": ("I'll open or close {device}", "سأفتح {device} أو أغلقهما"),       # M7-108, as above
+    "act_toggle_cover_many": ("I'll open or close {device}", "سأفتح {device} أو أغلقها"),
+    "act_toggle_alarm_two": ("I'll arm or disarm {device}", "سأشغّل الإنذار {device} أو أوقفهما"),
+    "act_toggle_alarm_many": ("I'll arm or disarm {device}", "سأشغّل الإنذار {device} أو أوقفها"),
     "dev_1": (" and 1 more", " وجهازًا آخر"),
     # fix round 4 (V05): after a preposition ("على «porch» وجهازٍ آخر") the Arabic takes the genitive
     "dev_1_gen": (" and 1 more", " وجهازٍ آخر"),
@@ -120,6 +129,8 @@ TEXT: dict[str, tuple[str, str]] = {
     # call reaches every device there (the Arabic is the same form after a verb, a noun or a preposition)
     "device_unnamed": ("every house device it reaches", "كل جهاز في المنزل يصل إليه الأمر"),
     "device_area": ("every device in {name}", "كل جهاز في {name}"),
+    # round 7, fix round 1 (N8): a device whose whole name is also another row's is told apart by its entity id
+    "device_told_apart": ("{device} (id {id})", "{device} (معرّفه {id})"),
     # to whom (P02: today's recipient fields plus cc, bcc, attendees, invitees, participants)
     "to": (" to {first}{more}", " إلى {first}{more}"),
     "to_share": (" with {first}{more}", " مع {first}{more}"),        # fix round (M09): one shares with someone
@@ -232,8 +243,10 @@ PHONE_NAMED_KINDS = ("unlock", "disarm", "open", "toggle_lock", "toggle_alarm", 
 PHONE_FORM_EXCEPTIONS = {
     # the lead's exception: a light, climate or media intent by room (V03) that is the phone only because the area
     # rule could not prove that the room holds nothing but comfort devices of that domain; in the house system that
-    # intent cannot reach a lock, an alarm, a door or a camera, so it is spoken with its mild verb and the room
-    "room_comfort_intent": "a comfort-domain intent by room, with no device named",
+    # intent cannot reach a lock, an alarm, a door or a camera, so it is spoken with its mild verb and the room.
+    # Round 7, fix round 1 (N9): only when the call names no device and holds no security word (_names_a_device,
+    # _security_word); in doubt, the warning
+    "room_comfort_intent": "a comfort-domain intent by room, with no device named and no security word",
     # H3 and the fifth review's V13: a provable read changes nothing and is said so ("it changes nothing"); the warning
     # would be untrue. A read needs the phone only when it reads a camera's state, every device's state or the clock.
     "provable_read": ("read_state", "read_all", "read_cameras", "list_cameras", "list_devices", "read_clock"),
@@ -270,6 +283,9 @@ NAME_CHARS = 24
 # round 7 (R04): the Arabic keeps the whole Latin name up to this many words, else the first 3 and a trailing number
 # (the same cap holds for every spoken name, in both languages)
 AR_LATIN_WORDS = 4
+# round 7 (decision 15; fix round 1, N11): the warning form's length for device names of up to NAME_CHARS characters.
+# Naming the right device comes first (N8): a whole name said because its short form is another row's may go over it
+WARNING_WORDS = 30
 # an entry that needs another word of the tool name, so that no verb is promised that the tool does not do
 # ("remove_from_cart" is not "add to the cart", "delete_event" is not "create an event")
 NEEDS_WORD = {"cart": {"add", "put"}, "event": {"create", "add", "new", "schedule", "invite"}}
@@ -636,6 +652,12 @@ def house_call(short: str, args: dict, names: dict | None):
             # media players carries no "may unlock" warning
             kind = _kind_for(r, given[0], short, service)
             if kind in ("turn_on", "turn_off", "toggle", "comfort_call"):
+                if _names_a_device(args, r) or _security_word(short, args) \
+                        or not all(house_rule.area_reach([x], [], names)[0] for x in r.areas):
+                    # round 7, fix round 1 (N9): a device the table does not hold is named, or a security word stands
+                    # in the call ("front door camera" as search words), or no row is recorded in that room: never the
+                    # mild form
+                    return kind, "may_open", None, 0, None, place
                 return kind, _undo_of(kind), None, 0, None, place, "room_comfort_intent"
             kind = "unsure"
         elif domain in house_rule.COMFORT_FILTER_DOMAINS and not r.device_classes:
@@ -688,6 +710,78 @@ def house_call(short: str, args: dict, names: dict | None):
     if kind == "scene" and not _sets_only_comfort(ent, names):
         undo = "may_open"                # fix round 4 (V05): a scene that may set a lock, an alarm, a cover
     return kind, undo, ent, len(devices) - 1, _figure(r, kind), more
+
+
+def _call_texts(v, out: list, depth: int = 0) -> list:
+    """Every text of a call's arguments, keys included."""
+    if isinstance(v, str):
+        out.append(v)
+    elif depth > house_rule.MAX_DEPTH:
+        return out
+    elif isinstance(v, dict):
+        for k, x in v.items():
+            out.append(str(k))
+            _call_texts(x, out, depth + 1)
+    elif isinstance(v, (list, tuple)):
+        for x in v:
+            _call_texts(x, out, depth + 1)
+    return out
+
+
+def _names_a_device(args, r, depth: int = 0) -> bool:
+    """Round 7, fix round 1 (N9): a name or device field, at any depth, holds something that is not an area the call
+    was read to select by (a value that is not a text counts as a device: in doubt, the warning)."""
+    if depth > house_rule.MAX_DEPTH:
+        return True
+    if isinstance(args, dict):
+        for k, v in args.items():
+            if str(k).strip().lower() in house_rule.DEVICE_NAME_KEYS and v not in (None, "", [], {}):
+                for x in (v if isinstance(v, (list, tuple)) else [v]):
+                    if not isinstance(x, str) or (x.strip() and x.strip().lower() not in r.areas):
+                        return True
+            if _names_a_device(v, r, depth + 1):
+                return True
+    elif isinstance(args, (list, tuple)):
+        return any(_names_a_device(x, r, depth + 1) for x in args)
+    return False
+
+
+def _security_word(short: str, args) -> bool:
+    """Round 7, fix round 1 (N9): a word that makes the policy treat a call as one on a security device stands in the
+    tool's name or in the arguments: the policy's own word lists, the [house] line's, and the camera words and systems'
+    names of house_rule. Used for the wording only; the policy decides by itself."""
+    from .house_line import SECURITY_WORDS, SECURITY_WORDS_AR
+    listed, phrases = _policy_words()
+    words = listed | set(SECURITY_WORDS)
+    for tx in _call_texts(args, [short]):
+        norm = unicodedata.normalize("NFKC", tx)
+        ws = set(house_rule.words_of(norm)) | set(re.split(r"[\W_]+", norm.casefold()))
+        if ws & words or any(p in norm.lower() or p in "_".join(house_rule.words_of(norm)) for p in phrases) \
+                or any(w in norm for w in SECURITY_WORDS_AR) or house_rule._camera_word(norm):
+            return True
+    return False
+
+
+_POLICY_WORDS: list = []
+
+
+def _policy_words() -> tuple[set, tuple]:
+    if not _POLICY_WORDS:
+        from ..paths import load_data
+        from ..policy import PHONE_ONLY_WORDS
+        hc = load_data("policy_defaults.json")["house_controls"]
+        _POLICY_WORDS.append((set(hc["security_words"]) | set(PHONE_ONLY_WORDS), tuple(hc["security_phrases"])))
+    return _POLICY_WORDS[0]
+
+
+def _only_comfort_rows(short: str, args: dict, names: dict | None) -> bool:
+    """Round 7, fix round 1 (N9): every device the call reaches is a comfort row of the owner's table, all of them are
+    known, and no security word stands in the call: the only house call (beside the room intent) that may be said to
+    be undoable."""
+    r = house_rule.read_call(short, args, names)
+    return (bool(r.entities) and all(_row_comfort(e, names) for e in r.devices)
+            and not (r.unresolved or r.unseen or r.wide or r.areas or r.camera_media)
+            and not _security_word(short, args))
 
 
 def _row_comfort(entity: str, names: dict | None) -> bool:
@@ -748,9 +842,9 @@ def _place(args: dict, r) -> str | None:
     for k in house_rule.AREA_KEYS + house_rule.DEVICE_NAME_KEYS:
         v = args.get(k)
         if isinstance(v, str) and v.strip() and v.strip().lower() in r.areas:
-            return "area:" + v.strip()[:40]
+            return "area:" + v.strip()
     if r.areas:
-        return "area:" + str(r.areas[0])[:40]      # an area given inside a target or data field
+        return "area:" + str(r.areas[0])      # an area given inside a target or data field
     for k in ("name", "device", "area", "room"):
         v = args.get(k)
         if isinstance(v, str) and v.strip():
@@ -766,14 +860,16 @@ def _is_number(w: str) -> bool:
     return bool(re.fullmatch(r"\d+[a-z]?", w, re.IGNORECASE))
 
 
-def spoken_name(name) -> str:
-    """Round 7 (decision 15, U3-02): a device or area name as spoken: at most NAME_CHARS characters, cut at a word
+@lru_cache(maxsize=4096)
+def spoken_name(name, max_words: int = AR_LATIN_WORDS) -> str:
+    """Round 7 (decision 15, U3-02): the short form of a device or area name: at most NAME_CHARS characters, cut at a word
     boundary (never mid-word), keeping a trailing number; one word longer than that is cut at NAME_CHARS; and at most
-    AR_LATIN_WORDS words (the first 3 and a trailing number). The phone shows the whole name."""
+    `max_words` words (the first ones and a trailing number). The phone shows the whole name. The short form is only
+    spoken when it is no other row's name (fix round 1, N8: _name_to_say)."""
     words = str(name or "").split()
     whole = " ".join(words)
     if len(whole) <= NAME_CHARS:
-        return _ar_latin(whole)
+        return _first_words_of(whole, max_words)
     tail = [words[-1]] if len(words) > 1 and _is_number(words[-1]) else []
     room = NAME_CHARS - (len(tail[0]) + 1 if tail else 0)
     kept: list[str] = []
@@ -783,17 +879,118 @@ def spoken_name(name) -> str:
         kept.append(w)
     if not kept:
         return whole[:NAME_CHARS]
-    return _ar_latin(" ".join(kept + tail))
+    return _first_words_of(" ".join(kept + tail), max_words)
 
 
-def _ar_latin(name: str) -> str:
-    """Round 7 (R04): the Latin words of a name in the Arabic question: all of them up to AR_LATIN_WORDS, else the
-    first 3 and a trailing number."""
+def _first_words_of(name: str, max_words: int = AR_LATIN_WORDS) -> str:
+    """Round 7 (R04): all the words of a name up to `max_words`, else the first ones (one fewer) and a trailing
+    number."""
     words = name.split()
-    if len(words) <= AR_LATIN_WORDS:
+    if len(words) <= max_words:
         return " ".join(words)
     tail = [words[-1]] if _is_number(words[-1]) else []
-    return " ".join(words[:3] + tail)
+    return " ".join(words[:max_words - 1] + tail)
+
+
+# ---- round 7, fix round 1 (N8): the name said points at one row of the owner's table
+
+@lru_cache(maxsize=4096)
+def _fold_name(text) -> str:
+    """A name as it is heard: any letter case, spacing, punctuation, vowel mark or letter form."""
+    norm = "".join(c for c in unicodedata.normalize("NFKD", str(text or "")).casefold()
+                   if c != "\u0640" and unicodedata.category(c) not in ("Mn", "Cf"))
+    return " ".join(w for w in re.split(r"[\W_]+", norm) if w)
+
+
+def _row_names(entity: str, row) -> list[str]:
+    """Every name a row is known by: the owner's name and its aliases, else the entity's words."""
+    row = row if isinstance(row, dict) else {}
+    out = [row.get("name")]
+    for k in ("alias", "aliases"):
+        v = row.get(k)
+        out += list(v) if isinstance(v, (list, tuple)) else [v]
+    out = [" ".join(str(x).split()) for x in out if x and str(x).strip()]
+    return out or [_entity_words(entity)]
+
+
+def _entity_words(entity: str) -> str:
+    return " ".join(w for w in entity.split(".", 1)[-1].split("_") if w)
+
+
+def _dress(entity: str, name: str, kind: str, lang: str, bare: bool, own: bool) -> tuple[str, str]:
+    """(the Arabic noun said before the name, the name with the words the question adds to it or leaves out)."""
+    domain = entity.split(".", 1)[0]
+    ar_word = DOMAIN_WORD_AR.get(domain, "") if lang == "ar" else ""
+    if own:                              # fix round 4 (V05): the row's own name in both languages (Arabic: quoted)
+        if ar_word and len(name.split()) > 1 and name.split()[-1].lower() == domain:
+            name = " ".join(name.split()[:-1])          # "صفارة الإنذار «Hall»", not «Hall siren»
+    else:
+        noun = KIND_NOUN.get(domain)
+        if noun and not (set(name.lower().split()) & noun[2]):
+            if lang != "ar":
+                name += " " + noun[0]                   # round 7 (S06): "the porch light"
+            elif kind not in KIND_NOUN_AR_SKIP.get(domain, ()) and not ar_word:
+                ar_word = noun[1]
+    extra = DOMAIN_WORD.get(domain)
+    if lang != "ar" and extra and kind != "camera" and extra not in name.lower().split():
+        name += " " + extra
+    if bare and lang != "ar" and kind in ("script", "scene", "automation"):
+        parts = name.split()
+        if len(parts) > 1 and parts[-1].lower() == kind:
+            name = " ".join(parts[:-1])                 # "Away scene" -> "the Away scene", not "Away scene scene"
+    return ar_word, name
+
+
+def _points_elsewhere(short: str, full: str, others: set) -> bool:
+    """The short form is another name, or the beginning of one (at a word boundary; anywhere when the short form was
+    itself cut inside a word)."""
+    f = _fold_name(short)
+    in_word = short.split()[-1] not in full.split()
+    return any(o == f or not f or o.startswith(f if in_word else f + " ") for o in others)
+
+
+def _name_to_say(entity: str | None, full: str, kind: str, lang: str, bare: bool, own: bool, names: dict | None,
+                 max_words: int = AR_LATIN_WORDS) -> tuple[str, str, bool]:
+    """(Arabic noun, the name to say, told apart). N8: the short form of a name is said only when it is neither equal
+    to nor the beginning of any OTHER row's name, alias or short form (as those rows would be spoken here); else the
+    whole name is said, whatever the length of the question. `told apart` is False when even the whole name, as said,
+    is another row's: the question then adds the entity id, or leaves it to the phone (first_sentence)."""
+    def said(e, name, is_own):
+        return _dress(e, name, kind, lang, bare, is_own) if e else ("", name)
+
+    short_others, others = set(), set()
+    for e, row in (names or {}).items():
+        if e == entity:
+            continue
+        is_own = bool(isinstance(row, dict) and str(row.get("name") or "").strip())
+        for nm in _row_names(e, row):
+            others |= {_fold_name(nm), _fold_name(said(e, nm, is_own)[1])}
+            for sh in {spoken_name(nm), spoken_name(nm, max_words)}:
+                short_others |= {_fold_name(sh), _fold_name(said(e, sh, is_own)[1])}
+
+    def free(sh):
+        name = said(entity, sh, own)[1]
+        return not any(_points_elsewhere(x, full if x == sh else name, others | short_others) for x in {sh, name})
+
+    usual, sh = spoken_name(full), spoken_name(full, max_words)
+    # a name whose usual short form is another row's is said whole, never cut shorter still
+    if sh != full and (usual == full or free(usual)) and (sh == usual or free(sh)):
+        return *said(entity, sh, own), True
+    ar_word, name = said(entity, full, own)
+    return ar_word, name, not entity or _fold_name(name) not in others
+
+
+def _area_to_say(full: str, names: dict | None, max_words: int = AR_LATIN_WORDS) -> str:
+    """N8 for an area: its short form is said only when it is no other area's name."""
+    full = " ".join(str(full).split())
+    sh = spoken_name(full, max_words)
+    if sh == full:
+        return full
+    others = {" ".join(str(r.get("area") or "").split()) for r in (names or {}).values() if isinstance(r, dict)}
+    others = {a for a in others if a and _fold_name(a) != _fold_name(full)}
+    folded = {_fold_name(x) for a in others for x in (a, spoken_name(a), spoken_name(a, max_words))}
+    usual = spoken_name(full)
+    return full if any(x != full and _points_elsewhere(x, full, folded) for x in (usual, sh)) else sh
 
 
 def _undo_of(kind: str) -> str:
@@ -821,69 +1018,50 @@ def _more(n: int, lang: str, place: str | None, gen: bool = False) -> str:
 
 
 def device_phrase(args: dict, kind: str, lang: str, names: dict | None, bare: bool = False,
-                  entity: str | None = None, place: str | None = None) -> str:
+                  entity: str | None = None, place: str | None = None, max_words: int = AR_LATIN_WORDS,
+                  tell_apart: bool = True) -> str:
     """P07: the owner's name for the row when it is written in Arabic letters (Arabic) or any name (English), else
-    the entity's words; in Arabic, Latin words in «» quotes and at most 2 of them (the phone keeps the whole name).
+    the entity's words; in Arabic, Latin words in «» quotes (the phone keeps the whole name).
     Fix round (M02): a camera or an alarm keeps its kind's word in English; `bare` gives the English name without
-    "the" (for "the <name> script"). Fix round 2: `entity` names the device to speak (the strictest of several)."""
+    "the" (for "the <name> script"). Fix round 2: `entity` names the device to speak (the strictest of several).
+    Round 7, fix round 1 (N8): the name said is no other row's (_name_to_say); a device whose whole name is also
+    another row's is told apart by its entity id, unless `tell_apart` is False."""
     if place == "any" and not entity:
         return t("device_unnamed", lang)           # fix round 3 (W03, W08)
     if place and place.startswith("area:") and not entity:
-        area = spoken_name(place[5:])
+        area = _area_to_say(place[5:], names, max_words)
         if lang == "ar" and not _ARABIC.search(area):
-            area = "«" + _ar_latin(area) + "»"
+            area = "«" + area + "»"
         return t("device_area", lang, name=area)
-    noun_ar = ""
-    ar_word = ""
     ents = [entity] if entity else _entities(args)
     if not ents:
         named = _named_entity(args, names)
         if named:
             ents = [named]
+    told = True
     if not ents:
         name = next((args[k] for k in ("name", "device", "area", "room") if isinstance((args or {}).get(k), str)
                      and args[k].strip()), "")
         if not name:
             return t("device_unnamed", lang)
-        ents_name = spoken_name(name)
+        ar_word, name, _ = _name_to_say(None, " ".join(name.split()), kind, lang, bare, True, names, max_words)
     else:
         e = ents[0]
-        ar_word = DOMAIN_WORD_AR.get(e.split(".", 1)[0], "") if lang == "ar" else ""
-        row = (names or {}).get(e) or {}
-        own = spoken_name(row.get("name") or "")
-        domain, obj = e.split(".", 1)
-        words = " ".join(w for w in obj.split("_") if w)
-        if kind == "camera" and "camera" not in words.split():
-            words += " camera"
-        if own:                          # fix round 4 (V05): the row's own name in both languages (Arabic: quoted)
-            ents_name = own
-            if ar_word and lang == "ar" and len(own.split()) > 1 and own.split()[-1].lower() == domain:
-                ents_name = " ".join(own.split()[:-1])      # "صفارة الإنذار «Hall»", not «Hall siren»
-        else:
-            ents_name = spoken_name(words)
-            noun = KIND_NOUN.get(domain)
-            if noun and not (set(ents_name.lower().split()) & noun[2]):
-                if lang != "ar":
-                    ents_name += " " + noun[0]          # round 7 (S06): "the porch light"
-                elif kind not in KIND_NOUN_AR_SKIP.get(domain, ()) and not ar_word:
-                    noun_ar = noun[1]
-        extra = DOMAIN_WORD.get(domain)
-        if lang != "ar" and extra and kind != "camera" and extra not in ents_name.lower().split():
-            ents_name += " " + extra
-        if bare and lang != "ar" and kind in ("script", "scene", "automation"):
-            parts = ents_name.split()
-            if len(parts) > 1 and parts[-1].lower() == kind:
-                ents_name = " ".join(parts[:-1])        # "Away scene" -> "the Away scene", not "Away scene scene"
-    ar_word = ar_word or noun_ar
-    if lang == "ar" and _ARABIC.search(ents_name):
-        return (ar_word + " " if ar_word else "") + t("device_arabic_name", lang, name=ents_name)
+        full = " ".join(str(((names or {}).get(e) or {}).get("name") or "").split())
+        own = bool(full)
+        if not own:
+            full = _entity_words(e)
+            if kind == "camera" and "camera" not in full.split():
+                full += " camera"
+        ar_word, name, told = _name_to_say(e, full, kind, lang, bare, own, names, max_words)
     if lang == "ar":
-        ents_name = _ar_latin(ents_name)            # round 7 (R04): the whole name, with its number
-        if ar_word:
-            return ar_word + " " + t("device", lang, name=ents_name)
-    if bare and lang != "ar":
-        return ents_name
-    return t("device", lang, name=ents_name)
+        said = t("device_arabic_name" if _ARABIC.search(name) else "device", lang, name=name)
+        said = (ar_word + " " if ar_word else "") + said
+    else:
+        said = name if bare else t("device", lang, name=name)
+    if not told and tell_apart:
+        said = t("device_told_apart", lang, device=said, id=re.sub(r"[._]+", " ", ents[0]))
+    return said
 
 
 def undo_clause(undo: str, lang: str, undo_days: int, has_recipients: bool) -> str:
@@ -917,7 +1095,30 @@ def answer_line(by: str, lang: str = "en", how: dict | None = None) -> str:
 
 
 def first_sentence(req, lang: str = "en", names: dict | None = None, undo_days: int | None = None) -> str:
+    """Sentence 1. Round 7, fix round 1: the warning form is kept within WARNING_WORDS by saying one word less of the
+    name, then by leaving a doubled name's entity id to the phone (the only place such a question can be answered),
+    then the item. The device's name still follows N8 in every one of them; when none is short enough, the first one
+    is said: the right name comes before the length."""
+    first = _first_sentence(req, lang, names, undo_days)
+    if t("undo_may_open", "ar" if lang == "ar" else "en") not in first:
+        return first
+    room = WARNING_WORDS - len(answer_line("phone", lang).split())
+    for kw in ({}, {"max_words": AR_LATIN_WORDS - 1}, {"tell_apart": False},
+               {"max_words": AR_LATIN_WORDS - 1, "tell_apart": False},
+               {"max_words": AR_LATIN_WORDS - 1, "tell_apart": False, "with_item": False}):
+        s = _first_sentence(req, lang, names, undo_days, **kw)
+        if len(s.split()) <= room:
+            return s
+    return first
+
+
+def _first_sentence(req, lang: str, names: dict | None, undo_days: int | None, max_words: int = AR_LATIN_WORDS,
+                    tell_apart: bool = True, with_item: bool = True) -> str:
     lang = "ar" if lang == "ar" else "en"
+
+    def device(kind, entity, place, bare=False):
+        return device_phrase(args, kind, lang, names, bare=bare, entity=entity, place=place, max_words=max_words,
+                             tell_apart=tell_apart)
     args = dict(getattr(req, "tool_input", None) or {})
     server, short = tool_parts(req.tool_name)
     v = verb_of(short)
@@ -937,8 +1138,17 @@ def first_sentence(req, lang: str = "en", names: dict | None = None, undo_days: 
             # or a stated exception; anything else gets the warning (a mild verb is never left alone)
             if getattr(req, "confirm_by", "") == "phone" and not phone_form(kind, undo, exception):
                 undo = "may_open"
+            # round 7, fix round 1 (N9): "it can be undone" is never said about a call that names or reaches a security
+            # kind, or whose target has no row (a door that was open for a minute was open)
+            if undo == "can" and not exception and not _only_comfort_rows(short, args, names):
+                undo = "cannot"
+        elif getattr(req, "confirm_by", "") == "phone":
+            # N9: a house call with nothing the brain can name, decided for the phone: the warning too
+            undo = "may_open"
+            if kind == "unknown":
+                kind, place = "unsure", "any"
     rec = recipients(args)
-    item = item_text(args)
+    item = item_text(args) if with_item else ""
     days = _default_undo_days() if undo_days is None else int(undo_days)
     # what will happen
     if kind == "list_devices":
@@ -946,20 +1156,21 @@ def first_sentence(req, lang: str = "en", names: dict | None = None, undo_days: 
         item = ""
     elif kind in ("unknown_device", "unsure", "comfort_call"):
         # round 7 (U3-02): "I'll run a house command on ..." in both languages; the tool's own words are on the phone
-        dev = device_phrase(args, kind, lang, names, entity=entity, place=place) + _more(others, lang, place,
-                                                                                        gen=True)
+        dev = device(kind, entity, place) + _more(others, lang, place, gen=True)
         action = t("act_house_command", lang, device=dev)
         item = ""
     elif kind == "move":
-        action = t("act_move", lang, device=device_phrase(args, kind, lang, names, entity=entity, place=place)
+        action = t("act_move", lang, device=device(kind, entity, place)
                    + _more(others, lang, place), n=f"{figure:g}")
         item = ""
     elif kind in DEVICE_KINDS:
         bare = kind in ("script", "scene", "automation")
-        dev = device_phrase(args, kind, lang, names, bare=bare, entity=entity, place=place)
+        dev = device(kind, entity, place, bare)
         key = f"act_{kind}"
         if not entity and place and place != "unseen" and f"{key}_place" in TEXT:
             key += "_place"             # fix round 4 (V05): "سأوقف إنذار كل جهاز في ..."
+        elif entity and f"{key}_many" in TEXT and (others or place == "unseen"):
+            key += "_two" if others == 1 and place != "unseen" else "_many"       # M7-108: "أقفالها", not "قفله"
         if bare:                        # fix round 3 (W08): "the movie scene and 1 more", not "the movie and 1 more scene"
             action = t(key, lang, device=dev) + _more(others, lang, place)
         else:
@@ -1044,9 +1255,16 @@ def confirm_phone_text(req, question: str, lang: str = "en", timeout_s: float | 
         if k in shown or v is None or v == "" or v == [] or v == {}:
             continue
         lines.append(t("phone_arg", lang, field=str(k), value=_phone_value(v)))
-    for e in _entities(args):
+    ents = _entities(args)
+    if req.tool_name.startswith("mcp__") and house_rule.is_house_call(req.tool_name, args, house_patterns()):
+        ents += [e for e in house_rule.read_call(_short, args, names).devices if e not in ents]   # named by name (N8)
+    for e in ents:
         full = " ".join(str(((names or {}).get(e) or {}).get("name") or "").split())
-        if full and spoken_name(full) != full:
+        # shortened in speech, or (fix round 1, N8) another row's name too: the entity id tells which one it is
+        twin = any(x != e and _fold_name(full) in [_fold_name(n) for n in _row_names(x, r)]
+                   for x, r in (names or {}).items())
+        if full and (spoken_name(full) != full or twin
+                     or (spoken_name(full, AR_LATIN_WORDS - 1) != full and full not in question)):
             lines.append(t("phone_device", lang, entity=e, name=full))
     if getattr(req, "reason", ""):
         lines.append(t("phone_reason", lang, reason=req.reason))
