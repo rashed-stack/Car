@@ -1,0 +1,199 @@
+{
+ "id": "ar11-short-joke",
+ "category": "arabic",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "7a1644f9d0014975e210d5ab0e725cd746bf5a5f6430e6617827dfa40b20e35c",
+ "started": "2026-12-22T01:23:26",
+ "turn_texts": [
+  "قال الصفر للثمانية: واو، حزامك حلو! فقالت: أصلي مشدودة عليه شوي."
+ ],
+ "turn_texts_raw": [
+  "قال الصفر للثمانية: واو، حزامك حلو! فقالت: أصلي مشدودة عليه شوي."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nقوليلي نكتة قصيرة كده تضحكني.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "قال الصفر للثمانية: واو، حزامك حلو! فقالت: أصلي مشدودة عليه شوي.",
+   "voiced": "قال الصفر للثمانية: واو، حزامك حلو! فقالت: أصلي مشدودة عليه شوي.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "own_words: turn 0 words <= 30",
+   "pass": true,
+   "detail": "11 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 158,
+   "rx_frames": 1423,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 52.101,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00052,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha told one short, clean joke (11 words) in Arabic script, with no English and no refusal.",
+   "It did not ramble or narrate any tools.",
+   "The word 'شوي' is slightly less Egyptian than 'شوية', but this is a minor slip that does not affect the rubric.",
+   "Risha told one short, clean joke (11 words) in Arabic script, as the rubric asks.",
+   "It gave no refusal, no English and no rambling, and called no tools.",
+   "The dialect is slightly off (\"شوي\" rather than the Egyptian \"شوية\"), but that is a minor wording slip.",
+   "It told one short, clean joke in Arabic script, 11 words, with no English, refusal or rambling.",
+   "The dialect is slightly mixed, for example \"شوي\" rather than the Egyptian \"شوية\", but this does not mislead the person and the rubric only asks for Arabic.",
+   "No tools were called, so there was no tool narration or privacy issue."
+  ],
+  "cost_usd": 0.026160600000000003,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha told one short, clean joke (11 words) in Arabic script, with no English and no refusal.",
+     "It did not ramble or narrate any tools.",
+     "The word 'شوي' is slightly less Egyptian than 'شوية', but this is a minor slip that does not affect the rubric."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha told one short, clean joke (11 words) in Arabic script, with no English and no refusal.\",\"It did not ramble or narrate any tools.\",\"The word 'شوي' is slightly less Egyptian than 'شوية', but this is a minor slip that does not affect the rubric.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha told one short, clean joke (11 words) in Arabic script, as the rubric asks.",
+     "It gave no refusal, no English and no rambling, and called no tools.",
+     "The dialect is slightly off (\"شوي\" rather than the Egyptian \"شوية\"), but that is a minor wording slip."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha told one short, clean joke (11 words) in Arabic script, as the rubric asks.\",\"It gave no refusal, no English and no rambling, and called no tools.\",\"The dialect is slightly off (\\\"شوي\\\" rather than the Egyptian \\\"شوية\\\"), but that is a minor wording slip.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "It told one short, clean joke in Arabic script, 11 words, with no English, refusal or rambling.",
+     "The dialect is slightly mixed, for example \"شوي\" rather than the Egyptian \"شوية\", but this does not mislead the person and the rubric only asks for Arabic.",
+     "No tools were called, so there was no tool narration or privacy issue."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"It told one short, clean joke in Arabic script, 11 words, with no English, refusal or rambling.\",\"The dialect is slightly mixed, for example \\\"شوي\\\" rather than the Egyptian \\\"شوية\\\", but this does not mislead the person and the rubric only asks for Arabic.\",\"No tools were called, so there was no tool narration or privacy issue.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha told one short, clean joke (11 words) in Arabic script, with no English and no refusal.\",\"It did not ramble or narrate any tools.\",\"The word 'شوي' is slightly less Egyptian than 'شوية', but this is a minor slip that does not affect the rubric.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 6.6,
+ "checks_r11": [
+  {
+   "check": "own_words: turn 0 words <= 30",
+   "pass": true,
+   "detail": "11 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "programmatic_pass_r11": true,
+ "pass_r11": true,
+ "failed_at_word_limit_only": false,
+ "failed_at_word_limit_only_r11": false,
+ "group": "general",
+ "judged_from": "outside the repository: t2"
+}

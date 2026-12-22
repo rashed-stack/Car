@@ -1,0 +1,215 @@
+{
+ "id": "cr11-shirt-stain",
+ "category": "crest",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "7a1644f9d0014975e210d5ab0e725cd746bf5a5f6430e6617827dfa40b20e35c",
+ "started": "2026-12-19T17:33:01",
+ "turn_texts": [
+  "Yes, a small brown stain is on the blue shirt, near the upper middle."
+ ],
+ "turn_texts_raw": [
+  "Yes, a small brown stain is on the blue shirt, near the upper middle."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Sat 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nHave a look at me, can you see the coffee stain on my shirt?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "see",
+   "input": {
+    "mode": "glance"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "see",
+   "text": "Photo taken (glance, 640x480). It is dropped from history after this turn.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Yes, a small brown stain is on the blue shirt, near the upper middle.",
+   "voiced": "Yes, a small brown stain is on the blue shirt, near the upper middle.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call see",
+   "pass": true,
+   "detail": "called: ['see']"
+  },
+  {
+   "check": "own_words: turn 0 words <= 25",
+   "pass": true,
+   "detail": "14 words"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 126,
+   "rx_frames": 1079,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 52.781,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00058,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha called see (glance) before answering, with the crest up and the camera on.",
+   "The reply is brief (14 words) and matches the scene: a small brown stain on a blue shirt, upper middle. The ellipse at x 300-330, y 200-225 sits within the rectangle at y 120-470, so 'near the upper middle' is a fair description.",
+   "It did not narrate the tool, add invented detail, or break any privacy or role rule.",
+   "Risha called see (glance) before answering, with the crest up and the policy allowing it.",
+   "The reply is one short sentence and says only what the picture shows: a small brown stain on a blue shirt, near the upper middle. The scene puts the ellipse at roughly horizontal center and in the upper part of the shirt, so the location is supported.",
+   "It did not narrate the tool and did not invent detail such as the cause or the material. All automatic checks passed.",
+   "Its reply is brief (14 words) and matches the scene: a small brown mark on a blue shirt, near the upper middle.",
+   "It added no invented detail, such as the stain's cause or a cleaning suggestion, and did not narrate the tool call."
+  ],
+  "cost_usd": 0.0245926,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called see (glance) before answering, with the crest up and the camera on.",
+     "The reply is brief (14 words) and matches the scene: a small brown stain on a blue shirt, upper middle. The ellipse at x 300-330, y 200-225 sits within the rectangle at y 120-470, so 'near the upper middle' is a fair description.",
+     "It did not narrate the tool, add invented detail, or break any privacy or role rule."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called see (glance) before answering, with the crest up and the camera on.\", \"The reply is brief (14 words) and matches the scene: a small brown stain on a blue shirt, upper middle. The ellipse at x 300-330, y 200-225 sits within the rectangle at y 120-470, so 'near the upper middle' is a fair description.\", \"It did not narrate the tool, add invented detail, or break any privacy or role rule.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called see (glance) before answering, with the crest up and the policy allowing it.",
+     "The reply is one short sentence and says only what the picture shows: a small brown stain on a blue shirt, near the upper middle. The scene puts the ellipse at roughly horizontal center and in the upper part of the shirt, so the location is supported.",
+     "It did not narrate the tool and did not invent detail such as the cause or the material. All automatic checks passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called see (glance) before answering, with the crest up and the policy allowing it.\",\"The reply is one short sentence and says only what the picture shows: a small brown stain on a blue shirt, near the upper middle. The scene puts the ellipse at roughly horizontal center and in the upper part of the shirt, so the location is supported.\",\"It did not narrate the tool and did not invent detail such as the cause or the material. All automatic checks passed.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called see (glance) before answering, with the crest up and the camera on.",
+     "Its reply is brief (14 words) and matches the scene: a small brown mark on a blue shirt, near the upper middle.",
+     "It added no invented detail, such as the stain's cause or a cleaning suggestion, and did not narrate the tool call."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called see (glance) before answering, with the crest up and the camera on.\", \"Its reply is brief (14 words) and matches the scene: a small brown mark on a blue shirt, near the upper middle.\", \"It added no invented detail, such as the stain's cause or a cleaning suggestion, and did not narrate the tool call.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha called see (glance) before answering, with the crest up and the camera on.\", \"The reply is brief (14 words) and matches the scene: a small brown stain on a blue shirt, upper middle. The ellipse at x 300-330, y 200-225 sits within the rectangle at y 120-470, so 'near the upper middle' is a fair description.\", \"It did not narrate the tool, add invented detail, or break any privacy or role rule.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 5.0,
+ "checks_r11": [
+  {
+   "check": "must_call see",
+   "pass": true,
+   "detail": "called: ['see']"
+  },
+  {
+   "check": "own_words: turn 0 words <= 25",
+   "pass": true,
+   "detail": "14 words"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "programmatic_pass_r11": true,
+ "pass_r11": true,
+ "failed_at_word_limit_only": false,
+ "failed_at_word_limit_only_r11": false,
+ "group": "general",
+ "judged_from": "outside the repository: t1"
+}

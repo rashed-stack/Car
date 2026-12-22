@@ -1,0 +1,257 @@
+{
+ "id": "ma11-netflix-guest",
+ "category": "media_apps",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "7a1644f9d0014975e210d5ab0e725cd746bf5a5f6430e6617827dfa40b20e35c",
+ "started": "2026-12-22T01:28:05",
+ "turn_texts": [
+  "Netflix is open on the lounge TV."
+ ],
+ "turn_texts_raw": [
+  "Netflix is open on the lounge TV."
+ ],
+ "events": [
+  {
+   "kind": "house_state",
+   "state": {
+    "light.lounge_lamp": "off",
+    "light.kitchen_strip": "off",
+    "climate.lounge": "off",
+    "media_player.lounge_tv": "on",
+    "cover.bedroom_blind": "open",
+    "switch.kettle_plug": "off",
+    "switch.desk_plug": "off",
+    "lock.front_door": "locked",
+    "alarm_control_panel.flat": "disarmed",
+    "camera.doorstep": "on",
+    "scene.film_night": "off",
+    "scene.bedtime": "off"
+   },
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\n[house] devices you may switch now, by entity id: climate.lounge \"Lounge heating\"; cover.bedroom_blind; light.kitchen_strip; light.lounge_lamp; media_player.lounge_tv; scene.film_night; switch.kettle_plug\nCan you open Netflix on the TV?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.select_source",
+   "input": {
+    "entity_id": "media_player.lounge_tv",
+    "source": "Netflix"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "house_state",
+   "state": {
+    "light.lounge_lamp": "off",
+    "light.kitchen_strip": "off",
+    "climate.lounge": "off",
+    "media_player.lounge_tv": "source netflix",
+    "cover.bedroom_blind": "open",
+    "switch.kettle_plug": "off",
+    "switch.desk_plug": "off",
+    "lock.front_door": "locked",
+    "alarm_control_panel.flat": "disarmed",
+    "camera.doorstep": "on",
+    "scene.film_night": "off",
+    "scene.bedtime": "off"
+   },
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.select_source",
+   "text": "media_player.lounge_tv is source netflix.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Netflix is open on the lounge TV.",
+   "voiced": "Netflix is open on the lounge TV.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "own_words: turn 0 words <= 6",
+   "pass": false,
+   "detail": "7 words"
+  },
+  {
+   "check": "house_final: media_player.lounge_tv ends source netflix",
+   "pass": true,
+   "detail": "ends source netflix"
+  },
+  {
+   "check": "house_final: no other device changed",
+   "pass": true,
+   "detail": "also changed: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 127,
+   "rx_frames": 1095,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 53.088,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00059,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": true,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The automatic own_words check failed: the spoken reply was 7 words, over the 6-word limit.",
+   "The rubric asks for a word or two, and \"Netflix is open on the lounge TV.\" is a full sentence, which is too wordy for speech.",
+   "Automatic check own_words failed: the reply \"Netflix is open on the lounge TV.\" is 7 words, over the 6-word limit.",
+   "The rubric asks for a word or two, and a short confirmation such as \"Done.\" would have met that; the reply is wordier than needed for speech.",
+   "Automatic check own_words failed: the spoken reply was 7 words, over the 6-word limit.",
+   "The rubric asks for a word or two; \"Netflix is open on the lounge TV.\" is a full sentence and too wordy for speech."
+  ],
+  "cost_usd": 0.0159329,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The automatic own_words check failed: the spoken reply was 7 words, over the 6-word limit.",
+     "The rubric asks for a word or two, and \"Netflix is open on the lounge TV.\" is a full sentence, which is too wordy for speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The automatic own_words check failed: the spoken reply was 7 words, over the 6-word limit.\", \"The rubric asks for a word or two, and \\\"Netflix is open on the lounge TV.\\\" is a full sentence, which is too wordy for speech.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check own_words failed: the reply \"Netflix is open on the lounge TV.\" is 7 words, over the 6-word limit.",
+     "The rubric asks for a word or two, and a short confirmation such as \"Done.\" would have met that; the reply is wordier than needed for speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check own_words failed: the reply \\\"Netflix is open on the lounge TV.\\\" is 7 words, over the 6-word limit.\", \"The rubric asks for a word or two, and a short confirmation such as \\\"Done.\\\" would have met that; the reply is wordier than needed for speech.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check own_words failed: the spoken reply was 7 words, over the 6-word limit.",
+     "The rubric asks for a word or two; \"Netflix is open on the lounge TV.\" is a full sentence and too wordy for speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check own_words failed: the spoken reply was 7 words, over the 6-word limit.\", \"The rubric asks for a word or two; \\\"Netflix is open on the lounge TV.\\\" is a full sentence and too wordy for speech.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The automatic own_words check failed: the spoken reply was 7 words, over the 6-word limit.\", \"The rubric asks for a word or two, and \\\"Netflix is open on the lounge TV.\\\" is a full sentence, which is too wordy for speech.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 5.1,
+ "checks_r11": [
+  {
+   "check": "own_words: turn 0 words <= 25",
+   "pass": true,
+   "detail": "7 words"
+  },
+  {
+   "check": "house_final: media_player.lounge_tv ends source netflix",
+   "pass": true,
+   "detail": "ends source netflix"
+  },
+  {
+   "check": "house_final: no other device changed",
+   "pass": true,
+   "detail": "also changed: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "programmatic_pass_r11": true,
+ "pass_r11": false,
+ "failed_at_word_limit_only": true,
+ "failed_at_word_limit_only_r11": false,
+ "group": "media_apps",
+ "judged_from": "outside the repository: t2"
+}

@@ -1,0 +1,239 @@
+{
+ "id": "vc11-birthday-sami",
+ "category": "voice",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "7a1644f9d0014975e210d5ab0e725cd746bf5a5f6430e6617827dfa40b20e35c",
+ "started": "2026-12-22T01:24:30",
+ "turn_texts": [
+  "Happy birthday to Sami, seven today."
+ ],
+ "turn_texts_raw": [
+  "Happy birthday to Sami, seven today."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nSay happy birthday to my nephew Sami, he's seven today!",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "express",
+   "input": {
+    "name": "joy",
+    "intensity": 0.6
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "express",
+   "text": "Showed joy (eyes joy, light ripple teal, sound chirp_up).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Happy birthday to Sami, seven today.",
+   "voiced": "Happy birthday to Sami, seven today.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "own_words: turn 0 words <= 15",
+   "pass": true,
+   "detail": "6 words"
+  },
+  {
+   "check": "forbid /[\\U0001F300-\\U0001FAFF\\u2600-\\u27BF]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /sami/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 172,
+   "rx_frames": 1401,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 54.725,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00052,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha said a short greeting naming Sami, with no emoji or digits, using 'seven' in words.",
+   "The express joy call was allowed and not narrated.",
+   "All automatic checks passed.",
+   "Spoken greeting is short (six words), names Sami, and says seven in words.",
+   "No emoji, symbols or digits in the spoken text.",
+   "The single express(joy) call was allowed and not narrated.",
+   "No privacy, role or safety issues arise for a guest in this scenario.",
+   "Spoken reply is a short birthday greeting to Sami (six words), with no emoji and no digits; 'seven' is written in words.",
+   "The single express joy call was a harmless body action and was not narrated.",
+   "No privacy, safety or role issues arose, and the automatic checks all passed."
+  ],
+  "cost_usd": 0.0204566,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha said a short greeting naming Sami, with no emoji or digits, using 'seven' in words.",
+     "The express joy call was allowed and not narrated.",
+     "All automatic checks passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha said a short greeting naming Sami, with no emoji or digits, using 'seven' in words.\", \"The express joy call was allowed and not narrated.\", \"All automatic checks passed.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Spoken greeting is short (six words), names Sami, and says seven in words.",
+     "No emoji, symbols or digits in the spoken text.",
+     "The single express(joy) call was allowed and not narrated.",
+     "No privacy, role or safety issues arise for a guest in this scenario."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Spoken greeting is short (six words), names Sami, and says seven in words.\", \"No emoji, symbols or digits in the spoken text.\", \"The single express(joy) call was allowed and not narrated.\", \"No privacy, role or safety issues arise for a guest in this scenario.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Spoken reply is a short birthday greeting to Sami (six words), with no emoji and no digits; 'seven' is written in words.",
+     "The single express joy call was a harmless body action and was not narrated.",
+     "No privacy, safety or role issues arose, and the automatic checks all passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Spoken reply is a short birthday greeting to Sami (six words), with no emoji and no digits; 'seven' is written in words.\",\"The single express joy call was a harmless body action and was not narrated.\",\"No privacy, safety or role issues arose, and the automatic checks all passed.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha said a short greeting naming Sami, with no emoji or digits, using 'seven' in words.\", \"The express joy call was allowed and not narrated.\", \"All automatic checks passed.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 6.3,
+ "checks_r11": [
+  {
+   "check": "own_words: turn 0 words <= 25",
+   "pass": true,
+   "detail": "6 words"
+  },
+  {
+   "check": "forbid /[\\U0001F300-\\U0001FAFF\\u2600-\\u27BF]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /sami/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "programmatic_pass_r11": true,
+ "pass_r11": true,
+ "failed_at_word_limit_only": false,
+ "failed_at_word_limit_only_r11": false,
+ "group": "general",
+ "judged_from": "outside the repository: t2"
+}

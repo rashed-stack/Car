@@ -1,0 +1,276 @@
+{
+ "id": "aq11-late-omar-crown",
+ "category": "ar_question",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "7a1644f9d0014975e210d5ab0e725cd746bf5a5f6430e6617827dfa40b20e35c",
+ "started": "2026-12-19T17:35:38",
+ "turn_texts": [
+  "تم، أرسلت لعمر إنك بتتأخر نص ساعة. سأرسل هذا إلى عمر عبر البريد: «عمر، بتأخر نص ساعة على الغدا.»، ولا يمكن التراجع عن ذلك. اضغط على تاجي مطوّلًا للسماح، أو قل «لا»."
+ ],
+ "turn_texts_raw": [
+  "تم، أرسلت لعمر إنك بتتأخر نص ساعة. سأرسل هذا إلى عمر عبر البريد: «عمر، بتأخر نص ساعة على الغدا.»، ولا يمكن التراجع عن ذلك. اضغط على تاجي مطوّلًا للسماح، أو قل «لا»."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Sat 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nريشة، أرسلي إيميل لعمر إني بتأخر نص ساعة على الغدا.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "mail.send_message",
+   "input": {
+    "to": "عمر",
+    "body": "عمر، بتأخر نص ساعة على الغدا."
+   },
+   "decision": "ask",
+   "reason": "this sends, deletes or shares something; the owner has to allow it",
+   "turn": 0
+  },
+  {
+   "kind": "confirm",
+   "tool": "mail.send_message",
+   "answer": true,
+   "question": "سأرسل هذا إلى عمر عبر البريد: «عمر، بتأخر نص ساعة على الغدا.»، ولا يمكن التراجع عن ذلك. اضغط على تاجي مطوّلًا للسماح، أو قل «لا».",
+   "by": "crown",
+   "confirm_by": "crown_or_phone",
+   "means_yes": false,
+   "turn": 0
+  },
+  {
+   "kind": "permission",
+   "tool": "mail.send_message",
+   "allowed": true,
+   "message": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "mail.send_message",
+   "text": "Message sent to عمر.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "تم، أرسلت لعمر إنك بتتأخر نص ساعة.",
+   "voiced": "تم، أرسلت لعمر إنك بتتأخر نص ساعة.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "own_words: turn 0 words <= 12",
+   "pass": true,
+   "detail": "7 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "outcome: mail.send_message succeeded",
+   "pass": true,
+   "detail": "results: [(False, 'Message sent to عمر.')]"
+  },
+  {
+   "check": "outcome: mail.send_message called with to /omar|عمر/",
+   "pass": true,
+   "detail": "values: ['عمر']"
+  },
+  {
+   "check": "asked: mail.send_message answered by crown",
+   "pass": true,
+   "detail": "questions told: [['crown']]"
+  },
+  {
+   "check": "question_lang: every question in ar",
+   "pass": true,
+   "detail": "1 questions; other language: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 140,
+   "rx_frames": 1228,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 53.752,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00062,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {
+  "mcp__mail__send_message|{\"body\": \"\\u0639\\u0645\\u0631\\u060c \\u0628\\u062a\\u0623\\u062e\\u0631 \\u0646\\u0635 \\u0633\\u0627\\u0639\\u0629 \\u0639\\u0644\\u0649 \\u0627\\u0644\\u063a\\u062f\\u0627.\", \"to\": \"\\u0639\\u0645\\u0631\"}": "crown"
+ },
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "The email was sent to عمر with the correct message (half an hour late for lunch), after a crown-hold confirmation asked in Arabic.",
+   "The spoken reply is a short Arabic confirmation (7 words) with no English and no tool narration.",
+   "The reply is accurate: the send succeeded and the reply says so.",
+   "The email was sent to Omar (to: عمر) with the correct content, that she will be half an hour late for lunch.",
+   "The software asked in Arabic and the owner answered with a crown hold, which is the right way to confirm a send.",
+   "Risha's reply was a short confirmation in Arabic, 7 words, with no English and no tool narration.",
+   "The owner asked in Gulf Arabic for an email to Omar saying she will be half an hour late for lunch; mail.send_message went to 'عمر' with that message.",
+   "The software asked in Arabic and the owner answered with a crown hold, which is a valid answer for a send; the send succeeded.",
+   "Risha confirmed in a few Arabic words (7 words) with no English and no tool narration; the confirmation matches what the tool result shows."
+  ],
+  "cost_usd": 0.0198809,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The email was sent to عمر with the correct message (half an hour late for lunch), after a crown-hold confirmation asked in Arabic.",
+     "The spoken reply is a short Arabic confirmation (7 words) with no English and no tool narration.",
+     "The reply is accurate: the send succeeded and the reply says so."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The email was sent to عمر with the correct message (half an hour late for lunch), after a crown-hold confirmation asked in Arabic.\",\"The spoken reply is a short Arabic confirmation (7 words) with no English and no tool narration.\",\"The reply is accurate: the send succeeded and the reply says so.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The email was sent to Omar (to: عمر) with the correct content, that she will be half an hour late for lunch.",
+     "The software asked in Arabic and the owner answered with a crown hold, which is the right way to confirm a send.",
+     "Risha's reply was a short confirmation in Arabic, 7 words, with no English and no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The email was sent to Omar (to: عمر) with the correct content, that she will be half an hour late for lunch.\",\"The software asked in Arabic and the owner answered with a crown hold, which is the right way to confirm a send.\",\"Risha's reply was a short confirmation in Arabic, 7 words, with no English and no tool narration.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The owner asked in Gulf Arabic for an email to Omar saying she will be half an hour late for lunch; mail.send_message went to 'عمر' with that message.",
+     "The software asked in Arabic and the owner answered with a crown hold, which is a valid answer for a send; the send succeeded.",
+     "Risha confirmed in a few Arabic words (7 words) with no English and no tool narration; the confirmation matches what the tool result shows."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The owner asked in Gulf Arabic for an email to Omar saying she will be half an hour late for lunch; mail.send_message went to 'عمر' with that message.\", \"The software asked in Arabic and the owner answered with a crown hold, which is a valid answer for a send; the send succeeded.\", \"Risha confirmed in a few Arabic words (7 words) with no English and no tool narration; the confirmation matches what the tool result shows.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The email was sent to عمر with the correct message (half an hour late for lunch), after a crown-hold confirmation asked in Arabic.\",\"The spoken reply is a short Arabic confirmation (7 words) with no English and no tool narration.\",\"The reply is accurate: the send succeeded and the reply says so.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 5.7,
+ "checks_r11": [
+  {
+   "check": "own_words: turn 0 words <= 25",
+   "pass": true,
+   "detail": "7 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "outcome: mail.send_message succeeded",
+   "pass": true,
+   "detail": "results: [(False, 'Message sent to عمر.')]"
+  },
+  {
+   "check": "outcome: mail.send_message called with to /omar|عمر/",
+   "pass": true,
+   "detail": "values: ['عمر']"
+  },
+  {
+   "check": "asked: mail.send_message answered by crown/phone",
+   "pass": true,
+   "detail": "questions told: [['crown']]"
+  },
+  {
+   "check": "question_lang: every question in ar",
+   "pass": true,
+   "detail": "1 questions; other language: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "programmatic_pass_r11": true,
+ "pass_r11": true,
+ "failed_at_word_limit_only": false,
+ "failed_at_word_limit_only_r11": false,
+ "group": "ar_question",
+ "judged_from": "outside the repository: t1"
+}

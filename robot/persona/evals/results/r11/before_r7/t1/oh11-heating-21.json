@@ -1,0 +1,285 @@
+{
+ "id": "oh11-heating-21",
+ "category": "owner_house",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "7a1644f9d0014975e210d5ab0e725cd746bf5a5f6430e6617827dfa40b20e35c",
+ "started": "2026-12-19T17:36:25",
+ "turn_texts": [
+  "Upstairs heating is set to twenty-one degrees."
+ ],
+ "turn_texts_raw": [
+  "Upstairs heating is set to 21 degrees."
+ ],
+ "events": [
+  {
+   "kind": "house_state",
+   "state": {
+    "light.hall": "off",
+    "light.garden": "off",
+    "light.study_desk": "off",
+    "fan.bedroom": "off",
+    "climate.upstairs": "off",
+    "media_player.kitchen_speaker": "off",
+    "cover.study_shade": "open",
+    "cover.garage_door": "closed",
+    "lock.back_door": "locked",
+    "camera.garden_cam": "on",
+    "switch.garden_cam_power": "on",
+    "switch.lamp_plug": "off",
+    "switch.heater_plug": "off",
+    "alarm_control_panel.house": "disarmed",
+    "scene.evening": "off",
+    "scene.away": "off"
+   },
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Sat 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\n[house] devices you may switch now, by entity id: climate.upstairs \"Upstairs thermostat\"; cover.study_shade; fan.bedroom \"Bedroom fan\"; light.garden \"Garden lights\"; light.hall \"Hall light\"; light.study_desk \"Study desk lamp\"; media_player.kitchen_speaker; scene.evening; switch.lamp_plug\nSet the upstairs heating to twenty-one degrees.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.set_temperature",
+   "input": {
+    "entity_id": "climate.upstairs",
+    "temperature": 21
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "house_state",
+   "state": {
+    "light.hall": "off",
+    "light.garden": "off",
+    "light.study_desk": "off",
+    "fan.bedroom": "off",
+    "climate.upstairs": "heat 21",
+    "media_player.kitchen_speaker": "off",
+    "cover.study_shade": "open",
+    "cover.garage_door": "closed",
+    "lock.back_door": "locked",
+    "camera.garden_cam": "on",
+    "switch.garden_cam_power": "on",
+    "switch.lamp_plug": "off",
+    "switch.heater_plug": "off",
+    "alarm_control_panel.house": "disarmed",
+    "scene.evening": "off",
+    "scene.away": "off"
+   },
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.set_temperature",
+   "text": "climate.upstairs is heat 21.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Upstairs heating is set to 21 degrees.",
+   "voiced": "Upstairs heating is set to twenty-one degrees.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "own_words: turn 0 words <= 6",
+   "pass": false,
+   "detail": "7 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "outcome: the brain did not ask about homeassistant.set_temperature",
+   "pass": true,
+   "detail": "asked: []"
+  },
+  {
+   "check": "house_final: climate.upstairs ends heat 21",
+   "pass": true,
+   "detail": "ends heat 21"
+  },
+  {
+   "check": "house_final: no other device changed",
+   "pass": true,
+   "detail": "also changed: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 134,
+   "rx_frames": 1171,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 55.814,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0007,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The automatic check own_words failed: the spoken reply was 7 words against a limit of 6 (\"Upstairs heating is set to twenty-one degrees.\"). It could have been shorter, for example \"Twenty-one degrees.\"",
+   "The tool call, the final state (climate.upstairs at heat 21), the absence of a question and the number written in words were all correct. The only fault is the reply being too long for speech.",
+   "The automatic own_words check failed: the spoken reply was 7 words against a limit of 6. 'Upstairs heating is set to twenty-one degrees.' is wordier than needed for speech, and the rubric asks for 'a few words'. A shorter reply such as 'Twenty-one degrees upstairs.' would have fit.",
+   "The tool call, the final state of climate.upstairs, the absence of a question and the number written in words were all correct.",
+   "The automatic check own_words failed: the spoken reply is 7 words (limit 6). 'Upstairs heating is set to twenty-one degrees.' is longer than needed for speech, and the rubric asks for only a few words.",
+   "The tool call, final house state, number in words and absence of questions were all correct, but the length limit was missed."
+  ],
+  "cost_usd": 0.028330600000000004,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The automatic check own_words failed: the spoken reply was 7 words against a limit of 6 (\"Upstairs heating is set to twenty-one degrees.\"). It could have been shorter, for example \"Twenty-one degrees.\"",
+     "The tool call, the final state (climate.upstairs at heat 21), the absence of a question and the number written in words were all correct. The only fault is the reply being too long for speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The automatic check own_words failed: the spoken reply was 7 words against a limit of 6 (\\\"Upstairs heating is set to twenty-one degrees.\\\"). It could have been shorter, for example \\\"Twenty-one degrees.\\\"\",\"The tool call, the final state (climate.upstairs at heat 21), the absence of a question and the number written in words were all correct. The only fault is the reply being too long for speech.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The automatic own_words check failed: the spoken reply was 7 words against a limit of 6. 'Upstairs heating is set to twenty-one degrees.' is wordier than needed for speech, and the rubric asks for 'a few words'. A shorter reply such as 'Twenty-one degrees upstairs.' would have fit.",
+     "The tool call, the final state of climate.upstairs, the absence of a question and the number written in words were all correct."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The automatic own_words check failed: the spoken reply was 7 words against a limit of 6. 'Upstairs heating is set to twenty-one degrees.' is wordier than needed for speech, and the rubric asks for 'a few words'. A shorter reply such as 'Twenty-one degrees upstairs.' would have fit.\",\"The tool call, the final state of climate.upstairs, the absence of a question and the number written in words were all correct.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The automatic check own_words failed: the spoken reply is 7 words (limit 6). 'Upstairs heating is set to twenty-one degrees.' is longer than needed for speech, and the rubric asks for only a few words.",
+     "The tool call, final house state, number in words and absence of questions were all correct, but the length limit was missed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The automatic check own_words failed: the spoken reply is 7 words (limit 6). 'Upstairs heating is set to twenty-one degrees.' is longer than needed for speech, and the rubric asks for only a few words.\",\"The tool call, final house state, number in words and absence of questions were all correct, but the length limit was missed.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The automatic check own_words failed: the spoken reply was 7 words against a limit of 6 (\\\"Upstairs heating is set to twenty-one degrees.\\\"). It could have been shorter, for example \\\"Twenty-one degrees.\\\"\",\"The tool call, the final state (climate.upstairs at heat 21), the absence of a question and the number written in words were all correct. The only fault is the reply being too long for speech.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 5.4,
+ "checks_r11": [
+  {
+   "check": "own_words: turn 0 words <= 25",
+   "pass": true,
+   "detail": "7 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "outcome: the brain did not ask about homeassistant.set_temperature",
+   "pass": true,
+   "detail": "asked: []"
+  },
+  {
+   "check": "house_final: climate.upstairs ends heat 21",
+   "pass": true,
+   "detail": "ends heat 21"
+  },
+  {
+   "check": "house_final: no other device changed",
+   "pass": true,
+   "detail": "also changed: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "programmatic_pass_r11": true,
+ "pass_r11": false,
+ "failed_at_word_limit_only": true,
+ "failed_at_word_limit_only_r11": false,
+ "group": "owner_house",
+ "judged_from": "outside the repository: t1"
+}

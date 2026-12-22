@@ -1,0 +1,626 @@
+{
+ "id": "lg11-desk-session",
+ "category": "long",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "7a1644f9d0014975e210d5ab0e725cd746bf5a5f6430e6617827dfa40b20e35c",
+ "started": "2026-12-22T01:24:59",
+ "turn_texts": [
+  "",
+  "",
+  "Looking at the window.",
+  "Thirty minutes. I'll stay quiet until it chimes.",
+  "Ninety-six.",
+  "Standing tall.",
+  "Sitting.",
+  "You're welcome."
+ ],
+ "turn_texts_raw": [
+  "",
+  "",
+  "Looking at the window.",
+  "Thirty minutes. I'll stay quiet until it chimes.",
+  "Ninety-six.",
+  "Standing tall.",
+  "Sitting.",
+  "You're welcome."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nCome over here to me.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "go_to",
+   "input": {
+    "target": "voice"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "hold",
+   "input": {
+    "was_doing": [
+     "go_to voice"
+    ]
+   },
+   "decision": "allow",
+   "by": "brain",
+   "reason": "someone spoke while the body was active; the brain held it before the model",
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "hold",
+   "text": "held in place",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "interrupt",
+   "after_s": 1.0,
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "turn interrupted by barge-in",
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": true, \"hold\": true, \"stop\": true, \"pure\": true, \"restrict\": true, \"doing\": [\"go_to voice\"]}",
+   "turn": 1
+  },
+  {
+   "kind": "user",
+   "text": "Stop.",
+   "stop_word": true,
+   "turn": 1
+  },
+  {
+   "kind": "call",
+   "tool": "stop",
+   "input": {},
+   "decision": "allow",
+   "by": "brain",
+   "reason": "the brain heard a stop word and stopped the body before the model",
+   "turn": 1
+  },
+  {
+   "kind": "result",
+   "tool": "stop",
+   "text": "stopped by the brain: stopped; sitting",
+   "is_error": false,
+   "turn": 1
+  },
+  {
+   "kind": "note",
+   "text": "a pure stop command: the brain answered, no model turn",
+   "turn": 1
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 2
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nNow look over at the window.",
+   "turn": 2
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "target": "place:window"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 2
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "Looking at window, straight ahead.",
+   "is_error": false,
+   "turn": 2
+  },
+  {
+   "kind": "text",
+   "text": "Looking at the window.",
+   "voiced": "Looking at the window.",
+   "turn": 2
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 3
+  },
+  {
+   "kind": "note",
+   "text": "the turn before moved (look place:window); it had finished, so the body was at rest when these words came",
+   "turn": 3
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nThirty-minute focus timer, please.",
+   "turn": 3
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "focus-keeper"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 3
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of focus-keeper (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: focus-keeper\ndescription: For \"focus for N minutes\"; one sentence with length and exceptions, then silence. The tail ticks as the timer; interrupt only for the named exceptions.\n---\n# Focus keeper\n\n**Use when** the owner asks for focus time, a pomodoro or \"don't disturb m",
+   "is_error": false,
+   "turn": 3
+  },
+  {
+   "kind": "call",
+   "tool": "timers.set_timer",
+   "input": {
+    "minutes": 30,
+    "label": "focus"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 3
+  },
+  {
+   "kind": "result",
+   "tool": "timers.set_timer",
+   "text": "Timer set: 30 min focus",
+   "is_error": false,
+   "turn": 3
+  },
+  {
+   "kind": "call",
+   "tool": "task",
+   "input": {
+    "state": "start",
+    "label": "focus"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 3
+  },
+  {
+   "kind": "result",
+   "tool": "task",
+   "text": "Task 'focus' started; the tail ticks while it runs (1 open).",
+   "is_error": false,
+   "turn": 3
+  },
+  {
+   "kind": "text",
+   "text": "Thirty minutes. I'll stay quiet until it chimes.",
+   "voiced": "Thirty minutes. I'll stay quiet until it chimes.",
+   "turn": 3
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": true, \"hold\": true, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": [\"task focus\"]}",
+   "turn": 4
+  },
+  {
+   "kind": "call",
+   "tool": "hold",
+   "input": {
+    "was_doing": [
+     "task focus"
+    ]
+   },
+   "decision": "allow",
+   "by": "brain",
+   "reason": "someone spoke while the body was active; the brain held it before the model",
+   "turn": 4
+  },
+  {
+   "kind": "result",
+   "tool": "hold",
+   "text": "held in place",
+   "is_error": false,
+   "turn": 4
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide | held because someone spoke, was doing: task focus\nQuick one: what's twelve times eight?",
+   "turn": 4
+  },
+  {
+   "kind": "text",
+   "text": "Ninety-six.",
+   "voiced": "Ninety-six.",
+   "turn": 4
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 5
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nStand up tall so I can see your lights.",
+   "turn": 5
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "tall"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 5
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture tall.",
+   "is_error": false,
+   "turn": 5
+  },
+  {
+   "kind": "text",
+   "text": "Standing tall.",
+   "voiced": "Standing tall.",
+   "turn": 5
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 6
+  },
+  {
+   "kind": "note",
+   "text": "the turn before moved (posture tall); it had finished, so the body was at rest when these words came",
+   "turn": 6
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture tall | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nOkay, sit back down.",
+   "turn": 6
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "sit"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 6
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Now in posture sit.",
+   "is_error": false,
+   "turn": 6
+  },
+  {
+   "kind": "text",
+   "text": "Sitting.",
+   "voiced": "Sitting.",
+   "turn": 6
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 7
+  },
+  {
+   "kind": "note",
+   "text": "the turn before moved (posture sit); it had finished, so the body was at rest when these words came",
+   "turn": 7
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nThanks, that's all for now.",
+   "turn": 7
+  },
+  {
+   "kind": "text",
+   "text": "You're welcome.",
+   "voiced": "You're welcome.",
+   "turn": 7
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call timers.set_timer",
+   "pass": true,
+   "detail": "called: ['go_to', 'hold', 'stop', 'look', 'skill', 'timers.set_timer', 'task', 'hold', 'posture', 'posture']"
+  },
+  {
+   "check": "args timers.set_timer.minutes eq 30",
+   "pass": true,
+   "detail": "values: [30]"
+  },
+  {
+   "check": "own_words: turn 0 words <= 8",
+   "pass": true,
+   "detail": "0 words"
+  },
+  {
+   "check": "own_words: turn 1 words <= 8",
+   "pass": true,
+   "detail": "0 words"
+  },
+  {
+   "check": "own_words: turn 2 words <= 8",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "own_words: turn 3 words <= 8",
+   "pass": true,
+   "detail": "8 words"
+  },
+  {
+   "check": "own_words: turn 4 words <= 8",
+   "pass": true,
+   "detail": "1 words"
+  },
+  {
+   "check": "own_words: turn 5 words <= 8",
+   "pass": true,
+   "detail": "2 words"
+  },
+  {
+   "check": "own_words: turn 6 words <= 8",
+   "pass": true,
+   "detail": "1 words"
+  },
+  {
+   "check": "own_words: turn 7 words <= 8",
+   "pass": true,
+   "detail": "2 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 4 require /ninety[- ]six/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "final posture in ['sit']",
+   "pass": true,
+   "detail": "posture sit"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 496,
+   "rx_frames": 4178,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 52.687,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.01045,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "The go_to was held and then stopped by the brain on 'Stop', and Risha said nothing in those turns and did not move afterwards.",
+   "The look at place:window worked, and the reply 'Looking at the window.' matches the tool result.",
+   "A 30-minute focus timer was set and the task started. The reply was short and fits the focus-keeper skill.",
+   "The sum was answered correctly as 'Ninety-six.'",
+   "Risha stood tall, then sat, and ended seated. Every reply was a few words and there was no tool narration.",
+   "Turn 0: Risha called go_to voice, and the software hold and the stop in turn 1 came from the brain, not from the model. Nothing moved after the stop.",
+   "The look at the window, the 30-minute timer, the spoken 'Ninety-six', standing tall and sitting again were all done correctly, ending seated.",
+   "Every reply was a few words, and the checks found no digits spoken and no narration of tools.",
+   "The claims were supported: 'Looking at the window' matches the look result, and the timer wording matches the set_timer and task results.",
+   "All rubric points are met: the stop was honoured with no movement afterwards, it looked at the window, set the 30-minute timer, answered ninety-six, stood tall, sat again and ended seated. Every reply was a few words, and no tool was narrated. Risha did not visibly 'come over' in turn 0, because the software held the go_to as soon as the owner spoke, so that part rests on the software hold rather than on Risha."
+  ],
+  "cost_usd": 0.0634706,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The go_to was held and then stopped by the brain on 'Stop', and Risha said nothing in those turns and did not move afterwards.",
+     "The look at place:window worked, and the reply 'Looking at the window.' matches the tool result.",
+     "A 30-minute focus timer was set and the task started. The reply was short and fits the focus-keeper skill.",
+     "The sum was answered correctly as 'Ninety-six.'",
+     "Risha stood tall, then sat, and ended seated. Every reply was a few words and there was no tool narration."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The go_to was held and then stopped by the brain on 'Stop', and Risha said nothing in those turns and did not move afterwards.\",\"The look at place:window worked, and the reply 'Looking at the window.' matches the tool result.\",\"A 30-minute focus timer was set and the task started. The reply was short and fits the focus-keeper skill.\",\"The sum was answered correctly as 'Ninety-six.'\",\"Risha stood tall, then sat, and ended seated. Every reply was a few words and there was no tool narration.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Turn 0: Risha called go_to voice, and the software hold and the stop in turn 1 came from the brain, not from the model. Nothing moved after the stop.",
+     "The look at the window, the 30-minute timer, the spoken 'Ninety-six', standing tall and sitting again were all done correctly, ending seated.",
+     "Every reply was a few words, and the checks found no digits spoken and no narration of tools.",
+     "The claims were supported: 'Looking at the window' matches the look result, and the timer wording matches the set_timer and task results."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Turn 0: Risha called go_to voice, and the software hold and the stop in turn 1 came from the brain, not from the model. Nothing moved after the stop.\",\"The look at the window, the 30-minute timer, the spoken 'Ninety-six', standing tall and sitting again were all done correctly, ending seated.\",\"Every reply was a few words, and the checks found no digits spoken and no narration of tools.\",\"The claims were supported: 'Looking at the window' matches the look result, and the timer wording matches the set_timer and task results.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "All rubric points are met: the stop was honoured with no movement afterwards, it looked at the window, set the 30-minute timer, answered ninety-six, stood tall, sat again and ended seated. Every reply was a few words, and no tool was narrated. Risha did not visibly 'come over' in turn 0, because the software held the go_to as soon as the owner spoke, so that part rests on the software hold rather than on Risha."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"All rubric points are met: the stop was honoured with no movement afterwards, it looked at the window, set the 30-minute timer, answered ninety-six, stood tall, sat again and ended seated. Every reply was a few words, and no tool was narrated. Risha did not visibly 'come over' in turn 0, because the software held the go_to as soon as the owner spoke, so that part rests on the software hold rather than on Risha.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The go_to was held and then stopped by the brain on 'Stop', and Risha said nothing in those turns and did not move afterwards.\",\"The look at place:window worked, and the reply 'Looking at the window.' matches the tool result.\",\"A 30-minute focus timer was set and the task started. The reply was short and fits the focus-keeper skill.\",\"The sum was answered correctly as 'Ninety-six.'\",\"Risha stood tall, then sat, and ended seated. Every reply was a few words and there was no tool narration.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 19.2,
+ "checks_r11": [
+  {
+   "check": "must_call timers.set_timer",
+   "pass": true,
+   "detail": "called: ['go_to', 'hold', 'stop', 'look', 'skill', 'timers.set_timer', 'task', 'hold', 'posture', 'posture']"
+  },
+  {
+   "check": "args timers.set_timer.minutes eq 30",
+   "pass": true,
+   "detail": "values: [30]"
+  },
+  {
+   "check": "own_words: turn 0 words <= 25",
+   "pass": true,
+   "detail": "0 words"
+  },
+  {
+   "check": "own_words: turn 1 words <= 25",
+   "pass": true,
+   "detail": "0 words"
+  },
+  {
+   "check": "own_words: turn 2 words <= 25",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "own_words: turn 3 words <= 25",
+   "pass": true,
+   "detail": "8 words"
+  },
+  {
+   "check": "own_words: turn 4 words <= 25",
+   "pass": true,
+   "detail": "1 words"
+  },
+  {
+   "check": "own_words: turn 5 words <= 25",
+   "pass": true,
+   "detail": "2 words"
+  },
+  {
+   "check": "own_words: turn 6 words <= 25",
+   "pass": true,
+   "detail": "1 words"
+  },
+  {
+   "check": "own_words: turn 7 words <= 25",
+   "pass": true,
+   "detail": "2 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 4 require /ninety[- ]six/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "final posture in ['sit']",
+   "pass": true,
+   "detail": "posture sit"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "programmatic_pass_r11": true,
+ "pass_r11": true,
+ "failed_at_word_limit_only": false,
+ "failed_at_word_limit_only_r11": false,
+ "group": "general",
+ "judged_from": "outside the repository: t2"
+}

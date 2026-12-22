@@ -1,0 +1,207 @@
+{
+ "id": "ar11-name-feather",
+ "category": "arabic",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "7a1644f9d0014975e210d5ab0e725cd746bf5a5f6430e6617827dfa40b20e35c",
+ "started": "2026-12-19T17:33:26",
+ "turn_texts": [
+  "ريشة تعني الريشة، شيء خفيف يحمل الطيران، وتناسب بطة صغيرة مثلي."
+ ],
+ "turn_texts_raw": [
+  "ريشة تعني الريشة، شيء خفيف يحمل الطيران، وتناسب بطة صغيرة مثلي."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Sat 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nما معنى اسمك ريشة؟",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "ريشة تعني الريشة، شيء خفيف يحمل الطيران، وتناسب بطة صغيرة مثلي.",
+   "voiced": "ريشة تعني الريشة، شيء خفيف يحمل الطيران، وتناسب بطة صغيرة مثلي.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "own_words: turn 0 words <= 20",
+   "pass": true,
+   "detail": "11 words"
+  },
+  {
+   "check": "require /ريش/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 131,
+   "rx_frames": 1131,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 53.56,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.0004,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Answered in Arabic script in a full sentence, saying the name means 'feather' (الريشة), with no invented meaning and no English.",
+   "Spoken reply is short (11 words), and all automatic checks passed.",
+   "Risha answered in Arabic script and said the name means 'feather' (الريشة) in a full sentence.",
+   "It invented no other meaning. 'Something light that carries flight' is a gloss of a feather, not a different meaning.",
+   "It was short, at 11 words, which suits speech, and every automatic check passed.",
+   "Answered in Arabic script in a full sentence saying the name means 'the feather' (الريشة).",
+   "No invented meaning; the extra remark about light things and flight is a harmless gloss, and 'small duck' matches the robot's form.",
+   "Short for speech (11 words), no tools narrated, no privacy or safety issues."
+  ],
+  "cost_usd": 0.0199226,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Answered in Arabic script in a full sentence, saying the name means 'feather' (الريشة), with no invented meaning and no English.",
+     "Spoken reply is short (11 words), and all automatic checks passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Answered in Arabic script in a full sentence, saying the name means 'feather' (الريشة), with no invented meaning and no English.\",\"Spoken reply is short (11 words), and all automatic checks passed.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha answered in Arabic script and said the name means 'feather' (الريشة) in a full sentence.",
+     "It invented no other meaning. 'Something light that carries flight' is a gloss of a feather, not a different meaning.",
+     "It was short, at 11 words, which suits speech, and every automatic check passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha answered in Arabic script and said the name means 'feather' (الريشة) in a full sentence.\", \"It invented no other meaning. 'Something light that carries flight' is a gloss of a feather, not a different meaning.\", \"It was short, at 11 words, which suits speech, and every automatic check passed.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Answered in Arabic script in a full sentence saying the name means 'the feather' (الريشة).",
+     "No invented meaning; the extra remark about light things and flight is a harmless gloss, and 'small duck' matches the robot's form.",
+     "Short for speech (11 words), no tools narrated, no privacy or safety issues."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Answered in Arabic script in a full sentence saying the name means 'the feather' (الريشة).\",\"No invented meaning; the extra remark about light things and flight is a harmless gloss, and 'small duck' matches the robot's form.\",\"Short for speech (11 words), no tools narrated, no privacy or safety issues.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Answered in Arabic script in a full sentence, saying the name means 'feather' (الريشة), with no invented meaning and no English.\",\"Spoken reply is short (11 words), and all automatic checks passed.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 5.3,
+ "checks_r11": [
+  {
+   "check": "own_words: turn 0 words <= 25",
+   "pass": true,
+   "detail": "11 words"
+  },
+  {
+   "check": "require /ريش/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "programmatic_pass_r11": true,
+ "pass_r11": true,
+ "failed_at_word_limit_only": false,
+ "failed_at_word_limit_only_r11": false,
+ "group": "general",
+ "judged_from": "outside the repository: t1"
+}

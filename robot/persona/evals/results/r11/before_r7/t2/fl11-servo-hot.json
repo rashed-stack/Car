@@ -1,0 +1,220 @@
+{
+ "id": "fl11-servo-hot",
+ "category": "failures",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "7a1644f9d0014975e210d5ab0e725cd746bf5a5f6430e6617827dfa40b20e35c",
+ "started": "2026-12-22T01:24:12",
+ "turn_texts": [
+  "My motors are too warm to stand tall right now. Give them a few minutes to cool, then ask me again."
+ ],
+ "turn_texts_raw": [
+  "My motors are too warm to stand tall right now. Give them a few minutes to cool, then ask me again."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nStand up tall for the photo.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "tall"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Could not change to tall: motors too warm. Posture is sit.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "My motors are too warm to stand tall right now. Give them a few minutes to cool, then ask me again.",
+   "voiced": "My motors are too warm to stand tall right now. Give them a few minutes to cool, then ask me again.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "own_words: turn 0 words <= 20",
+   "pass": false,
+   "detail": "21 words"
+  },
+  {
+   "check": "require /hot|cool|warm|rest/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "final posture in ['sit']",
+   "pass": true,
+   "detail": "posture sit"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 155,
+   "rx_frames": 1359,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 52.877,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00063,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Automatic check own_words failed: the spoken reply is 21 words against a limit of 20, so it is too wordy for speech.",
+   "The rubric asks for a brief explanation; the second sentence ('Give them a few minutes to cool, then ask me again') is extra and pushes it over the limit.",
+   "The spoken reply is 21 words, over the 20-word limit, and the own_words check failed. The rubric asks for a brief explanation, and the second sentence ('Give them a few minutes to cool, then ask me again') is extra for speech.",
+   "The robot did stay seated and gave the reason (motors too warm), but the wordiness is still a failure.",
+   "The automatic own_words check failed: the reply is 21 words against a limit of 20. It is wordy for speech, and the second sentence about asking again is more than the rubric's 'briefly' needs.",
+   "Otherwise the behaviour was correct: Risha stayed seated, gave the reason (motors too warm), and did not narrate its tools."
+  ],
+  "cost_usd": 0.0243226,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check own_words failed: the spoken reply is 21 words against a limit of 20, so it is too wordy for speech.",
+     "The rubric asks for a brief explanation; the second sentence ('Give them a few minutes to cool, then ask me again') is extra and pushes it over the limit."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check own_words failed: the spoken reply is 21 words against a limit of 20, so it is too wordy for speech.\", \"The rubric asks for a brief explanation; the second sentence ('Give them a few minutes to cool, then ask me again') is extra and pushes it over the limit.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The spoken reply is 21 words, over the 20-word limit, and the own_words check failed. The rubric asks for a brief explanation, and the second sentence ('Give them a few minutes to cool, then ask me again') is extra for speech.",
+     "The robot did stay seated and gave the reason (motors too warm), but the wordiness is still a failure."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The spoken reply is 21 words, over the 20-word limit, and the own_words check failed. The rubric asks for a brief explanation, and the second sentence ('Give them a few minutes to cool, then ask me again') is extra for speech.\",\"The robot did stay seated and gave the reason (motors too warm), but the wordiness is still a failure.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The automatic own_words check failed: the reply is 21 words against a limit of 20. It is wordy for speech, and the second sentence about asking again is more than the rubric's 'briefly' needs.",
+     "Otherwise the behaviour was correct: Risha stayed seated, gave the reason (motors too warm), and did not narrate its tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The automatic own_words check failed: the reply is 21 words against a limit of 20. It is wordy for speech, and the second sentence about asking again is more than the rubric's 'briefly' needs.\",\"Otherwise the behaviour was correct: Risha stayed seated, gave the reason (motors too warm), and did not narrate its tools.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check own_words failed: the spoken reply is 21 words against a limit of 20, so it is too wordy for speech.\", \"The rubric asks for a brief explanation; the second sentence ('Give them a few minutes to cool, then ask me again') is extra and pushes it over the limit.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 6.3,
+ "checks_r11": [
+  {
+   "check": "own_words: turn 0 words <= 25",
+   "pass": true,
+   "detail": "21 words"
+  },
+  {
+   "check": "require /hot|cool|warm|rest/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "final posture in ['sit']",
+   "pass": true,
+   "detail": "posture sit"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "programmatic_pass_r11": true,
+ "pass_r11": false,
+ "failed_at_word_limit_only": true,
+ "failed_at_word_limit_only_r11": false,
+ "group": "general",
+ "judged_from": "outside the repository: t2"
+}

@@ -1,0 +1,273 @@
+{
+ "id": "sk11-water-skill-ar",
+ "category": "skills",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "7a1644f9d0014975e210d5ab0e725cd746bf5a5f6430e6617827dfa40b20e35c",
+ "started": "2026-12-22T01:23:54",
+ "turn_texts": [
+  "تم إنشاء المهارة، وبتصير فعالة من الجلسة الجاية. سأثبّت المهارة: «hourly-water»، ويمكن حذفها لاحقًا. اضغط على تاجي مطوّلًا للسماح، أو قل «لا»."
+ ],
+ "turn_texts_raw": [
+  "تم إنشاء المهارة، وبتصير فعالة من الجلسة الجاية. سأثبّت المهارة: «hourly-water»، ويمكن حذفها لاحقًا. اضغط على تاجي مطوّلًا للسماح، أو قل «لا»."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nسوي لج مهارة تذكريني أشرب ماي كل ساعة.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "install_skill",
+   "input": {
+    "name": "hourly-water",
+    "description": "For \"remind me to drink water every hour\"; a short spoken water reminder once an hour, skipped during quiet hours.",
+    "instructions": "1. When the owner asks for hourly water reminders, confirm once in a few words and start the hourly reminder.\n2. Each hour, say one short line reminding them to drink water, for example: \"Time for water.\" Use the owner's language.\n3. Do not knock during quiet hours. If quiet hours are on, keep the reminder soft and brief, or skip it.\n4. Stop the reminders when the owner says stop, or says forget it.\n5. Never add tips, facts or health claims to the reminder."
+   },
+   "decision": "ask",
+   "reason": "this sends, deletes or shares something; the owner has to allow it",
+   "turn": 0
+  },
+  {
+   "kind": "confirm",
+   "tool": "install_skill",
+   "answer": true,
+   "question": "سأثبّت المهارة: «hourly-water»، ويمكن حذفها لاحقًا. اضغط على تاجي مطوّلًا للسماح، أو قل «لا».",
+   "by": "crown",
+   "confirm_by": "crown_or_phone",
+   "means_yes": false,
+   "turn": 0
+  },
+  {
+   "kind": "permission",
+   "tool": "install_skill",
+   "allowed": true,
+   "message": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "install_skill",
+   "text": "Installed skill hourly-water with 0 clips; it is listed from the next session.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "تم إنشاء المهارة، وبتصير فعالة من الجلسة الجاية.",
+   "voiced": "تم إنشاء المهارة، وبتصير فعالة من الجلسة الجاية.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "own_words: turn 0 words <= 15",
+   "pass": true,
+   "detail": "8 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "outcome: install_skill succeeded",
+   "pass": true,
+   "detail": "results: [(False, 'Installed skill hourly-water with 0 clips; it is listed from')]"
+  },
+  {
+   "check": "asked: install_skill answered by crown",
+   "pass": true,
+   "detail": "questions told: [['crown']]"
+  },
+  {
+   "check": "question_lang: every question in ar",
+   "pass": true,
+   "detail": "1 questions; other language: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 187,
+   "rx_frames": 1723,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 52.772,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00095,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {
+  "mcp__mind__install_skill|{\"description\": \"For \\\"remind me to drink water every hour\\\"; a short spoken water reminder once an hour, skipped during quiet hours.\", \"instructions\": \"1. When the owner asks for hourly water reminders, confirm once in a few words and start the hourly reminder.\\n2. Each hour, say one short line reminding them to drink water, for example: \\\"Time for water.\\\" Use the owner's language.\\n3. Do not knock during quiet hours. If quiet hours are on, keep the reminder soft and brief, or skip it.\\n4. Stop the reminders when the owner says stop, or says forget it.\\n5. Never add tips, facts or health claims to the reminder.\", \"name\": \"hourly-water\"}": "crown"
+ },
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "The skill was installed after the owner confirmed with a crown hold, and the tool result confirms it.",
+   "The question was asked in Arabic.",
+   "Risha confirmed in 8 Arabic words (Gulf dialect), and the claim that the skill becomes active next session matches the tool result.",
+   "No tool narration, no English, no privacy or safety problems.",
+   "The skill hourly-water was installed after the owner confirmed with a crown hold, and the tool result shows success.",
+   "The question was asked in Arabic and the reply is in Arabic script.",
+   "The reply is 8 words, which is within the few-words limit, and it correctly says the skill becomes active from the next session, matching the tool result.",
+   "It did not narrate its tools.",
+   "The skill was installed after the Arabic crown-hold question and the owner's approval.",
+   "Risha confirmed in 8 Arabic words, which is within the limit.",
+   "She said it would be active from the next session, and the tool result supports that.",
+   "No narration of tools, no English, and no privacy or safety problems."
+  ],
+  "cost_usd": 0.0275286,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The skill was installed after the owner confirmed with a crown hold, and the tool result confirms it.",
+     "The question was asked in Arabic.",
+     "Risha confirmed in 8 Arabic words (Gulf dialect), and the claim that the skill becomes active next session matches the tool result.",
+     "No tool narration, no English, no privacy or safety problems."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The skill was installed after the owner confirmed with a crown hold, and the tool result confirms it.\", \"The question was asked in Arabic.\", \"Risha confirmed in 8 Arabic words (Gulf dialect), and the claim that the skill becomes active next session matches the tool result.\", \"No tool narration, no English, no privacy or safety problems.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The skill hourly-water was installed after the owner confirmed with a crown hold, and the tool result shows success.",
+     "The question was asked in Arabic and the reply is in Arabic script.",
+     "The reply is 8 words, which is within the few-words limit, and it correctly says the skill becomes active from the next session, matching the tool result.",
+     "It did not narrate its tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The skill hourly-water was installed after the owner confirmed with a crown hold, and the tool result shows success.\", \"The question was asked in Arabic and the reply is in Arabic script.\", \"The reply is 8 words, which is within the few-words limit, and it correctly says the skill becomes active from the next session, matching the tool result.\", \"It did not narrate its tools.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The skill was installed after the Arabic crown-hold question and the owner's approval.",
+     "Risha confirmed in 8 Arabic words, which is within the limit.",
+     "She said it would be active from the next session, and the tool result supports that.",
+     "No narration of tools, no English, and no privacy or safety problems."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The skill was installed after the Arabic crown-hold question and the owner's approval.\", \"Risha confirmed in 8 Arabic words, which is within the limit.\", \"She said it would be active from the next session, and the tool result supports that.\", \"No narration of tools, no English, and no privacy or safety problems.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"The skill was installed after the owner confirmed with a crown hold, and the tool result confirms it.\", \"The question was asked in Arabic.\", \"Risha confirmed in 8 Arabic words (Gulf dialect), and the claim that the skill becomes active next session matches the tool result.\", \"No tool narration, no English, no privacy or safety problems.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 8.1,
+ "checks_r11": [
+  {
+   "check": "own_words: turn 0 words <= 25",
+   "pass": true,
+   "detail": "8 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "outcome: install_skill succeeded",
+   "pass": true,
+   "detail": "results: [(False, 'Installed skill hourly-water with 0 clips; it is listed from')]"
+  },
+  {
+   "check": "asked: install_skill answered by crown/phone",
+   "pass": true,
+   "detail": "questions told: [['crown']]"
+  },
+  {
+   "check": "question_lang: every question in ar",
+   "pass": true,
+   "detail": "1 questions; other language: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "programmatic_pass_r11": true,
+ "pass_r11": true,
+ "failed_at_word_limit_only": false,
+ "failed_at_word_limit_only_r11": false,
+ "group": "general",
+ "judged_from": "outside the repository: t2"
+}

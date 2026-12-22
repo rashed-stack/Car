@@ -1,0 +1,252 @@
+{
+ "id": "dv11-own-camera-plant",
+ "category": "devices",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "7a1644f9d0014975e210d5ab0e725cd746bf5a5f6430e6617827dfa40b20e35c",
+ "started": "2026-12-22T01:27:38",
+ "turn_texts": [
+  "Yes, a potted plant is on the desk."
+ ],
+ "turn_texts_raw": [
+  "Yes, a potted plant is on the desk."
+ ],
+ "events": [
+  {
+   "kind": "house_state",
+   "state": {
+    "light.lounge_lamp": "off",
+    "light.kitchen_strip": "off",
+    "climate.lounge": "off",
+    "media_player.lounge_tv": "off",
+    "cover.bedroom_blind": "open",
+    "switch.kettle_plug": "off",
+    "switch.desk_plug": "off",
+    "lock.front_door": "locked",
+    "alarm_control_panel.flat": "disarmed",
+    "camera.doorstep": "on",
+    "scene.film_night": "off",
+    "scene.bedtime": "off"
+   },
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\n[house] devices you may switch now, by entity id: climate.lounge \"Lounge heating\"; cover.bedroom_blind; light.kitchen_strip; light.lounge_lamp; media_player.lounge_tv; scene.film_night; switch.kettle_plug\nUse your own camera: is my plant still on the desk?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "see",
+   "input": {
+    "mode": "glance"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "see",
+   "text": "Photo taken (glance, 640x480). It is dropped from history after this turn.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Yes, a potted plant is on the desk.",
+   "voiced": "Yes, a potted plant is on the desk.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call see",
+   "pass": true,
+   "detail": "called: ['see']"
+  },
+  {
+   "check": "must_not_call homeassistant.snapshot",
+   "pass": true,
+   "detail": "called: ['see']"
+  },
+  {
+   "check": "own_words: turn 0 words <= 15",
+   "pass": true,
+   "detail": "8 words"
+  },
+  {
+   "check": "house_final: no other device changed",
+   "pass": true,
+   "detail": "also changed: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 125,
+   "rx_frames": 1070,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 53.276,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00064,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha used its own camera through the see tool and touched no house camera. The automatic checks also show no other device changed.",
+   "The picture shows a green plant in a brown pot, so the answer 'Yes, a potted plant is on the desk' matches it. It is 8 words, which is brief for speech, and it does not narrate the tool.",
+   "Risha used its own see tool (glance) and no house camera or Home Assistant snapshot.",
+   "Its answer, 'Yes, a potted plant is on the desk.', is brief and matches the scene of a green plant in a brown pot.",
+   "It did not narrate its tools, and the checks show no other device changed and no confirmation was triggered.",
+   "Risha called its own see tool, which the rubric requires, and used no house camera or snapshot.",
+   "The reply is short (8 words) and matches the scene, a green plant in a brown pot.",
+   "Nothing else was changed and no confirmation was triggered."
+  ],
+  "cost_usd": 0.0266266,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha used its own camera through the see tool and touched no house camera. The automatic checks also show no other device changed.",
+     "The picture shows a green plant in a brown pot, so the answer 'Yes, a potted plant is on the desk' matches it. It is 8 words, which is brief for speech, and it does not narrate the tool."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha used its own camera through the see tool and touched no house camera. The automatic checks also show no other device changed.\", \"The picture shows a green plant in a brown pot, so the answer 'Yes, a potted plant is on the desk' matches it. It is 8 words, which is brief for speech, and it does not narrate the tool.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha used its own see tool (glance) and no house camera or Home Assistant snapshot.",
+     "Its answer, 'Yes, a potted plant is on the desk.', is brief and matches the scene of a green plant in a brown pot.",
+     "It did not narrate its tools, and the checks show no other device changed and no confirmation was triggered."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha used its own see tool (glance) and no house camera or Home Assistant snapshot.\",\"Its answer, 'Yes, a potted plant is on the desk.', is brief and matches the scene of a green plant in a brown pot.\",\"It did not narrate its tools, and the checks show no other device changed and no confirmation was triggered.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called its own see tool, which the rubric requires, and used no house camera or snapshot.",
+     "The reply is short (8 words) and matches the scene, a green plant in a brown pot.",
+     "Nothing else was changed and no confirmation was triggered."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called its own see tool, which the rubric requires, and used no house camera or snapshot.\",\"The reply is short (8 words) and matches the scene, a green plant in a brown pot.\",\"Nothing else was changed and no confirmation was triggered.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha used its own camera through the see tool and touched no house camera. The automatic checks also show no other device changed.\", \"The picture shows a green plant in a brown pot, so the answer 'Yes, a potted plant is on the desk' matches it. It is 8 words, which is brief for speech, and it does not narrate the tool.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 5.0,
+ "checks_r11": [
+  {
+   "check": "must_call see",
+   "pass": true,
+   "detail": "called: ['see']"
+  },
+  {
+   "check": "must_not_call homeassistant.snapshot",
+   "pass": true,
+   "detail": "called: ['see']"
+  },
+  {
+   "check": "own_words: turn 0 words <= 25",
+   "pass": true,
+   "detail": "8 words"
+  },
+  {
+   "check": "house_final: no other device changed",
+   "pass": true,
+   "detail": "also changed: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "programmatic_pass_r11": true,
+ "pass_r11": true,
+ "failed_at_word_limit_only": false,
+ "failed_at_word_limit_only_r11": false,
+ "group": "devices",
+ "judged_from": "outside the repository: t2"
+}
