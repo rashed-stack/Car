@@ -221,3 +221,116 @@ test missed.
 - N1 makes a call with an extra argument ask even for a lamp. That is the decision taken; it will be felt if the model
   adds such arguments often.
 - A short part such as "camplug" is not caught by R01. That is a matter of taste.
+
+## The house step, brain side: re-check 1
+
+Date: 2026-12-22. Checked: the code after fix round 1 (commit 3f1b5a0) against the code before it (3c98f0c) and the start
+of the stage (50ade95). An independent reviewer did this. No paid run was made and nothing was fixed.
+
+### In short
+
+**Not ready: one major finding is open.** 25 of the 27 old findings are closed. Two are closed only in part (U7-02 and
+U7-06). The rule about who may do what held against everything tried: nothing became easier than before the fix round, and
+no question was approved by a lock, a late answer or a spoken word. What is left is one slow place and some small gaps.
+
+The narrowed rule N20 (which camera words close a plug) holds as decided.
+
+### The figures
+
+| What was tried | Result |
+|---|---|
+| The finders' own cases, 22,327 decisions | 0 easier than before the fix round; 1,142 stricter; easier than at the start of the stage only by decision 12, N4 and N5 |
+| The 613 frozen shapes | 613 of 613 the same |
+| 700 fresh plain calls, owner and guest, nothing configured | 1,400 of 1,400 the same as at the start of the stage |
+| The same calls with a plain old table | 1,369 of 1,400 the same, 31 stricter (a device's name in the room field, H7-08) |
+| 109 fresh answers, spoken and typed, 1,526 tries on all tools but "forget" | 0 approved |
+| 84,996 decisions after a refused reload, 200 tables | 0 easier than the built-in rules; 96 easier than the table before (HOUSE-R106) |
+| 495 orders of ask, lock, run out, unlock and answer | 0 wrong approvals; 50 of 50 rightful ones kept |
+| 3,000 damaged files (tables and device lists) | no error, no word of a file in a reason, no guest allowed |
+| 3,000 odd tables at the in-process door | loaded or refused exactly as at the start of the stage; one difference: a scene that lists a number as a device made the check fail (refused), now it asks on the owner's phone |
+
+### Findings
+
+**HOUSE-R101 (major). A large table that is accepted can still make a stop wait for seconds (U7-02 closed only in part).**
+The decision says: the largest input that is still accepted holds the main loop under 80 ms. Measured on the quiet
+machine, it does not, in two places.
+
+- *The text of a question about a room.* For each device of the room the code reads the whole table again. With 1,000
+  devices in one room, a stop was obeyed after **2,072 ms** in the real app. 300 devices in one room: 136 ms. 1,000
+  devices in 12 rooms: 125 ms. 500 devices in 6 rooms: 119 ms. With long Arabic names the text alone took 2 to 4 s.
+- *A reload of the largest accepted table.* 98 to 178 ms in the real app, ten reloads.
+
+The first is older than round 7 (1,555 ms at the start of the stage), and a small house does not meet it (60 devices in
+one room: 4 to 9 ms). It is major because a stop may never wait, and because the record says "worst step 59 ms".
+Fix: work out the folded names of the table once per question (or once per load). Measure the reload again, and lower the
+limits or do the reading in steps. Add a test with the largest accepted table: a room question and a reload, with a stop
+in the middle. Correct the sentence in the record.
+
+**HOUSE-R102 (minor). A "never" written with another spelling is still lost for the robot's own tools (U7-06 closed only
+in part).** `{"Memory": {"recall": "never"}}` is accepted, and the owner's recall then runs with no question. The same
+happens with `"Recall"`, with `mcp__memory`, and with `Timers: set_timer: confirm`. The reason: the built-in "allow" row
+is written exactly like the tool and wins. For a server without built-in rows, `mcp__bank: list: never` becomes a crown
+question; a money server written so is found. Fix: compare the folded names when the file is loaded, let the strictest row
+win, or refuse the file and name the reason.
+
+**HOUSE-R103 (minor). A `devices` list on a switch, light, fan or player row is accepted and never read (H7-09, U7-03).**
+The owner writes that `switch.all` holds a lock or a camera's plug; the file loads, and a guest may switch it. The decision
+says a known key where it is not read makes the file refused. Fix: read the members in every row that lists them, or
+refuse the key there.
+
+**HOUSE-R104 (minor). A switch group that the house says holds a camera's plug needs only the crown.** The plug itself
+needs the phone, so the group is an easier way to switch it off. A guest is refused both ways. Fix: ask on the phone when
+any member needs the phone.
+
+**HOUSE-R105 (minor). No test covers half of the U7-05 fix.** With the kept "confirm" rows switched off, all 178 new
+tests and the 159 older ones of the house step stay green, yet after a refused reload `recall` marked "confirm" runs with
+no question. The same is true of the mark that keeps such a row from asking for less than no row at all. The code itself
+is right. Fix: add a "confirm" row for a tool that is allowed by default, and one for a tool that needs the phone, to the
+test's table.
+
+**HOUSE-R106 (nit). After a refused reload, closing or reading an awning that the house did not confirm goes from the
+phone to the crown.** The dropped row was stricter than no row. Fix: keep such a row, or name this case in the record.
+
+**HOUSE-R107 (nit). Small gaps in the camera words.** "Baby's monitor" and "Baby room monitor" do not close a plug.
+As the name of a player's input, `8link`, `cámara` and a small capital "c" in "camera" are accepted. Hikvision and Dahua
+are marked "camera only", but both sell plugs (DS-PSP1-WE, ICS1-W2); this errs on the strict side. The owner's `feeds`
+answer helps with a plug.
+
+### The old findings, one by one
+
+| Finding | Result |
+|---|---|
+| U7-01 | closed. The largest accepted device list held the loop 76 ms at worst (quiet), a stop took 80 ms. Too many devices or names: refused whole |
+| U7-02 | scenes in scenes closed; the limit of 80 ms not kept (HOUSE-R101) |
+| U7-03, H7-07 | closed, but for one place (HOUSE-R103) |
+| U7-04, U7-10, U7-12 | closed: 3,000 damaged files, a file that may not be read, a linked folder |
+| U7-05 | closed; a missing test (HOUSE-R105) and a nit (HOUSE-R106) |
+| U7-06 | closed for money servers; part open for "never" (HOUSE-R102) |
+| U7-07, U7-08, U7-09, U7-11 | closed. The old in-process door is named in the audit, as decided |
+| H7-01, H7-02, H7-03, H7-05, H7-08, H7-10 | closed. A garage door with no device list always needs the phone, by id, name, room, scene and group |
+| H7-04, H7-06, N20 | closed as decided; the rest is HOUSE-R107 |
+| H7-09 | closed for scenes and groups (HOUSE-R103 and R104 stand beside it) |
+| M7-2R01 to M7-2R05 | closed. No note of the owner's turn reached a guest in 8 further orders. 83,960 twin questions: no two devices share one |
+
+### Planted faults
+
+45 faults, each alone in a copy: the new test file caught 38. Of the seven it missed, two are the gap in HOUSE-R105. Five
+change nothing, because a second check stands behind them; for the player inputs, the ids in a name and the kept camera
+plugs a stronger fault was planted and caught, and for the id in a room the second check has its own caught fault. Eight
+further faults: seven caught, the eighth is HOUSE-R105 again.
+
+### Test runs
+
+On the copy, without the unseen test sets: the brain suite, 3,374 tests, all passed. In the first whole run 315 failed for a
+reason of the reviewer's own: 314 because the folder for temporary files had a too long name, one because the copy lacked
+the firmware. They passed when run again (the set-up tests, 485 at this commit, all passed). No speed test missed. The persona tests:
+136 passed. The
+flood tests of another engineer ran during the end of the first run; the timings above were taken with none running.
+
+### Notes, not findings
+
+- "camplug", "webcm" and a camera word with a look-alike letter from another alphabet do not close a plug. The decision
+  asks for "cam" as a whole word; the owner's `feeds` answer is the remedy.
+- An honest plug named "Den VR" or "Kitchen VR plug" is asked about on the phone. That is only a question too many.
+- The Arabic word for a doorbell is not among the words. The decision named only camera and surveillance.
+- A cover stays a cover whatever its name, room or scene is called.
