@@ -62,20 +62,20 @@ ROWS = [
      'I\'ll add to the cart through shop: "coffee pods, 50"; it can be undone. ' + CROWN_EN,
      "سأضيف هذا إلى السلة في المتجر: «كبسولات قهوة، 50»، ويمكن التراجع عن ذلك. " + CROWN_AR),
     ("mcp__homeassistant__lock_lock", {"entity_id": "lock.front_door"}, {}, "crown_or_phone",
-     # round 7, fix round 1 (the lead's N9): "it can be undone" is never said about a security device or a device with
-     # no row (rows 6 to 8 said it before)
-     "I'll lock the front door through home assistant; it can't be undone. " + CROWN_EN,
-     "سأقفل «front door» عبر نظام المنزل، ولا يمكن التراجع عن ذلك. " + CROWN_AR),
+     # round 7, fix rounds 1 and 2 (the lead's N9 and N14): about a security device or a device with no row the question
+     # says neither "it can be undone" nor "it can't be undone" (the four house rows)
+     "I'll lock the front door through home assistant. " + CROWN_EN,
+     "سأقفل «front door» عبر نظام المنزل. " + CROWN_AR),
     ("mcp__homeassistant__lock_unlock", {"entity_id": "lock.front_door"}, {}, "phone",
-     "I'll unlock the front door through home assistant; it can't be undone. " + PHONE_EN,
-     "سأفتح قفل «front door» عبر نظام المنزل، ولا يمكن التراجع عن ذلك. " + PHONE_AR),
+     "I'll unlock the front door through home assistant. " + PHONE_EN,
+     "سأفتح قفل «front door» عبر نظام المنزل. " + PHONE_AR),
     ("mcp__homeassistant__cover_open", {"entity_id": "cover.garage_door"}, {}, "phone",
-     "I'll open the garage door through home assistant; it can't be undone. " + PHONE_EN,
-     "سأفتح «garage door» عبر نظام المنزل، ولا يمكن التراجع عن ذلك. " + PHONE_AR),
+     "I'll open the garage door through home assistant. " + PHONE_EN,
+     "سأفتح «garage door» عبر نظام المنزل. " + PHONE_AR),
     # fix round 6 (U04): the snapshot saves a picture to a file; it shows nothing (was "I'll show the porch camera")
     ("mcp__homeassistant__camera_snapshot", {"entity_id": "camera.porch"}, {}, "phone",
-     "I'll save a picture from the porch camera through home assistant; it can't be undone. " + PHONE_EN,
-     "سأحفظ صورة من الكاميرا «porch» عبر نظام المنزل، ولا يمكن التراجع عن ذلك. " + PHONE_AR),
+     "I'll save a picture from the porch camera through home assistant. " + PHONE_EN,
+     "سأحفظ صورة من الكاميرا «porch» عبر نظام المنزل. " + PHONE_AR),
     ("mcp__mind__install_skill", {"name": "plant-care", "description": "Reminds you to water the plants"}, {},
      "crown_or_phone",
      'I\'ll install the skill: "plant-care"; you can remove it later. ' + CROWN_EN,
@@ -106,11 +106,19 @@ def test_q_12_requests_en_ar(row):
 
 
 def test_q_every_question_says_whether_it_can_be_undone():
+    """N14: every question but a house one about a security device or a device with no row, which says nothing of it."""
+    house = 0
     for tool, inp, ar_inp, by, *_ in ROWS:
         q_en = S.confirm_question_text(R(tool, inp, "r", "owner", by), "en")
         q_ar = S.confirm_question_text(R(tool, {**inp, **ar_inp}, "r", "owner", by), "ar")
-        assert re.search(r"can't be undone|can be undone|undo it for|remove it later", q_en), q_en
-        assert re.search(r"التراجع|استرجاعها|حذفها لاحقًا", q_ar), q_ar
+        said = (re.search(r"can't be undone|can be undone|undo it for|remove it later", q_en),
+                re.search(r"التراجع|استرجاعها|حذفها لاحقًا", q_ar))
+        if tool.startswith("mcp__homeassistant__"):
+            house += 1
+            assert said == (None, None), (q_en, q_ar)
+        else:
+            assert all(said), (q_en, q_ar)
+    assert house == 4
 
 
 def test_q_counts_cc_and_attendees():

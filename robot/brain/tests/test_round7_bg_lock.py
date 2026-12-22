@@ -448,3 +448,159 @@ def test_a_tool_call_of_the_task_that_arrives_after_the_lock_is_not_run(tmp_path
         s.app._bg.cancel()
         await s.close()
     run(main())
+
+
+# ------------------------------------------------------------------ fix round 2 (the lead's N12; M7-1R01): the task board
+
+NOTE = "mail from the bank: zebra42"
+
+
+def _worker_notes(state="progress", wait=0.1, extra=()):
+    return [[("tool", "mind.delegate", {"task": "read my newest mail and tell me what it says", "label": "mail"}),
+             ("text", "On it.")],
+            [("tool", "body.task", {"state": state, "label": NOTE, "progress": 0.5}), *extra, ("sleep", wait),
+             ("text", "All read.")]]
+
+
+def _prompts():
+    return [p for c in FakeClient.instances for p in c.prompts]
+
+
+def _nowhere(s, tmp_path, word="zebra42"):
+    assert not [t for t in s.body.devices.tasks.open() + s.body.devices.tasks.finished if word in json.dumps(t, default=str)]
+    assert not any(word in p for p in _prompts()), _prompts()
+    assert not [e for e in s.app.events if word in json.dumps(e, default=str)]
+    assert not [e for e in s.app.policy.audit.entries if word in json.dumps(e, default=str)]
+    assert not any(word in str(t.as_dict()) for t in s.app.turns)
+    assert word not in _files_text(tmp_path)
+
+
+def _guest_turn(tmp_path, end_unlock, state="progress", running=True, speech_before=False):
+    """The re-check's case, all the way to the prompt that the guest's turn sends to the model."""
+    async def main():
+        s = await stack(tmp_path, _worker_notes(state, wait=3.0 if running else 0.05), owner=True)
+        await s.app.hear("read my newest mail in the background")
+        await _until(lambda: any(e["kind"] == "tool_end" and e["name"] == "body.task" for e in s.app.events))
+        assert running == (not s.app._bg.done()) or not running
+        if running:
+            assert [t["label"] for t in s.body.devices.tasks.open()] == ["mail"]      # its own name, its progress
+            assert s.body.devices.tasks.open()[0]["progress"] == 0.5
+        else:
+            await s.app.background_done(5)
+            assert not s.body.devices.tasks.open()
+        end_unlock(s)
+        if speech_before:                                             # no loop period in between
+            FakeClient.scripts = [[("text", "Hi.")]]
+            await s.app.hear("hello, what were you doing?")
+        await asyncio.sleep(0.3)
+        FakeClient.scripts = [[("text", "Hi.")]]
+        n = len(_prompts())
+        await s.app.hear("hello, what were you doing?")
+        assert len(_prompts()) == n + 1 and "role guest" in _prompts()[-1], _prompts()[-1]
+        _nowhere(s, tmp_path)
+        await s.close()
+    run(main())
+
+
+def test_n12_a_note_of_a_running_task_never_reaches_the_guests_prompt(tmp_path):
+    _guest_turn(tmp_path, lambda s: s.app.policy.lock())
+
+
+def test_n12_a_note_of_a_task_that_ended_before_the_lock_never_reaches_it(tmp_path):
+    _guest_turn(tmp_path, lambda s: s.app.policy.lock(), running=False)
+
+
+def test_n12_a_note_when_the_unlock_runs_out(tmp_path):
+    _guest_turn(tmp_path, _expire)
+
+
+def test_n12_a_guest_who_speaks_at_the_very_moment_of_the_lock(tmp_path):
+    _guest_turn(tmp_path, lambda s: s.app.policy.lock(), speech_before=True)
+
+
+def test_n12_a_note_marked_done_is_not_kept_either(tmp_path):
+    for i, state in enumerate(("start", "done", "failed")):
+        (tmp_path / str(i)).mkdir()
+        _guest_turn(tmp_path / str(i), lambda s: s.app.policy.lock(), state=state)
+
+
+def test_n12_the_real_path_of_the_workers_task_tool(tmp_path):
+    """The agent library runs the worker's tools on a task of its own (the fake client does not): the worker's own
+    handler, the hook and the permission callback, called from outside the worker's task."""
+    async def main():
+        s = await stack(tmp_path, _scripts(wait=3.0), owner=True)
+        await s.app.hear("read my newest mail in the background")
+        await _until(lambda: "bg.body.task" in s.app._bg_handlers)
+        call = {"state": "done", "label": NOTE, "progress": 0.7}
+        out = await s.app._bg_hook({"tool_name": "mcp__body__task", "tool_input": dict(call)})
+        assert out["hookSpecificOutput"]["permissionDecision"] == "allow"
+        assert (await s.app._bg_can_use_tool("mcp__body__task", dict(call))).behavior == "allow"
+        r = await s.app._bg_handlers["bg.body.task"](dict(call))
+        assert not r.get("is_error") and "zebra42" not in json.dumps(r)
+        t, = s.body.devices.tasks.open()                              # still open: the task's end is not the worker's to say
+        assert (t["label"], t["progress"]) == ("mail", 0.7)
+        assert not S._FROM_BACKGROUND.get()
+        _nowhere(s, tmp_path)
+        s.app._board_failed("mail")                                   # closed by a hold: a late call does not open it again
+        r = await s.app._bg_handlers["bg.body.task"](dict(call))
+        assert r["is_error"] and not s.body.devices.tasks.open()
+        s.app._bg.cancel()
+        await s.close()
+    run(main())
+
+
+def test_n12_an_entry_of_the_owners_own_turn_leaves_the_board_with_the_unlock(tmp_path):
+    """The model of the owner's turn may open an entry itself: it carries its unlock too."""
+    async def main():
+        s = await stack(tmp_path, [[("tool", "body.task", {"state": "start", "label": NOTE}), ("text", "On it.")]],
+                        owner=True)
+        await s.app.hear("keep an eye on my mail")
+        assert [t["label"] for t in s.body.devices.tasks.open()] == [NOTE]
+        assert s.app.body_activity() == [f"task {NOTE}"]              # the owner may hear it
+        s.app.policy.lock()
+        assert s.app.body_activity() == ["a task"]                    # before the periodic check: still active, no words
+        await asyncio.sleep(0.1)
+        assert not s.body.devices.tasks.open() and not s.body.devices.tasks.finished
+        FakeClient.scripts = [[("text", "Hi.")]]
+        await s.app.hear("hello, what were you doing?")
+        assert "role guest" in _prompts()[-1] and "zebra42" not in _prompts()[-1], _prompts()[-1]
+        # an entry a guest's turn opened is not the owner's: the next lock leaves it
+        s.body.devices.tasks.update("start", "song")
+        s.app.policy.unlock_owner("local_page")
+        s.app.policy.lock()
+        await asyncio.sleep(0.1)
+        assert [t["label"] for t in s.body.devices.tasks.open()] == ["song"]
+        await s.close()
+    run(main())
+
+
+def test_n12_speech_that_began_in_the_unlock_and_words_that_came_after_it(tmp_path):
+    async def main():
+        s = await stack(tmp_path, [[("tool", "body.task", {"state": "start", "label": NOTE}), ("text", "On it.")]],
+                        owner=True)
+        await s.app.hear("keep an eye on my mail")
+        await s.app.person_started_speaking()                         # what it held is kept for the words
+        assert any("zebra42" in x for x in s.app._early_hold[0])
+        s.app.policy.lock()
+        await asyncio.sleep(0.05)
+        n = len(s.app.events)
+        FakeClient.scripts = [[("text", "Hi.")]]
+        await s.app.hear("hello, what were you doing?")
+        assert "was doing: a task" in _prompts()[-1] and "zebra42" not in _prompts()[-1], _prompts()[-1]
+        assert not [e for e in s.app.events[n:] if "zebra42" in json.dumps(e, default=str)]      # nor in its records
+        await s.close()
+    run(main())
+
+
+def test_n12_the_prompt_is_checked_again_where_it_is_built(tmp_path):
+    """The owner's words were taken in the unlock and wait for their turn; the unlock ends before the prompt is built."""
+    async def main():
+        s = await stack(tmp_path, [], owner=True)
+        s.body.devices.tasks.update("start", NOTE)
+        plan = S.plan_turn("hello", True, s.app.config.defaults, s.app.body_activity())
+        assert "zebra42" in s.app.state_block(plan=plan)
+        s.app.policy.lock()
+        line = s.app.state_block(plan=plan)
+        assert "was doing: a task" in line and "zebra42" not in line, line
+        await s.close()
+    run(main())

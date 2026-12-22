@@ -277,10 +277,15 @@ class Places:
 
 class TaskBoard:
     """Background tasks reported with the `task` tool. A task expires when it has had no update for
-    `expiry_s` (30 minutes in the tool spec)."""
+    `expiry_s` (30 minutes in the tool spec).
+
+    Round 7, fix round 2 (N12): an entry carries the owner's unlock it was opened in (`unlock`; None when the robot was
+    locked). The app sets `stamp`, which gives the unlock of the moment, and takes the entries of an unlock that has
+    ended off the board (drop)."""
 
     def __init__(self, expiry_s: float = 1800.0):
         self.expiry_s = expiry_s
+        self.stamp = None
         self.tasks: dict[str, dict] = {}
         self.finished: list[dict] = []
 
@@ -288,12 +293,14 @@ class TaskBoard:
         now = _now()
         key = label or "task"
         if state in ("start", "progress"):
-            t = self.tasks.setdefault(key, {"label": key, "started": now, "progress": 0.0})
+            t = self.tasks.get(key)
+            if t is None:
+                t = self.tasks[key] = {"label": key, "started": now, "progress": 0.0, "unlock": self._unlock()}
             t["updated"] = now
             if progress is not None:
                 t["progress"] = progress
             return dict(t, state=state)
-        t = self.tasks.pop(key, {"label": key, "started": now, "progress": progress or 0.0})
+        t = self.tasks.pop(key, {"label": key, "started": now, "progress": progress or 0.0, "unlock": self._unlock()})
         t.update(updated=now, state=state)
         self.finished.append(t)
         return t
@@ -303,6 +310,17 @@ class TaskBoard:
         for key in [k for k, t in self.tasks.items() if now - t["updated"] > self.expiry_s]:
             self.finished.append(dict(self.tasks.pop(key), state="expired"))
         return list(self.tasks.values())
+
+    def _unlock(self):
+        return self.stamp() if self.stamp is not None else None
+
+    def drop(self, over) -> int:
+        """Take off the board, open or finished, every entry for which `over(entry)` is true; how many were open."""
+        keys = [k for k, t in self.tasks.items() if over(t)]
+        for k in keys:
+            del self.tasks[k]
+        self.finished = [t for t in self.finished if not over(t)]
+        return len(keys)
 
 
 @dataclass

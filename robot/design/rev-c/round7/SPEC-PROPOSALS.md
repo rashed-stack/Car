@@ -199,3 +199,15 @@ The two spec files hold these leaves at the same lines (`design/spec.json` and `
   ...)"). That question is always answered on the phone.
 - Proposal: `confirmation_prompt`: add "In the warning form of a house call (brain decision H6), the account may be left
   to the paired phone, which shows it."
+
+### SP-MIND-04 Whether a house command can be undone (2026-12-22, the lead's decision N14)
+- `brain.policy_defaults.confirmation_prompt` (6479): "Says, in one or two sentences, what will happen and through
+  which account, ... and whether it can be undone; then how to answer".
+- N14: the robot does not say what is false. "It can't be undone" is untrue of a locked door, and "it can be undone" is
+  not to be said about a security device or a device the owner's table does not hold.
+- The conflict: for those devices no short sentence is both true and safe, so the question cannot say whether.
+- Code (round 7, fix round 2): a house question about a lock, alarm, door, garage, camera, valve, another security
+  device or a device with no row says nothing about undoing (`confirm_text._first_sentence`, "unsaid"). The warning
+  form keeps its own words ("this may unlock, disarm or open, and can't be undone"). Every other question is unchanged.
+- Proposal: `confirmation_prompt`: add "For a security device, or a device with no row in the owner's table, whether it
+  can be undone may be left out."

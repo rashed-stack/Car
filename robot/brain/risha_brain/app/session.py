@@ -32,7 +32,7 @@ import os
 import re
 import time
 from pathlib import Path
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Callable
 
 from ..paths import load_spec
@@ -147,8 +147,26 @@ def bg_cut_notice(label: str) -> str:
 BG_NOT_STARTED = "Not started: the owner's unlock has ended."
 BG_CANCEL_AGAIN_S = 1.0        # a background task that has not ended after its cancel is cancelled again this often
 BG_BOARD_WAIT_S = 2.0          # how long a cancelled task waits for its own task-board update
-# True inside a permission question that the background worker's own tool call raised
+# True inside the background worker: its run, its tool calls and the permission questions they raise
 _FROM_BACKGROUND: contextvars.ContextVar = contextvars.ContextVar("risha_from_background", default=False)
+
+
+class BoardLabel(str):
+    """Round 7, fix round 2 (N12): "task <label>" of a task-board entry on its way to the [state] line, with the owner's
+    unlock it was opened in (None: none)."""
+    unlock: int | None = None
+
+
+def unlock_over(policy, epoch: int) -> bool:
+    return policy.role != "owner" or policy.unlock_epoch != epoch
+
+
+def doing_now(policy, doing) -> list[str]:
+    """What was going on, as it may be said now: these words reach the model's prompt, whoever speaks, so a board
+    entry whose unlock is over is "a task" (the tail may still tick, so the body counts as active). A plain function of
+    the policy: the character evaluation calls body_activity on a stand-in that holds little more than that."""
+    return list(dict.fromkeys("a task" if isinstance(x, BoardLabel) and x.unlock is not None
+                              and unlock_over(policy, x.unlock) else x for x in doing))
 
 
 class OwnerSpeech(str):
@@ -391,6 +409,11 @@ class RishaApp:
         self._bg_cancel_reason: str | None = None
         self._bg_label = ""
         self._bg_handlers: dict[str, Callable] = {}
+        self._board_checked: tuple | None = None  # the role and unlock the task board was last checked for (N12)
+        try:
+            body.devices.tasks.stamp = self._board_stamp
+        except AttributeError:                    # a stand-in body without a task board
+            pass
         self._saying: OwnerSpeech | None = None   # the owner's words of a background task being said now
         self._owner_speech_waiting = False        # some may be waiting in the speech queue
 
@@ -505,6 +528,8 @@ class RishaApp:
         except AttributeError:
             bg = None
         online = self.online if (self.connected or not self.online) else None
+        if plan is not None and plan.doing:       # fix round 2 (N12): checked again where the prompt is built
+            plan = replace(plan, doing=tuple(doing_now(self.policy, plan.doing)))
         line = build_state_line(self.body, self.policy, now=self.wall(), online=online,
                                 back_online=self._back_online_note, channel=channel, stop_heard=stop_heard,
                                 background_open=bg, plan=plan)
@@ -527,6 +552,11 @@ class RishaApp:
                                  "the body was held and this movement was dropped."}], "is_error": True}
 
         async def handler(args):
+            if name in ("body.task", "bg.body.task") and _FROM_BACKGROUND.get():       # fix round 2 (N12)
+                args = self._bg_board_args(args)
+                if args is None:
+                    return {"content": [{"type": "text", "text": "Not done: this task is no longer on the board."}],
+                            "is_error": True}
             # fix round 6 (G1): the call carries the value of its turn (the model's tool calls arrive on the agent
             # library's own task, so it is passed here, not inherited)
             token = self._bg_token if name.startswith("bg.") else self._turn_token if self._turn is not None else None
@@ -662,7 +692,48 @@ class RishaApp:
         return self._bg_owner and self._unlock_over(self._bg_epoch)
 
     def _unlock_over(self, epoch: int) -> bool:
-        return self.policy.role != "owner" or self.policy.unlock_epoch != epoch
+        return unlock_over(self.policy, epoch)
+
+    # Round 7, fix round 2 (N12): the task board. The background worker's own words never get on it (_bg_board_args);
+    # an entry the owner's own turn opened carries its unlock and leaves the board when that unlock ends.
+
+    def _board_stamp(self) -> int | None:
+        """The owner's unlock a task-board entry opened now belongs to (None while the robot is locked)."""
+        return self.policy.unlock_epoch if self.policy.role == "owner" else None
+
+    def _board_entry_over(self, t: dict) -> bool:
+        return t.get("unlock") is not None and self._unlock_over(t["unlock"])
+
+    def _bg_board_args(self, args, *, must_be_open: bool = True) -> dict | None:
+        """What a `task` call of the background worker does: progress on its own task, under the name the owner's turn
+        gave it. A label of the worker's own (it may quote what it read) is not written on the board, in the events or
+        in the audit log; the start and the end of the task are the app's to say. None when the task is not open."""
+        if must_be_open:
+            try:
+                if not any(t["label"] == self._bg_label for t in self.body.devices.tasks.open()):
+                    return None
+            except AttributeError:
+                return None
+        out = {"state": "progress", "label": self._bg_label}
+        p = (args or {}).get("progress") if isinstance(args, dict) else None
+        if isinstance(p, (int, float)) and not isinstance(p, bool):
+            out["progress"] = p
+        return out
+
+    def _board_check(self):
+        """When the owner's unlock has ended, take the entries opened in it off the board. The background task's own
+        entry (its name and state only) stays until the task's end closes it as failed."""
+        now = (self.policy.role, self.policy.unlock_epoch)
+        if now == self._board_checked:
+            return
+        self._board_checked = now
+        try:
+            board = self.body.devices.tasks
+        except AttributeError:
+            return
+        own = self._bg_label if self._bg is not None and not self._bg.done() else None
+        if board.drop(lambda t: self._board_entry_over(t) and t["label"] != own) and self.reflex:
+            self.reflex.tasks_changed()
 
     def _drop_owner_speech(self, x: OwnerSpeech, *, cut: bool = False):
         """N10: words of a background task whose unlock has ended are not said (or not said to the end); the result's
@@ -711,6 +782,7 @@ class RishaApp:
                 self._bg_cancel_reason != BG_UNLOCK_ENDED or self.clock() - self._bg_cancel_t >= BG_CANCEL_AGAIN_S):
             self._cancel_background(BG_UNLOCK_ENDED)
         self._owner_speech_check()               # fix round 1 (N10): a result that ended before the lock, too
+        self._board_check()                      # fix round 2 (N12)
         if self._model_role != "owner" or self.policy.role == "owner":
             return False
         self._model_role = "guest"
@@ -1171,12 +1243,15 @@ class RishaApp:
         if self._bg is not None and not self._bg.done():
             out.append("background task")
         try:
-            out += [f"task {t['label']}" for t in body.devices.tasks.open()]
+            for t in body.devices.tasks.open():
+                x = BoardLabel(f"task {t['label']}")
+                x.unlock = t.get("unlock")
+                out.append(x)
         except Exception:  # noqa: BLE001
             pass
         if self._turn_active and not self.policy.stop_hold and not out:
             out.append("a reply that could still move")
-        return out
+        return doing_now(self.policy, out)
 
     async def hold_on_speech(self, why: str = "speech", *, bump: bool = True, doing: list | None = None) -> list[str]:
         """R1: if the body is active, hold it now, whatever is being said: background work that can move it is
@@ -1235,7 +1310,7 @@ class RishaApp:
             return ()
         if source == "voice":
             self._early_hold = None
-        return early[0]
+        return tuple(doing_now(self.policy, early[0]))      # its unlock may have ended before the words came (N12)
 
     def is_local_stop(self, text: str) -> bool:
         """True when the utterance holds a stop word anywhere ("please stop", "stop please", "wait",
@@ -1789,11 +1864,16 @@ class RishaApp:
             self.emit("policy", tool=name, decision="deny", reason="the background worker does not move the body")
             return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
                                            "permissionDecisionReason": "the background worker does not move the body"}}
+        if name == "mcp__body__task":              # N12: the policy's audit line holds the task's own name only
+            input_data = dict(input_data, tool_input=self._bg_board_args(input_data.get("tool_input"),
+                                                                         must_be_open=False))
         return await self._hook(input_data, tool_use_id, context)
 
     async def _bg_can_use_tool(self, tool_name, input_data, context=None):
         """can_use_tool for the background worker: the same decision; its question carries the task's unlock (N10)."""
         token = _FROM_BACKGROUND.set(True)
+        if tool_name == "mcp__body__task":         # N12, as in _bg_hook
+            input_data = self._bg_board_args(input_data, must_be_open=False)
         try:
             return await self._can_use_tool(tool_name, input_data, context)
         finally:
@@ -1806,7 +1886,11 @@ class RishaApp:
             if self._bg_unlock_ended():
                 return {"content": [{"type": "text", "text": "Not done: the owner's unlock has ended."}],
                         "is_error": True}
-            return await fn(args)
+            token = _FROM_BACKGROUND.set(True)     # the agent library runs it on a task of its own
+            try:
+                return await fn(args)
+            finally:
+                _FROM_BACKGROUND.reset(token)
         self._bg_handlers[name] = guarded
         return guarded
 
@@ -1852,6 +1936,7 @@ class RishaApp:
 
     async def _run_background(self, task: str, label: str):
         self._bg_running = True
+        _FROM_BACKGROUND.set(True)                 # for this task and what it starts (it has a context of its own)
         from claude_agent_sdk import AssistantMessage, ResultMessage, TextBlock
         role = self.config.role("agent")
         servers = self._background_servers()

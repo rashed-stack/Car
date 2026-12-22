@@ -38,6 +38,8 @@ TEXT: dict[str, tuple[str, str]] = {
              "هذا يحتاج إلى نموذجي الأكبر، وتكلفته أعلى، ولا يمكن التراجع عن ذلك."),
     # sentence 1: what will happen, to whom, through which account, the first words or the item; whether it can be undone
     "frame": ("{action}{who}{via}{item}; {undo}.", "{action}{who}{via}{item}، {undo}."),
+    # round 7, fix round 2 (N14): a house question that can say neither truthfully says nothing about undoing
+    "frame_no_undo": ("{action}{who}{via}{item}.", "{action}{who}{via}{item}."),
     # what will happen
     "act_send": ("I'll send this", "سأرسل هذا"),
     "act_send_bare": ("I'll send a message", "سأرسل رسالة"),
@@ -129,7 +131,9 @@ TEXT: dict[str, tuple[str, str]] = {
     # call reaches every device there (the Arabic is the same form after a verb, a noun or a preposition)
     "device_unnamed": ("every house device it reaches", "كل جهاز في المنزل يصل إليه الأمر"),
     "device_area": ("every device in {name}", "كل جهاز في {name}"),
-    # round 7, fix round 1 (N8): a device whose whole name is also another row's is told apart by its entity id
+    # round 7, fix rounds 1 and 2 (N8, N15): a device whose whole name is also another row's is told apart by its room,
+    # and by its entity id when the room does not do it
+    "device_in_room": ("{device} in {area}", "{device} في {area}"),
     "device_told_apart": ("{device} (id {id})", "{device} (معرّفه {id})"),
     # to whom (P02: today's recipient fields plus cc, bcc, attendees, invitees, participants)
     "to": (" to {first}{more}", " إلى {first}{more}"),
@@ -244,9 +248,10 @@ PHONE_FORM_EXCEPTIONS = {
     # the lead's exception: a light, climate or media intent by room (V03) that is the phone only because the area
     # rule could not prove that the room holds nothing but comfort devices of that domain; in the house system that
     # intent cannot reach a lock, an alarm, a door or a camera, so it is spoken with its mild verb and the room.
-    # Round 7, fix round 1 (N9): only when the call names no device and holds no security word (_names_a_device,
+    # Round 7, fix rounds 1 and 2 (N9, N13): only when the call selects by one room of the owner's table or by nothing
+    # (no device, device id, area id, label or floor) and holds no security word (_selects_by_room_or_nothing,
     # _security_word); in doubt, the warning
-    "room_comfort_intent": "a comfort-domain intent by room, with no device named and no security word",
+    "room_comfort_intent": "a comfort-domain intent by one room of the table, or by nothing, with no security word",
     # H3 and the fifth review's V13: a provable read changes nothing and is said so ("it changes nothing"); the warning
     # would be untrue. A read needs the phone only when it reads a camera's state, every device's state or the clock.
     "provable_read": ("read_state", "read_all", "read_cameras", "list_cameras", "list_devices", "read_clock"),
@@ -652,11 +657,10 @@ def house_call(short: str, args: dict, names: dict | None):
             # media players carries no "may unlock" warning
             kind = _kind_for(r, given[0], short, service)
             if kind in ("turn_on", "turn_off", "toggle", "comfort_call"):
-                if _names_a_device(args, r) or _security_word(short, args) \
-                        or not all(house_rule.area_reach([x], [], names)[0] for x in r.areas):
-                    # round 7, fix round 1 (N9): a device the table does not hold is named, or a security word stands
-                    # in the call ("front door camera" as search words), or no row is recorded in that room: never the
-                    # mild form
+                if not _selects_by_room_or_nothing(args, r, names) or _security_word(short, args):
+                    # round 7, fix rounds 1 and 2 (N9, N13): a device the table does not hold is named, the call selects
+                    # by a device id, an area id, a label or a floor, no row is recorded in that room, or a security
+                    # word stands in the call ("front door camera" as search words): never the mild form
                     return kind, "may_open", None, 0, None, place
                 return kind, _undo_of(kind), None, 0, None, place, "room_comfort_intent"
             kind = "unsure"
@@ -726,6 +730,15 @@ def _call_texts(v, out: list, depth: int = 0) -> list:
         for x in v:
             _call_texts(x, out, depth + 1)
     return out
+
+
+def _selects_by_room_or_nothing(args, r, names: dict | None) -> bool:
+    """Round 7, fix round 2 (N13): the call selects by one room that a row of the owner's table records, or it selects
+    nothing at all: no name, no device id, area id, label or floor, no pattern. (Two rooms: the question would say only
+    one of them, so the warning.)"""
+    rooms = set(r.areas)
+    return (not r.unseen and not r.wide and len(rooms) <= 1 and not _names_a_device(args, r)
+            and all(house_rule.area_reach([x], [], names)[0] for x in rooms))
 
 
 def _names_a_device(args, r, depth: int = 0) -> bool:
@@ -896,8 +909,10 @@ def _first_words_of(name: str, max_words: int = AR_LATIN_WORDS) -> str:
 
 @lru_cache(maxsize=4096)
 def _fold_name(text) -> str:
-    """A name as it is heard: any letter case, spacing, punctuation, vowel mark or letter form."""
-    norm = "".join(c for c in unicodedata.normalize("NFKD", str(text or "")).casefold()
+    """A name as it is heard: any letter case, spacing, punctuation, vowel mark, letter form or digit form (fix round 2,
+    N15: "Lamp 2" and "Lamp ٢" are one name)."""
+    norm = "".join(str(unicodedata.decimal(c)) if c.isdecimal() else c
+                   for c in unicodedata.normalize("NFKD", str(text or "")).casefold()
                    if c != "\u0640" and unicodedata.category(c) not in ("Mn", "Cf"))
     return " ".join(w for w in re.split(r"[\W_]+", norm) if w)
 
@@ -950,21 +965,23 @@ def _points_elsewhere(short: str, full: str, others: set) -> bool:
 
 
 def _name_to_say(entity: str | None, full: str, kind: str, lang: str, bare: bool, own: bool, names: dict | None,
-                 max_words: int = AR_LATIN_WORDS) -> tuple[str, str, bool]:
-    """(Arabic noun, the name to say, told apart). N8: the short form of a name is said only when it is neither equal
-    to nor the beginning of any OTHER row's name, alias or short form (as those rows would be spoken here); else the
-    whole name is said, whatever the length of the question. `told apart` is False when even the whole name, as said,
-    is another row's: the question then adds the entity id, or leaves it to the phone (first_sentence)."""
+                 max_words: int = AR_LATIN_WORDS) -> tuple[str, str, list]:
+    """(Arabic noun, the name to say, the other rows of that name). N8: the short form of a name is said only when it is
+    neither equal to nor the beginning of any OTHER row's name, alias or short form (as those rows would be spoken here); else the
+    whole name is said, whatever the length of the question. The list is not empty when even the whole name, as said,
+    is another row's: the question then adds the room or the entity id (device_phrase)."""
     def said(e, name, is_own):
         return _dress(e, name, kind, lang, bare, is_own) if e else ("", name)
 
-    short_others, others = set(), set()
+    short_others, others, by_name = set(), set(), {}
     for e, row in (names or {}).items():
         if e == entity:
             continue
         is_own = bool(isinstance(row, dict) and str(row.get("name") or "").strip())
         for nm in _row_names(e, row):
-            others |= {_fold_name(nm), _fold_name(said(e, nm, is_own)[1])}
+            for f in {_fold_name(nm), _fold_name(said(e, nm, is_own)[1])}:
+                others.add(f)
+                by_name.setdefault(f, []).append(e)
             for sh in {spoken_name(nm), spoken_name(nm, max_words)}:
                 short_others |= {_fold_name(sh), _fold_name(said(e, sh, is_own)[1])}
 
@@ -975,9 +992,9 @@ def _name_to_say(entity: str | None, full: str, kind: str, lang: str, bare: bool
     usual, sh = spoken_name(full), spoken_name(full, max_words)
     # a name whose usual short form is another row's is said whole, never cut shorter still
     if sh != full and (usual == full or free(usual)) and (sh == usual or free(sh)):
-        return *said(entity, sh, own), True
+        return *said(entity, sh, own), []
     ar_word, name = said(entity, full, own)
-    return ar_word, name, not entity or _fold_name(name) not in others
+    return ar_word, name, by_name.get(_fold_name(name), []) if entity else []
 
 
 def _area_to_say(full: str, names: dict | None, max_words: int = AR_LATIN_WORDS) -> str:
@@ -1018,27 +1035,23 @@ def _more(n: int, lang: str, place: str | None, gen: bool = False) -> str:
 
 
 def device_phrase(args: dict, kind: str, lang: str, names: dict | None, bare: bool = False,
-                  entity: str | None = None, place: str | None = None, max_words: int = AR_LATIN_WORDS,
-                  tell_apart: bool = True) -> str:
+                  entity: str | None = None, place: str | None = None, max_words: int = AR_LATIN_WORDS) -> str:
     """P07: the owner's name for the row when it is written in Arabic letters (Arabic) or any name (English), else
     the entity's words; in Arabic, Latin words in «» quotes (the phone keeps the whole name).
     Fix round (M02): a camera or an alarm keeps its kind's word in English; `bare` gives the English name without
     "the" (for "the <name> script"). Fix round 2: `entity` names the device to speak (the strictest of several).
-    Round 7, fix round 1 (N8): the name said is no other row's (_name_to_say); a device whose whole name is also
-    another row's is told apart by its entity id, unless `tell_apart` is False."""
+    Round 7, fix rounds 1 and 2 (N8, N15): the name said is no other row's (_name_to_say); a device whose whole name
+    is also another row's is told apart by its room when the room does so, else by its entity id, always."""
     if place == "any" and not entity:
         return t("device_unnamed", lang)           # fix round 3 (W03, W08)
     if place and place.startswith("area:") and not entity:
-        area = _area_to_say(place[5:], names, max_words)
-        if lang == "ar" and not _ARABIC.search(area):
-            area = "«" + area + "»"
-        return t("device_area", lang, name=area)
+        return t("device_area", lang, name=_area_words(place[5:], lang, names, max_words))
     ents = [entity] if entity else _entities(args)
     if not ents:
         named = _named_entity(args, names)
         if named:
             ents = [named]
-    told = True
+    twins: list[str] = []
     if not ents:
         name = next((args[k] for k in ("name", "device", "area", "room") if isinstance((args or {}).get(k), str)
                      and args[k].strip()), "")
@@ -1053,18 +1066,45 @@ def device_phrase(args: dict, kind: str, lang: str, names: dict | None, bare: bo
             full = _entity_words(e)
             if kind == "camera" and "camera" not in full.split():
                 full += " camera"
-        ar_word, name, told = _name_to_say(e, full, kind, lang, bare, own, names, max_words)
+        ar_word, name, twins = _name_to_say(e, full, kind, lang, bare, own, names, max_words)
     if lang == "ar":
         said = t("device_arabic_name" if _ARABIC.search(name) else "device", lang, name=name)
         said = (ar_word + " " if ar_word else "") + said
     else:
         said = name if bare else t("device", lang, name=name)
-    if not told and tell_apart:
+    if twins:
+        if _room_tells_apart(ents[0], name, twins, names, lang):
+            return t("device_in_room", lang, device=said,
+                     area=_area_words(names[ents[0]]["area"], lang, names, AR_LATIN_WORDS))
         said = t("device_told_apart", lang, device=said, id=re.sub(r"[._]+", " ", ents[0]))
     return said
 
 
+def _area_words(area, lang: str, names: dict | None, max_words: int) -> str:
+    """An area's name as it is said (N8), in «» when it is a Latin name in an Arabic question."""
+    said = _area_to_say(area, names, max_words)
+    return "«" + said + "»" if lang == "ar" and not _ARABIC.search(said) else said
+
+
+def _room_tells_apart(entity: str, name: str, twins: list, names: dict | None, lang: str) -> bool:
+    """Fix round 2 (N15): the room tells a device from the others of its name when its row records one, every other
+    such row records another one, and "<name> in <room>" is itself no row's name or the beginning of one."""
+    def room(e):
+        row = (names or {}).get(e)
+        area = row.get("area") if isinstance(row, dict) else None
+        return _fold_name(area) if isinstance(area, str) else ""
+
+    mine = room(entity)
+    if not mine or any(room(x) in ("", mine) for x in twins):
+        return False
+    said = _fold_name(t("device_in_room", lang, device=name, area=names[entity]["area"]))
+    return not any((_fold_name(n) + " ").startswith(said + " ") for e, row in names.items() for n in _row_names(e, row))
+
+
 def undo_clause(undo: str, lang: str, undo_days: int, has_recipients: bool) -> str:
+    """The clause that says whether it can be undone; "" for "unsaid" (fix round 2, N14)."""
+    if undo == "unsaid":
+        return ""
     if undo == "invite":
         undo = "cannot" if has_recipients else "can"
     if undo == "days":
@@ -1096,16 +1136,14 @@ def answer_line(by: str, lang: str = "en", how: dict | None = None) -> str:
 
 def first_sentence(req, lang: str = "en", names: dict | None = None, undo_days: int | None = None) -> str:
     """Sentence 1. Round 7, fix round 1: the warning form is kept within WARNING_WORDS by saying one word less of the
-    name, then by leaving a doubled name's entity id to the phone (the only place such a question can be answered),
-    then the item. The device's name still follows N8 in every one of them; when none is short enough, the first one
-    is said: the right name comes before the length."""
+    name, then by leaving out the item. The device's name still follows N8 in every one of them, and the room or the id
+    that tells two devices of one name apart is never left out (fix round 2, N15); when none is short enough, the
+    first one is said: the right device comes before the length."""
     first = _first_sentence(req, lang, names, undo_days)
     if t("undo_may_open", "ar" if lang == "ar" else "en") not in first:
         return first
     room = WARNING_WORDS - len(answer_line("phone", lang).split())
-    for kw in ({}, {"max_words": AR_LATIN_WORDS - 1}, {"tell_apart": False},
-               {"max_words": AR_LATIN_WORDS - 1, "tell_apart": False},
-               {"max_words": AR_LATIN_WORDS - 1, "tell_apart": False, "with_item": False}):
+    for kw in ({}, {"max_words": AR_LATIN_WORDS - 1}, {"max_words": AR_LATIN_WORDS - 1, "with_item": False}):
         s = _first_sentence(req, lang, names, undo_days, **kw)
         if len(s.split()) <= room:
             return s
@@ -1113,12 +1151,11 @@ def first_sentence(req, lang: str = "en", names: dict | None = None, undo_days: 
 
 
 def _first_sentence(req, lang: str, names: dict | None, undo_days: int | None, max_words: int = AR_LATIN_WORDS,
-                    tell_apart: bool = True, with_item: bool = True) -> str:
+                    with_item: bool = True) -> str:
     lang = "ar" if lang == "ar" else "en"
 
     def device(kind, entity, place, bare=False):
-        return device_phrase(args, kind, lang, names, bare=bare, entity=entity, place=place, max_words=max_words,
-                             tell_apart=tell_apart)
+        return device_phrase(args, kind, lang, names, bare=bare, entity=entity, place=place, max_words=max_words)
     args = dict(getattr(req, "tool_input", None) or {})
     server, short = tool_parts(req.tool_name)
     v = verb_of(short)
@@ -1138,10 +1175,11 @@ def _first_sentence(req, lang: str, names: dict | None, undo_days: int | None, m
             # or a stated exception; anything else gets the warning (a mild verb is never left alone)
             if getattr(req, "confirm_by", "") == "phone" and not phone_form(kind, undo, exception):
                 undo = "may_open"
-            # round 7, fix round 1 (N9): "it can be undone" is never said about a call that names or reaches a security
-            # kind, or whose target has no row (a door that was open for a minute was open)
-            if undo == "can" and not exception and not _only_comfort_rows(short, args, names):
-                undo = "cannot"
+            # round 7, fix rounds 1 and 2 (N9, N14): "it can be undone" is never said about a call that names or
+            # reaches a security kind, or whose target has no row; nor is "it can't be undone", which is untrue of a
+            # locked door. No house command is known to be beyond taking back, so there the question says neither
+            if undo == "cannot" or (undo == "can" and not exception and not _only_comfort_rows(short, args, names)):
+                undo = "unsaid"
         elif getattr(req, "confirm_by", "") == "phone":
             # N9: a house call with nothing the brain can name, decided for the phone: the warning too
             undo = "may_open"
@@ -1209,8 +1247,9 @@ def _first_sentence(req, lang: str, names: dict | None, undo_days: int | None, m
     # the first words or the item
     words = first_words(item) if item else ""
     item_part = t("item", lang, words=words) if words else ""
-    return t("frame", lang, action=action, who=who, via=via, item=item_part,
-             undo=undo_clause(undo, lang, days, bool(rec)))
+    clause = undo_clause(undo, lang, days, bool(rec))
+    return t("frame" if clause else "frame_no_undo", lang, action=action, who=who, via=via, item=item_part,
+             undo=clause)
 
 
 def confirm_question_text(req, lang: str = "en", names: dict | None = None, undo_days: int | None = None,

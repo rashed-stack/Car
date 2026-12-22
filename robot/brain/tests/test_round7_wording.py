@@ -148,8 +148,8 @@ def test_u3_22_a_generic_switch_on_of_a_lock_is_turn_on_with_the_crown():
         d, en = ask(table, tool, args, "en")
         _d, ar = ask(table, tool, args, "ar")
         assert d.confirm_by == "crown_or_phone", (tool, d)
-        # fix round 1 (N9): never "it can be undone" about a security device (it said so before)
-        assert en.startswith("I'll turn on the Front door through home assistant; it can't be undone."), en
+        # fix rounds 1 and 2 (N9, N14): nothing about undoing for a security device
+        assert en.startswith("I'll turn on the Front door through home assistant. "), en
         assert "I'll lock" not in en and ar.startswith("سأشغّل «Front door» عبر نظام المنزل"), ar
     # the lock service itself is still "lock"
     d, en = ask({}, "lock", {"entity_id": "lock.front_door"}, "en")
@@ -211,18 +211,20 @@ def test_the_warning_form_is_at_most_30_words_for_names_up_to_24_characters():
 
 
 def test_only_a_colliding_name_takes_a_question_over_30_words():
-    """N8 and N11: every row of the table has the same name. A name whose short form is the name itself stays within 30
-    words; one that is longer than its short form is said whole (its short form is another row's too), and only such a
-    question may be longer. The cases are counted."""
+    """N8, N11 and N15: every row of the table has the same name and the same room (the worst case, not a real home), so
+    each is said whole and (unless a word of its kind already tells it apart) with its id, in the warning form too,
+    and only such a question may be longer than 30 words.
+    The cases are counted (fix round 2: more than the 11 of each language before it, when the id was left out)."""
     over = {"en": 0, "ar": 0}
     for name in NAMES_24:
         for tool, args in CALLS:
             for lang in ("en", "ar"):
                 _d, q = ask(_table(name), tool, args, lang)
                 if q is not None and words(q) > 30:
-                    assert CT.spoken_name(name) != name and name in q, (words(q), name, tool, q)
+                    told = ("(id " if lang == "en" else "(معرّفه ") in q
+                    assert name in q and (told or CT.spoken_name(name) != name), (words(q), name, tool, q)
                     over[lang] += 1
-    assert over == {"en": 11, "ar": 11}, over
+    assert over == {"en": 57, "ar": 15}, over
 
 
 def test_the_warning_form_names_no_account_and_the_named_form_keeps_it():
@@ -231,7 +233,7 @@ def test_the_warning_form_names_no_account_and_the_named_form_keeps_it():
                                         "data": {"locked": False}}, "en")
     assert WARN["en"] in q and "through" not in q, q
     _d, q = ask(table, "unlock", {"entity_id": "lock.front_door"}, "en")
-    assert q.startswith("I'll unlock the Front door through home assistant; it can't be undone."), q
+    assert q.startswith("I'll unlock the Front door through home assistant. "), q          # N14: no undo clause
 
 
 @pytest.mark.parametrize("name", ["Big room lamp 12", "1 2 3 4 5 6 7 8 9 10 11", "a b c d e", "Upstairs hall wide panel"])
@@ -331,6 +333,83 @@ def test_n8_two_rows_with_one_name_are_told_apart_by_the_entity_id():
     # the word the question adds can make the name another row's: "the Hall camera"
     _d, q = ask(table, "turn_off", {"entity_id": "camera.hall"}, "en")
     assert "the Hall camera (id camera hall)" in q, q
+
+
+# ------------------------------------------------------------------ fix round 2, N15: two devices with one name
+
+def _twins(name="Heater", other=None, rooms=(None, None), domain="switch"):
+    out = {}
+    for x, nm, room in (("a", name, rooms[0]), ("b", other or name, rooms[1])):
+        out[f"{domain}.{x}"] = {"class": "security", "name": nm, **({"area": room} if room else {})}
+    return out
+
+
+def test_n15_the_room_tells_two_devices_of_one_name_apart():
+    table = _twins(rooms=("Bedroom", "Study"), other="HEATER")
+    for e, room in (("switch.a", "Bedroom"), ("switch.b", "Study")):
+        for tool in ("turn_off", "weird_tool_name"):                      # a crown question and the warning
+            d, en = ask(table, tool, {"entity_id": e}, "en")
+            _d, ar = ask(table, tool, {"entity_id": e}, "ar")
+            assert f"the {table[e]['name']} in {room}" in en and "(id " not in en, en
+            assert f"«{table[e]['name']}» في «{room}»" in ar and "معرّفه" not in ar, ar
+            phone = CT.confirm_phone_text(R(HA + tool, {"entity_id": e}, d.reason, "owner", d.confirm_by), en, "en",
+                                          names=table)
+            assert f"Device {e}: {table[e]['name']}" in phone, phone
+    q = ask({"switch.a": table["switch.a"]}, "turn_off", {"entity_id": "switch.a"}, "en")[1]
+    assert "Bedroom" not in q, q                                          # one device of that name: no room is said
+
+
+@pytest.mark.parametrize("rooms,why", [
+    ((None, None), "no room is recorded"), (("Bedroom", None), "the other one may be there too"),
+    ((None, "Study"), "its own room is not recorded"), (("Bedroom", "bed-room "), "another room (two words): the room does"),
+    (("Bedroom", " BEDROOM"), "the same room"), (("Room 2", "Room ٢"), "the same room, other digits"),
+])
+def test_n15_the_id_is_said_when_the_room_does_not_tell_them_apart(rooms, why):
+    q = ask(_twins(rooms=rooms), "turn_off", {"entity_id": "switch.a"}, "en")[1]
+    if "bed-room " in rooms:
+        assert "the Heater in Bedroom" in q, (why, q)
+    else:
+        assert "the Heater (id switch a)" in q, (why, q)
+
+
+def test_n15_a_third_device_and_a_name_that_holds_the_room():
+    three = {**_twins(rooms=("Bedroom", "Study")), "switch.c": {"class": "security", "name": "heater", "area": "Bedroom"}}
+    assert "the Heater (id switch a)" in ask(three, "turn_off", {"entity_id": "switch.a"}, "en")[1]
+    assert "the Heater in Study" in ask(three, "turn_off", {"entity_id": "switch.b"}, "en")[1]
+    for nm in ("Heater in Bedroom", "heater in bedroom left"):            # "<name> in <room>" would point at this row
+        table = {**_twins(rooms=("Bedroom", "Study")), "switch.c": {"class": "security", "name": nm}}
+        assert "the Heater (id switch a)" in ask(table, "turn_off", {"entity_id": "switch.a"}, "en")[1]
+
+
+@pytest.mark.parametrize("rooms", [(None, None), ("Heavy side garage room", "Upstairs landing")])
+def test_n15_the_part_that_tells_them_apart_is_never_dropped_for_length(rooms):
+    """The warning form of a long name, with more devices: over 30 words, and the part is there."""
+    base = {f"lock.{x}_side_gate_new": r for x, r in (("front", rooms[0]), ("back", rooms[1]))}
+    table = {e: {"class": "security", "name": "Heavy garage side door lock", **({"area": r} if r else {})}
+             for e, r in base.items()}
+    over = 0
+    for tool, args in (("weird_tool_name", {}), ("toggle", {"area_id": "x"})):
+        for e, room in base.items():
+            for lang in ("en", "ar"):
+                d, q = ask(table, tool, {"entity_id": e, **args}, lang)
+                assert d.confirm_by == "phone" and WARN[lang] in q, q
+                part = room if room else e.replace(".", " ").replace("_", " ")
+                assert part in q, (part, q)
+                over += words(q) > 30
+    assert over, "not vacuous"
+
+
+def test_n15_arabic_and_latin_digits_are_one_name():
+    for two in ("Lamp ٢", "lamp ۲"):
+        table = _twins("Lamp 2", two)
+        for e in table:
+            q = ask(table, "turn_off", {"entity_id": e}, "en")[1]
+            assert f"(id switch {e[-1]})" in q, q
+    # a short form that differs only in its digits from another row's name is another row's
+    long = "Big living room ceiling light 2"
+    q = ask({"switch.a": {"class": "security", "name": long}, "switch.b": {"class": "security", "name": "Big living room ٢"}},
+            "turn_off", {"entity_id": "switch.a"}, "en")[1]
+    assert long in q, q
 
 
 def test_n8_an_area_is_shortened_only_when_it_is_no_other_area():

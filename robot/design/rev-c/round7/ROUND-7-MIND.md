@@ -428,3 +428,117 @@ the start of this fix round.
 
 No paid model call was made and no unseen set was opened. The brain test count for the records engineer is final only
 when the set-up lane has finished.
+
+## Fix round 2 (2026-12-22)
+
+The re-check of fix round 1 (`CHECK-MIND-7.md`, "Mind re-check 1") found 2 major, 2 minor and 2 small points. The lead
+decided how to fix them (notes N12 to N15). The two major and the two minor ones were first reproduced with the
+re-check's own scripts; all were right. No permission decision changed, and no answer line changed.
+
+| Finding | What was wrong | What it does now |
+|---|---|---|
+| M7-1R01 (major) | a background job could write a note such as "mail from the bank" on the task board; after the lock it was given to the model when a guest spoke | the job's own words never get on the board; see "The task board" |
+| M7-1R02 (major) | a phone question for a call that picks devices by device id, area id, label or floor was asked mildly ("it can be undone") | it gets the warning |
+| M7-1R03 (minor) | "it can't be undone" was said about locking a door, which is untrue | nothing about undoing is said there |
+| M7-1R04 (minor) | the part that tells two devices of one name apart was left out of long warnings | the room is said, or the id when the room does not tell them apart; never left out |
+| M7-1R05 (small) | no test saw the Arabic security words | one Arabic search ("الباب الأمامي") is in the test matrix, and the planted fault is caught |
+| M7-1R06 (small) | three wording remarks | "Lamp 2" and "Lamp ٢" now count as one name; the other two are open wording, below |
+
+### The task board (N12)
+
+- The background job may still report progress. Whatever name it gives, the board shows only the task's own name, the
+  one the owner's turn gave it, and the progress. This is stricter than N12 asks (N12: remove the words when the unlock
+  or the task ends): the words are never written, so there is nothing to remove. They are also not in the events, the
+  audit log or the turn records.
+- The job can no longer close its task, or open it again after it was closed. The start and the end are the app's to say.
+- **A second way was found and closed too.** The model in the owner's own turn may put an entry on the board by itself,
+  with words of its own. Such an entry now carries the owner's unlock and leaves the board when that unlock ends.
+- The words of what the robot "was doing" are checked again where the model's prompt is built, and when speech began in
+  the unlock but the words came after it. What is over is called "a task", nothing more.
+- Tests go all the way to the prompt that a guest's turn sends to the model: a running task, one that ended before the
+  lock, an unlock that runs out, and a guest who speaks at the very moment of the lock.
+
+### Warnings (N13)
+
+- The mild question is left for a light, heating or media command that picks one room of the owner's table, or picks
+  nothing. All 20 other ways of picking devices are in the test matrix, alone, inside a target and beside a room.
+- A call that picks two rooms now gets the warning as well, because the question named only one of them.
+
+### Undoing (N14)
+
+- Example: "I'll lock the Front door through home assistant. Hold my crown to allow it, or say no."
+- Nothing about undoing is said for a security device, or a device with no row. "It can be undone" stays for comfort
+  devices. In a house question "it can't be undone" is no longer said on its own.
+- The warning keeps its own words, "this may unlock, disarm or open, and can't be undone", as N13 orders the warning
+  form. The conflict with the spec's sentence is recorded as SP-MIND-04 in `SPEC-PROPOSALS.md`.
+
+### Two devices with one name (N15)
+
+- Example: "I'll turn off the Heater in Study ...". The id is said instead when a room is not recorded for both, when
+  both are in one room, or when "Heater in Study" is itself another device's name.
+- This makes some warnings longer. Counted over the reviews' question collection (English and Arabic texts):
+
+| Set | Texts | Over 30 words |
+|---|---|---|
+| the collection as it is | 3,696 | 3 (32 words; two devices with one name in the reviewer's own table) |
+| one device at a time has the hard name | 26,280 | 0 |
+| every device has the same hard name (not a real home) | 23,232 | 5,038, the longest 42 |
+| ids of 23 characters | 3,688 | 36, the longest 39 |
+
+  The repository's own test counts its same-name table: 57 in English and 15 in Arabic (11 and 11 before).
+
+### Tests
+
+- 27 tests of the four changed files fail on the code before this round; now all pass.
+- 23 planted faults, each in a private copy: all caught. Two were missed at first and their tests were made stronger.
+- Changed pins, all ordered by N14 or N15: the expected sentences of four house rows, the test that every question says
+  whether it can be undone (it now expects nothing for those four rows), two sentences in `test_round7_wording.py`, and
+  the counted same-name table.
+- The re-check's scripts again: its task-board case is clean; 200 background runs with random timing, 0 bad; 17,992
+  questions over 700 made-up homes, 0 that point at another device (172 before).
+
+### Permission decisions: the same
+
+Compared with commit 1f4f479 and with the code before this round (dbbd950), both: 2,558 calls, 840 and 4,200 decisions
+of the seeded sets, 504 of the house shapes, and the re-check's 12,000 calls (48,000 decisions). **0 different.**
+
+### For the examiner
+
+- House questions about security devices, and about devices with no row, now have no words about undoing.
+
+### For the native review (new Arabic strings)
+
+| Where | Text | Meaning |
+|---|---|---|
+| two devices with one name | {device} في {area} | {device} in {area} |
+| a question with nothing about undoing | {what}. | the first sentence simply ends |
+
+### Left as they are (open wording)
+
+- "Garden pump left bed row 3" is shortened to "Garden pump left 3" beside a device "Garden pump left" (N8 allows it),
+  and "Lamp 2" beside "Lamp two" count as two names though they sound alike.
+- The Arabic dual "أفتح قفليهما" is also used for one lock and one lamp.
+- A house server whose name is not on the brain's list (for example "house") is treated as an outside service, as
+  before: its questions still say "it can't be undone". Changing that would change decisions.
+- What the background job's other tools return (a memory search, for example) is still in the robot's working memory as
+  events of the time before the lock, as before. It is not spoken, and it does not reach the model's prompt.
+
+### Checks at the end of the fix round
+
+| Check | Result |
+|---|---|
+| whole brain suite, final code | 2,995 passed, 0 failed; no speed or timing test missed |
+| character (persona) tests, final code | 120 passed |
+| character tools | all pass: expressions, skills, scenarios (validate and selftest), the r7b and r8 freeze checks, the generated copy |
+| integration tests, final code | 76 passed on the C++ controller, 76 on the virtual one; cross-package checks 18 of 18 |
+| `integration/run_all.sh`, once, before the correction below | two steps failed, all others passed: the brain test count in the README and VERIFICATION (known, stale), and the character tests (35 failed) |
+| `design/spec.json`, `design/rev-c/spec.json`, `protocol/limits.json` | unchanged (7c9fa276, 7c9fa276, 9dc2e59b) |
+| the tools' descriptions, the answer line | the same as at 1f4f479 |
+| paid model calls | none |
+
+**The 35 failures were caused by this round.** The character evaluation calls the brain's `body_activity` on a small
+stand-in, and the new check used a method the stand-in does not have. The check is now a plain function of the policy
+(`session.doing_now`); the evaluation program was not touched. After that correction the character tests, the whole
+brain suite, the integration tests, three planted faults and the 48,000 decisions were run again, as shown. `run_all.sh`
+as a whole was not repeated; its other steps do not use the changed lines, except the timing runs through the whole
+stack, which passed before the correction.

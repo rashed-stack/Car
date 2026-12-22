@@ -36,6 +36,7 @@ from test_round6_house import HA, make  # noqa: E402
 from test_round6_housefix4 import COMFORT_CALLS, TABLE  # noqa: E402
 
 UNDOABLE = {"en": "it can be undone", "ar": "ويمكن التراجع"}
+NOT_UNDOABLE = {"en": "it can't be undone", "ar": "ولا يمكن التراجع"}      # (the warning's own words are others)
 WARN = {"en": "may unlock, disarm or open", "ar": "وقد يفتح ذلك"}   # round 7 wording pass
 NOTHING = {"en": "it changes nothing", "ar": "ولن يتغيّر شيء"}
 K = "light.kitchen"
@@ -196,8 +197,9 @@ def check_question(owner, tool, args, meaning, devices, pure, d, problems, label
                                     names=owner.house_table)
         warned = WARN[lang] in q
         # round 7, fix round 1 (N9): never "it can be undone" about a security kind or a target with no row
-        if sec and UNDOABLE[lang] in q:
-            problems.append((label, lang, "said to be undoable", tool, args, q))
+        # fix round 2 (N14): nor "it can't be undone", which is untrue of a locked door
+        if sec and (UNDOABLE[lang] in q or NOT_UNDOABLE[lang] in q):
+            problems.append((label, lang, "an undo sentence about a security kind", tool, args, q))
         if NOTHING[lang] in q and meaning != "read":
             problems.append((label, lang, "a write spoken as a read", tool, args, q))
         if d.confirm_by == "phone":
@@ -267,7 +269,15 @@ def test_h6_matrix_every_phone_question_is_named_strict_or_warning():
 # Round 7, fix round 1 (N9, the review's M7-102): the target is a NAME. The rows of TABLE never decide these: the name
 # is one the table lacks, or a security word stands in the call; the area forms name no device.
 NO_ROW_NAMES = ("Bedroom TV", "Hall", "Attic heater", "تلفاز الغرفة")
-SECURITY_TEXTS = ("front door camera", "doorbell", "Porch CCTV", "UniFi Protect porch", "garage", "كاميرا الباب")
+SECURITY_TEXTS = ("front door camera", "doorbell", "Porch CCTV", "UniFi Protect porch", "garage", "كاميرا الباب",
+                  "الباب الأمامي")          # fix round 2 (M7-1R05): only the Arabic security words catch this one
+# Fix round 2 (N13): what the owner's table cannot resolve, by every key the house system selects devices with
+UNSEEN_SELECTORS = [("device_id", "f00"), ("device_id", ["a", "b"]), ("device_ids", ["a"]), ("devices", ["a"]),
+                    ("area_id", "kitchen"), ("area_ids", ["kitchen"]), ("areas", ["Kitchen"]),
+                    ("preferred_area_id", "kitchen"), ("floor", "ground"), ("floors", ["ground"]), ("floor_id", "up"),
+                    ("floor_ids", ["up"]), ("preferred_floor_id", "up"), ("label", "evening"), ("labels", ["evening"]),
+                    ("label_id", "evening"), ("label_ids", ["evening"]), ("group", "all"), ("groups", ["g"]),
+                    ("zone", "home"), ("zone_id", "home")]
 COMFORT_TOOLS = [("HassLightSet", {"brightness": 40}), ("HassClimateSetTemperature", {"temperature": 21}),
                  ("HassMediaPause", {}), ("HassMediaNext", {}), ("HassSetVolume", {"volume_level": 40}),
                  ("HassTurnOn", {"domain": "light"}), ("HassTurnOff", {"domain": "media_player"}),
@@ -287,6 +297,16 @@ def named_shapes():
         out.append((tool, {"area": "Driveway", **extra}, True))
         out.append((tool, {"area": "Garage door side", **extra}, False))
         out.append((tool, {"area": "Boat house", **extra}, False))        # no row is recorded there
+        out.append((tool, {"area": ["Driveway", "Lounge"], **extra}, False))      # the question would say one of them
+        for k, v in UNSEEN_SELECTORS:
+            out.append((tool, {k: v, **extra}, False))
+            out.append((tool, {"target": {k: v}, **extra}, False))
+            out.append((tool, {"area": "Driveway", k: v, **extra}, False))
+    for tool, args in (("set_temperature", {"temperature": 30}), ("select_source", {"source": "HDMI 3"}),
+                       ("play_media", {"media_content_id": "Porch", "media_content_type": "video"})):
+        for k, v in UNSEEN_SELECTORS:                   # the re-check's own shapes (M7-1R02)
+            out.append((tool, {k: v, **args}, False))
+            out.append((tool, {"target": {k: v}, **args}, False))
     for w in SECURITY_TEXTS:
         for mc in ({}, {"media_class": "video"}, {"media_class": "music"}):
             for target in ({"name": "Bedroom TV"}, {"area": "Kitchen"}, {"area": "Driveway"}, {}):
@@ -311,6 +331,8 @@ def test_h6_matrix_names_with_no_row_and_security_words():
             q = S.confirm_question_text(R(HA + tool, copy.deepcopy(args), d.reason, "owner", d.confirm_by), lang,
                                         names=owner.house_table)
             n += 1
+            if not room and (UNDOABLE[lang] in q or NOT_UNDOABLE[lang] in q):
+                problems.append((lang, "an undo sentence", tool, args, q))
             if d.confirm_by != "phone":
                 continue
             if WARN[lang] in q:
@@ -323,7 +345,39 @@ def test_h6_matrix_names_with_no_row_and_security_words():
                     continue
             problems.append((lang, tool, args, q))
     assert not problems, (len(problems), problems[:5])
-    assert n >= 300 and mild >= 8, (n, mild)                    # not vacuous, and the exception is still there
+    assert n >= 1300 and mild >= 8, (n, mild)                   # not vacuous, and the exception is still there
+
+
+def test_h6_the_mild_form_is_left_for_one_room_of_the_table_or_for_nothing():
+    """N13, both sides: a call by one room of the table, or that selects nothing, keeps the plain question."""
+    owner, _ = owner_guest()
+    for args in ({"area": "Driveway"}, {}):
+        d = owner.decide(HA + "HassMediaPause", dict(args))
+        assert d.confirm_by == "phone"
+        for lang in ("en", "ar"):
+            q = S.confirm_question_text(R(HA + "HassMediaPause", args, d.reason, "owner", d.confirm_by), lang,
+                                        names=owner.house_table)
+            assert UNDOABLE[lang] in q and WARN[lang] not in q, q
+
+
+def test_n14_a_comfort_device_keeps_the_true_sentence_and_nothing_else_of_the_house_has_one():
+    from risha_brain.app import confirm_text as CT
+    names = {"light.a": {"class": "comfort", "name": "Desk"}, "switch.p": {"class": "security", "name": "Heater plug"}}
+    for tool, args, by, undoable in (
+            ("turn_on", {"entity_id": "light.a"}, "crown_or_phone", True),
+            ("turn_off", {"entity_id": "switch.p"}, "crown_or_phone", False),
+            ("turn_off", {"entity_id": "switch.no_row"}, "crown_or_phone", False),
+            ("lock", {"entity_id": "lock.a"}, "crown_or_phone", False),
+            ("unlock", {"entity_id": "lock.a"}, "phone", False),
+            ("alarm_arm_away", {"entity_id": "alarm_control_panel.h"}, "crown_or_phone", False),
+            ("close_cover", {"entity_id": "cover.garage"}, "crown_or_phone", False),
+            ("open_valve", {"entity_id": "valve.v"}, "phone", False),
+            ("snapshot", {"entity_id": "camera.c"}, "phone", False),
+            ("play_media", {"entity_id": "media_player.t", "media_content_id": "rtsp://10.0.0.4/1"}, "phone", False)):
+        for lang in ("en", "ar"):
+            q = S.confirm_question_text(R(HA + tool, args, "r", "owner", by), lang, names=names)
+            assert (UNDOABLE[lang] in q) is undoable and NOT_UNDOABLE[lang] not in q, q
+            assert q.endswith(CT.answer_line(by, lang)) and "; ." not in q and ".." not in q, q
 
 
 def test_h6_a_phone_call_the_reading_has_no_name_for_gets_the_warning(monkeypatch):
