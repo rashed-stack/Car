@@ -964,3 +964,114 @@ No real phone, robot, SD card or home network; the many addresses and the two li
 addresses on one computer, and how many IPv6 addresses the robot will really bind is not known until its network port
 exists. S1A-R204 was shown on a fake clock. The fixer's 110 planted faults were not run again, apart from the check that
 is part of the test suite. The 6 new Arabic texts were not judged; they still need a native reader.
+
+## Re-check 3 of stage S1, part A
+
+Written 2026-12-22 by a security re-checker who took no part in the design, the build, the review or the fixes.
+Checked: fix round 3 of the set-up program's core (the last one), on a private copy taken from commit `fc8b2ed`
+(without the unseen sets), with its own data folder, never the product's `/var/lib/risha`. Against: findings
+S1A-R201 to S1A-R206 above. No fix was made, no paid run. This section is the only change in the repository.
+Scripts and logs are kept outside it (`setupreview1-recheck3/exp`).
+
+### Verdict: ready after fixes
+
+All six findings of the second re-check (S1A-R201 to S1A-R206) are closed: each attack that showed the fault was
+re-run and is now held, honest Arabic, Persian, Urdu, Latin and mixed names are still accepted, and a fault planted
+in each fix is caught by a test. Nobody paired, unlocked, read, changed a record, or hid or erased a kept line in any
+attack; the owner's own page answered every time in every connection attack. But one door the design says is shut is
+not: an unpaired device on the home network can, from a SINGLE address, drive setupd past its own memory limit and so
+keep a PAIRED phone from holding an unlock or finishing a pairing. It was there before this fix round, but design 1.7
+now states in so many words that this cannot happen, so it is a finding. New findings: 0 blockers, 0 major, 1 minor,
+1 nit.
+
+### Is each finding closed?
+
+"Finder" is the second re-checker's own script, re-run on the fixed code; the variations are this re-checker's.
+
+| Finding | Finder's attack now | Variations | Closed? |
+|---|---|---|---|
+| R201 one silent device, two listening addresses | `v_twohosts_tls.py` 300: only 12 held (the per-address limit), all gone in 12 s, owner and new visitors 20 of 20 on both addresses; `v_fd.py` only 12 held, server log 0 bytes | same source port on both addresses and port 80 (120 made, 12 held); `unit_gate.py`; two-address unit test | Yes |
+| R202 new visitors kept out, cheap part | `v_slowbody.py` 60 of 60 new visits answered; `v_noread.py` end in 10 s | trickled body (408 after 10 s), chunked-no-chunk (408), 64 kB nested body, GET with a body that never comes, connect-and-reset, half a head: owner and new visitors 40 of 40 each | Cheap part yes; the renewed-unread limit is honestly written (see R202 in 1.7, and S1A-R301) |
+| R203 look-alike names | all 25 finder look-alikes refused, 19 honest names and 8 honest pairs taken | 50 more look-alikes, 2,464 honest names (24 refused, all Russian/Greek beside Latin as designed), 0 honest Arabic/Persian/Urdu pair folded wrongly, 200,000 fuzz names 0 errors | Listed ones yes; the rest a written limit in 1.7 |
+| R204 wrong wall clock erases the record | `core2.py` C1: 5 wrong codes + lockout kept, `tidy_skipped` written | 45 jumps (9 sizes x 5 moments), +31 days at every tidy, in-and-out, a 5,000 s/hour creep, a clock flapping every minute for 3 days: nothing erased while running | While running yes; the tidy at START is a written limit in 1.7 |
+| R205 the design promised too much | `v_many.py`/`v_many_low.py`: 80 of 80 at 25 and 50 new/s, no gain above; the 2 s sort key spares older silent ones | `unit_gate.py` | Yes; the figures in 1.7 match |
+| R206 four parts without a test | all four tests present and each fails on its planted fault | 22 own plants | Yes for the four; three other sub-branches still untested (S1A-R302) |
+
+### The questions the lead asked
+
+- **A clock more than 30 days ahead at START still removes older lines — a real risk for the kept lines, and can an
+  unpaired device cause it?** It removes the kept lines too (wrong codes, lockouts), shown by restarting the real
+  program with the clock 31 and 40 days ahead: every pairing line went (`clock3.py` T3). An unpaired device cannot
+  cause it on its own; it needs a forged network time that survives a restart, or a real-time clock that is wrong at
+  power-on. The design records it in 1.7 as a start-only limit, and setupd is ordered before the network-time service,
+  so this matches the written text. Not a finding on its own.
+- **Was `test_session_slots_kept_under_a_flood` weakened when it changed?** No. It now holds its 24 slots with answers
+  that are never read instead of bodies that never come (the latter is what R202 closes); every assertion is the same,
+  and two faults that remove the 8-slot reserve for paired phones both make it fail.
+- **The gate keys its table by the connection — can the owner's own connections be made to "make room first"?** Only a
+  connection that has not yet carried a paired phone's session, and only under a flood, as design 1.7 (R205) says; a
+  connection that carried the owner's session is never dropped (held 19 of 19 through every rate). Consistent with the
+  written limit.
+- **Does the wider name fold refuse an honest Arabic, Persian, Urdu or mixed name?** No. 2,464 honest names built from
+  real Arabic, Persian, Urdu and Latin given names across 14 patterns: the only refusals were Russian or Greek words
+  beside Latin ones, as designed. The genuine Arabic/Persian spelling pairs (حسين/حسین, مريم/مریم, ليلى/لیلی,
+  فاطمه/فاطمہ) are correctly taken as the SAME name (they look the same), which is the point of the fold.
+
+### Findings
+
+**S1A-R301 (minor; older than fix round 3). An unpaired device on the home network can keep a paired phone out by
+driving setupd past its 128 MB memory limit, from a single address.**
+- Each finished TLS connection leaves about 256 KB of reference-cycle garbage in Python's asyncio TLS transport that
+  the automatic garbage collector does not reclaim promptly. A connection that opens, sends any request (even one GET
+  of the page's script, which has no per-address rate limit) and closes is enough; the connection gate does not help,
+  because these connections are not held and do not fill slots.
+- Shown live against the real program (`--fake`, own data, loopback): from ONE address, setupd's memory went from
+  48 MB to 1.3–1.7 GB in about 25 seconds and did not come back (`v_mem.py`, `v_rate.py`); a forced garbage collection
+  each second holds it near 520 MB, still far above 128 MB. It reproduces the same on commit `fde736c`, so it is older
+  than this fix round.
+- Design 4.3 item 10 sets `MemoryMax=128M` on setupd's unit "so setupd can never take the brain's memory". Modelled
+  with a supervisor that SIGKILLs and restarts setupd when it passes 128 MB (as systemd would): at 155 requests a
+  second from one address setupd was killed 19 times in 40 s, and the owner's unlock — which lives only in memory —
+  was lost 2.3 s in, the owner's own requests refused during each restart (`v_kill.py`, `supervisor.py`). Even at a
+  gentle 20 requests a second one address still pushed it past 128 MB in 27 s and cost one kill and the unlock.
+- What this means: a device already in the house can keep a paired phone from holding an unlock or finishing a
+  pairing, for as long as it keeps sending. It still cannot pair, unlock, read, change a record or hide a kept line,
+  and the robot's crown, voice and safety do not depend on the page (the owner can still pair and approve by the crown
+  at the robot). But design 1.7 (S1A-R202) now says in so many words that a device in the house "cannot ... keep a
+  paired phone out"; that sentence is untrue, which is why this is a finding and not just a written limit.
+- Fix: break the reference cycle of each closed connection (a periodic `gc.collect()` on the tick is enough to hold
+  memory far below 128 MB, as shown), or bound the number of finished connections per address per minute; and either
+  way correct the sentence in 1.7. A test: feed N finished TLS connections from one address and assert the process's
+  memory stays bounded.
+
+**S1A-R302 (nit). Three more sub-branches of the fix round 3 folds and timeouts have no test that fails without them.**
+- Planting a fault in each of the round's changes, each alone in its own copy, 19 of 22 were caught by the set-up
+  tests; three were not: the answer-timeout budget not counted down per message (so a two-message answer could wait
+  2×`ANSWER_S` instead of `ANSWER_S`; the connection still closes), a combining mark right after the Persian yeh
+  deciding the word break, and the alef folded to "l" only beside a Latin letter. None lets a listed look-alike through
+  (the controls still refuse the Persian yeh and Persian digit), and none changes a limit; they are the same class as
+  S1A-R206 (parts of a fix without a test).
+- Fix: one test for each, or leave them recorded.
+
+### Planted faults
+
+22 faults planted by this re-checker, at least one for each fix with code, each alone in its own copy: 19 caught by
+the set-up tests, 3 not (S1A-R302). The two faults that remove the 8-slot reserve for paired phones are both caught by
+the changed `test_session_slots_kept_under_a_flood`, so that test is not weaker.
+
+### Test runs on the copy
+
+| What | Result |
+|---|---|
+| `tests/setup` | 471 passed, 0 failed, 401 s |
+| Whole brain suite (clean copy of `fc8b2ed`) | 2973 passed, 0 failed, 1554 s; no speed test missed. (The fixer's 2995 was measured on the working tree, which carries another lane's uncommitted `risha_brain` edits; the clean copy has fewer tests and none fail.) |
+| Second re-checker's in-process attacks (clock, kept lines, paging, bad files, gate, status) | all held |
+| New tests `test_setup_review3.py` | 69 passed |
+
+### What this re-check did not do
+
+No real phone, robot, SD card or home network; the many addresses and the two listening addresses were loopback
+addresses on one computer. The 128 MB kill was modelled with a supervisor, not systemd's own `MemoryMax`; the real
+real-time clock and how many IPv6 addresses the robot binds need the robot. S1A-R204's start case and the memory
+figures come from a fake clock and loopback. The six new Arabic design texts still need a native reader. The fixer's
+131 planted faults were not re-run apart from the check that is part of the test suite.
