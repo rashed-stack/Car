@@ -307,3 +307,14 @@ After the review `design/rev-c/round6/CHECK-MIND-6.md` (findings M01 to M12; one
   review reworded it. A spoken yes still approves only a forget.
 - **Tests:** 120 offline tests pass (119 before): `tests/test_round6_results.py` gains one (a re-grade from an
   absolute folder writes no absolute path).
+
+## Round 7, the set-up facts (2026-12-22)
+
+- **Character text.** `system_prompt.md` gains a short section "Set-up" (bundle B kept identical: 7779 bytes, sha256
+  c3ffc544a0cb...), and `CHARACTER.md` the same facts for its reader: what the set-up page has, how phones are paired,
+  what to do about a lost phone, what the robot cannot do itself, that a pairing code is never spoken, and the one
+  sentence a guest hears. The facts are the spec's (`brain.local_page`). The product prompt with the fixed memory book
+  went from 8522 to 9569 characters (about 262 tokens more, estimated). Record:
+  `design/rev-c/round7/ROUND-7-MIND.md`, section "The set-up facts".
+- **Tests:** `tests/test_round7_setup_facts.py`, 11 tests. No paid model call; how the model uses the text is not yet
+  measured.
