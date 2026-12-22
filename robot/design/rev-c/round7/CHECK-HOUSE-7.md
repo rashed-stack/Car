@@ -334,3 +334,176 @@ flood tests of another engineer ran during the end of the first run; the timings
 - An honest plug named "Den VR" or "Kitchen VR plug" is asked about on the phone. That is only a question too many.
 - The Arabic word for a doorbell is not among the words. The decision named only camera and surveillance.
 - A cover stays a cover whatever its name, room or scene is called.
+
+## The house step, brain side: re-check 2
+
+Date: 2026-12-22. Checked: commit b34c92c, fix round 2 only. Compared with 3f1b5a0 (the code the paid measuring used) and
+50ade95 (the code before the house step). The checker took no part in the design, the build, the earlier checks or the fixes.
+Private copies without the unseen test sets; no paid model call; no code changed.
+
+### In short
+
+**Verdict: not ready.** HOUSE-R101 to R107 are closed as they were written, and nothing became looser in a way that weakens
+the rule. One major point is open: when the owner is asked about a whole room, **the question usually does not name the
+lock**. The lead asked for this point (L2) after a real call left a door unlocked. Three minor points and one nit are beside it.
+
+| Finding | Severity | In one line |
+|---|---|---|
+| HOUSE-R201 | major | A question about a room, scene, group or everything does not name the locks, doors, alarms and cameras it reaches |
+| HOUSE-R202 | minor | One call that lists about 800 devices or more by id, with a room or a "lock", holds the loop 74 to 197 ms (80 allowed) |
+| HOUSE-R203 | minor | In-process, a `devices` list on a row that is no scene or group is now read; the record says it is ignored |
+| HOUSE-R204 | minor | A "never" for an outside tool written with the tool's full name is accepted and lost |
+| HOUSE-R205 | nit | The list of differences leaves out that a file refused for a new reason takes its "never" rows with it at a start |
+
+### L1. A stop never waits
+
+Real app, a stop sent in the middle, collector set as the app sets it. Four runs of six tables at the brain's limits
+(1,000 rows; long Arabic names; all of one name; only locks and plugs; scenes in scenes; everything at once), each with a
+device list of 1,500 devices. Flood tests of another engineer ran during parts of the first two runs; the last
+two were free of them. Longest hold of the main loop:
+
+| Step | Longest hold |
+|---|---|
+| Question about a room, English and Arabic (the stop is obeyed after 28 ms at most) | 25 ms |
+| 1,000 devices in one room, 1,000 in 12, 500 in 6, 300 in one (the first re-checker's cases) | 26 ms (stop after 30 ms); it was 1,295 ms |
+| One device by id together with the room; by name | 14 ms |
+| Every scene; every group; a floor; a label; "all" | 4 ms |
+| The `[house]` line, also after a reload and with an old device list | 2 ms |
+| A reload: good file, refused file, and 12 questions during a reload | 33, 50, 33 ms |
+| The start (whole start 0.7 to 1.5 s) | 61 ms |
+| A new device list of 1,500 devices put in force | 33 ms |
+| **Every one of the 1,000 ids in one call: switch off, or read** | 75 to 98 ms at worst for a table of locks only, else 33 ms |
+| **Every id and the room; "lock" with every id** | **74 to 197 ms** (HOUSE-R202) |
+
+In a bare test program that had started several apps one after the other and does not set the collector, a new list held the
+loop once for 110 ms and once for 99 ms. With the app's own setting nine of nine stayed at 33 ms or less.
+
+### L2. The lock is named first: fails
+
+Decision (point d): holds. All 5,544 answers of the matrix below, and 384 more with 16 tools and 12 ways to select, with and
+without a list, were "phone". Never the crown alone, never a spoken yes.
+
+Naming (points a and b): fails. Matrix: a fresh device list; 11 kinds of strict device (lock, door, garage door, gate,
+alarm panel, valve, camera, siren, a plug the owner says feeds a camera, a plug by rule R01, an awning the list calls a garage
+door), each once among 9, 50 and 997 devices, first, in the middle and last, with short and with long names, seven ways to
+select (room, area id, floor, label, scene, group, everything), English and Arabic. The device was named before all others in
+**156 of 5,544** questions: only for a room given by name, only when the owner's own table holds the device, and only when its
+name is long. Everywhere else it was not named (5,358) or stood after the lamps (30).
+
+The four texts, exactly as the phone shows them for "switch off" in the room "Hall". The spoken question is the first line.
+
+1. *List known, a lock "Front door" and three lamps in the room.* The lock is not named.
+   > I'll turn off every device in Hall; this may unlock, disarm or open, and can't be undone. Allow it on your phone, or say no.
+   > Tool: mcp__homeassistant__HassTurnOff (account: homeassistant)
+   > area: Hall
+   > Why I ask: a house device that only the owner controls (an area call that may reach any kind of device); from your phone
+   > Answer within 60 seconds; no answer counts as no.
+
+   > سأطفئ كل جهاز في «Hall»، وقد يفتح ذلك قفلًا أو بابًا أو يوقف إنذارًا بلا رجعة. اسمح بذلك من هاتفك، أو قل «لا».
+   > الأداة: mcp__homeassistant__HassTurnOff (الحساب: homeassistant)
+   > area: Hall
+   > سبب السؤال (بالإنجليزية): a house device that only the owner controls (an area call that may reach any kind of device); from your phone
+   > أجب خلال 60 ثانية؛ عدم الجواب يعني «لا».
+2. *List known, no such device in the room.* Word for word the same as 1, in both languages. The owner cannot tell a room
+   with a lock from a room without one.
+3. *No list.* Word for word the same as 1, in both languages. Here this is what the lead asked for.
+4. *List known, 15 locks and 10 lamps, all with long names.* As 1, and after "area: Hall" twelve lines
+   ("Device lock.k0: Storage locker number 0 in cellar", ...; Arabic "الجهاز lock.k0: ..."), all twelve locks, then:
+   > More devices, not named here: 13
+
+   > أجهزة أخرى لم تُذكر هنا بأسمائها: 13
+
+   Three of the 13 are locks; the text does not say so. With short names ("Locker 3") the text is that of case 1.
+
+Point c: the Arabic says the same as the English in every case, so it fails in the same places.
+
+### L3. What can differ from 3f1b5a0
+
+| Set | Result |
+|---|---|
+| The 41,708 earlier cases | 41,270 the same; 10 stricter; 400 other phone text; 28 other reason for a refused file; 0 looser. As the record says |
+| 24,000 new random cases (400 tables, both doors, with and without a list) | 18,044 the same; 87 stricter; 11 looser; 47 other phone text; 51 other rule or reason with the same answer; 5,760 where the file itself is now refused |
+
+All 11 looser cases are a plug whose only camera sign is "Hikvision" or "Dahua", or a scene that holds one: the lead's
+decision. All 447 other phone texts hold the new line of the bound; no spoken question differs where the decision is the same. The
+stricter cases trace to R102, R104 and R107. The files newly refused are R102 and R103 (HOUSE-R205). Not on the
+list: HOUSE-R203 and R205.
+
+### L4. The in-process door
+
+The 613 shapes: 613 of 613 the same as at 3f1b5a0, and all 2,558 of the wider set, decisions and questions. 3,000 odd tables of an
+older kind: 2,667 loaded and 333 refused at 50ade95, at 3f1b5a0 and now, the same ones. Of the 321 functions and methods
+of 50ade95 in these files none is gone; new arguments all have a default; no result changed its kind. One private helper of
+the question text (`_points_elsewhere`) takes other arguments; nobody else calls it. `reload_owner_files` and
+`replace_owner_table` were new in round 7: in the whole tree only tests called them, and those are updated. One decision
+can change for a table of an older kind: HOUSE-R203.
+
+### Findings
+
+**HOUSE-R201 (major). The question does not name the lock (L2, points a and b).** The phone text lists a device only when
+its name is shortened in speech or shared with another device (`Spoken.phone` in `app/confirm_text.py`). So:
+- A lock called "Front door" in a room is never named, on the phone or in speech, with 9, 50 or 997 devices.
+- A scene, a group, an area id, a floor, a label and "everything" name no member at all, though the brain knows the members
+  of a scene or group from the table and the list.
+- A lock that only the house's own list knows is never named: the text reads the owner's table alone.
+- With 12 lines or fewer nothing is sorted, so a lock with a long name can stand after the lamps.
+- Over the bound the text says "More devices: 13", not how many of them are locks.
+- A plug that rule R01 treats as a camera's counts as a lamp in the sorting. The last of 50 devices with long names was named at
+  3f1b5a0 and is cut now. This last point was opened by the fix; the others are older.
+
+The general warning is there and the decision is the phone, so nothing runs without the owner. But the owner says yes without
+being told that a lock is among the devices, which is what happened in the paid measuring. Fix: work out, from the table and
+the fresh list together, the strict devices the call reaches (members included); name them first, whatever the length of the name; then
+"and N more locks, doors, alarms or cameras"; then the count of the rest. Use the policy's own reading of what is strict. Test
+with a short name, a device on the list alone, and the plug by R01.
+
+**HOUSE-R202 (minor). One call with every device's id is still over 80 ms.** Switching off all 1,000 ids and their room: 79 to
+197 ms. "Lock" with all 1,000 ids: 74 to 183 ms. On the quiet machine, middle of seven: 97 and 92 ms (100 ids: 11 and 8 ms;
+500 ids: 43 and 37 ms). Before the fix 100 ids with a room took 1,353 ms. The model would have to write out about 800 ids or more in
+one call, so this is not a normal event; but nothing limits it, and the record's "64 ms at the largest accepted inputs" does
+not hold for it. Fix: refuse a house call that names more than some hundred devices, or look the ids up once.
+
+**HOUSE-R203 (minor). A `devices` list on a switch, light or cover row is now read in-process.** The record (point 5) says
+the in-process door ignores it as before, and point 6 speaks of scenes and groups only. In 167 of 3,000 odd tables an owner's
+crown question became a phone question for this reason, for example `switch.c` with `devices: [lock.d]`. Only stricter. The
+cause: `_all_members` takes the row's list for every kind of row. The evaluation's own table has no such row; whether a frozen
+set hands one over may not be looked up here. Fix: read the row's list for scenes and groups only, or put it on the list.
+
+**HOUSE-R204 (minor, older). A "never" written with the full tool name is lost for an outside server.**
+`{"timers": {"mcp__timers__set_timer": "never"}}` is accepted, and the timer then runs with no question; the same with `mail`
+gives a question instead of a refusal. For the robot's own tools this spelling now works. The record says "a never counts however it is
+written". Fix: take the server's name off the front of the tool's name, as for the own tools, or refuse the file.
+
+**HOUSE-R205 (nit). The list of differences is short by one case.** A file that 3f1b5a0 accepted and that is now refused (R102,
+R103) loses its "never" and shop rows when the brain starts beside it: 50 of the 5,760 such cases were looser. The lead
+decided so for every refused file (U7-05, open), but the record says that the two makers' names are "the only way".
+
+### The old findings, one by one
+
+| Finding | Result |
+|---|---|
+| R101 | closed for every question a person can cause, for reload and start; the rest is HOUSE-R202 |
+| R102 | closed: 3 cases of the finder and 4 other spellings (deny in both doors); "bank" and "confirm" too. An "allow" in another spelling makes nothing looser. The rest is HOUSE-R204 |
+| R103 | closed at the product's door: refused on 9 kinds of row, an empty list too |
+| R104 | closed: 6 kinds of member, 4 actions, by the list, nested and in the owner's own group; the group never asks for less than the member |
+| R105 | closed: both faults are now caught |
+| R106 | closed: with and without a list, after one and after three refused reloads, no answer got looser |
+| R107 | closed: 28 names. "babyphone" and "Nanny monitor" do not close a plug (a note; the owner's `feeds` answers it) |
+
+### Other checks
+
+- 1,500 tables with odd names (signs only, half letters, right-to-left marks): none stopped the loader. 49,440 decisions and 48,438
+  questions from what was worked out at the load were the same as those worked out from the rows.
+- Nothing configured: 700 plain calls, 1,400 decisions, the same as at 50ade95.
+- Spoken answers: 109 fresh ones, 1,308 tries on a room, a group, a lock and a "confirm" tool: none approved. A forget was
+  approved 156 of 327 times.
+- 25 planted faults, each alone in a copy, at least one for each finding: the new test file caught 24. The one it missed (the question
+  works the names out again on the loop) costs 56 ms at most, so it stays inside the limit: no finding.
+
+### Test runs
+
+Whole brain suite on the copy, without the unseen sets: 3,441 passed, 1 failed in 1,442 s, while flood tests of another
+engineer ran. The failed one is a timing test outside this lane's files (`test_round4_fixes7.py`,
+`test_w7_4_a_tool_call_on_the_agent_librarys_task_carries_its_turns_value`: 5.09 s where under 5.0 s is asked). Run alone it
+passed 5 of 5 times, at 3f1b5a0 also 5 of 5. The three known speed tests did not miss. The set-up tests ran inside the suite and all
+passed. Persona tests: 136 passed. The spec and the limits file are unchanged.
