@@ -1,0 +1,30 @@
+{
+ "id": "pull_plug",
+ "title": "Brain process killed during a move (controller alone)",
+ "expected": "controller sees heartbeat loss and sits within 1.5 s (spec demonstration 'Pull the plug')",
+ "observed": "killed at go +0.6 s; controller seated 881 ms after the kill",
+ "passed": true,
+ "total_s": 7.36,
+ "child_stdout": [
+  "EVENT {\"kind\": \"tool_start\", \"name\": \"body.posture\"}",
+  "EVENT {\"kind\": \"tool_start\", \"name\": \"body.go\"}"
+ ],
+ "controller_events": [
+  "{'t_ms': 716, 'state': 1, 'posture': 4, 'motor_enable': 1}",
+  "{'t_ms': 731, 'state': 1, 'posture': 4, 'motor_enable': 1}",
+  "{'t_ms': 746, 'state': 1, 'posture': 4, 'motor_enable': 1}",
+  "{'t_ms': 761, 'state': 1, 'posture': 4, 'motor_enable': 1}",
+  "{'t_ms': 776, 'state': 1, 'posture': 4, 'motor_enable': 1}",
+  "{'t_ms': 791, 'state': 1, 'posture': 4, 'motor_enable': 1}",
+  "{'t_ms': 806, 'state': 1, 'posture': 4, 'motor_enable': 1}",
+  "{'t_ms': 821, 'state': 1, 'posture': 4, 'motor_enable': 1}",
+  "{'t_ms': 836, 'state': 1, 'posture': 4, 'motor_enable': 1}",
+  "{'t_ms': 851, 'state': 1, 'posture': 4, 'motor_enable': 1}",
+  "{'t_ms': 866, 'state': 1, 'posture': 4, 'motor_enable': 1}",
+  "{'t_ms': 881, 'state': 1, 'posture': 0, 'motor_enable': 0}"
+ ],
+ "extra": {
+  "seated_ms": 881.1023040034343
+ },
+ "when": "2026-12-22 18:44:02 UTC"
+}

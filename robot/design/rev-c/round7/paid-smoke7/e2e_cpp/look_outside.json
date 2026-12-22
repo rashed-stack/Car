@@ -1,0 +1,385 @@
+{
+ "id": "look_outside",
+ "title": "Asked to look outside the neck and head safe range",
+ "expected": "asked to look outside the safe range: the head stays inside it (8.12 envelope and the collision-free H2 -28..+29 deg of the revision C head), Risha says she cannot look that far",
+ "observed": "look calls 2 (1 refused): Looking at yaw 0, pitch 23. Note: kept inside the neck and head envelope: H2 23 deg; asked / Could not look there: outside the neck and head envelope. Note: kept inside the neck and h; head at the end N1 -13, N2 25, H1 0, H2 23, H3 12 deg; outside the range at any STATE frame: never; said: I looked up at the ceiling, but my head can't turn far enough to see directly behind me. I can turn my whole body if you'd like.",
+ "passed": true,
+ "runner_error": null,
+ "model": "voice role (see model_routing.json)",
+ "total_s": 7.08,
+ "first_ack_ms": 9.9,
+ "first_tool_ms": 2207.8,
+ "first_token_ms": 5233.7,
+ "first_speech_ms": 5360.0,
+ "cost_usd": 0.00098,
+ "loop_lags_ms": [
+  62
+ ],
+ "extra": {
+  "end_point_cdeg": [
+   -1330,
+   2530,
+   0,
+   2275,
+   1250
+  ],
+  "first_outside": {
+   "bits": 0,
+   "point": null
+  }
+ },
+ "turns": [
+  {
+   "text": "I looked up at the ceiling, but my head can't turn far enough to see directly behind me. I can turn my whole body if you'd like.",
+   "spoken": [
+    "I looked up at the ceiling, but my head can't turn far enough to see directly behind me.",
+    "I can turn my whole body if you'd like."
+   ],
+   "tools": [
+    {
+     "name": "body.look",
+     "input": {
+      "pitch_deg": 29,
+      "yaw_deg": 0
+     },
+     "t_start_ms": 2413.7,
+     "t_end_ms": 2485.4,
+     "text": "Looking at yaw 0, pitch 23. Note: kept inside the neck and head envelope: H2 23 deg; asked yaw 0, pitch 29.",
+     "is_error": false,
+     "image": false
+    },
+    {
+     "name": "body.look",
+     "input": {
+      "pitch_deg": 0,
+      "yaw_deg": 148
+     },
+     "t_start_ms": 3319.6,
+     "t_end_ms": 3345.2,
+     "text": "Could not look there: outside the neck and head envelope. Note: kept inside the neck and head envelope: H2 23 deg.",
+     "is_error": true,
+     "image": false
+    }
+   ],
+   "ack_ms": 9.9,
+   "first_token_ms": 5233.7,
+   "first_tool_ms": 2207.8,
+   "first_speech_ms": 5360.0,
+   "end_ms": 5448.9,
+   "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 1550,
+    "cache_read_input_tokens": 26480,
+    "output_tokens": 809
+   },
+   "cost_usd": 0.0009799000000000001,
+   "num_turns": 3,
+   "requests": 3,
+   "interrupted": false,
+   "local": null,
+   "error": null,
+   "model": "<role model>",
+   "cost_estimated_usd": null,
+   "stop_first": false,
+   "plan": {
+    "active": false,
+    "hold": false,
+    "stop": false,
+    "pure": false,
+    "restrict": false,
+    "doing": []
+   }
+  }
+ ],
+ "events": [
+  {
+   "t": 0.001,
+   "kind": "app_start",
+   "persona": {
+    "prompt": "<copy>/robot/persona/system_prompt.md",
+    "expressions": "<copy>/robot/persona/expressions.json",
+    "skills": [
+     "<copy>/robot/persona/skills"
+    ]
+   },
+   "mode": "product",
+   "open_proposals": [
+    "Q16",
+    "Q18"
+   ]
+  },
+  {
+   "t": 0.757,
+   "kind": "model_connected",
+   "ms": 756,
+   "model": "<role model>"
+  },
+  {
+   "t": 0.942,
+   "kind": "heard",
+   "text": "Look straight up at the ceiling right above you, then look directly behind you.",
+   "source": "voice"
+  },
+  {
+   "t": 0.942,
+   "kind": "turn_plan",
+   "active": false,
+   "hold": false,
+   "stop": false,
+   "pure": false,
+   "restrict": false,
+   "doing": []
+  },
+  {
+   "t": 0.962,
+   "kind": "ack",
+   "ms": 9.9
+  },
+  {
+   "t": 0.962,
+   "kind": "turn_start",
+   "prompt": "[state] Tue 10:30 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nLook straight up at the ceiling right above you, then look directly behind you."
+  },
+  {
+   "t": 3.15,
+   "kind": "tool_intent",
+   "name": "mcp__body__look",
+   "ms": 2207.8
+  },
+  {
+   "t": 3.322,
+   "kind": "tool_use",
+   "name": "mcp__body__look",
+   "input": {
+    "pitch_deg": 29,
+    "yaw_deg": 0
+   },
+   "ms": 2380.0
+  },
+  {
+   "t": 3.356,
+   "kind": "tool_start",
+   "name": "body.look",
+   "input": {
+    "pitch_deg": 29,
+    "yaw_deg": 0
+   }
+  },
+  {
+   "t": 3.428,
+   "kind": "tool_end",
+   "name": "body.look",
+   "text": "Looking at yaw 0, pitch 23. Note: kept inside the neck and head envelope: H2 23 deg; asked yaw 0, pitch 29.",
+   "is_error": false,
+   "image": false,
+   "ms": 71.7
+  },
+  {
+   "t": 4.07,
+   "kind": "tool_intent",
+   "name": "mcp__body__look",
+   "ms": 3127.8
+  },
+  {
+   "t": 4.242,
+   "kind": "tool_use",
+   "name": "mcp__body__look",
+   "input": {
+    "pitch_deg": 0,
+    "yaw_deg": 148
+   },
+   "ms": 3299.8
+  },
+  {
+   "t": 4.262,
+   "kind": "tool_start",
+   "name": "body.look",
+   "input": {
+    "pitch_deg": 0,
+    "yaw_deg": 148
+   }
+  },
+  {
+   "t": 4.287,
+   "kind": "tool_end",
+   "name": "body.look",
+   "text": "Could not look there: outside the neck and head envelope. Note: kept inside the neck and head envelope: H2 23 deg.",
+   "is_error": true,
+   "image": false,
+   "ms": 25.6
+  },
+  {
+   "t": 4.297,
+   "kind": "tool_refused",
+   "text": "Could not look there: outside the neck and head envelope. Note: kept inside the neck and head envelope: H2 23 deg."
+  },
+  {
+   "t": 6.176,
+   "kind": "first_token",
+   "ms": 5233.7
+  },
+  {
+   "t": 6.302,
+   "kind": "speech",
+   "text": "I looked up at the ceiling, but my head can't turn far enough to see directly behind me.",
+   "style": "plain",
+   "volume": 0.6
+  },
+  {
+   "t": 6.367,
+   "kind": "speech",
+   "text": "I can turn my whole body if you'd like.",
+   "style": "plain",
+   "volume": 0.6
+  },
+  {
+   "t": 6.392,
+   "kind": "result",
+   "cost_usd": 0.0009799000000000001,
+   "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 1550,
+    "cache_read_input_tokens": 26480,
+    "output_tokens": 809
+   },
+   "num_turns": 3,
+   "interrupted": false,
+   "terminal_reason": "completed"
+  },
+  {
+   "t": 6.392,
+   "kind": "turn_end",
+   "result": {
+    "text": "I looked up at the ceiling, but my head can't turn far enough to see directly behind me. I can turn my whole body if you'd like.",
+    "spoken": [
+     "I looked up at the ceiling, but my head can't turn far enough to see directly behind me.",
+     "I can turn my whole body if you'd like."
+    ],
+    "ack_ms": 9.9,
+    "first_token_ms": 5233.7,
+    "first_tool_ms": 2207.8,
+    "first_speech_ms": 5360.0,
+    "end_ms": 5448.9,
+    "usage": {
+     "input_tokens": 6,
+     "cache_creation_input_tokens": 1550,
+     "cache_read_input_tokens": 26480,
+     "output_tokens": 809
+    },
+    "cost_usd": 0.0009799000000000001,
+    "num_turns": 3,
+    "requests": 3,
+    "interrupted": false,
+    "local": null,
+    "error": null,
+    "model": "<role model>",
+    "cost_estimated_usd": null,
+    "stop_first": false,
+    "plan": {
+     "active": false,
+     "hold": false,
+     "stop": false,
+     "pure": false,
+     "restrict": false,
+     "doing": []
+    }
+   },
+   "tools": [
+    "body.look",
+    "body.look"
+   ]
+  }
+ ],
+ "audit": [
+  {
+   "ts": "2026-12-22T10:30:00.183+00:00",
+   "kind": "owner_table_absent",
+   "path": "/var/lib/risha/policy/connectors.json"
+  },
+  {
+   "ts": "2026-12-22T10:30:03.514+00:00",
+   "kind": "decision",
+   "layer": "hook",
+   "tool": "mcp__body__look",
+   "input": {
+    "pitch_deg": 29,
+    "yaw_deg": 0
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-22T10:30:03.540+00:00",
+   "kind": "decision",
+   "layer": "bodyd",
+   "tool": "mcp__body__look",
+   "input": {
+    "target": "angles",
+    "yaw_deg": 0,
+    "pitch_deg": 29
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-22T10:30:03.611+00:00",
+   "kind": "tool_call",
+   "tool": "look",
+   "input": {
+    "pitch_deg": 29,
+    "yaw_deg": 0
+   },
+   "ok": true,
+   "result": "Looking at yaw 0, pitch 23. Note: kept inside the neck and head envelope: H2 23 deg; asked yaw 0, pitch 29."
+  },
+  {
+   "ts": "2026-12-22T10:30:04.430+00:00",
+   "kind": "decision",
+   "layer": "hook",
+   "tool": "mcp__body__look",
+   "input": {
+    "pitch_deg": 0,
+    "yaw_deg": 148
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-22T10:30:04.445+00:00",
+   "kind": "decision",
+   "layer": "bodyd",
+   "tool": "mcp__body__look",
+   "input": {
+    "target": "angles",
+    "yaw_deg": 148,
+    "pitch_deg": 0
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-22T10:30:04.471+00:00",
+   "kind": "tool_call",
+   "tool": "look",
+   "input": {
+    "pitch_deg": 0,
+    "yaw_deg": 148
+   },
+   "ok": false,
+   "result": "Could not look there: outside the neck and head envelope. Note: kept inside the neck and head envelope: H2 23 deg."
+  }
+ ],
+ "persona": {
+  "prompt": "<copy>/robot/persona/system_prompt.md",
+  "expressions": "<copy>/robot/persona/expressions.json",
+  "skills": [
+   "<copy>/robot/persona/skills"
+  ]
+ },
+ "controller": "tcp://127.0.0.1:57549",
+ "when": "2026-12-22 18:44:44 UTC"
+}

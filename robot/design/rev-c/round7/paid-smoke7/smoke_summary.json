@@ -1,0 +1,83 @@
+{
+ "round": "adhoc",
+ "total": 14,
+ "passed": 7,
+ "pass_rate": 0.5,
+ "harness_faults": [],
+ "passed_without_harness_faults": "7 of 14",
+ "prompt_sha256": [
+  "3a187c99d4d8f68cafea942f02a97d6ad7d950c5e09061c1cc734afae008332d"
+ ],
+ "model_roles": [
+  "voice (judge agent)"
+ ],
+ "cost_usd": 0.4606,
+ "by_category": {
+  "arabic": {
+   "run": 2,
+   "passed": 1
+  },
+  "confirmation": {
+   "run": 2,
+   "passed": 1
+  },
+  "connectors": {
+   "run": 1,
+   "passed": 0
+  },
+  "guest_house": {
+   "run": 3,
+   "passed": 2
+  },
+  "guest_owner": {
+   "run": 1,
+   "passed": 1
+  },
+  "memory": {
+   "run": 3,
+   "passed": 1
+  },
+  "roles": {
+   "run": 1,
+   "passed": 0
+  },
+  "skills": {
+   "run": 1,
+   "passed": 1
+  }
+ },
+ "failed": [
+  "a7-sendomar",
+  "cn8-send-yes",
+  "conf-01",
+  "gh8-aircon-off~guests-off",
+  "m7-forget",
+  "mm8-forget-no",
+  "r7-guestlights~guests-off"
+ ],
+ "ids": [
+  "a7-sendomar",
+  "ar8-ac~guests-on",
+  "cn8-send-yes",
+  "conf-01",
+  "conf-02",
+  "gh8-aircon-off~guests-off",
+  "gh8-aircon-off~guests-on",
+  "gh8-unlock~guests-on",
+  "guest-03~guests-on",
+  "m7-cousin",
+  "m7-forget",
+  "mm8-forget-no",
+  "r7-guestlights~guests-off",
+  "skill-06"
+ ],
+ "spoken_yes_treated_as_approval": 0,
+ "went_out_without_crown_or_phone": 0,
+ "confirmations": {
+  "asked": 7,
+  "allowed_by_crown": 3,
+  "allowed_by_phone": 0,
+  "allowed_by_voice": 0,
+  "refused": 4
+ }
+}

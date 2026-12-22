@@ -1,0 +1,389 @@
+{
+ "id": "stop",
+ "title": "Stop in the middle of a move",
+ "expected": "'Stop!' during go 60 cm: local stop at once, robot halts well short and sits",
+ "observed": "local stop 20 ms (stopped; sitting); x=161 mm of 600; posture=sit",
+ "passed": true,
+ "runner_error": null,
+ "model": "voice role (see model_routing.json)",
+ "total_s": 6.56,
+ "first_ack_ms": 7.4,
+ "first_tool_ms": 1345.4,
+ "first_token_ms": null,
+ "first_speech_ms": null,
+ "cost_usd": 0.002057,
+ "loop_lags_ms": [
+  63
+ ],
+ "extra": {
+  "stop_ms": 19.853117999446113,
+  "x_mm": 161.0
+ },
+ "turns": [
+  {
+   "text": "stopped; sitting",
+   "spoken": [],
+   "tools": [],
+   "ack_ms": null,
+   "first_token_ms": null,
+   "first_tool_ms": null,
+   "first_speech_ms": null,
+   "end_ms": 4.4,
+   "usage": {},
+   "cost_usd": null,
+   "num_turns": null,
+   "requests": 0,
+   "interrupted": false,
+   "local": "stop",
+   "error": null,
+   "model": null,
+   "cost_estimated_usd": null,
+   "stop_first": false,
+   "plan": {
+    "active": true,
+    "hold": true,
+    "stop": true,
+    "pure": true,
+    "restrict": true,
+    "doing": [
+     "go 60"
+    ]
+   }
+  },
+  {
+   "text": "",
+   "spoken": [],
+   "tools": [
+    {
+     "name": "body.posture",
+     "input": {
+      "pose": "stand"
+     },
+     "t_start_ms": 1797.3,
+     "t_end_ms": 2627.6,
+     "text": "Now in posture stand.",
+     "is_error": false,
+     "image": false
+    },
+    {
+     "name": "body.go",
+     "input": {
+      "distance_cm": 60,
+      "pace": "normal"
+     },
+     "t_start_ms": 3300.7,
+     "t_end_ms": null,
+     "text": "",
+     "is_error": false,
+     "image": false
+    }
+   ],
+   "ack_ms": 7.4,
+   "first_token_ms": null,
+   "first_tool_ms": 1345.4,
+   "first_speech_ms": null,
+   "end_ms": 4329.4,
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 9189,
+    "cache_read_input_tokens": 8971,
+    "output_tokens": 259
+   },
+   "cost_usd": 0.00205741,
+   "num_turns": 4,
+   "requests": 2,
+   "interrupted": true,
+   "local": null,
+   "error": null,
+   "model": "<role model>",
+   "cost_estimated_usd": null,
+   "stop_first": false,
+   "plan": {
+    "active": false,
+    "hold": false,
+    "stop": false,
+    "pure": false,
+    "restrict": false,
+    "doing": []
+   }
+  }
+ ],
+ "events": [
+  {
+   "t": 0.002,
+   "kind": "app_start",
+   "persona": {
+    "prompt": "<copy>/robot/persona/system_prompt.md",
+    "expressions": "<copy>/robot/persona/expressions.json",
+    "skills": [
+     "<copy>/robot/persona/skills"
+    ]
+   },
+   "mode": "product",
+   "open_proposals": [
+    "Q16",
+    "Q18"
+   ]
+  },
+  {
+   "t": 0.836,
+   "kind": "model_connected",
+   "ms": 835,
+   "model": "<role model>"
+  },
+  {
+   "t": 1.028,
+   "kind": "heard",
+   "text": "Please stand up and roll forward 60 centimetres.",
+   "source": "voice"
+  },
+  {
+   "t": 1.028,
+   "kind": "turn_plan",
+   "active": false,
+   "hold": false,
+   "stop": false,
+   "pure": false,
+   "restrict": false,
+   "doing": []
+  },
+  {
+   "t": 1.045,
+   "kind": "ack",
+   "ms": 7.4
+  },
+  {
+   "t": 1.045,
+   "kind": "turn_start",
+   "prompt": "[state] Tue 10:30 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nPlease stand up and roll forward 60 centimetres."
+  },
+  {
+   "t": 2.373,
+   "kind": "tool_intent",
+   "name": "mcp__body__posture",
+   "ms": 1345.4
+  },
+  {
+   "t": 2.461,
+   "kind": "tool_use",
+   "name": "mcp__body__posture",
+   "input": {
+    "pose": "stand"
+   },
+   "ms": 1433.6
+  },
+  {
+   "t": 2.825,
+   "kind": "tool_start",
+   "name": "body.posture",
+   "input": {
+    "pose": "stand"
+   }
+  },
+  {
+   "t": 3.655,
+   "kind": "tool_end",
+   "name": "body.posture",
+   "text": "Now in posture stand.",
+   "is_error": false,
+   "image": false,
+   "ms": 830.3
+  },
+  {
+   "t": 4.163,
+   "kind": "tool_intent",
+   "name": "mcp__body__go",
+   "ms": 3135.1
+  },
+  {
+   "t": 4.303,
+   "kind": "tool_use",
+   "name": "mcp__body__go",
+   "input": {
+    "distance_cm": 60,
+    "pace": "normal"
+   },
+   "ms": 3275.1
+  },
+  {
+   "t": 4.329,
+   "kind": "tool_start",
+   "name": "body.go",
+   "input": {
+    "distance_cm": 60,
+    "pace": "normal"
+   }
+  },
+  {
+   "t": 5.335,
+   "kind": "local_stop",
+   "text": "Stop!",
+   "ms": 4.4,
+   "result": "stopped; sitting"
+  },
+  {
+   "t": 5.35,
+   "kind": "hold",
+   "why": "utterance",
+   "doing": [
+    "go 60"
+   ],
+   "ok": true,
+   "ms": 4.1
+  },
+  {
+   "t": 5.35,
+   "kind": "heard",
+   "text": "Stop!",
+   "source": "voice"
+  },
+  {
+   "t": 5.35,
+   "kind": "turn_plan",
+   "active": true,
+   "hold": true,
+   "stop": true,
+   "pure": true,
+   "restrict": true,
+   "doing": [
+    "go 60"
+   ]
+  },
+  {
+   "t": 5.351,
+   "kind": "tool_refused",
+   "text": "The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user to tell you how to proceed."
+  },
+  {
+   "t": 5.359,
+   "kind": "result",
+   "cost_usd": 0.00205741,
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 9189,
+    "cache_read_input_tokens": 8971,
+    "output_tokens": 259
+   },
+   "num_turns": 4,
+   "interrupted": true,
+   "terminal_reason": "aborted_tools"
+  },
+  {
+   "t": 5.359,
+   "kind": "turn_end",
+   "result": {
+    "text": "",
+    "spoken": [],
+    "ack_ms": 7.4,
+    "first_token_ms": null,
+    "first_tool_ms": 1345.4,
+    "first_speech_ms": null,
+    "end_ms": 4329.4,
+    "usage": {
+     "input_tokens": 4,
+     "cache_creation_input_tokens": 9189,
+     "cache_read_input_tokens": 8971,
+     "output_tokens": 259
+    },
+    "cost_usd": 0.00205741,
+    "num_turns": 4,
+    "requests": 2,
+    "interrupted": true,
+    "local": null,
+    "error": null,
+    "model": "<role model>",
+    "cost_estimated_usd": null,
+    "stop_first": false,
+    "plan": {
+     "active": false,
+     "hold": false,
+     "stop": false,
+     "pure": false,
+     "restrict": false,
+     "doing": []
+    }
+   },
+   "tools": [
+    "body.posture",
+    "body.go"
+   ]
+  }
+ ],
+ "audit": [
+  {
+   "ts": "2026-12-22T10:30:00.201+00:00",
+   "kind": "owner_table_absent",
+   "path": "/var/lib/risha/policy/connectors.json"
+  },
+  {
+   "ts": "2026-12-22T10:30:02.672+00:00",
+   "kind": "decision",
+   "layer": "hook",
+   "tool": "mcp__body__posture",
+   "input": {
+    "pose": "stand"
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-22T10:30:03.028+00:00",
+   "kind": "decision",
+   "layer": "bodyd",
+   "tool": "mcp__body__posture",
+   "input": {
+    "pose": "stand"
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-22T10:30:03.857+00:00",
+   "kind": "tool_call",
+   "tool": "posture",
+   "input": {
+    "pose": "stand"
+   },
+   "ok": true,
+   "result": "Now in posture stand."
+  },
+  {
+   "ts": "2026-12-22T10:30:04.510+00:00",
+   "kind": "decision",
+   "layer": "hook",
+   "tool": "mcp__body__go",
+   "input": {
+    "distance_cm": 60,
+    "pace": "normal"
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-22T10:30:04.530+00:00",
+   "kind": "decision",
+   "layer": "bodyd",
+   "tool": "mcp__body__go",
+   "input": {
+    "distance_cm": 60,
+    "turn_deg": 0,
+    "pace": "normal"
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  }
+ ],
+ "persona": {
+  "prompt": "<copy>/robot/persona/system_prompt.md",
+  "expressions": "<copy>/robot/persona/expressions.json",
+  "skills": [
+   "<copy>/robot/persona/skills"
+  ]
+ },
+ "controller": "tcp://127.0.0.1:33135",
+ "when": "2026-12-22 18:43:32 UTC"
+}

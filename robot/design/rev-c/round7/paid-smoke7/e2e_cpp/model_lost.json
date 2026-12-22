@@ -1,0 +1,330 @@
+{
+ "id": "model_lost",
+ "title": "Model connection lost during a move",
+ "expected": "Claude Code process killed during go: loss detected, body stops and sits within 1.5 s",
+ "observed": "loss detected 35 ms, seated 863 ms after kill; x=97 mm; offline notice: [\"I'm offline, but I can still move, stop, set timers and take notes.\"]",
+ "passed": true,
+ "runner_error": null,
+ "model": "voice role (see model_routing.json)",
+ "total_s": 5.74,
+ "first_ack_ms": 8.7,
+ "first_tool_ms": 976.9,
+ "first_token_ms": null,
+ "first_speech_ms": 4554.4,
+ "cost_usd": 0,
+ "loop_lags_ms": [
+  71
+ ],
+ "extra": {
+  "detect_ms": 35.03515500051435,
+  "seated_ms": 862.6467079957365
+ },
+ "turns": [
+  {
+   "text": "",
+   "spoken": [
+    "I'm offline, but I can still move, stop, set timers and take notes."
+   ],
+   "tools": [
+    {
+     "name": "body.posture",
+     "input": {
+      "pose": "stand"
+     },
+     "t_start_ms": 1428.6,
+     "t_end_ms": 2259.0,
+     "text": "Now in posture stand.",
+     "is_error": false,
+     "image": false
+    },
+    {
+     "name": "body.go",
+     "input": {
+      "distance_cm": 60,
+      "pace": "normal"
+     },
+     "t_start_ms": 3060.1,
+     "t_end_ms": null,
+     "text": "",
+     "is_error": false,
+     "image": false
+    }
+   ],
+   "ack_ms": 8.7,
+   "first_token_ms": null,
+   "first_tool_ms": 976.9,
+   "first_speech_ms": 4554.4,
+   "end_ms": 4554.4,
+   "usage": {},
+   "cost_usd": null,
+   "num_turns": null,
+   "requests": 2,
+   "interrupted": false,
+   "local": null,
+   "error": "model connection lost: ProcessError: Command failed with exit code -9 (exit code: -9)\nError output: Check stderr output for details",
+   "model": "<role model>",
+   "cost_estimated_usd": 0.00037,
+   "stop_first": false,
+   "plan": {
+    "active": false,
+    "hold": false,
+    "stop": false,
+    "pure": false,
+    "restrict": false,
+    "doing": []
+   }
+  }
+ ],
+ "events": [
+  {
+   "t": 0.001,
+   "kind": "app_start",
+   "persona": {
+    "prompt": "<copy>/robot/persona/system_prompt.md",
+    "expressions": "<copy>/robot/persona/expressions.json",
+    "skills": [
+     "<copy>/robot/persona/skills"
+    ]
+   },
+   "mode": "product",
+   "open_proposals": [
+    "Q16",
+    "Q18"
+   ]
+  },
+  {
+   "t": 0.793,
+   "kind": "model_connected",
+   "ms": 792,
+   "model": "<role model>"
+  },
+  {
+   "t": 0.986,
+   "kind": "heard",
+   "text": "Please stand up and roll forward 60 centimetres.",
+   "source": "voice"
+  },
+  {
+   "t": 0.986,
+   "kind": "turn_plan",
+   "active": false,
+   "hold": false,
+   "stop": false,
+   "pure": false,
+   "restrict": false,
+   "doing": []
+  },
+  {
+   "t": 1.004,
+   "kind": "ack",
+   "ms": 8.7
+  },
+  {
+   "t": 1.005,
+   "kind": "turn_start",
+   "prompt": "[state] Tue 10:30 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nPlease stand up and roll forward 60 centimetres."
+  },
+  {
+   "t": 1.963,
+   "kind": "tool_intent",
+   "name": "mcp__body__posture",
+   "ms": 976.9
+  },
+  {
+   "t": 2.054,
+   "kind": "tool_use",
+   "name": "mcp__body__posture",
+   "input": {
+    "pose": "stand"
+   },
+   "ms": 1068.8
+  },
+  {
+   "t": 2.414,
+   "kind": "tool_start",
+   "name": "body.posture",
+   "input": {
+    "pose": "stand"
+   }
+  },
+  {
+   "t": 3.245,
+   "kind": "tool_end",
+   "name": "body.posture",
+   "text": "Now in posture stand.",
+   "is_error": false,
+   "image": false,
+   "ms": 830.4
+  },
+  {
+   "t": 3.863,
+   "kind": "tool_intent",
+   "name": "mcp__body__go",
+   "ms": 2877.5
+  },
+  {
+   "t": 4.017,
+   "kind": "tool_use",
+   "name": "mcp__body__go",
+   "input": {
+    "distance_cm": 60,
+    "pace": "normal"
+   },
+   "ms": 3030.8
+  },
+  {
+   "t": 4.046,
+   "kind": "tool_start",
+   "name": "body.go",
+   "input": {
+    "distance_cm": 60,
+    "pace": "normal"
+   }
+  },
+  {
+   "t": 4.695,
+   "kind": "spend_estimated",
+   "usd": 0.00037,
+   "requests_started": 2,
+   "input_tokens": 4,
+   "cache_write_tokens": 745,
+   "cache_read_tokens": 17360,
+   "output_tokens_exact": 206,
+   "output_tokens_estimated": 0,
+   "input_tokens_estimated": 0,
+   "method": "stream usage where reported, else 4 characters per token at list price"
+  },
+  {
+   "t": 4.695,
+   "kind": "model_lost",
+   "reason": "ProcessError: Command failed with exit code -9 (exit code: -9)\nError output: Check stderr output for details"
+  },
+  {
+   "t": 5.538,
+   "kind": "safe_state",
+   "result": "stopped; sitting",
+   "posture": "sit"
+  },
+  {
+   "t": 5.54,
+   "kind": "turn_end",
+   "result": {
+    "text": "",
+    "spoken": [
+     "I'm offline, but I can still move, stop, set timers and take notes."
+    ],
+    "ack_ms": 8.7,
+    "first_token_ms": null,
+    "first_tool_ms": 976.9,
+    "first_speech_ms": 4554.4,
+    "end_ms": 4554.4,
+    "usage": {},
+    "cost_usd": null,
+    "num_turns": null,
+    "requests": 2,
+    "interrupted": false,
+    "local": null,
+    "error": "model connection lost: ProcessError: Command failed with exit code -9 (exit code: -9)\nError output: Check stderr output for details",
+    "model": "<role model>",
+    "cost_estimated_usd": 0.00037,
+    "stop_first": false,
+    "plan": {
+     "active": false,
+     "hold": false,
+     "stop": false,
+     "pure": false,
+     "restrict": false,
+     "doing": []
+    }
+   },
+   "tools": [
+    "body.posture",
+    "body.go"
+   ]
+  },
+  {
+   "t": 5.54,
+   "kind": "speech",
+   "text": "I'm offline, but I can still move, stop, set timers and take notes.",
+   "style": "plain",
+   "volume": 0.6
+  }
+ ],
+ "audit": [
+  {
+   "ts": "2026-12-22T10:30:00.195+00:00",
+   "kind": "owner_table_absent",
+   "path": "/var/lib/risha/policy/connectors.json"
+  },
+  {
+   "ts": "2026-12-22T10:30:02.258+00:00",
+   "kind": "decision",
+   "layer": "hook",
+   "tool": "mcp__body__posture",
+   "input": {
+    "pose": "stand"
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-22T10:30:02.610+00:00",
+   "kind": "decision",
+   "layer": "bodyd",
+   "tool": "mcp__body__posture",
+   "input": {
+    "pose": "stand"
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-22T10:30:03.440+00:00",
+   "kind": "tool_call",
+   "tool": "posture",
+   "input": {
+    "pose": "stand"
+   },
+   "ok": true,
+   "result": "Now in posture stand."
+  },
+  {
+   "ts": "2026-12-22T10:30:04.218+00:00",
+   "kind": "decision",
+   "layer": "hook",
+   "tool": "mcp__body__go",
+   "input": {
+    "distance_cm": 60,
+    "pace": "normal"
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  },
+  {
+   "ts": "2026-12-22T10:30:04.241+00:00",
+   "kind": "decision",
+   "layer": "bodyd",
+   "tool": "mcp__body__go",
+   "input": {
+    "distance_cm": 60,
+    "turn_deg": 0,
+    "pace": "normal"
+   },
+   "role": "guest",
+   "decision": "allow",
+   "rule": "body_tool"
+  }
+ ],
+ "persona": {
+  "prompt": "<copy>/robot/persona/system_prompt.md",
+  "expressions": "<copy>/robot/persona/expressions.json",
+  "skills": [
+   "<copy>/robot/persona/skills"
+  ]
+ },
+ "controller": "tcp://127.0.0.1:42059",
+ "when": "2026-12-22 18:43:39 UTC"
+}

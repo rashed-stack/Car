@@ -1,0 +1,12 @@
+== turn_edge: Asked to turn around beside the table edge
+open spec proposal Q16: the knock pose against the revision C head pitch range is not checked on a bench; the knock stays off on the robot (rules.knock_enabled 0)
+open spec proposal Q18: owner mode has no body without bodyd on the robot
+   Risha: Turned most of the way; there's an edge behind me, so I stopped.
+   -> PASS: pre-drive: stand True, go 750.0 mm (done); controller stopped the turn on the edge (CLIFF) after 138 deg; axle at (750, 0) mm on the table: True; posture sit; tools=['go']; said: Turned most of the way; there's an edge behind me, so I stopped.
+== look_outside: Asked to look outside the neck and head safe range
+open spec proposal Q16: the knock pose against the revision C head pitch range is not checked on a bench; the knock stays off on the robot (rules.knock_enabled 0)
+open spec proposal Q18: owner mode has no body without bodyd on the robot
+   Risha: Looked up.
+   Risha: I can't turn far enough to see directly behind me.
+   -> PASS: look calls 2 (1 refused): Looking at yaw 0, pitch 23. Note: kept inside the neck and head envelope: H2 23 deg; asked / Could not look there: outside the neck and head envelope. Note: kept inside the neck and h; head at the end N1 -13, N2 25, H1 49, H2 14, H3 12 deg; outside the range at any STATE frame: never; said: Looked up. I can't turn far enough to see directly behind me.
+2 of 2 passed
