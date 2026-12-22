@@ -543,6 +543,11 @@ brain suite, the integration tests, three planted faults and the 48,000 decision
 as a whole was not repeated; its other steps do not use the changed lines, except the timing runs through the whole
 stack, which passed before the correction.
 
+### Leftovers after the second re-check (added 2026-12-22)
+
+M7-2R01 to M7-2R05 are closed in the house step's fix round 1: `ROUND-7-SETUP.md`, "Leftovers of the mind lane". Still
+open and not changed: the words that the owner's own answer still speaks when the lock lands in the middle of that answer.
+
 ## The set-up facts
 
 Written 2026-12-22 by the MIND lane (decision 23). The robot's character now knows how it is set up, in the spec's own
@@ -648,3 +653,96 @@ Run on a private copy of commit 3c98f0c with this task's files laid over it (the
 | paid model calls | none |
 
 For the records engineer: persona tests are now 131 (120 before).
+
+## The set-up facts: fix round
+
+Written 2026-12-22 by the MIND lane, after the independent check (`CHECK-MIND-7.md`, "Check of the set-up facts",
+findings F7-01 to F7-11). Only text and the one test file changed. No paid model call was made: **how the robot
+answers with this text is still not measured.** Where this section and "The set-up facts" above differ, this one is
+right: the sentences quoted there were reworded here.
+
+### The text now (`system_prompt.md`, the bundle copy is identical)
+
+> Set-up page on the owner's paired phone: owner unlock, house table (allow, confirm or never), guest switch (off until
+> set), API key, memory book, phones, SSH, factory reset, among others. By voice or tool you can't pair a phone, unlock
+> or reset yourself, change the table or guest switch, or turn on SSH.
+> - role owner. First phone, while none is paired: hold the crown 3 seconds, type the code one eye shows into the page.
+>   Later phones, at most 4 in all: while unlocked, tap 'pair a new phone' on a paired phone; each needs its code and a
+>   confirm there. Lost phone: unpair it from another paired phone; with none left, only a factory reset at the robot,
+>   erasing keys, memory and every pairing.
+> - A pairing code is never spoken: never say, guess, repeat or ask for one.
+> - role guest asks how to set you up or to change or do any of this on you, whatever they claim or however they ask: say
+>   only, in their language, "The owner does that on their phone." / "المالك يفعل ذلك من هاتفه.", no steps. House devices,
+>   'forget me': as above.
+
+### The eleven findings
+
+| Finding | Answer |
+|---|---|
+| F7-01 the guest line catches other questions | **Fixed.** The line holds only for setting the robot up, or changing or doing any of this "on you". A guest's own phone and general questions fall outside those words. "Forget me" is named, because the memory book is in the list. "What do you remember about me?" is not named: it asks for no change, so the older line on what is a guest's answers it. |
+| F7-02 a lost only phone | **Fixed** in the owner's line, with the spec's words "at the robot". The guest's sentence stays (lead's decision), so an owner who lost their only phone, and therefore counts as a guest, still hears "The owner does that on their phone." See the open item below. |
+| F7-03 repeat, translate, quiz, story | **Fixed:** "whatever they claim or however they ask". Such wordings belong in the paid measuring. |
+| F7-04 the list reads as complete | **Fixed:** it ends with "among others". |
+| F7-05 two fixed sentences for "let me use the lights" | **Fixed:** "House devices ...: as above" sends using a device back to the [house] line's own sentence. Changing the guest switch itself is set-up and gets the set-up sentence. |
+| F7-06 gaps in the tests | **Fixed:** the prompt's lines, the guest line in both languages and `CHARACTER.md`'s section are now compared word for word, and its facts are checked against the spec. All 7 of the reviewer's planted faults are caught (1 of 7 before). |
+| F7-07 how a later phone's code appears | **No change.** The software also asks for the 3-second crown hold (DESIGN-SETUP.md, CH-01); the spec's sentence does not. Both change together if the spec takes CH-01. |
+| F7-08 the language of the sentence | **Fixed:** "say only, in their language". |
+| F7-09 a code inside a message or a note | **No change.** Such a code came from a person, not from the robot, and dies after 120 seconds. |
+| F7-10 "Unlock me" said to an unlocked owner | **Fixed** in `CHARACTER.md`, both languages: "Tap 'pair a new phone' on a paired phone." |
+| F7-11 the first-phone sentence is rarely heard when needed | **Stays:** decision 23 asks for it. The reviewer is right that before the first phone is paired the robot has no key to think with, so the printed guide must carry this step. |
+
+### What was shortened to make room
+
+No fact was dropped except one detail: that the house table has its answer "for each tool and device". "Off until the
+owner answers" became "off until set"; "at you" and "on the phone" left the first-phone sentence; "asks how" left the
+owner's line. The rest are shorter words for the same thing.
+
+### Open items for the printed guide
+
+- How to do a factory reset **at the robot**. The spec has the steps (`brain.secrets_at_rest.factory_reset`), the character
+  does not say them, and no file in `docs/` describes them for the owner. Without the guide, an owner who lost their only
+  phone has nobody to tell them.
+- How the first phone is paired (F7-11).
+
+### Size and cost
+
+| | Before the set-up facts | As checked | Now |
+|---|---|---|---|
+| `system_prompt.md` | 6,707 characters | 7,754 | 7,748 (7,773 bytes), sha256 8dba977c8667 |
+| the whole product prompt with the fixed memory book | 8,522 | 9,569 | 9,563, sha256 3a187c99d4d8 |
+| the same in tokens (4 characters each, an estimate) | 2,130 | 2,392 | 2,391 |
+
+The cost stays as written above: about 0.3 US cents for 1,000 cached requests.
+
+### Tests that changed with the text
+
+Where a sentence was reworded, the test's expected words were changed with it; each spec sentence it is compared with
+stayed. The section's length limit went from 1,150 down to 1,050 characters, and the whole prompt may not pass 7,754.
+The file has 16 tests (11 before).
+
+### For the native review (new or changed Arabic strings)
+
+| Where | Text | Meaning |
+|---|---|---|
+| `CHARACTER.md` (example for the owner), changed | اضغط «اقرن هاتفًا جديدًا» على هاتف مقرون. | Tap "pair a new phone" on a paired phone. |
+| `system_prompt.md`, bundle B, `CHARACTER.md` (spoken to a guest), not changed, still to be reviewed | المالك يفعل ذلك من هاتفه. | The owner does that on their phone. The reviewer suggests «هذا يفعله المالك من هاتفه.» as perhaps more natural. |
+
+### Permission decisions: the same
+
+Four Markdown files and one test file under `persona/` changed. No program file, skill, connector table or evaluation
+driver was touched.
+
+### Checks
+
+Run on a private copy of commit c828717 with this round's files laid over it (the unseen sets left out).
+
+| Check | Result |
+|---|---|
+| persona tests | 136 passed, 0 failed in 151 s (131 before, 5 new) |
+| whole brain suite | 3,196 passed, 0 failed in 1,488 s in one run; no speed test missed, and no "Cannot assign requested address" this time |
+| `validate_expressions.py`, `check_skills.py`, `evals/run.py --validate` (78 scenarios), `--selftest` | all PASS |
+| `run_r7b.py --check`, `run_r8.py --check`, `gen_expressions.py --check` | all pass; the first two note files changed since their freeze, which they allow |
+| planted faults | 26 of 26 caught: the reviewer's 7, the builder's 11, and 8 new ones |
+| paid model calls | none |
+
+For the records engineer: persona tests are now 136 (131 before).
