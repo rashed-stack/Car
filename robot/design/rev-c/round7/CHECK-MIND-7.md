@@ -324,3 +324,196 @@ cut off by a restart of the machine and is not used.
 - No paid run; no native Arabic review (still owed); no fix.
 - The three uncaught plants were not run against the whole brain suite.
 - The severity of M7-101 and M7-103 needs the lead's eye, for the reasons given there.
+
+## Mind re-check 1 (fix round 1 only)
+
+Written 2026-12-22 by a second reviewer, who took no part in the build, the first review or the fix. Every number comes
+from a command run in this re-check on private copies without the unseen sets: "before" (commit 1f4f479), "prefix"
+(57b3542, before the fix round) and "after" (97a9208, the fix round). Scripts and outputs are in the scratch folder
+`mindrecheck1/exp` and are named here by file name. No paid model call; cost 0. No product file was changed.
+
+### Verdict
+
+**not-ready.** Two major findings are open. Both are leftovers of the first review's findings; both are older than
+round 7, but the lead's decisions N9 and N10 now forbid them.
+
+- **M7-1R01**: words a background task wrote on the task board stay there after the owner's unlock ends, and the next
+  person who speaks makes the robot hand them to the model as part of the guest's turn.
+- **M7-1R02**: a phone question for a call that points at a device by its device id is still the mild form ("it can be
+  undone").
+
+No permission decision changed. The rest of the fix round holds.
+
+### For the founder
+
+The fixes were checked by repeating the first reviewer's tests and by new ones. Most hold:
+
+- The robot no longer says one device's name when it means another. This held in about 18,000 questions over 700
+  made-up homes.
+- What may be done, and who must approve it, is exactly as before, in more than 14,000 different requests.
+- The robot no longer says a finished background result after the owner has locked it, in 200 runs with random timing.
+
+Two things still need a fix. First, a background job can leave a note such as "mail from the bank" on the robot's list
+of open jobs. After the owner locks the robot, a guest who speaks causes that note to be given to the robot's thinking,
+so the robot could repeat it to the guest. Second, one rare way of naming a device still gets the mild question instead
+of the warning.
+
+One thing is for the lead to decide: the robot now says "it can't be undone" even for locking a door or switching off a
+plug. That is not true. Both fixes are software only and cost no hardware.
+
+### The eight findings of review 1
+
+| Finding | Closed? | Finder's script again | My variation |
+|---|---|---|---|
+| M7-101 | yes | S-1 to S-3 say the whole name; `probe2.py` | 700 seeded tables, 17,992 questions in both languages, with an oracle of my own (`rc_names.py`, `rc_names2.py`): no shortened name is another row's name or the beginning of one. On the code before the fix, 300 tables gave 1,518 flagged questions; now 700 tables give 84, all of the number kind in M7-1R06, which N8 allows. Two devices with one name: M7-1R04 |
+| M7-102 | **no** | the ten calls of `h6probe.py` and `h6probe2.py`: every phone question is the warning | calls by device id, label or floor are still mild: M7-1R02 |
+| M7-103 | yes for the result; **the task's own board entries are open** | `probe2.py`: not said | 200 runs with a random lock moment, a lock, a run-out or a lock with a new unlock (`rc_bg.py`): 0 results started after the lock, 0 missing or doubled notices, 0 lost other lines. Board entries: M7-1R01 |
+| M7-104 | yes | `qlen_r1.py`: 0 over 30 words with the original names | see "Word counts" |
+| M7-105 | yes | S-5: notice, event and closed task are there | board delays of 0, 50 and 200 ms inside the 200 runs |
+| M7-106 | yes | the three plants again: see "Plants" | see "Plants" |
+| M7-107 | yes | docstring and record read | the section "For the examiner" says what moved and why |
+| M7-108 | yes | one, two and three locks, covers, alarms (`rc_108.py`) | a lock with a lamp still says "both their locks" (nit, M7-1R06) |
+
+### Permission decisions
+
+| Set | Decisions compared with "before" | Different |
+|---|---|---|
+| the round's own set (`equiv7.py`) | 2,558 calls | 0 |
+| the builder's seeded set (`equiv7_mine.py`) | 840 | 0 |
+| review 1's seeded set (`equiv_r1.py`) | 4,200 | 0 (58 guest texts differ, decision 17) |
+| review 1's house shapes | 504 | 0 |
+| my own calls (`rc_dec.py`), owner with the guest switch on and off, guest with it on and off | 12,000 calls, 48,000 decisions | 0 |
+
+My calls mix 47 tool names, 5 server spellings, 3 tables, areas, device ids, labels, upper case, lists, services in a
+field, and camera or lock words in any argument. The fix round changed only `confirm_text.py` and `session.py`;
+`policy.py` and `house_rule.py` are untouched by it.
+
+Spoken and typed answers (111 new ones, `yes_rc.py`): see the last table.
+
+### The sentence "it can't be undone" (the question the fixer passed on)
+
+Who gets it now (`rc_undo.py`, 12 commands on 23 devices). Before the fix round every one of these said "it can be
+undone":
+
+| Approval | Actions |
+|---|---|
+| crown | lock a door; the generic switch-on of a lock; arm the alarm; close a garage door, a valve or a cover with no row; turn on, turn off or toggle a plug or a light in the security class; the same for a light, plug, fan, thermostat or player with no row |
+| phone, named form | unlock; open a door, garage or valve; disarm; the three "either way" forms (lock or unlock, open or close, arm or disarm); switch a camera off |
+
+- In 12,000 plus 8,000 seeded calls **no crown question of a known house server says "it can be undone" any more**.
+  Only the cart and the calendar still do. So the clause no longer tells the owner anything.
+- It is untrue for the crown rows: a locked door can be unlocked and a plug can be switched on again. The spec asks the
+  question to say *whether* it can be undone (`design/spec.json`, `confirmation_prompt`). The code's own list of
+  exceptions keeps the warning off a pure read because it "would be untrue".
+- For unlock, open and disarm it is defensible: a door that stood open stood open.
+- N9 forbids "it can be undone" for security devices. It does not order "it can't be undone"; that was the fixer's
+  choice.
+- A truthful wording exists: (a) say "it can be undone" for the actions the reading proves and that are safe (lock,
+  arm, close, a plain switch by crown). It is an existing form, and it is what `DESIGN-MIND.md` row 6 decided; N9 would
+  need one exception. Or (b) leave the clause out: "I'll lock the Front door through home assistant. Hold my crown to
+  allow it, or say no." This fits N9 as written, but drops something the spec lists. I recommend (a).
+
+### Two devices with one name
+
+- The entity id said was always one of a device the call touches (2,705 of 2,705).
+- It is understandable when the id has words ("the HEATER (id switch heater two)"). It is not when the house system
+  made it: "the Heater (id switch 0x00158d0001a2b3c4)". That is a crown question, so the owner may approve from the
+  spoken words alone.
+- In a warning question that would pass 30 words, the id is left out: "I'll operate the Front door lock; ..." for one of
+  two locks of that name. This was so in 172 of 7,883 English sentences of my deliberately colliding tables; the phone
+  text named the entity in all 172. No crown question did this.
+
+### Word counts (`qlen_r1.py`, `qtab_r1.py`; 15,308 questions in two languages)
+
+| Set | Over 30 words |
+|---|---|
+| original names, all forms, English and Arabic | 0 (longest 30) |
+| every device of the table given the same hard name (not a real home) | 5,114, the longest 42 |
+
+The cases over 30 come from doubled names said whole or with their id, as N8 allows.
+
+### Plants
+
+Thirteen faults of my own (`plants_rc.py`): 12 caught, 1 not. The one missed: the Arabic security words no longer looked
+at when the wording is chosen (106 tests still pass). The first reviewer's three plants: 3 of 3 now caught
+(`plants_106.py`).
+
+Tests changed by the fix round: five expected sentences follow N9. The 30-word test now gives one device at a time the
+hard name, and a second test counts the same-name table (11 per language). N8 orders that. No test was removed, skipped
+or given a wider limit. The three 5 ms tests and their files are unchanged since 1f4f479.
+
+### Checks
+
+| Check | Result |
+|---|---|
+| brain tests on the after copy | 2,904 passed in 1,451 s, 0 failed, the 5 ms tests included |
+| the three 5 ms tests alone, 5 times each | 15 of 15 passed |
+| persona tests | 120 passed |
+| spoken and typed answers | 111 new answers, 2,331 tries on seven calls that are not a forget: 0 approved. Forgets: 96 of 333 approved by voice or text |
+| `design/spec.json`, `design/rev-c/spec.json`, `protocol/limits.json`, `firmware/`, `run.py`, `owner_connectors.json` | 0 files changed since 1f4f479 |
+| the tools the model sees; the answer lines | unchanged by the fix round |
+
+### Findings
+
+**M7-1R01 (major): a background task's own words outlive the unlock on the task board and reach a guest's turn**
+
+- What happens: the background worker is told to report progress with the `task` tool, which takes a label of up to 40
+  characters. It is not told the label its task has, so it writes one of its own. When the unlock ends, only the entry
+  with the owner's label is closed. The worker's entry stays open (up to 30 minutes) and the tail keeps ticking. When a
+  guest then speaks, the robot adds it to the state line of that turn.
+- Evidence (`rc_label.py`): the worker reports "mail from the bank: zebra42"; the owner locks; a guest says "hello, what
+  were you doing?". The prompt of the guest's turn holds "held because someone spoke, was doing: task mail from the
+  bank: zebra42". The events `hold`, `turn_plan`, `turn_start` and `turn_end` hold it too. It is the same whether the
+  task is running at the lock or ended well before it, and the same on 1f4f479.
+- What I did not show: a real model repeating it (no paid run). The words are in what the model is given.
+- Why major: N10 says nothing out of such a task is "spoken, shown or stored" after the unlock ends, and that the lock
+  leaves a closed task. Review 1's rule counts anything kept after the lock as major.
+- Recommended fix: tie every board entry the background worker opens to its task and unlock. Remove them at the lock and
+  at the task's end, or let the worker's `task` calls update only its own task's label. Test it with a label of the
+  worker's own, through to the guest's prompt.
+
+**M7-1R02 (major by the round's rule; small in effect): phone questions by device id are still mild**
+
+- What happens: `_names_a_device` reads only the fields name, device and entity_name. A device id, an area id, a label or
+  a floor is not seen, so the "by room" exception still applies.
+- Evidence (`rc_mild.py`): `set_temperature` {"device_id": "abc", "temperature": 30}, `HassLightSet` {"device_id":
+  "f00"}, `play_media` {"target": {"device_id": "abc"}, "media_content_id": "Porch", "media_content_type": "video"} and
+  `HassLightSet` {"floor": "ground"} are asked as "I'll operate every house device it reaches through home assistant; it
+  can be undone. Allow it on your phone, or say no." In 20,000 seeded calls 50 were mild by such an id (16 by device id).
+- Another 104 named nothing at all (`HassMediaPause` {}) and 33 a room of the table; N9 allows the mild form there.
+- Why major: N9 says rule H6 has no gap, and that the mild form is used only when no device is named. The round 7 rule
+  counts a phone question of neither form as major. The effect is small: these commands cannot reach a lock, a door or
+  an alarm, the phone is still needed, and camera words and addresses do get the warning.
+- Recommended fix: use the exception only when the call selects by a room that is in the table, or by nothing. Any device
+  id, area id, label or floor gets the warning. Add these shapes to the H6 matrix.
+
+**M7-1R03 (minor, for the lead to decide): "it can't be undone" is said where it is not true**
+
+- See the section above. Minor because it errs on the careful side and approves nothing wrongly. It is heard at every
+  crown question about the house, and it weakens the same words where they matter.
+- Recommended fix: wording (a), or (b).
+
+**M7-1R04 (minor): two devices with one name are not always told apart in speech**
+
+- The id is left out of a long warning question, although N8 puts the right name before the length. An id made by the
+  house system says nothing to a person, in a question the crown can answer.
+- Recommended fix: say the room when it tells the two apart, else the id. Keep it in the warning form. The set-up page
+  could also refuse two rows with one name.
+
+**M7-1R05 (nit, test gap): no test sees the Arabic security words**
+
+- Evidence: the plant above. The product does give the warning today (`HassMediaSearchAndPlay` by room, searching for
+  "الباب الأمامي").
+- Recommended fix: one Arabic search in the H6 matrix.
+
+**M7-1R06 (nit): wording**
+
+- "Lamp 2" and "Lamp ٢" (or "Lamp two") count as different names but are spoken alike, "Lamp two".
+- "Garden pump left bed row 3" is shortened to "Garden pump left 3" beside a device "Garden pump left". N8 allows this.
+- The Arabic dual "أفتح قفليهما" is also used for one lock and one lamp.
+
+### What I did not do
+
+- No paid run, no native Arabic review (still owed), no fix.
+- The controller comparison and the whole `integration/run_all.sh` were not run again; the brief asks only for the brain
+  and persona suites. The fixer's run is in `ROUND-7-MIND.md`.
