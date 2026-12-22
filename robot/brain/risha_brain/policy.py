@@ -16,6 +16,7 @@ permission flow (hooks fail open), so every internal error is turned into a deny
 from __future__ import annotations
 
 import asyncio
+import copy
 import datetime as _dt
 import fnmatch
 import json
@@ -28,7 +29,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .paths import load_data, load_spec
-from . import house_rule
+from . import house_rule, owner_files
 
 log = logging.getLogger("risha.policy")
 
@@ -123,6 +124,8 @@ class ConfirmRequest:
     reason: str
     role: str
     confirm_by: str = "crown_or_phone"   # Q26: "phone", "crown_or_phone" or "voice_ok" (forget only)
+    answered_by: str | None = None       # round 7 (decision 3): set by the app: "crown", "voice", "phone", "phone:<id>"
+    target_unsure: bool = False          # round 7 (N2): the house server may answer the name with another device
 
 
 def _body_tool_names() -> frozenset:
@@ -586,6 +589,13 @@ class Policy:
         self.house_table: dict[str, dict] = {}
         self.guest_house_allowed = GUEST_HOUSE_CONTROLS_DEFAULT
         self.owner_name: str | None = None
+        # round 7 (decision 5): the defaults a reload starts again from, before any row of the owner is laid over them
+        self._default_servers = copy.deepcopy((base.get("connectors") or {}).get("servers") or {})
+        self.money_servers: frozenset = frozenset()       # the servers the owner marked as a shop, a bank or a payment
+        self.from_policy_folder = False                   # N2: the table came from the policy folder (the product)
+        self.house_snapshot: owner_files.Snapshot | None = None    # the house server's own device list (decision 14)
+        self.files_epoch = 0                              # counts every change of the table or the device list
+        self.unlock_phone: str | None = None              # decision 3: the phone that holds the unlock, when known
         self._disclosed_at: float | None = None
         self._unlock_until = 0.0
         self._unlock_source = None
@@ -628,11 +638,13 @@ class Policy:
             self.unlock_epoch += 1                   # round 7 (decision 19): a new unlock, not an extension
         self._unlock_until = self.clock() + self.config["owner_unlock_minutes"] * 60.0
         self._unlock_source = source
+        self.unlock_phone = None
         self.audit.record("unlock", source=source, minutes=self.config["owner_unlock_minutes"])
         return self._unlock_until
 
     def lock(self):
         self._unlock_until = 0.0
+        self.unlock_phone = None
         self._grants.clear()
         self.audit.record("lock")
 
@@ -821,29 +833,126 @@ class Policy:
         return True, ""
 
     def load_owner_table(self, path: str | Path) -> tuple[bool, str]:
-        """Lay the owner's table (setupd, POLICY_TABLE_DIR/connectors.json) over the defaults: per-server tool
-        rows, the house rows per entity and the guest switch. A refused or unreadable file is not used:
-        the defaults stay, every tool not in them is asked and guests get no house control."""
+        """The in-process door (the tests, the evaluation): lay a table over the defaults of a fresh policy, per-server
+        tool rows, the house rows per entity and the guest switch. A refused or unreadable file is not used: the
+        defaults stay, every tool not in them is asked and guests get no house control. Round 7: a refused file applies
+        NONE of its rows (its `servers` rows used to stay). The product reads its files through load_policy_folder,
+        which replaces and checks more."""
         ok, why = self.table_file_ok(path)
         if not ok:
             self.audit.record("owner_table_refused", path=str(path), why=why)
             return False, why
         try:
             extra = json.loads(Path(path).read_text(encoding="utf-8"))
-            servers = self.config.setdefault("connectors", {}).setdefault("servers", {})
-            for srv, tools in (extra.get("servers") or {}).items():
-                servers.setdefault(srv, {}).update({t: v for t, v in tools.items()
-                                                    if v in ("allow", "confirm", "never")})
-            self.house_table = {str(e): dict(r) for e, r in (extra.get("house") or {}).items() if isinstance(r, dict)}
-            if isinstance(extra.get("guests_may_use_comfort"), bool):
-                self.guest_house_allowed = extra["guests_may_use_comfort"]
-            if isinstance(extra.get("owner_name"), str) and extra["owner_name"].strip():
-                self.owner_name = extra["owner_name"].strip()[:40]
+            rows = {srv: {t: v for t, v in tools.items() if v in ("allow", "confirm", "never")}
+                    for srv, tools in (extra.get("servers") or {}).items()}
+            house = {str(e): dict(r) for e, r in (extra.get("house") or {}).items() if isinstance(r, dict)}
+            money = owner_files.check_new_keys(extra)
         except (OSError, ValueError, AttributeError, TypeError) as e:
-            self.audit.record("owner_table_refused", path=str(path), why=f"unreadable ({e.__class__.__name__})")
-            return False, "unreadable"
+            why = str(e) if isinstance(e, owner_files.Refused) else f"unreadable ({e.__class__.__name__})"
+            self.audit.record("owner_table_refused", path=str(path), why=why)
+            return False, why if isinstance(e, owner_files.Refused) else "unreadable"
+        servers = self.config.setdefault("connectors", {}).setdefault("servers", {})
+        for srv, tools in rows.items():
+            servers.setdefault(srv, {}).update(tools)
+        self.house_table, self.money_servers = house, money
+        if isinstance(extra.get("guests_may_use_comfort"), bool):
+            self.guest_house_allowed = extra["guests_may_use_comfort"]
+        if isinstance(extra.get("owner_name"), str) and extra["owner_name"].strip():
+            self.owner_name = extra["owner_name"].strip()[:40]
+        self.files_epoch += 1
         self.audit.record("owner_table_loaded", path=str(path), rows=len(self.house_table))
         return True, ""
+
+    # Round 7 (decision 5): the product's door. A reload REPLACES; a refused file leaves the stricter defaults.
+
+    def _use_table(self, table: owner_files.OwnerTable):
+        servers = copy.deepcopy(self._default_servers)
+        for srv, tools in table.servers.items():
+            servers.setdefault(srv, {}).update(tools)
+        self.config.setdefault("connectors", {})["servers"] = servers
+        self.house_table = table.house
+        self.guest_house_allowed = GUEST_HOUSE_CONTROLS_DEFAULT if table.guests is None else table.guests
+        self.owner_name = table.owner_name
+        self.money_servers = table.money_servers
+        self._files_changed()
+
+    def _files_changed(self):
+        """A yes given under the old files is no yes under the new ones: the 30 s grants go, and authorize() refuses
+        an answer to a question asked before the change."""
+        self.files_epoch += 1
+        self._grants.clear()
+
+    def replace_owner_table(self, path: str | Path) -> tuple[bool, str]:
+        """Read the owner's table and put it in the place of the one in force: a row, a server or a switch that is no
+        longer in the file is gone. A refused file applies none of its rows: the defaults (stricter)."""
+        overridden = "table_file_ok" in vars(self)        # the evaluation passes over the owner check on purpose
+        ok, why = self.table_file_ok(path)
+        table = None
+        if ok:
+            try:
+                table = owner_files.parse_table(owner_files.read_json(path, check_owner=not overridden),
+                                                self._locked_security)
+            except owner_files.Refused as e:
+                why = str(e)
+        self._use_table(table or owner_files.OwnerTable())
+        if table is None:
+            self.audit.record("owner_table_refused", path=str(path), why=why)
+            return False, why
+        self.audit.record("owner_table_loaded", path=str(path), rows=len(self.house_table),
+                          names_ignored=sum(len(v) for v in self.ignored_plain_names().values()) or None)
+        return True, ""
+
+    def load_policy_folder(self, folder: str | Path, *, keep_snapshot: bool = False) -> dict:
+        """The product's start and its reload: the owner's table and the house's device list of the policy folder.
+        {"table": "loaded" | "refused" | "absent", "table_why", "snapshot": the same, "snapshot_why"}.
+        `keep_snapshot`: a device list already in force stays (the brain's own fetcher holds the newest, and reading a
+        large one back would hold the event loop); its age still counts."""
+        folder = Path(folder)
+        out = {"table": "absent", "table_why": "", "snapshot": "absent", "snapshot_why": ""}
+        table, snap = folder / owner_files.TABLE_FILE, folder / owner_files.SNAPSHOT_FILE
+        if os.path.lexists(table):                        # a dangling link is there, and refused
+            ok, out["table_why"] = self.replace_owner_table(table)
+            out["table"] = "loaded" if ok else "refused"
+            self.from_policy_folder = True
+        else:
+            if self.from_policy_folder:                   # it was there before: its rows are gone with it
+                self._use_table(owner_files.OwnerTable())
+                self.audit.record("owner_table_absent", path=str(table))
+        if keep_snapshot and self.house_snapshot is not None:
+            out["snapshot"] = "loaded"
+            return out
+        new = None
+        if os.path.lexists(snap):
+            try:
+                new = owner_files.Snapshot.from_json(owner_files.read_json(snap, writer="brain"))
+                out["snapshot"] = "loaded"
+            except owner_files.Refused as e:
+                out.update(snapshot="refused", snapshot_why=str(e))
+                self.audit.record("house_devices_refused", path=str(snap), why=str(e))
+        self.set_house_snapshot(new)
+        return out
+
+    def set_house_snapshot(self, snapshot: owner_files.Snapshot | None):
+        """The house server's device list now in force (None: the strict reading of N2)."""
+        old, self.house_snapshot = self.house_snapshot, snapshot
+        if (old.devices if old else None) != (snapshot.devices if snapshot else None):
+            self._files_changed()
+
+    def house_names(self) -> owner_files.HouseNames | None:
+        """N2: what a name in a call reaches on the house server; None for a table loaded in-process with no policy
+        folder (the tests, the evaluation): then the table alone decides, as before round 7."""
+        if not self.from_policy_folder:
+            return None
+        return owner_files.HouseNames(self.house_snapshot, self.clock(),
+                                      lambda e: self.entity_class(e) == "comfort")
+
+    def unlock_from_phone(self, phone: str) -> float:
+        """Round 7 (decision 3): the owner unlocked on this paired phone; only it may answer while that unlock holds."""
+        until = self.unlock_owner("local_page")
+        self.unlock_phone = str(phone)
+        self.audit.record("unlock_phone", phone=self.unlock_phone)
+        return until
 
     def connector_decision(self, tool_name: str) -> str | None:
         """'allow', 'confirm' or 'never' from the per-connector table (spec brain.policy_defaults
@@ -902,6 +1011,21 @@ class Policy:
         return domain in set(hc.get("security_domains", ())) | set(house_rule.STRICT_DOMAINS) \
             or dc in set(hc.get("security_device_classes", ()))
 
+    def _feeds_camera(self, entity: str) -> bool:
+        """Round 7 (decision 11): the owner said that this plug feeds a camera or a recorder; or (R01) nobody has said
+        that it feeds a lamp or another comfort device, and its id or a name of it holds a camera word, joined to
+        other words or not."""
+        row = self.house_table.get(entity) or {}
+        feeds = row.get("feeds")
+        if feeds == "camera_or_recorder":
+            return True
+        if feeds == "comfort" or entity.split(".", 1)[0] != "switch":
+            return False
+        names = [entity.split(".", 1)[1], str(row.get("name") or "")]
+        if self.from_policy_folder and self.house_snapshot:
+            names += self.house_snapshot.names_of(entity)
+        return any(house_rule.joined_camera_word(n) for n in names)
+
     def entity_class(self, entity: str, _depth: int = 0) -> str:
         """'comfort', 'security' or 'unclassed' for one Home Assistant entity, from the owner's table."""
         row = self.house_table.get(entity)
@@ -910,6 +1034,8 @@ class Policy:
         if row is None:
             return "unclassed"
         if str(row.get("class", "")).lower() != "comfort":
+            return "security"
+        if self._feeds_camera(entity):                   # round 7 (decision 11, R01): whatever its class says
             return "security"
         if entity.split(".", 1)[0] == "scene":           # a scene is comfort only if every device in it is
             devs = row.get("devices") or []
@@ -924,7 +1050,7 @@ class Policy:
         ents, unresolved, areas = self._resolve_selectors(tool_input)
         return ents, unresolved or bool(areas)
 
-    def _resolve_selectors(self, tool_input: dict) -> tuple[set, bool, list]:
+    def _resolve_selectors(self, tool_input: dict, short: str = "") -> tuple[set, bool, list]:
         """(entity ids named, a name named no single row, areas selected). Fix round 3 (W02): a name is matched to the
         rows' own names; an area key, or a name that is only an area's, selects an area (house_rule.area_reach)."""
         texts: list[str] = []
@@ -966,7 +1092,9 @@ class Policy:
             if "." in v:
                 continue
             want = v.strip().lower()
-            rows, area_here = house_rule.name_or_area(want, self.house_table, key)
+            rows, area_here, _doubt = house_rule.resolve_name(
+                v, self.house_table, key, self.house_names(),
+                house_rule.tool_key(short) in house_rule.ASSISTANT_TOOL_ARGS)        # round 7 (N5)
             if area_here:
                 areas.append(want)
             elif len(rows) == 1:
@@ -1005,10 +1133,11 @@ class Policy:
         words, joined = self.name_words(short)
         sec_w = set(hc.get("security_words", ()))
         cover_w = set(hc.get("cover_words", ()))
-        ents, unresolved, areas = self._resolve_selectors(tool_input or {})
+        ents, unresolved, areas = self._resolve_selectors(tool_input or {}, short)
+        house = self.house_names()                # round 7 (N2)
         # fix round 5 (V08, one reader): every device the full reading finds is classed too, so that the class and the
         # reading can never disagree on which devices a call reaches
-        reading = house_rule.read_call(short, tool_input or {}, self.house_table, require_rows=True)
+        reading = house_rule.read_call(short, tool_input or {}, self.house_table, require_rows=True, house=house)
         ents = set(ents) | set(reading.entities)
         classes = {e: self.entity_class(e) for e in ents}
         comfort_covers = bool(ents) and all(e.split(".", 1)[0] == "cover" and c == "comfort"
@@ -1050,6 +1179,10 @@ class Policy:
         # device the owner's table does not hold: unclassed (the owner's phone; a guest's "unknown device" sentence).
         if reading.unreadable:
             return "unclassed", f"the brain cannot read all of the call ({reading.unreadable})"
+        # round 7 (decision 14, N2): treated like security, in the words of an unknown device: a guest's refusal must not
+        # tell that a lock or a camera answers to the name
+        if reading.doubt:
+            return "unclassed", f"the call uses {reading.doubt}"
         if reading.unseen:
             return "unclassed", f"the call selects devices by {reading.unseen[0]}, which names no single device"
         for e in sorted(ents):
@@ -1073,6 +1206,10 @@ class Policy:
             if any(not house_rule.area_reach([a], doms, self.house_table)[0] for a in areas) or any(
                     self.entity_class(e) != "comfort" for e in reach):
                 return "unclassed", "the table does not show every device in that area"
+            for a in areas if house is not None else ():           # round 7 (N2): and what the house itself has there
+                doubt = house.area_doubt(a, doms)
+                if doubt:
+                    return "unclassed", f"the call uses {doubt}"
             if not ents and not unresolved:
                 return "comfort", "lights, climate, fans or media players in one area"
         if not ents or unresolved:
@@ -1114,7 +1251,9 @@ class Policy:
         # closing, a read of a device that is not a camera, a plain switch of a row that is security only for its
         # domain, a read-only list). Every other verb, value, shape or argument answers "phone".
         reading = house_rule.read_call(tool_name.split("__")[-1], tool_input or {}, self.house_table,
-                                       require_rows=True)
+                                       require_rows=True, house=self.house_names())
+        if any((self.house_table.get(e) or {}).get("feeds") == "camera_or_recorder" for e in reading.devices):
+            return "phone"                       # round 7 (decision 11): phone-only, whatever is done to it
         by, _why = house_rule.confirm_by(reading, self.entity_class, self._house_plain_words(texts),
                                          self.house_table, self._row_words_ok)
         return by
@@ -1131,7 +1270,86 @@ class Policy:
         # rule (e) off it: a plug that powers a video recorder feeds the cameras (the spec: "cameras and their power")
         if any(house_rule._camera_word(t) for t in (entity, str(row.get("name") or ""))):
             return False
+        if self._feeds_camera(entity):           # round 7 (decision 11, R01)
+            return False
         return not _security_hint(entity, row)
+
+    # -------------------------------------------------- names the owner declared plain (round 7, decision 12)
+
+    def _declared_why(self, text) -> str:
+        from .app.house_line import SECURITY_WORDS, SECURITY_WORDS_AR
+        hc = self.config.get("house_controls") or {}
+        return house_rule.declared_name_why(
+            text, set(hc.get("security_words", ())) | set(PHONE_ONLY_WORDS) | set(SECURITY_WORDS),
+            tuple(hc.get("security_phrases", ())) + SECURITY_WORDS_AR)
+
+    def ignored_plain_names(self) -> dict:
+        """{player: the names the owner declared plain that the brain does not accept}, for the audit and the owner."""
+        out = {}
+        for e, row in self.house_table.items():
+            bad = [n for k in ("plain_sources", "plain_channels") for n in row.get(k) or () if self._declared_why(n)]
+            if bad:
+                out[e] = bad
+        return out
+
+    def _owner_plain(self, tool_name: str, tool_input: dict) -> bool:
+        """Decision 12, the one loosening the owner can make: the UNLOCKED OWNER, one player named by its own id in an
+        entity field, one call that only selects a source (or plays an app or a channel by its name), and every such
+        name exactly one the owner declared plain for that player. The declared name is then put in the place of a
+        built-in plain one and the call is judged again by the whole house rule: anything else in it that asks, asks."""
+        if self.clock() >= self._unlock_until:
+            return False                         # never a guest, nor a mode that has no unlock
+        r = house_rule.read_call(tool_name.split("__")[-1], tool_input, self.house_table, require_rows=True,
+                                 house=self.house_names())
+        if (len(r.entities) != 1 or r.candidates or r.unresolved or r.areas or r.unseen or r.wide or r.doubt
+                or r.camera_media or r.no_row):
+            return False
+        player = r.entities[0]
+        row = self.house_table.get(player) or {}
+        lists = {k: {house_rule.squeeze(n) for n in row.get(k) or () if isinstance(n, str) and not self._declared_why(n)}
+                 for k in ("plain_sources", "plain_channels")}
+        if not any(lists.values()) or house_rule.domain_of(player) != "media_player":
+            return False
+        found: dict[str, list] = {"entity": [], "source": [], "media_content_id": [], "media_content_type": []}
+
+        def walk(v, key=None, depth=0) -> bool:
+            """Every value of the call, by key; False when it carries a key this rule does not know."""
+            if depth > house_rule.MAX_DEPTH:
+                return False
+            if isinstance(v, dict):
+                return all(walk(x, str(k), depth + 1) for k, x in v.items())
+            if isinstance(v, (list, tuple)):
+                return all(walk(x, key, depth + 1) for x in v)
+            if not isinstance(v, str):
+                return False
+            kind = "entity" if key in house_rule.ENTITY_KEYS else key
+            if kind not in found:            # a generic service call too: it is always asked
+                return False
+            found[kind].append(v)
+            return True
+        if not walk(tool_input):
+            return False
+        does = str(house_rule.tool_key(tool_name.split("__")[-1])).removeprefix("media_player_")
+        if does == "select_source" and found["source"] and not found["media_content_id"] + found["media_content_type"]:
+            names, allowed = found["source"], lists["plain_sources"]
+        elif does == "play_media" and found["media_content_id"] and not found["source"]:
+            types = {house_rule.squeeze(t) for t in found["media_content_type"]}
+            names = found["media_content_id"]
+            allowed = (lists["plain_channels"] if types == {"channel"} else
+                       lists["plain_sources"] if types and types <= set(house_rule.APP_TYPES) else set())
+        else:
+            return False
+        if not all(house_rule.squeeze(n) in allowed and not self._declared_why(n) for n in names):
+            return False
+        plain = {"source": "netflix", "media_content_id": "netflix", "media_content_type": "app"}
+
+        def swap(v, key=None):
+            if isinstance(v, dict):
+                return {k: swap(x, k) for k, x in v.items()}
+            if isinstance(v, (list, tuple)):
+                return [swap(x, key) for x in v]
+            return plain.get(key, v)
+        return self.house_class(tool_name, swap(tool_input))[0] == "comfort"
 
     def _house_plain_words(self, texts: list) -> bool:
         """Rule (e) of house_rule: True when no security word or phrase of the existing lists (policy_defaults
@@ -1219,6 +1437,8 @@ class Policy:
             return Decision("deny", MONEY_REFUSAL, rule="never_moves_money")
         if self.money_in_input(tool_input):                       # Q17: whatever the table says
             return Decision("deny", MONEY_REFUSAL, rule="never_moves_money")
+        if self.money_servers and tool_name.startswith("mcp__") and tool_name.split("__")[1].lower() in self.money_servers:
+            return Decision("deny", MONEY_REFUSAL, rule="money_server")       # round 7: the owner marked the server
         table = self.connector_decision(tool_name)
         if table == "never":
             return Decision("deny", "the owner's table says this tool is never used", rule="connector_never")
@@ -1257,6 +1477,8 @@ class Policy:
                 return Decision("allow", rule="house_comfort")
             if klass == "comfort":
                 return Decision("allow", rule="house_comfort")
+            if klass == "unclassed" and self._owner_plain(tool_name, tool_input):
+                return Decision("allow", rule="house_owner_plain")            # round 7 (decision 12)
             key = self._grant_key(tool_name, tool_input)
             if self._grants.get(key, 0.0) > self.clock():
                 return Decision("allow", "confirmed by the owner", rule="confirmed")
@@ -1299,9 +1521,11 @@ class Policy:
         if d.behavior != "ask":
             return d
         answer, why = False, "nobody is set up to confirm"
+        req, asked_under = None, self.files_epoch
         if self.confirm is not None:
             try:
-                req = ConfirmRequest(tool_name, tool_input, d.reason, self.role, d.confirm_by or "crown_or_phone")
+                req = ConfirmRequest(tool_name, tool_input, d.reason, self.role, d.confirm_by or "crown_or_phone",
+                                     target_unsure=self._target_unsure(tool_name, tool_input))
                 answer = bool(await asyncio.wait_for(self.confirm(req), self.config["confirm_timeout_seconds"]))
                 why = "the owner said no"
             except asyncio.TimeoutError:
@@ -1311,14 +1535,25 @@ class Policy:
                 why = "the confirmation could not be asked"
         if answer and self.role != "owner":            # the unlock ran out while we were asking
             answer, why = False, "the owner unlock ran out"
+        if answer and self.files_epoch != asked_under:     # round 7 (decision 5): what was asked may no longer hold
+            answer, why = False, "the owner's table or the house's device list changed while the question was open"
         if answer:
             self._grants[self._grant_key(tool_name, tool_input)] = self.clock() + self.config["confirm_grant_seconds"]
             out = Decision("allow", "confirmed by the owner", rule="confirmed")
         else:
             out = Decision("deny", f"not confirmed: {why}", rule="not_confirmed")
         self.audit.record("confirmation", layer=layer, tool=tool_name, input=tool_input, answer=answer,
-                          reason=out.reason)
+                          reason=out.reason, by=getattr(req, "answered_by", None))
         return out
+
+    def _target_unsure(self, tool_name: str, tool_input: dict) -> bool:
+        """Round 7 (N2, N9): the house server may answer a name of this house call with another device than the table's
+        row, or has more in the room than comfort devices, so the question carries the warning."""
+        house = self.house_names()
+        if house is None or not self.is_house_tool(tool_name, tool_input):
+            return False
+        r = house_rule.read_call(tool_name.split("__")[-1], tool_input, self.house_table, house=house)
+        return bool(r.doubt) or any(house.area_doubt(a, r.domain_filter) for a in r.areas)
 
     # ------------------------------------------- shapes the Agent SDK needs
 

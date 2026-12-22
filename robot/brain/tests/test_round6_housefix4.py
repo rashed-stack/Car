@@ -62,20 +62,20 @@ COMFORT_CALLS = [
     ("turn_on", {"entity_id": K, "rgb_color": [255, 120, 0], "transition": 2}),
     ("turn_on", {"target": {"entity_id": K}, "data": {"brightness": 120}}),
     ("light_turn_on", {"entity_id": K, "brightness": 50}),
-    ("HassTurnOn", {"entity_id": K}), ("HassTurnOff", {"entity_id": K}), ("HassToggle", {"entity_id": K}),
+    ("HassTurnOn", {"name": K}), ("HassTurnOff", {"name": K}), ("HassToggle", {"name": K}),
     ("HassTurnOn", {"name": "Lounge lamp"}),
-    ("HassLightSet", {"entity_id": K, "brightness": 40}), ("HassLightSet", {"name": "Lounge lamp", "color": "blue"}),
+    ("HassLightSet", {"name": K, "brightness": 40}), ("HassLightSet", {"name": "Lounge lamp", "color": "blue"}),
     ("set_temperature", {"entity_id": C, "temperature": 22}), ("set_hvac_mode", {"entity_id": C, "hvac_mode": "cool"}),
     ("climate_set_temperature", {"entity_id": C, "temperature": 21}),
-    ("HassClimateSetTemperature", {"entity_id": C, "temperature": 21}),
+    ("HassClimateSetTemperature", {"name": C, "temperature": 21}),
     ("set_fan_mode", {"entity_id": C, "fan_mode": "low"}),
     ("volume_set", {"entity_id": TV, "volume_level": 0.3}), ("media_pause", {"entity_id": TV}),
     ("media_play", {"entity_id": TV}), ("media_next_track", {"entity_id": TV}),
     ("play_media", {"entity_id": TV, "media_content_id": "spotify:playlist:evening", "media_content_type": "music"}),
     ("select_source", {"entity_id": TV, "source": "HDMI 1"}),
-    ("HassSetVolume", {"entity_id": TV, "volume_level": 30}), ("HassMediaPause", {"entity_id": TV}),
-    ("set_percentage", {"entity_id": FAN, "percentage": 50}), ("HassFanSetSpeed", {"entity_id": FAN, "percentage": 30}),
-    ("set_cover_position", {"entity_id": SHADE, "position": 40}), ("HassSetPosition", {"entity_id": SHADE,
+    ("HassSetVolume", {"name": TV, "volume_level": 30}), ("HassMediaPause", {"name": TV}),
+    ("set_percentage", {"entity_id": FAN, "percentage": 50}), ("HassFanSetSpeed", {"name": FAN, "percentage": 30}),
+    ("set_cover_position", {"entity_id": SHADE, "position": 40}), ("HassSetPosition", {"name": SHADE,
                                                                                        "position": 70}),
     ("open_cover", {"entity_id": SHADE}), ("close_cover", {"entity_id": SHADE}),
     ("turn_on", {"entity_id": "scene.movie"}), ("scene_turn_on", {"entity_id": "scene.movie"}),
@@ -253,7 +253,7 @@ def test_h5_a_setting_for_another_domain_is_unclassed():
                        ("turn_on", {"entity_id": [K, C], "brightness": 40}),
                        ("turn_off", {"entity_id": K, "brightness": 40}),
                        ("turn_on", {"entity_id": K, "code": "1234"}),
-                       ("HassLightSet", {"entity_id": TV, "brightness": 40})):
+                       ("HassLightSet", {"name": TV, "brightness": 40})):
         unclassed(owner, guest, tool, args, problems, "setting domain")
     assert not problems, problems
 

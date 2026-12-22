@@ -14,6 +14,41 @@ DS24 and DC01 to DC16). Every correction is made in the section it belongs to, s
 they stand; the last section, "Response to the design checks", lists each finding, whether it was right, and where
 the design changed. Where a correction and an older sentence seem to differ, the correction wins.
 
+**Dated note, 2026-12-22 (the house step, brain side; the lead's notes N1 to N6 and N17).** The brain's half of stage
+S2 is built (`ROUND-7-SETUP.md`, "The house step, brain side"). The page, the link and setupd's half are not built in
+round 7. Where this note differs from the sections below (2.3, 3.5, 4.2.4 and the tests named there), this note wins:
+
+1. **Who fetches the device list.** The brain does, not setupd: at its start, at every reload and every 15 minutes,
+   through a port (`app/house_snapshot.py`). The real connection needs the robot.
+2. **Where it lies.** `<policy folder>/snapshot/house_devices.json`, in a sub-folder that belongs to `risha` (0700,
+   file 0600), because the brain must not be able to write in the folder that holds the owner's table. The packaging of
+   the robot makes this sub-folder. The policy folder itself is refused if the brain can write in it.
+3. **No `gen`.** The table and the list are written by two programs at two times, so they cannot share a number. The
+   list's own time takes its place: it holds for 24 hours by the brain's clock (and at most 5 minutes ahead of it).
+4. **No list is no longer "today" in the product (N2).** With the owner's table read from the policy folder and no
+   fresh list, a call by name is comfort only when the name is exactly a comfort row's entity id, and a call by room
+   asks for the phone. A table loaded in-process (tests, evaluation) keeps the older reading.
+5. **A room is not security just because it holds two devices (N2 over DC10).** Every device the list puts in the room
+   must be a comfort row of the kind the call acts on. A device hidden from the house server's assistant counts when it
+   is of that kind, because a service called for a whole room reaches it.
+6. **Names.** The exact entity id, or a name compared as the real server does (trimmed, any case). A device whose name
+   differs only in spaces, punctuation, accents or digit forms makes the name unsure (DC03 kept, strict side only).
+7. **A name that is also a room's (N5)** is judged as a name for the assistant's own tools, with a fresh list only.
+8. **One more owner's answer (N3):** `library_has_footage` (true or false) on a `media_player` row. True: every
+   search-and-play on that player asks for the phone. The list keeps each device's integration (`platform`), so the
+   later page can know when to ask.
+9. **Arguments the real tools do not have (N1)** and **the volume step and the mute texts (N4)** are in the brain with
+   nothing configured.
+10. **`plain_sources` and `plain_channels`** work for the plain tools `select_source` and `play_media` only. A generic
+   service call is always asked, as before round 7.
+11. **R01** also takes a part of a name that ENDS in "cam" ("frontdoorcam"): the first of the four attempts of round
+   6 holds none of the seven long words.
+12. **The product's doors in the brain** for the later link: `RishaApp.answer_question(question, allow, phone)`,
+   `RishaApp.reload_owner_files()` and `Policy.unlock_from_phone(phone)`. `phone_answer(allow)` has no id to check: it
+   stays for the console, the tests and the evaluation, and the link must never call it. The rule for a crown hold
+   that began before the question (DS03) belongs to the link's stage and is not built.
+13. **Refused rows.** The brain itself refuses a table with a forbidden move, whole (4.2.1), since no page checks it.
+
 ## 0. What this is, and the rules a builder must keep
 
 What setupd is (spec `brain.processes[7]`, line 6241): "Local page at risha.local, reachable only from a paired phone
@@ -1193,6 +1228,8 @@ Reported, not fixed here: the brain's call-time list `policy.py` line 46 `MONEY_
 spec's 13 (U1 TAB-14); the call-time check is the MIND lane's.
 
 #### 4.2.4 The new keys of the table file and what the brain does with each (decisions 11, 12, 14)
+
+(Read with the dated note of 2026-12-22 at the top of this file, which wins.)
 
 All optional. A file without them behaves exactly as today. A key of the wrong type refuses the whole file (3.5).
 

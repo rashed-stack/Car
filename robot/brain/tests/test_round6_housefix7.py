@@ -163,6 +163,12 @@ def test_h9_the_evaluation_table_has_no_row_for_the_porch_light():
 def test_h9_a_light_with_no_row_is_crown_or_phone_for_the_owner_and_refused_to_a_guest(tool):
     owner, guest = owner_guest(EVAL)
     args = {"entity_id": "light.porch"}
+    if tool.startswith("Hass"):       # round 7 (N1): a real house server drops this tool's `entity_id`: the phone
+        for a in (args, {"name": "light.porch"}):
+            d = owner.decide(HA + tool, copy.deepcopy(a))
+            assert d.behavior == "ask" and d.confirm_by == "phone", d
+            assert guest.decide(HA + tool, copy.deepcopy(a)).behavior == "deny"
+        return
     r = house_rule.read_call(tool, args, EVAL, require_rows=True)
     assert not r.unreadable and r.no_row == ["light.porch"], r
     d = owner.decide(HA + tool, copy.deepcopy(args))
@@ -631,7 +637,7 @@ def test_t02_the_search_rule_is_data():
 @pytest.mark.parametrize("title", SEARCH_TITLES)
 def test_t02_titles_with_a_slash_or_a_colon_run_with_no_question(title):
     owner, guest = owner_guest()
-    args = {"entity_id": TV, "search_query": title}
+    args = {"name": TV, "search_query": title}
     assert house_rule.content_kind(title, "search_query") == ("", ""), title
     if title in ("Camera Obscura band",):
         return          # a word of the security lists in front (camera): the paired phone, H2 (see the next test)
@@ -643,7 +649,7 @@ def test_t02_titles_with_a_slash_or_a_colon_run_with_no_question(title):
 def test_t02_address_forms_stay_unreadable_as_search_words(value):
     owner, guest = owner_guest()
     assert house_rule.content_kind(value, "search_query")[0] != "", value
-    args = {"entity_id": TV, "search_query": value}
+    args = {"name": TV, "search_query": value}
     d = owner.decide(HA + "HassMediaSearchAndPlay", copy.deepcopy(args))
     assert d.behavior == "ask" and d.confirm_by == "phone", (value, d)
     for g in (guest, make("guest", switch=False, table=TABLE)):
@@ -653,7 +659,7 @@ def test_t02_address_forms_stay_unreadable_as_search_words(value):
 def test_t02_a_search_is_never_spoken_as_showing_a_camera():
     owner, _guest = owner_guest()
     for title in ("Camera Obscura band", "Cam'ron", "NVR1", "UniFi Protect"):
-        args = {"entity_id": TV, "search_query": title}
+        args = {"name": TV, "search_query": title}
         assert house_rule.content_kind(title, "search_query") == ("", ""), title
         d = owner.decide(HA + "HassMediaSearchAndPlay", copy.deepcopy(args))
         if d.behavior == "ask":
@@ -665,8 +671,8 @@ def test_t02_a_search_is_never_spoken_as_showing_a_camera():
 
 @pytest.mark.parametrize("tool,args", [
     ("play_media", {"entity_id": TV, "media_content_id": "Alarm Clock Radio", "media_content_type": "music"}),
-    ("HassMediaSearchAndPlay", {"entity_id": TV, "search_query": "Security Guard soundtrack"}),
-    ("HassMediaSearchAndPlay", {"entity_id": TV, "search_query": "Doorbell"}),
+    ("HassMediaSearchAndPlay", {"name": TV, "search_query": "Security Guard soundtrack"}),
+    ("HassMediaSearchAndPlay", {"name": TV, "search_query": "Doorbell"}),
     ("turn_on", {"entity_id": K, "effect": "alarm"}),
     ("play_media", {"entity_id": TV, "media_content_id": "Gate of Babel", "media_content_type": "music"}),
 ])
@@ -683,7 +689,7 @@ def test_t03_a_comfort_call_asked_only_for_a_word_takes_the_phone_with_the_warni
 
 def test_t05_the_search_and_play_question_keeps_play():
     owner, _guest = owner_guest()
-    args = {"entity_id": TV, "search_query": "Doorbell"}
+    args = {"name": TV, "search_query": "Doorbell"}
     d = owner.decide(HA + "HassMediaSearchAndPlay", copy.deepcopy(args))
     q = _q(owner, "HassMediaSearchAndPlay", args, d)["en"]
     # round 7 (U3-02): a call the brain cannot name is "I'll operate <device>"; the tool's own words ("media search
@@ -724,7 +730,7 @@ def test_g2_the_plain_forms_are_counted():
     from test_round6_housefix6 import PLAIN_MEDIA_CALLS
     calls = list(COMFORT_CALLS) + list(PLAIN_MEDIA_CALLS)
     calls += [("select_source", {"entity_id": TV, "source": n}) for n in ("HDMI 2", "Netflix", "Live TV", "Radio")]
-    calls += [("HassMediaSearchAndPlay", {"entity_id": TV, "search_query": t}) for t in ("AC/DC", "Re:Zero", "50/50")]
+    calls += [("HassMediaSearchAndPlay", {"name": TV, "search_query": t}) for t in ("AC/DC", "Re:Zero", "50/50")]
     owner_ok = guest_ok = 0
     for tool, args in calls:
         owner, guest = owner_guest()

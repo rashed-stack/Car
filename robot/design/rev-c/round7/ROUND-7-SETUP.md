@@ -309,3 +309,124 @@ can still keep a NEW phone from reaching the set-up page while it is there; it g
 - The written limits in design 1.7: new visitors kept out by a device that keeps trying, many addresses filling the
   gate, look-alikes on no list, and a clock that is wrong at the moment the program starts.
 - How many addresses the robot really has, and its real-time clock, need the robot.
+
+## The house step, brain side
+
+Written 2026-12-22 by the SETUP lane. The round is closed lean (the lead's note N17): this stage builds only what lives
+in the brain. There is no set-up page for the house, no link between the set-up program and the brain, and no save.
+Until the page exists, the owner's table is a file written by hand, so the brain makes every check the page would make.
+The design is brought in line by the dated note of 2026-12-22 at the top of `DESIGN-SETUP.md`.
+
+### In short
+
+- Three faults inside the brain are closed: a refused settings file no longer applies part of itself, a new file
+  replaces the old one, and a late "allow" from a phone can no longer approve another question.
+- The two gaps the real house server showed are closed. A command that names its device in a way the real server
+  ignores ("turn off this one plug" would have switched off every plug) now asks for the owner's phone. A name that the
+  house itself gives to another device (a lock) does too.
+- The owner can now say which plug feeds a camera, which TV input shows one, and which inputs are plain.
+- Nothing about the body, a limit, a speed or the safety controller changed. Cost: USD 0.
+
+### What was built, file by file
+
+| File | What it does now |
+|---|---|
+| `brain/risha_brain/owner_files.py` (new) | Reads the files of the policy folder. A file is opened once, never through a link, and refused whole when it is half written, wrongly owned, writable by others, in a folder the brain can write in, too large, of the wrong shape, or when it moves a lock, alarm, camera, garage door or a camera's plug to comfort. Holds the house's device list and says what a name or a room reaches |
+| `brain/risha_brain/app/house_snapshot.py` (new) | Fetches the house server's device list beside the brain's main loop: at start, at each reload, every 15 minutes. One fetch at a time, given up after 60 s, at most 1,500 devices |
+| `brain/risha_brain/policy.py` | `load_policy_folder` and `replace_owner_table` (a reload replaces); servers marked as money are denied; decision 12 for the unlocked owner alone; an approval names who gave it; a yes given before the files changed is no yes |
+| `brain/risha_brain/house_rule.py` | The arguments each real tool takes (N1), the two real settings (N4), camera words joined to other words (R01), marked inputs (decision 11), footage libraries (N3), the filter on declared names |
+| `brain/risha_brain/app/session.py` | An id on every question; `answer_question`, `reload_owner_files`; the notice when a file is refused; starts and stops the fetcher |
+| `brain/risha_brain/app/confirm_text.py`, `app/stack.py` | The warning when the house may have more in a room than the table shows; the fetcher's port passed through |
+
+**The doors.** The product's door for a phone's answer is `RishaApp.answer_question(question, allow, phone)`. It
+approves only with the id of the question that is open now; a late, wrong, missing or used id approves nothing and is
+written in the audit log (never the id itself; at most 10 such lines a minute, the rest counted). `phone_answer(allow)`
+is as before, for the console, the tests and the evaluation. It has no id to check, so the later link must not call it.
+
+### The faults, before and after
+
+`repro.py` (scratch) on a copy of commit 50ade95 and on this tree:
+
+| What | Before | Now |
+|---|---|---|
+| U2-1: a refused file that says "sending mail is allowed" | mail allowed | nothing of it applies |
+| U2-2: a new file without that row and without the guest switch | mail and guests still allowed | both gone |
+| U2-3: a phone's "allow" for question A comes while B is open | B approved | `stale_question`, B not approved |
+| F1: `HassTurnOff` with the plug in `entity_id` (six spellings) beside a domain | five of six ran with no question, for a guest too | all six: the owner's phone, a guest refused |
+| F2: "turn on Lantern" when the table comes from the policy folder and no device list vouches for the name | ran, for a guest too | the owner's phone, a guest refused |
+| R01: the four plugs with a joined camera word (and two more) | crown hold | the phone |
+
+### What changed for calls that were decided before
+
+With none of the new keys, no device list and no policy folder:
+
+- The 613 call shapes of round 6: 613 of 613 the same.
+- 2,558 shapes of the round 6 reviewers: 25 decisions changed, all stricter (21 fall under N1, 4 under R01). 21 more
+  kept their decision and got the warning form of the question (N1).
+- 840 further decisions of the mind lane: 2 changed, both R01, both stricter.
+- 1,363 calls of this stage (the 495 of the house trial and 868 plain calls of its own): looser only under N4 (36
+  calls, for the owner and for a guest with the switch on); stricter: 41 calls for the owner, 37 for a guest, each
+  under N1 or R01.
+- The exceptions are therefore N1, N4 and R01 (decision 11 asks for R01 with the answer missing; it is only stricter).
+
+With every new key present, the same 1,363 calls, three ways:
+
+| How the table is read | Looser than 50ade95 | Stricter (owner, guest) |
+|---|---|---|
+| in-process | N4: 36 calls (owner and guest); decision 12: 10 calls (owner only) | 65, 61 |
+| policy folder, fresh device list | N4: 49 (owner and guest); N5: 42 (owner and guest); decision 12: 10 (owner only) | 90, 86 |
+| policy folder, no device list | decision 12: 10 (owner only) | 379, 322 |
+
+No call is looser for any other reason. A call in the N4 row can need N5 as well (the volume of a player named like
+its room). The full lists are in the scratch folder (`looser_keys.out`, `looser_plain.out`).
+
+### Changes to earlier tests
+
+Round 6 and earlier tests often named the device in `entity_id` for the assistant's own tools. The real server ignores
+that, so N1 makes those calls stricter: 84 test cases failed for this reason. They now use `name`, as the real tools
+do. Where a test is about the old shape, it now expects the stricter answer. No case was dropped; `tests/house_shapes.py`
+holds the tests' own copy of the real tools' arguments. One failure was mine (an extra audit line at start), and the
+code was corrected. `test_round7_wording.py`: one call of its list uses `set_cover_position` in place of
+`HassSetPosition`; its counts are as before.
+
+### Results (all on this computer, 2026-12-22)
+
+| What | Result |
+|---|---|
+| Whole brain suite (inside `run_all.sh`) | 3,182 passed, 0 failed in 1,526 s (2,995 at the stage's start, 183 in the two new files, 4 new cases in an older one). No speed test missed, so none had to be run alone |
+| The set-up core's own tests, alone | 471 passed in 396 s |
+| `integration/run_all.sh`, one run | every step passed except the brain test count written in the documents, which is stale until the records step (known): firmware ctest passed, protocol 334, persona 120, integration 76 and 76, differential 82 of 82, cross-package 18, the three brain-lost timing runs |
+| Character checks | `validate_expressions.py`, `check_skills.py`, `evals/run.py --validate` (78 scenarios) and `--selftest`, the r7b and r8 checks and `gen_expressions.py --check` all pass |
+| Planted faults, each in its own copy | 59 plants, 59 caught. In the first run 10 of 61 were missed: 8 got a stronger test (all 8 caught when run again); 2 were taken off the list, because a second check in the code catches the same case |
+| The real house trial's 495 calls | 57 answers differ (19 calls, three speakers each), all of them N4 |
+| A stop while the house server stalls, lies or dies | the open question is answered "no" and the main loop is never held longer than the 80 ms allowed between two heartbeats (best of three tries, so that a busy test computer does not count) |
+| 20,000 late phone answers, then a stop | at most 10 audit lines, the question answered "no" within 1 s |
+| Fetching a house of 1,500 devices | about 0.1 s in the background; the main loop's longest gap was 7 to 26 ms in nine fetches. With 5,000 devices one gap was 108 ms, so the limit was set at 1,500 |
+| `spec.json` (both), `limits.json` | unchanged (sha256 7c9fa276..., 9dc2e59b...) |
+
+### What this means for the robot
+
+A guest cannot reach a lock through a lamp's name, and one command cannot switch off a whole house by accident. The
+price is some extra phone questions. Until a real house server is connected there is no device list, so a call by a
+device's name asks for the phone; a call by the device's id does not, and the model is given the ids. A room with one
+device that is not in the table asks for the phone too.
+
+### Ports that need the robot
+
+- `RobotHousePort`: the connection to a real house server (its address, its token, the websocket). The list of which
+  devices the assistant may reach needs an administrator's token; without it every device counts as reachable.
+- The packaging must make `<policy folder>/snapshot` for the user `risha`, keep the policy folder itself closed to it,
+  and pass the port to the app.
+
+### Left open
+
+- A device renamed on the house server between two fetches (up to 15 minutes) can still answer an old name.
+- For the first real house: write the row's domain into the call the brain sends. Not built (N2).
+- A camera app on no list, declared plain by the owner, is caught only by the owner's own answer.
+- The paid evaluation loads its table in-process, so it does not exercise the device list. How many frozen scenarios
+  use a shape that N1 now refuses is the examiner's to count.
+- Not built, as decided: the page, the proposals, the save, the link, and the rule for a crown hold that began before
+  its question (DS03, link stage).
+- When a file is refused, its "never" rows and money servers go too: those tools are then asked, not denied. The
+  brain's own money rules still stand in front.
+- The `[house]` line the model sees is unchanged: no measured case asked for more.

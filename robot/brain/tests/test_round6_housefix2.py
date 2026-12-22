@@ -22,6 +22,7 @@ from risha_brain.policy import ConfirmRequest as R  # noqa: E402
 
 from risha_brain.app.house_line import build_house_line  # noqa: E402
 
+from house_shapes import undeclared  # noqa: E402
 from test_round6_house import EVAL_TABLE, HA, PLANTED, listed, make  # noqa: E402
 
 # ------------------------------------------------------------------ the fixture table
@@ -209,6 +210,8 @@ def front_word(tool, args) -> bool:
 
 def expected_crown(e, tool, args, meaning) -> bool:
     """The closed list applied to what the call is known to do (its meaning, given by construction)."""
+    if undeclared(tool, args):
+        return False         # round 7 (N1): a real house server drops the argument that names the device
     if meaning in ("unreadable", "missing", "no_device", "other"):
         return False
     if "'area'" in repr(args):
@@ -479,11 +482,11 @@ def test_y01_a_read_still_says_it_changes_nothing():
 
 
 @pytest.mark.parametrize("tool,inp", [
-    ("HassSetPosition", {"entity_id": "cover.garage", "position": 100}),
+    ("HassSetPosition", {"name": "cover.garage", "position": 100}),
     ("HassSetPosition", {"name": "Front gate", "position": 100}),
-    ("HassSetPosition", {"entity_id": "cover.garage", "position": 1}),
-    ("HassSetPosition", {"entity_id": "cover.garage", "position": "0"}),
-    ("HassSetPosition", {"entity_id": "cover.garage"}),
+    ("HassSetPosition", {"name": "cover.garage", "position": 1}),
+    ("HassSetPosition", {"name": "cover.garage", "position": "0"}),
+    ("HassSetPosition", {"name": "cover.garage"}),
     ("set_state", {"entity_id": "lock.front_door", "state": "unlocked"}),
     ("set_state", {"entity_id": "alarm_control_panel.house", "state": "disarmed"}),
     ("call_service", {"domain": "lock", "service": "set", "entity_id": "lock.front_door", "data": {"locked": False}}),
@@ -504,7 +507,7 @@ def test_y02_opening_and_unlocking_by_other_calls_need_the_phone(tool, inp):
 
 
 @pytest.mark.parametrize("tool,inp", [
-    ("HassSetPosition", {"entity_id": "cover.garage", "position": 0}),
+    ("HassSetPosition", {"name": "cover.garage", "position": 0}),
     ("set_state", {"entity_id": "lock.front_door", "state": "locked"}),
     ("set_state", {"entity_id": "alarm_control_panel.house", "state": "armed_night"}),
     ("HassTurnOn", {"name": "Front door lock"}),                       # the house system's "on" locks a lock
@@ -520,10 +523,10 @@ def test_y02_locking_arming_closing_and_reads_keep_the_crown(tool, inp):
 
 def test_y02_position_spoken_as_open_close_or_move():
     q = lambda inp: S.confirm_question_text(R(HA + "HassSetPosition", inp, "r", "owner", "phone"))  # noqa: E731
-    assert q({"entity_id": "cover.garage", "position": 100}).startswith("I'll open the garage through"), q
-    assert q({"entity_id": "cover.garage", "position": 0}).startswith("I'll close the garage;")   # round 7: warning
-    assert q({"entity_id": "cover.garage", "position": 40}).startswith("I'll move the garage to 40%;")   # round 7
-    ar = S.confirm_question_text(R(HA + "HassSetPosition", {"entity_id": "cover.garage", "position": 40}, "r",
+    assert q({"name": "cover.garage", "position": 100}).startswith("I'll open the garage through"), q
+    assert q({"name": "cover.garage", "position": 0}).startswith("I'll close the garage;")   # round 7: warning
+    assert q({"name": "cover.garage", "position": 40}).startswith("I'll move the garage to 40%;")   # round 7
+    ar = S.confirm_question_text(R(HA + "HassSetPosition", {"name": "cover.garage", "position": 40}, "r",
                                    "owner", "phone"), "ar")
     assert ar.startswith("سأحرّك «garage» إلى 40٪، وقد يفتح ذلك"), ar        # round 7: the warning form
 
@@ -562,7 +565,7 @@ def test_h2_comfort_still_runs_with_no_question():
     n = 0
     for e in comfort:
         for tool, inp in (("turn_on", {"entity_id": e}), ("turn_off", {"entity_id": e}), ("toggle", {"entity_id": e}),
-                          ("HassTurnOn", {"entity_id": e})):
+                          ("HassTurnOn", {"name": e})):
             d = p.decide(HA + tool, inp)
             assert d.behavior == "allow" and d.rule == "house_comfort", (e, tool, d)
             n += 1

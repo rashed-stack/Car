@@ -187,12 +187,12 @@ def test_m02_phone_shows_every_argument():
     ("turn_off", {"entity_id": "alarm_control_panel.house"}),
     ("toggle", {"entity_id": "alarm_control_panel.house"}),
     ("call_service", {"domain": "lock", "service": "turn_off", "entity_id": "lock.front_door"}),
-    ("HassTurnOff", {"entity_id": "lock.back_door"}),
+    ("HassTurnOff", {"name": "lock.back_door"}),
     ("turn_off", {}),                                            # names no single device: may reach any of them
     ("toggle", {"entity_id": "cover.garage"}),                   # a toggle may open the garage
     # fix round 2 (Y02): opening and unlocking by other house calls
     ("HassSetPosition", {"name": "garage", "position": 100}),
-    ("HassSetPosition", {"entity_id": "cover.garage", "position": 100}),
+    ("HassSetPosition", {"name": "cover.garage", "position": 100}),
     ("set_state", {"entity_id": "lock.front_door", "state": "unlocked"}),
     ("set_state", {"entity_id": "alarm_control_panel.house", "state": "disarmed"}),
     ("call_service", {"domain": "lock", "service": "set", "entity_id": "lock.front_door", "data": {"locked": False}}),

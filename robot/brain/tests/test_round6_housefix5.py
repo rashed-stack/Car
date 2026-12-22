@@ -624,7 +624,7 @@ def test_v10_media_sources_are_a_closed_list_with_reasons():
     ("set_temperature", {"entity_id": "climate.lounge", "temperature": 21, "service": "climate.set_fan_mode"}),
     ("volume_set", {"entity_id": TV, "volume_level": 0.3, "service": "media_play"}),
     ("turn_on", {"entity_id": K, "service": "toggle"}),
-    ("HassTurnOn", {"entity_id": K, "service": "turn_on"}),
+    ("HassTurnOn", {"name": K, "service": "turn_on"}),
     ("turn_on", {"entity_id": K, "action": "light.turn_off"}),
 ])
 def test_v12_a_tool_whose_service_field_names_another_service_is_unreadable(tool, args):

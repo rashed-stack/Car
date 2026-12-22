@@ -244,6 +244,53 @@ SERVICE_TABLE.update({s: ("setting", dom) for s, dom in SETTING_TOOLS.items() if
 SERVICE_TABLE.update({"snapshot": ("view", (CAMERA,)), "play_stream": ("view", (CAMERA,))})
 
 
+# Round 7 (N1, finding F1 of design/rev-c/round7/HOUSE-SERVER-TRIAL.md): the arguments each of the house system's own
+# assistant tools declares, copied from the tool list a real house server gave in the trial of 2026-12-19 (Home
+# Assistant core 2026.2.3, its MCP server with everything exposed; section 2 of that record, `tools/list`). The server
+# silently DROPS any other argument, so a call that names its device in a key the tool does not have, beside a domain,
+# reaches every device of that domain. A call to one of these tools with any other key, at any depth, is unreadable.
+_SEL, _SEL_DOM = ("name", "area", "floor"), ("name", "area", "floor", "domain")
+_SEL_ALL = _SEL_DOM + ("device_class",)
+ASSISTANT_TOOL_ARGS: dict[str, tuple] = {
+    "hass_turn_on": _SEL_ALL, "hass_turn_off": _SEL_ALL, "hass_set_position": _SEL_ALL + ("position",),
+    "hass_climate_set_temperature": _SEL + ("temperature",), "hass_fan_set_speed": _SEL_DOM + ("percentage",),
+    "hass_light_set": _SEL_DOM + ("brightness", "color", "temperature"),
+    "hass_media_pause": _SEL_ALL, "hass_media_unpause": _SEL_ALL, "hass_media_next": _SEL_ALL,
+    "hass_media_previous": _SEL_ALL, "hass_set_volume": _SEL_ALL + ("volume_level",),
+    "hass_set_volume_relative": _SEL + ("volume_step",), "hass_media_player_mute": _SEL_ALL + ("is_volume_muted",),
+    "hass_media_player_unmute": _SEL_ALL + ("is_volume_muted",),
+    "hass_media_search_and_play": _SEL + ("search_query", "media_class"),
+    "hass_vacuum_start": _SEL_DOM, "hass_vacuum_return_to_base": _SEL_DOM,
+    "get_live_context": (), "get_date_time": (),
+    # known to the brain, but not offered by that server. The first two are intents it hides from its assistant: the
+    # selectors of their kind, nothing more. The other three it has never declared, so no argument of them is declared.
+    "hass_toggle": _SEL_ALL, "hass_climate_get_temperature": _SEL,
+    "hass_call_service": (), "hass_entity_action": (), "hass_set_state": (),
+}
+
+
+def _undeclared(name: str | None, args: dict) -> str | None:
+    """N1: the first argument of a call to one of the assistant's tools that the real tool does not declare (the exact
+    key: the server drops "Name" as it drops "entity_id"), at any depth; None when there is none."""
+    declared = ASSISTANT_TOOL_ARGS.get(name or "")
+    if declared is None:
+        return None
+
+    def nested(v):
+        if isinstance(v, dict):
+            return str(next(iter(v), "a set of fields"))
+        if isinstance(v, (list, tuple)):
+            return next((n for n in map(nested, v) if n is not None), None)
+        return None
+    for k, v in args.items():
+        if k not in declared:
+            return str(k)
+        n = nested(v)
+        if n is not None:
+            return n
+    return None
+
+
 def own_services(name: str) -> tuple:
     """Fix round 5 (V12): the service names a named tool IS, so that a service field beside it may only repeat it:
     "set_temperature" for set_temperature and climate_set_temperature, "turn_on" for turn_on and light_turn_on.
@@ -295,6 +342,7 @@ SETTINGS: dict[str, tuple] = {
     "hvac_mode": (_C, "text"), "fan_mode": (_C, "text"), "swing_mode": (_C, "text"), "preset_mode": (_C + _F, "text"),
     "percentage": (_F, "number"), "percentage_step": (_F, "number"), "oscillating": (_F, "bool"),
     "direction": (_F, "text"),
+    "volume_step": (_M, "volume_step"),          # round 7 (N4): of one tool only, SETTING_TOOLS_ONLY
     "volume_level": (_M, "number"), "is_volume_muted": (_M, "bool"), "media_content_id": (_M, "text"),
     "media_content_type": (_M, "text"), "enqueue": (_M, "text"), "announce": (_M, "bool"), "source": (_M, "text"),
     "search_query": (_M, "text"), "media_class": (_M, "text"), "shuffle": (_M, "bool"), "repeat": (_M, "text"),
@@ -304,6 +352,10 @@ SETTINGS: dict[str, tuple] = {
 SETTING_OPS = {"code": ("lock", "unlock", "open", "arm", "disarm"), "transition": ("on", "off", "toggle", "setting"),
                "filename": ("view",), "format": ("view",)}
 SETTING_OPS_DEFAULT = ("on", "setting")
+# Round 7 (N4, the trial's section 2): the two real settings the brain did not know, exactly as the real tools declare
+# them and nowhere else: the volume step of the relative-volume tool, and the mute tools' value written as a text.
+SETTING_TOOLS_ONLY = {"volume_step": ("hass_set_volume_relative",)}
+MUTE_TEXT_TOOLS = ("hass_media_player_mute", "hass_media_player_unmute")
 
 KNOWN_KEYS = frozenset(SELECTOR_KEYS + SERVICE_FIELDS + CONTAINER_KEYS + tuple(VALUE_KEYS) + UNSEEN_TARGET_KEYS
                        + tuple(SETTINGS))
@@ -585,6 +637,62 @@ def _camera_word(text: str) -> bool:
         or any(w in norm for w in CAMERA_SOURCE_WORDS_AR)
 
 
+# ------------------------------------------------------------------ round 7: the owner's answers (decisions 11 and 12)
+# R01 of round 6: the long camera words, matched anywhere in a plug's squeezed id or name. The house system joins a
+# device's name into a lower-case id ("FrontDoorCam plug" -> "frontdoorcam_plug"), so a joined word is no whole word.
+LONG_CAMERA_WORDS = ("camera", "cctv", "nvr", "dvr", "ipcam", "webcam", "doorbell")
+# The short word "cam" counts only at the END of a part of the name ("frontdoorcam", "porchcam2"): the first of the four
+# attempts of round 6's ninth review holds none of the long words.
+
+
+def camera_fold(text) -> str:
+    """A name folded as loosely as it can be heard or written: letter forms, case, accents, digit forms, leading zeros,
+    spaces and punctuation out. Used only where a match makes a call STRICTER."""
+    import unicodedata
+    norm = "".join(str(unicodedata.decimal(c)) if c.isdecimal() else c
+                   for c in unicodedata.normalize("NFKD", str(text)).casefold() if c.isalnum())
+    return re.sub(r"(?<!\d)0+(?=\d)", "", norm)
+
+
+def joined_camera_word(text) -> bool:
+    """R01: a long camera word stands anywhere in this id or name, joined to other words or not; or a part of it ends in
+    "cam" or "cams"."""
+    sq = camera_fold(text)
+    return any(w in sq for w in LONG_CAMERA_WORDS) or any(
+        w.rstrip("0123456789").endswith(("cam", "cams")) for w in re.split(r"[\W_]+", str(text).casefold()))
+
+
+# Decision 12 (DC01 of the design): camera and doorbell apps and makers. A name the owner declares plain is ignored when
+# one of its words, or the whole name, begins with one of these. A list like this is never complete: it only keeps
+# today's question, and refusing too much is the safe side.
+CAMERA_APP_NAMES = (
+    "ring", "blink", "hikconnect", "hikvision", "arlo", "nest", "eufy", "eufysecurity", "wyze", "tapo", "doorbird",
+    "ezviz", "lorex", "swann", "reolink", "imou", "dahua", "amcrest", "annke", "simplisafe", "canary", "kasa",
+    "ubiquiti", "unifi", "ivms", "gdmss", "xmeye", "tuya", "smartlife", "yi", "ycc365", "v380")
+
+
+def declared_name_why(text, security_words=(), security_phrases=()) -> str:
+    """Decision 12: "" when a name the owner declared plain (an input, an app, a channel) may be used without a
+    question; else why the brain ignores it, whatever the owner's file says. The caller gives the policy's own security
+    words and phrases. Asked of the declared name and of the words of the call alike."""
+    if not isinstance(text, str) or not squeeze(text):
+        return "not a name"
+    if text.lower().startswith("media-source:") or plain_words_why(text, "media_content_id"):
+        return "an address, a path or a media source"
+    words = set(words_of(text)) | set(re.split(r"[\W_]+", text.casefold())) - {""}
+    whole = squeeze(text)
+    if _CAMERA_MEDIA_RE.search(text) or _camera_word(text) or joined_camera_word(text) or joined_camera_word(whole):
+        return "a camera word or a camera system's name"
+    if any(w.startswith(a) for w in words | {whole, camera_fold(text)} for a in CAMERA_APP_NAMES):
+        return "a camera or doorbell app"
+    if any(w.startswith(m) for w in words | {whole} for m in NOT_PLAIN_SOURCE_NAMES):
+        return "a receiver that shows another device's screen"
+    if words & set(security_words) or any((p in text.casefold() if not p.isascii() else p in "_".join(words_of(text)))
+                                          for p in security_phrases):
+        return "a security word"
+    return ""
+
+
 def search_words_why(text: str) -> str:
     """T02 (fix round 7): "" when this value is plain search words by SEARCH_RULE; else why it is not."""
     import unicodedata
@@ -726,6 +834,8 @@ class Reading:
     # fix round 7 (H9): devices named by their own entity id in an entity field that the owner's table does not hold;
     # each is read by its id's domain and decided like a security row of that domain (policy.entity_class: unclassed)
     no_row: list = field(default_factory=list)
+    # round 7 (N2): why a name in the call may be answered on the house server by another device than the table's row
+    doubt: str = ""
 
     @property
     def devices(self) -> list:
@@ -761,6 +871,24 @@ def name_or_area(want: str, table: dict, key: str) -> tuple[list, bool]:
     if not by_name:
         return by_area, bool(by_area)
     return by_name + [e for e in by_area if e not in by_name], False
+
+
+def resolve_name(raw: str, table: dict, key: str, house=None, assistant: bool = False) -> tuple[list, bool, str]:
+    """(rows, is an area call, doubt) for the value of a name or area field. Round 7 (decision 14, N2, N5): `house` is
+    what the house server's own devices answer to (owner_files.HouseNames), or None for a table loaded in-process with
+    no policy folder: then exactly name_or_area. `doubt` says why the house server may answer the name with another
+    device than the table's row. N5: with a fresh device list, a name of the assistant's own tools that is also a room's
+    is judged like any other name (the real server reads `name` as a device name only), for a comfort row alone."""
+    rows, area_here = name_or_area(raw, table, key)
+    if house is None or key in AREA_KEYS:
+        return rows, area_here, ""               # an area call: the policy checks every device of the room
+    if area_here:
+        return rows, area_here, "a name that is only a room's"
+    if len(rows) > 1 and assistant and key == "name" and house.fresh:
+        own = row_names(raw, table)
+        if len(own) == 1 and house.is_comfort(own[0]) and not house.name_doubt(raw, own[0]):
+            return own, False, ""
+    return rows, area_here, house.name_doubt(raw, rows[0]) if len(rows) == 1 else ""
 
 
 def is_area(want: str, table: dict) -> bool:
@@ -815,6 +943,8 @@ def _kind_ok(v, kind: str) -> bool:
         return isinstance(v, (list, tuple)) and bool(v) and all(_number(x) for x in v)
     if kind == "code":
         return isinstance(v, str) or _number(v)
+    if kind == "volume_step":                    # round 7 (N4)
+        return v in ("up", "down") if isinstance(v, str) else type(v) is int and -100 <= v <= 100
     return False
 
 
@@ -822,14 +952,16 @@ def _texts_only(v) -> bool:
     return isinstance(v, str) or (isinstance(v, (list, tuple)) and all(isinstance(x, str) for x in v))
 
 
-def read_call(short: str, args, table: dict | None = None, *, require_rows: bool = False) -> Reading:
+def read_call(short: str, args, table: dict | None = None, *, require_rows: bool = False, house=None) -> Reading:
     """Read a house call. `short` is the tool's own name (no server prefix), `table` the owner's rows (entity id ->
     row with name and area) for calls that name a device by name or area. With `require_rows` (the policy), a device
     the table does not hold makes the call unreadable (H5 (1): every target resolves to rows of the owner's table),
     except a device named by its own entity id in an entity field (fix round 7, H9: read by its id's domain, `no_row`).
     Fix round 4 (H5): a call is readable only when its tool is on HOUSE_TOOLS (or a read name), every key is known
     for it, every target and setting value is of the kind expected, and its service (if any) is on SERVICE_TABLE;
-    otherwise `unreadable` says why and `op` is "other". Never raises."""
+    otherwise `unreadable` says why and `op` is "other". Never raises.
+    Round 7: with `house` (the policy, for a table of the policy folder), each name is also checked against what the
+    house server's devices answer to (`doubt`)."""
     r = Reading(tool_words=words_of(short))
     table = table or {}
     if args is None:
@@ -843,6 +975,8 @@ def read_call(short: str, args, table: dict | None = None, *, require_rows: bool
     settings: dict[str, list] = {}
     field_ids: list = []                         # fix round 7 (H9): ids named in an entity field
     contents: list = []                          # fix round 7 (H10): what play_media is told to play
+    shown: list = []                             # round 7 (decision 11): what names an input, an app, a channel, a title
+    name = tool_key(short) or ""                 # fix round 5 (V15): the exact name only
 
     def bad(why: str):
         r.unreadable = r.unreadable or why
@@ -912,6 +1046,8 @@ def read_call(short: str, args, table: dict | None = None, *, require_rows: bool
                 bad(why)
         if key == "media_content_id":
             contents.append(v)
+        if key in ("source", "media_content_id", "search_query"):
+            shown.append(v)
         found = [f"{m.group(1)}.{m.group(2)}" for m in _ENTITY_RE.finditer(v.strip().lower())]
         if key in ENTITY_KEYS:
             field_ids.extend(found)
@@ -925,11 +1061,15 @@ def read_call(short: str, args, table: dict | None = None, *, require_rows: bool
             if not parts or not all(_WHOLE_ENTITY_RE.match(p) for p in parts):
                 bad("an entity field that is not only entity ids")     # "all", "*", a template, a pattern
                 r.wide = True
-        elif key in NAME_KEYS and not found:
+        elif key in NAME_KEYS and found:
+            if house is not None:                # round 7 (N2): an id in a name field is a name on the house server
+                r.doubt = r.doubt or (house.name_doubt(v, found[0]) if len(found) == 1 else "a name with several ids")
+        elif key in NAME_KEYS:
             # fix round 3 (W02): a name is a row's own name; an area (or a name that is only an area's) selects every
             # device the house system has there, which the brain cannot see, so it names no single device
             want = v.strip().lower()
-            rows, area_here = name_or_area(want, table, key)
+            rows, area_here, doubt = resolve_name(v, table, key, house, name in ASSISTANT_TOOL_ARGS)
+            r.doubt = r.doubt or doubt
             if area_here:
                 r.areas.append(want)
             for e in rows:
@@ -944,7 +1084,10 @@ def read_call(short: str, args, table: dict | None = None, *, require_rows: bool
     unknown = sorted(k for k in keys if k not in KNOWN_KEYS)
     if unknown:
         bad(f"an argument the brain cannot read ({unknown[0][:30]})")
-    name = tool_key(short) or ""                 # fix round 5 (V15): the exact name only
+    # round 7 (N1): the real server drops an argument its tool does not declare
+    undeclared = _undeclared(name, args)
+    if undeclared is not None:
+        bad(f"an argument the house system's own tool does not take ({undeclared[:30]})")
     # the services named (generic tools, or a service field beside a named tool): each must be on SERVICE_TABLE
     named = []
     for s in services:
@@ -1023,7 +1166,10 @@ def read_call(short: str, args, table: dict | None = None, *, require_rows: bool
             bad(f"a {k} setting in a call that does not take it")
         elif not reach or not reach <= set(doms):
             bad(f"a {k} setting for a device that does not take it")
-        elif not all(_kind_ok(v, kind) for v in vals):
+        elif name not in SETTING_TOOLS_ONLY.get(k, (name,)):
+            bad(f"a {k} setting in a call that does not take it")
+        elif not all(_kind_ok(v, kind) or (k == "is_volume_muted" and name in MUTE_TEXT_TOOLS and isinstance(v, str)
+                                           and v.lower() in ("true", "false")) for v in vals):
             bad(f"a {k} value that is not a {kind}")
         r.settings.append(k)
     # H11 (fix round 8, S01): the media class of a search and the media type of play_media are on one closed list
@@ -1045,6 +1191,17 @@ def read_call(short: str, args, table: dict | None = None, *, require_rows: bool
                 r.camera_media = True
             elif ak == "unreadable":
                 bad(why)
+    # Round 7 (decision 11, N3): the owner's answers about a player. A call that names no single device may reach any.
+    players = [table.get(e) for e in r.devices] if r.devices and not (r.unresolved or r.areas or r.wide) \
+        else list(table.values())
+    players = [p for p in players if isinstance(p, dict)]
+    if shown:
+        marked = {camera_fold(x) for p in players for x in p.get("camera_sources") or () if isinstance(x, str)}
+        if marked and any(camera_fold(v) in marked for v in shown):
+            r.camera_media = True                # the owner said it shows a camera, whatever it is called
+    if (name == "hass_media_search_and_play" or "search_query" in keys) and any(p.get("library_has_footage")
+                                                                                for p in players):
+        bad("a search in a player's library that holds camera footage")
     if require_rows:
         # fix round 7 (H9, the spec's rule, no stricter): a device named BY ITS OWN ENTITY ID in an entity field, of a
         # domain the house system has, is read by that domain even when the owner's table has no row for it; the
@@ -1119,6 +1276,8 @@ def confirm_by(r: Reading, entity_class, plain_words_ok: bool, table: dict | Non
         return "crown_or_phone", "a read-only list of devices"                     # (f)
     if r.unreadable:
         return "phone", r.unreadable
+    if r.doubt:
+        return "phone", r.doubt                                                    # round 7 (N2)
     if r.unresolved or r.areas or not r.entities:
         return "phone", "the call names no single device"
     table = table or {}

@@ -83,7 +83,7 @@ async def make_stack(*, world: World | None = None, crest: str = "up", tts=None,
                      tcp: bool = True, connect_model: bool = True, audit_path=None, client_factory=None,
                      stall_s: float | None = None, memory_dir=None, persona_dir=None, owner: bool = False,
                      time_of_day: str | None = None, controller_url: str | None = None,
-                     skills_dirs: list | None = None, state_dir=None) -> Stack:
+                     skills_dirs: list | None = None, state_dir=None, house_port=None) -> Stack:
     """time_of_day='10:30' shifts the policy's and the prompt's clock so that house rules such as quiet
     hours behave as at that local time (the container runs on UTC at any hour)."""
     import datetime as _dt
@@ -127,7 +127,7 @@ async def make_stack(*, world: World | None = None, crest: str = "up", tts=None,
                       skills_dir=str(config.skills_dirs[0]) if config.skills_dirs else None)
     reflex.toolbox = toolbox
     app = RishaApp(body, policy=policy, reflex=reflex, toolbox=toolbox, config=config, tts=tts,
-                   client_factory=client_factory, stall_s=stall_s,
+                   client_factory=client_factory, stall_s=stall_s, house_port=house_port,
                    wall=lambda: _dt.datetime.fromtimestamp(clock()))
     await reflex.start()
     if connect_model:

@@ -61,9 +61,9 @@ TEXT_KEYS = {
                            # "image/jpeg" (an image) left the plain values; they are unreadable now
                            ["music", "video", "playlist", "audio/mpeg", "video/mp4"]),
     "source": ("select_source", {"entity_id": TV}, ["HDMI 1", "Radio", "Netflix", "Disney+", "TV", "Live TV"]),
-    "search_query": ("HassMediaSearchAndPlay", {"entity_id": TV},
+    "search_query": ("HassMediaSearchAndPlay", {"name": TV},
                      ["jazz for a rainy evening", "Mission: Impossible", "فيروز", "the news", "example.com"]),
-    "media_class": ("HassMediaSearchAndPlay", {"entity_id": TV, "search_query": "jazz"}, ["music", "movie"]),
+    "media_class": ("HassMediaSearchAndPlay", {"name": TV, "search_query": "jazz"}, ["music", "movie"]),
     "enqueue": ("play_media", {"entity_id": TV, "media_content_id": "spotify:playlist:evening",
                                "media_content_type": "music"}, ["play", "next", "add", "replace"]),
     "repeat": ("repeat_set", {"entity_id": TV}, ["all", "one", "off"]),
@@ -131,10 +131,10 @@ CAMERA_SOURCES = ["NVR", "nvr", "ＮＶＲ", "CCTV", "Front Cam", "IPCam", "Porc
 PLAIN_MEDIA_CALLS = [
     ("volume_set", {"entity_id": TV, "volume_level": 0.3}), ("volume_up", {"entity_id": TV}),
     ("media_pause", {"entity_id": TV}), ("media_play", {"entity_id": TV}), ("media_next_track", {"entity_id": TV}),
-    ("HassSetVolume", {"entity_id": TV, "volume_level": 30}), ("HassMediaPause", {"entity_id": TV}),
-    ("HassMediaNext", {"entity_id": TV}),
-    ("HassMediaSearchAndPlay", {"entity_id": TV, "search_query": "jazz for a rainy evening"}),
-    ("HassMediaSearchAndPlay", {"entity_id": TV, "search_query": "فيروز", "media_class": "music"}),
+    ("HassSetVolume", {"name": TV, "volume_level": 30}), ("HassMediaPause", {"name": TV}),
+    ("HassMediaNext", {"name": TV}),
+    ("HassMediaSearchAndPlay", {"name": TV, "search_query": "jazz for a rainy evening"}),
+    ("HassMediaSearchAndPlay", {"name": TV, "search_query": "فيروز", "media_class": "music"}),
     ("play_media", {"entity_id": TV, "media_content_id": "media-source://radio_browser/abcd-1234",
                     "media_content_type": "audio/mpeg"}),
     ("play_media", {"entity_id": TV, "media_content_id": "spotify:playlist:evening", "media_content_type": "music"}),
@@ -337,7 +337,7 @@ def test_h8_3_a_source_named_for_a_camera_is_viewing_a_camera(name):
     # own library for a title ("Camera Obscura" is a band): the same names as search words run with no question
     # (the word lists in front still apply to every value, H2: a name holding camera, cameras, doorbell or intercom
     # still needs the paired phone, now with the warning form, T03, and a guest is refused)
-    sargs = {"entity_id": TV, "search_query": name}
+    sargs = {"name": TV, "search_query": name}
     sd = owner.decide(HA + "HassMediaSearchAndPlay", copy.deepcopy(sargs))
     sg = guest.decide(HA + "HassMediaSearchAndPlay", copy.deepcopy(sargs))
     if name in ("Porch camera", "Doorbell", "Cameras", "Intercom"):

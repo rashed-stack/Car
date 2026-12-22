@@ -255,8 +255,8 @@ def _generated(n=2400, seed=20261219 + 8):
     while len(out) < n:
         cls = rnd.choice(ALL_CLASSES + NOT_TEXT_CLASSES + ["", "  "])
         words = rnd.choice(SEARCH_WORDS)
-        form = rnd.choice(("name", "entity_id"))
-        args = {form: "Apple TV" if form == "name" else ATV, "search_query": words, "media_class": cls}
+        form = rnd.choice(("Apple TV", ATV))            # round 7 (N1): both in `name`, the only key the real tool has
+        args = {"name": form, "search_query": words, "media_class": cls}
         out.append(args)
     return out
 
@@ -355,7 +355,7 @@ def test_s04_a_plug_that_powers_a_camera_or_its_recorder_needs_the_phone(entity)
     owner, guest = owner_guest()
     problems = []
     for tool, args in (("turn_off", {"entity_id": entity}), ("turn_on", {"entity_id": entity}),
-                       ("toggle", {"entity_id": entity}), ("HassTurnOff", {"entity_id": entity})):
+                       ("toggle", {"entity_id": entity}), ("HassTurnOff", {"name": entity})):
         d = owner.decide(HA + tool, copy.deepcopy(args))
         if not (d.behavior == "ask" and d.confirm_by == "phone"):
             problems.append((tool, d.behavior, d.confirm_by))

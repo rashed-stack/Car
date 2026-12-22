@@ -38,7 +38,10 @@ SECURITY = [("mcp__home__unlock_front_door", {}), ("mcp__homeassistant__alarm_di
 # Revision C (Q25): classed per device from the owner's table. A call that names no single device (no entity, a
 # bare domain, a brightness or temperature with no device) is unclassed and treated like a lock; in revision B
 # the leftover-fix brain allowed the first four below to guests by the words of the tool name.
-UNCLASSED = [("mcp__homeassistant__turn_on", {}), ("mcp__home__toggle", {"name": "the thing"}),
+UNCLASSED = [  # round 7 (N1): a real house server drops `entity_id` from its assistant's tools
+             ("mcp__homeassistant__HassLightSet", {"entity_id": "light.kitchen", "brightness": 40}),
+             ("mcp__homeassistant__HassMediaPause", {"entity_id": "media_player.tv"}),
+             ("mcp__homeassistant__turn_on", {}), ("mcp__home__toggle", {"name": "the thing"}),
              ("mcp__homeassistant__HassTurnOff", {"domain": ["fan"]}),
              ("mcp__homeassistant__turn_on", {"entity_id": "switch.kettle"}),
              ("mcp__homeassistant__light_turn_on", {}), ("mcp__homeassistant__HassLightSet", {"brightness": 40}),
@@ -46,9 +49,9 @@ UNCLASSED = [("mcp__homeassistant__turn_on", {}), ("mcp__home__toggle", {"name":
              ("mcp__homeassistant__HassMediaPause", {})]
 COMFORT = [("mcp__homeassistant__turn_on", {"entity_id": "light.kitchen"}),
            ("mcp__homeassistant__HassTurnOn", {"domain": ["light"], "area": "kitchen"}),
-           ("mcp__homeassistant__HassLightSet", {"entity_id": "light.kitchen", "brightness": 40}),
+           ("mcp__homeassistant__HassLightSet", {"name": "light.kitchen", "brightness": 40}),
            ("mcp__homeassistant__HassClimateSetTemperature", {"name": "heating", "temperature": 21}),
-           ("mcp__homeassistant__HassMediaPause", {"entity_id": "media_player.tv"}),
+           ("mcp__homeassistant__HassMediaPause", {"name": "media_player.tv"}),
            ("mcp__homeassistant__scene_activate", {"entity_id": "scene.movie_night"})]
 # the owner's table these use (setupd fills it; one row per Home Assistant entity)
 TABLE = {"light.kitchen": {"class": "comfort", "area": "kitchen"}, "climate.living": {"class": "comfort", "name": "heating"},

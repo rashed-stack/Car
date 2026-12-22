@@ -211,3 +211,22 @@ The two spec files hold these leaves at the same lines (`design/spec.json` and `
   form keeps its own words ("this may unlock, disarm or open, and can't be undone"). Every other question is unchanged.
 - Proposal: `confirmation_prompt`: add "For a security device, or a device with no row in the owner's table, whether it
   can be undone may be left out."
+
+## 2026-12-22, SETUP lane: the house step, brain side (record `design/rev-c/round7/ROUND-7-SETUP.md`)
+
+### SP-SETUP-15 A name or a room, when the house server's device list is missing or old (decision 14, notes N2 and N5)
+- `brain.policy_defaults.house_controls.named_calls` (6498): a call by name or area "is resolved against the house
+  server's device list to the owner's table rows: exactly one comfort row makes it comfort; no match, several matches
+  or any security row makes it security".
+- `brain.unix_users` (6259): "`setup` runs setupd and alone may write the owner's policy files (connector table,
+  approved skills, house classes)".
+- The gap: the spec does not say what holds when there is no such list or an old one, nor who keeps it. And "several
+  matches" read word for word makes a room with two comfort lamps security, although the table shows both.
+- Code: the brain fetches the list itself and keeps it in its own sub-folder of the policy folder (it is not one of the
+  owner's files). The list holds for 24 hours. Without it only a comfort row's exact entity id is sure. A room is
+  comfort only when every device the list puts there is a comfort row of the kind the call acts on. A name of the
+  assistant's own tools that is also a room's is judged as a name.
+- Proposal: `named_calls`: add "A device list older than 24 hours, or none, makes every such call security unless the
+  name is exactly a comfort row's entity id. An area is comfort only if every device the list puts in it is a comfort
+  row of the kind the call acts on. The brain fetches the list at start, at each change of the owner's files and at
+  least every 15 minutes."

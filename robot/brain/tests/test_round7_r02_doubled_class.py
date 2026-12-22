@@ -57,11 +57,19 @@ def test_r02_a_doubled_class_with_one_unreadable_value_needs_the_phone_and_is_re
     _phone_and_refused(tool, args, problems, (tool, args))
     assert not problems, problems
     r = house_rule.read_call(tool, copy.deepcopy(args), owner_guest()[0].house_table, require_rows=True)
+    if tool == SEARCH:       # round 7 (N1): the real search tool takes no `data` field: that alone needs the phone
+        assert "does not take (data)" in r.unreadable, r.unreadable
+        return
     assert "media class or type" in r.unreadable, r.unreadable
 
 
 @pytest.mark.parametrize("tool,args", DOUBLED_PLAIN, ids=[str(i) for i in range(len(DOUBLED_PLAIN))])
 def test_r02_a_doubled_class_with_two_plain_values_stays_plain(tool, args):
+    if tool == SEARCH:       # round 7 (N1): stricter than before: no shape of the real search tool doubles its class
+        problems = []
+        _phone_and_refused(tool, args, problems, (tool, args))
+        assert not problems, problems
+        return
     owner, guest = owner_guest()
     assert _result(owner, tool, args) == ("allow", "")
     assert _result(guest, tool, args) == ("allow", "")

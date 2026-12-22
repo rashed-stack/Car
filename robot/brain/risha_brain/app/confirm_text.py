@@ -1185,6 +1185,8 @@ def _first_sentence(req, lang: str, names: dict | None, undo_days: int | None, m
             undo = "may_open"
             if kind == "unknown":
                 kind, place = "unsure", "any"
+        if getattr(req, "target_unsure", False) and kind not in PHONE_FORM_EXCEPTIONS["provable_read"]:
+            undo = "may_open"             # round 7 (N2): the name may be another device's on the house server
     rec = recipients(args)
     item = item_text(args) if with_item else ""
     days = _default_undo_days() if undo_days is None else int(undo_days)

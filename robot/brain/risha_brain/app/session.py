@@ -30,7 +30,9 @@ import json
 import logging
 import os
 import re
+import secrets
 import time
+from collections import deque
 from pathlib import Path
 from dataclasses import dataclass, field, replace
 from typing import Any, Callable
@@ -38,6 +40,7 @@ from typing import Any, Callable
 from ..paths import load_spec
 from ..policy import (AUDIT_RETENTION_DAYS, CROWN_HOLD_MIN_S, POLICY_TABLE_DIR, RETENTION_TIDY_PERIOD_S, Policy,
                       _atomic_write, open_append)
+from ..owner_files import SNAPSHOT_FILE
 from ..tools import ToolBox
 from ..tools import SPECS
 from ..voice.base import ConsoleTTS, SentenceChunker
@@ -46,6 +49,7 @@ from .memory import MEMORY_TOOLS, MemoryBook, memory_call
 from .persona import DEFAULT_EXPRESSIONS, SKILL_TOOL, Persona, compose_system_prompt, load_persona, read_skill
 from .state_line import build_state_line
 from .house_line import HOUSE_DEVICES_TOOL, HouseLine, house_devices_result
+from .house_snapshot import HouseFetcher
 from .stop_words import has_stop_word, is_stop_only
 from .hold import TurnPlan, plan_turn
 from ..tool_motion import motion_label, moves_body
@@ -59,6 +63,9 @@ try:   # imported here, not at first use: the first import takes about 0.5 s and
     import claude_agent_sdk  # noqa: F401  loop that also carries the controller heartbeat
 except ImportError:  # pragma: no cover - the fake-client tests do not need it
     claude_agent_sdk = None
+
+PHONE_ID_RE = re.compile(r"p_[0-9a-f]{8}")      # as the set-up core names a paired phone (risha_setup/pairing.py)
+REFUSED_ANSWERS_LOGGED, REFUSED_ANSWERS_WINDOW_S = 10, 60.0
 
 _END = object()
 YIELD_EVERY_S = 0.005    # the stream loops give the event loop a turn at least this often (item b)
@@ -295,7 +302,7 @@ class RishaApp:
                  config: AppConfig | None = None, persona: Persona | None = None, memory: MemoryBook | None = None,
                  tts=None, client_factory: Callable | None = None,
                  stall_s: float | None = None, clock=time.monotonic, wall=_dt.datetime.now,
-                 net_probe: Callable | None = None, notify_owner: Callable | None = None):
+                 net_probe: Callable | None = None, notify_owner: Callable | None = None, house_port=None):
         self.body = body
         self.config = config or load_config()
         from . import skills as _skills
@@ -314,8 +321,15 @@ class RishaApp:
         if self.policy.confirm is None:
             self.policy.confirm = self._confirm
         self.state_dir = Path(self.config.state_dir)
+        self._owner_file_notices: list = []       # round 7 (decision 5): kept until notify_owner is set, below
+        self._table_owner_name: str | None = None
+        self.house_fetcher = None                 # round 7 (decision 14): the house's device list, fetched beside the loop
         if self.policy.mode == "product":
             self._attach_state()
+            if house_port is not None:
+                self.house_fetcher = HouseFetcher(
+                    house_port, self.policy_dir / SNAPSHOT_FILE, clock=self.policy.clock,
+                    on_snapshot=self.policy.set_house_snapshot, on_event=self.policy.audit.record)
         self.reflex = reflex
         if reflex is not None:
             reflex.voice = self.policy.speech_voice       # quiet hours lower reflex speech too (B10)
@@ -332,6 +346,7 @@ class RishaApp:
         self.client_factory = client_factory
         self.net_probe = net_probe or self._default_net_probe
         self.notify_owner = notify_owner or self._notice_file
+        self._send_owner_file_notices()
         # CHECK-MIND M602: a memory line in another text format is kept in the undo copy and the owner is told
         self.memory.notify = lambda text: self.notify_owner("memory_not_utf8", text)
         # revision C (Q15): no developer switch; shell and file tools are never offered in product mode
@@ -357,6 +372,10 @@ class RishaApp:
         self._confirm_lang = "en"                # the language the pending question was asked in
         self._confirm_asked_at = 0.0
         self._confirm_reminded = False
+        self._confirm_qid: str | None = None      # round 7 (decision 3): the id of the pending question
+        self._confirm_answered_by: str | None = None
+        self._refused_answers: deque = deque()    # when the last refused phone answers came, and how many went unlogged
+        self._refused_unlogged = 0
         self._listeners: list[Callable[[dict], Any]] = []
         self._turn_lock = asyncio.Lock()
         self._turn_active = False
@@ -467,13 +486,48 @@ class RishaApp:
         # revision C (Q17): the owner's table is setupd's file under /var/lib/risha/policy, readable but not
         # writable by the brain's own user; a file the brain could write is refused and the defaults stay
         self.policy_dir = Path(os.environ.get("RISHA_POLICY_DIR") or d.get("policy_dir") or POLICY_TABLE_DIR)
-        owner_table = self.policy_dir / "connectors.json"
-        if owner_table.is_file():
-            ok, why = self.policy.load_owner_table(owner_table)
-            if not ok:
-                log.warning("owner connector table refused (%s); unknown tools keep asking", why)
-        if self.policy.owner_name:
-            self.memory.owner_names.add(self.policy.owner_name.lower())
+        self._load_owner_files()
+
+    def _load_owner_files(self) -> dict:
+        """Round 7 (decision 5): the policy folder as it is now takes the place of what was read before."""
+        out = self.policy.load_policy_folder(self.policy_dir, keep_snapshot=self.house_fetcher is not None)
+        for part, kind, text in (
+                ("table", "owner_table_refused", "I can't use the file with your house and tool settings ({why}), so "
+                 "none of it applies: I ask you about every tool and every house device, and guests can't use the "
+                 "house controls."),
+                ("snapshot", "house_devices_refused", "I can't use the stored list of your house's devices ({why}), so "
+                 "I ask you about every device called by its name.")):
+            if out[part] == "refused":
+                log.warning("%s (%s)", kind, out[part + "_why"])
+                self._owner_file_notices.append((kind, text.format(why=out[part + "_why"])))
+        name = (self.policy.owner_name or "").lower()
+        if name and name != self._table_owner_name:
+            # the owner's name guards the owner's notes from a guest's "forget me": a refused or missing file keeps
+            # the last name, a new one takes its place
+            if self._table_owner_name:
+                self.memory.owner_names.discard(self._table_owner_name)
+            self._table_owner_name = None if name in self.memory.owner_names else name
+            self.memory.owner_names.add(name)
+        return out
+
+    def _send_owner_file_notices(self):
+        while self._owner_file_notices:
+            kind, text = self._owner_file_notices.pop(0)
+            try:
+                self.notify_owner(kind, text)
+            except Exception:  # noqa: BLE001
+                log.exception("owner notice failed")
+
+    def reload_owner_files(self) -> dict:
+        """Round 7 (decision 5): read the owner's table and the house's device list again (the later link calls this after
+        a save), and ask the house server for a new list. What was in force is replaced, never merged. Returns
+        Policy.load_policy_folder's report."""
+        out = self._load_owner_files()
+        self._send_owner_file_notices()
+        self.emit("owner_files_reloaded", table=out["table"], snapshot=out["snapshot"])
+        if self.house_fetcher is not None:
+            self.house_fetcher.request("reload")
+        return out
 
     def _notice_file(self, kind: str, text: str):
         """Default owner notification: a line in <state>/owner_notices.jsonl for the local page and the
@@ -941,6 +995,8 @@ class RishaApp:
     async def start(self) -> bool:
         self._speech_task = asyncio.create_task(self._speech_worker())
         self._lag_task = asyncio.create_task(self._lag_watch())
+        if self.house_fetcher is not None:
+            self.house_fetcher.start()
         self.memory.write_persona_copy(self.persona.prompt)
         self._tidied_at = self.clock()
         try:
@@ -964,6 +1020,8 @@ class RishaApp:
         return ok
 
     async def close(self):
+        if self.house_fetcher is not None:
+            self.house_fetcher.close()
         if self._bg and not self._bg.done():
             self._bg.cancel()
         await self._disconnect()
@@ -1072,16 +1130,24 @@ class RishaApp:
         self._confirm_asked_at = self.clock()
         loop = asyncio.get_running_loop()
         self._confirm_future = loop.create_future()
+        self._confirm_qid, self._confirm_answered_by = secrets.token_hex(8), None        # round 7 (decision 3)
         policy = getattr(self, "policy", None)
         timeout = (getattr(policy, "config", None) or {}).get("confirm_timeout_seconds")
         # round 6 (G1, design 2.4): what the paired phone shows; carried in the event only, never written to disk here
         self.emit("confirm_asked", tool=req.tool_name, reason=req.reason, question=q, confirm_by=self._confirm_by,
                   lang=self._confirm_lang, phone_text=confirm_phone_text(req, q, self._confirm_lang, timeout,
-                                                                         names=getattr(policy, "house_table", None)))
+                                                                         names=getattr(policy, "house_table", None)),
+                  question_id=self._confirm_qid)
         try:
-            return await self._confirm_future
+            answer = await self._confirm_future
+            try:
+                req.answered_by = self._confirm_answered_by       # who, for the audit line of the approval
+            except AttributeError:                                # a stand-in request that takes no new field
+                pass
+            return answer
         finally:
             self._confirm_future = None
+            self._confirm_qid = None
             self._confirm_question = ""
             self._confirm_by = "crown_or_phone"
 
@@ -1107,6 +1173,7 @@ class RishaApp:
                     self._confirm_reminded = True
                     self.speak(how_to_answer_by_lang().get(getattr(self, "_confirm_lang", "en"), HOW_TO_ANSWER)["phone"])
                 return "phone_only"
+            self._confirm_answered_by = "crown"
             self._confirm_future.set_result(True)
             self.emit("confirm_answer", allow=True, by="crown", held_s=held_s)
             return "allowed"
@@ -1142,9 +1209,50 @@ class RishaApp:
         """Revision C (Q26): "Allow" or "Deny" on the paired phone answers any pending question."""
         if self._confirm_future is None or self._confirm_future.done():
             return False
+        self._confirm_answered_by = "phone"
         self._confirm_future.set_result(bool(allow))
         self.emit("confirm_answer", allow=bool(allow), by="phone")
         return True
+
+    # Round 7 (decision 3): the PRODUCT's door for an answer from a paired phone, for the later link. phone_answer()
+    # above is the in-process door (the console, the tests, the evaluation): it has no id to check, and nothing that
+    # listens to a network may call it.
+    def answer_question(self, question: str, allow: bool, phone: str | None = None) -> str:
+        """Answer the pending question with this id (`question_id` of its confirm_asked event). Returns "answered", or
+        why nothing was approved: "bad_args", "no_question", "stale_question" (a late, wrong, missing or used id),
+        "not_unlocked" or "not_holder" (an allow from another phone than the one that holds the unlock)."""
+        named = phone if isinstance(phone, str) and PHONE_ID_RE.fullmatch(phone) else None
+        if type(allow) is not bool or (phone is not None and named is None):
+            return self._answer_refused("bad_args", named)
+        if self._confirm_future is None or self._confirm_future.done() or not self._confirm_qid:
+            return self._answer_refused("no_question", named)
+        if not isinstance(question, str) or not secrets.compare_digest(question.encode("utf-8", "replace"),
+                                                                       self._confirm_qid.encode()):
+            return self._answer_refused("stale_question", named)
+        if allow and self.policy.unlock_remaining_s <= 0:
+            return self._answer_refused("not_unlocked", named)
+        if allow and self.policy.unlock_phone and named != self.policy.unlock_phone:
+            return self._answer_refused("not_holder", named)
+        self._confirm_answered_by = f"phone:{named}" if named else "phone"
+        self._confirm_qid = None                  # used once
+        self._confirm_future.set_result(allow)
+        self.emit("confirm_answer", allow=allow, by="phone", phone=named)
+        return "answered"
+
+    def _answer_refused(self, why: str, phone: str | None) -> str:
+        """Audited without the id that came. A flood of them is counted, not written line by line: the audit file is on
+        the loop that also carries the stop and the heartbeat."""
+        now = time.monotonic()
+        while self._refused_answers and now - self._refused_answers[0] > REFUSED_ANSWERS_WINDOW_S:
+            self._refused_answers.popleft()
+        if len(self._refused_answers) >= REFUSED_ANSWERS_LOGGED:
+            self._refused_unlogged += 1
+            return why
+        self._refused_answers.append(now)
+        self.policy.audit.record("phone_answer_refused", why=why, phone=phone,
+                                 not_logged_before=self._refused_unlogged or None)
+        self._refused_unlogged = 0
+        return why
 
     @staticmethod
     def _norm_words(text: str) -> list[str]:
@@ -1398,6 +1506,7 @@ class RishaApp:
                     self.speak(spoken_yes_reminder_text(self._confirm_by, getattr(self, "_confirm_lang", "en")))
                 return TurnResult(local="confirm_ignored")
             if ans is not None:
+                self._confirm_answered_by = "voice"
                 self._confirm_future.set_result(ans)
                 self.emit("confirm_answer", allow=ans)
                 return TurnResult(local="confirm", text="yes" if ans else "no")
@@ -1555,13 +1664,16 @@ class RishaApp:
             self._confirm_question = q
             self._confirm_reminded = False
             self._confirm_future = loop.create_future()
-            self.emit("confirm_asked", tool="deep model", reason="cost class", question=q, lang=lang)
+            self._confirm_qid = secrets.token_hex(8)      # round 7 (decision 3): every question has an id
+            self.emit("confirm_asked", tool="deep model", reason="cost class", question=q, lang=lang,
+                      question_id=self._confirm_qid)
             try:
                 ok = await asyncio.wait_for(self._confirm_future, 20)
             except asyncio.TimeoutError:
                 ok = False
             finally:
                 self._confirm_future = None
+                self._confirm_qid = None
                 self._confirm_question = ""
             if not ok:
                 return False

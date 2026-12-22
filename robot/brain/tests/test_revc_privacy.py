@@ -36,11 +36,11 @@ HOUSE = {
 
 # (tool, input, guest allowed with switch on, owner decision)
 CALLS = [
-    ("HassTurnOn", {"entity_id": "light.kitchen"}, True, "allow"),
-    ("HassClimateSetTemperature", {"entity_id": "climate.living", "temperature": 21}, True, "allow"),
-    ("HassSetVolume", {"entity_id": "media_player.tv", "volume_level": 0.3}, True, "allow"),
+    ("HassTurnOn", {"name": "light.kitchen"}, True, "allow"),
+    ("HassClimateSetTemperature", {"name": "climate.living", "temperature": 21}, True, "allow"),
+    ("HassSetVolume", {"name": "media_player.tv", "volume_level": 0.3}, True, "allow"),
     ("cover_open", {"entity_id": "cover.living_blinds"}, True, "allow"),
-    ("HassTurnOn", {"entity_id": "switch.lamp_plug"}, True, "allow"),
+    ("HassTurnOn", {"name": "switch.lamp_plug"}, True, "allow"),
     ("scene_turn_on", {"entity_id": "scene.evening"}, True, "allow"),
     ("cover_open", {"entity_id": "cover.garage"}, False, "ask"),
     ("cover_open", {"entity_id": "cover.front_gate"}, False, "ask"),
@@ -53,6 +53,11 @@ CALLS = [
     ("HassTurnOn", {}, False, "ask"),
     ("HassTurnOn", {"entity_id": "light.porch"}, False, "ask"),
     ("scene_turn_on", {"entity_id": "scene.leaving"}, False, "ask"),
+    # round 7 (N1): the assistant's own tools take the device in `name`; a real house server drops `entity_id`
+    ("HassTurnOn", {"entity_id": "light.kitchen"}, False, "ask"),
+    ("HassClimateSetTemperature", {"entity_id": "climate.living", "temperature": 21}, False, "ask"),
+    ("HassSetVolume", {"entity_id": "media_player.tv", "volume_level": 0.3}, False, "ask"),
+    ("HassTurnOn", {"entity_id": "switch.lamp_plug"}, False, "ask"),
 ]
 
 
@@ -115,7 +120,7 @@ def test_q25_the_three_refusal_lines():
     assert d.reason == P.HOUSE_LINE_SECURITY.format(owner="the owner")
     d = p.decide(HA + "HassTurnOn", {"entity_id": "switch.unknown_plug"})
     assert d.reason == P.HOUSE_LINE_UNCLASSED.format(owner="the owner")
-    d = p.decide(HA + "HassTurnOn", {"entity_id": "light.kitchen"})
+    d = p.decide(HA + "HassTurnOn", {"name": "light.kitchen"})
     assert d.reason == P.HOUSE_LINE_GUESTS_OFF.format(Owner="The owner")
     p.owner_name = "Lina"
     assert "only for Lina, from their phone" in p.decide(HA + "lock_lock", {"entity_id": "lock.front"}).reason
