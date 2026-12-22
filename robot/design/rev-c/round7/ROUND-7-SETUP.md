@@ -566,7 +566,7 @@ of a tool that the model sees changed, and the answer line of a question is word
 |---|---|---|
 | A device with 2,000,000 other names | 1,327 to 2,872 ms | 2 ms, refused |
 | Three levels of 40 scenes each (75 kB) | 6,600 ms | 3 ms, accepted |
-| The largest accepted tables (eight kinds, one with everything at once) | up to 243 ms | worst step 59 ms |
+| The largest accepted tables (eight kinds, one with everything at once), the steps measured then | up to 243 ms | 59 ms. Corrected in fix round 2: a question about a full room took up to 2,072 ms and a reload up to 178 ms |
 | The largest accepted device lists, all in Arabic letters | not measured | 59 ms at a start |
 
 One slower figure was seen, 93 ms, while several test programs kept many tables in memory: the pause was Python's own
@@ -832,3 +832,140 @@ and a pairing in progress are not lost that way. Cost: USD 0.
   already has keeps working.
 - Needs the robot: the size at rest there, and the kernel's own buffers for connections, also for those waiting in the
   system's queue. The unit's limit counts them; the figures here do not.
+
+## The house step, brain side: fix round 2
+
+Date: 2026-12-22. This closes HOUSE-R101 to HOUSE-R107, the last section of `CHECK-HOUSE-7.md`. No paid model call was made.
+The code before this round is commit 3f1b5a0.
+
+### The findings
+
+| Finding | State | What was done | Test (`brain/tests/test_round7_house_fix2.py`) |
+|---|---|---|---|
+| R101 a large table makes a stop wait | fixed | What hangs only on the table and the device list is worked out when they are loaded, in a thread; a question looks it up. The event loop puts the finished table in force. The phone names at most 12 devices | `test_r101_*` |
+| R102 another spelling of an own tool | fixed | Compared folded when the file is loaded, see below | `test_r102_*` |
+| R103 `devices` where it is not read | fixed | The product's door refuses the file; the in-process door ignores it, as before | `test_r103_*` |
+| R104 a group with a device that needs the phone | fixed | The group needs the phone when any member does, at any level: by its row, R01, the owner's `feeds` or the house's list | `test_r104_*` |
+| R105 two missing tests | tests added | The code was right | `test_r105_*` |
+| R106 an unconfirmed awning after a refused reload | fixed | Its row is kept, as a security row | `test_r106_*` |
+| R107 camera words | fixed | "Baby's monitor" and "Baby room monitor" count for a plug; `8link`, `cámara` and small capitals are read as camera words; Hikvision and Dahua are marked "also plugs" | `test_r107_*` |
+
+### How long the event loop was held
+
+Quiet machine (load under 3), the real app, a stop sent in the middle. Three runs each; the longest hold, and in brackets
+the longest time until the stop was obeyed. 80 ms are allowed.
+
+| A question about a room | Before | After |
+|---|---|---|
+| 1,000 devices in one room | 1,295 ms (1,312) | 16 ms (19) |
+| 1,000 devices in 12 rooms | 145 ms (164) | 25 ms (28) |
+| 500 devices in 6 rooms | 59 ms (78) | 25 ms (26) |
+| 300 devices in one room | 119 ms (137) | 24 ms (27) |
+
+The re-checker measured 2,072, 125, 119 and 136 ms for the time until the stop. The largest accepted inputs, six tables
+(short names in 1 room and in 12, long Arabic names, everything at its limit at once, scenes in scenes, all with one
+name), English and Arabic, are below. "Before" is the worst of three of these tables.
+
+| Step | Before | After |
+|---|---|---|
+| "Turn off this room", and "the lights of this room" | 7,948 ms | 19 ms |
+| A device's id together with a room | 7,192 ms | 64 ms |
+| Every id of the table in one call | 179 ms | 37 ms |
+| A guest is refused, with the list of what a guest may use | 461 ms | 2 ms |
+| The `[house]` line, first time after a load | not measured | 18 ms |
+| A reload, good file | 213 ms | 24 ms |
+| A reload, refused file | 224 ms | 27 ms |
+| A new device list put in force | not measured | 58 ms |
+| The start of the app (the house files are read in a thread there too) | 222 ms | 54 ms |
+
+- The files now take longer in all: the largest reload is ready after 0.8 to 1.9 s (before: under 0.3 s), because its
+  thread gives way every few rows. Until then the old table is in force. A start with the largest table takes 1.0 to
+  2.1 s instead of 0.2 to 0.4 s. With a small table (64 rows) the reading takes 18 ms instead of 7 ms.
+- These figures are with the garbage collector set as the app sets it at the end of its start (`gc.freeze`). Without that
+  step, in a bare test program, one full collection added up to 80 ms, and 91 ms was seen once.
+- The robot's own computer may be slower. The figures need the robot.
+
+**Correction.** The table of fix round 1 said of the largest accepted tables: "worst step 59 ms". That was wrong: it did
+not contain a question about a room with many devices, nor a reload in the running app. The figures above replace it.
+
+Limits: those of fix round 1 hold (750,000 bytes, 1,000 device rows, 250 devices in one scene or group, 5,000 in all);
+at these the holds are under 80 ms, so none was lowered. There is no limit of its own for one room: a room may hold all
+1,000 rows. New: at most 1,000 money servers, in the product's door only. A file over a limit is refused whole.
+
+### The spelling of tool names (R102)
+
+- For the robot's own tools, "Memory", "Recall", `mcp__memory` and `mcp__memory__recall` all mean the same tool. Such a row
+  counts when it is stricter than what is in force. An "allow" written another way never makes anything looser.
+- For every other server a "never" or a "confirm" counts however it is written; an "allow" is read exactly, as before.
+- Two rows that are one tool: the product's door refuses the file ("two tool rows ... are one tool written in two ways"),
+  and the in-process door takes the strictest row.
+- A row for a tool that the robot's own server does not have (`memory: recal`): the product's door refuses the file, the
+  in-process door ignores it, as before. A misspelt tool of an outside server cannot be known: the brain has no list.
+
+### Every way in which a decision or a text can differ from commit 3f1b5a0
+
+This list is for the recorded calls that are decided again.
+
+1. **R101, text only.** The PHONE text of a question, when more than 12 devices would be listed there by whole name and
+   id: 12 lines, those that are no comfort device first, and then "More devices, not named here: N" (Arabic: "أجهزة أخرى لم
+   تُذكر هنا بأسمائها: N"). With 12 or fewer the text is the same word for word. The spoken question never changes.
+2. **R101.** A file with over 1,000 money servers is refused (product's door).
+3. **R102, stricter.** A "never" or "confirm" row for an own tool in another spelling now counts, in both doors; so does a
+   "confirm" for any server in another spelling, and a row under `mcp__<server>`. The rule in the audit is then
+   `connector_never` or `confirm_sensitive`.
+4. **R102.** The product's door refuses a file with two spellings of one tool, or with a tool an own server does not have.
+   In-process, two spellings of one tool both get the strictest answer.
+5. **R103.** The product's door refuses a file with `devices` on a row that is no scene or group. When a file has several
+   mistakes, the reason that is named can be this one instead of a later one.
+6. **R104, stricter.** A call on a scene or a group with a member that needs the phone: the phone, where it was the crown.
+   This also holds for reading its state, when reading that member needs the phone.
+7. **R106, stricter.** After a refused reload: a cover the house's list does not bear out keeps the phone. The notice to the
+   owner about a refused reload names these blinds too.
+8. **R107, stricter.** A plug with "Baby's monitor", "Baby room monitor" (a word that begins with "baby" and "monitor") or
+   "cámara"/"camara" in its name needs the phone. As the name of an input, app or channel, one with "camara", with an 8 for
+   a b, or with small capitals that spell a camera word is not plain.
+9. **R107, looser, by the lead's decision.** A plug whose only sign of a camera is "Hikvision" or "Dahua" in its name is an
+   ordinary plug, unless the owner's `feeds` says otherwise. This is the only way in which something became looser.
+
+Nothing else differs in what was compared:
+
+| Set | Result |
+|---|---|
+| The 613 shapes | 613 of 613 the same; 578 run with no question, before and after |
+| The re-checker's six sets and one of scenes in scenes, 38,908 cases | 38,470 the same, 10 stricter (6 by R107, 4 by R104), 428 other text only (400 by R101, 28 by R103), 0 looser |
+| 2,800 plain calls | the same, every one |
+| The `[house]` line for every table of these sets | the same |
+
+### Other changes in the code
+
+- `RishaApp.reload_owner_files` is now a coroutine (`await`). A later link must await it.
+- `Policy.load_policy_folder` is now two halves: `prepare_policy_folder` (reads, changes nothing, any thread) and
+  `apply_policy_folder` (event loop; returns None when the table or the list changed in between: prepare again).
+  `Policy.replace_owner_table`, new in round 7 and called by nobody else, is gone.
+- `brain/risha_brain/house_index.py` is new: the table with what is looked up in it. A row changed in place drops it.
+- The frozen in-process methods keep their names, signatures and behaviour, but for points 3, 4, 6, 8 and 9 above.
+- Earlier tests changed: the reloads in `test_round7_house_step.py` and `test_round7_house_fix1.py` are awaited, and
+  "Hikvision" moved there from the camera names to the ordinary plugs (R107), with "Dahua plug" added.
+
+### Left open
+
+- The other open points of fix round 1 stay open.
+- Rows for tools of the robot's body in the owner's table are accepted and never read, as before.
+- Whoever builds `RishaApp` without `make_stack` still reads the files on the event loop, before it listens.
+- The camera words and makers are lists: a name on no list is caught only by the owner's `feeds` answer.
+
+### Results (all on this computer, 2026-12-22)
+
+| What | Result |
+|---|---|
+| Whole brain suite, private copy, final code, quiet machine | 3,442 passed, 0 failed in 1,596 s (3,374 at 3f1b5a0); in `run_all.sh` again 3,442 passed, in 1,460 s. No speed test missed |
+| New test file | 55 cases, all pass. On the code before the fix 39 of the 49 without the timing cases fail; the 10 others are the two of R105, where the code was right, and controls (what must stay as it is). The six timing cases were not run there; the first table above measures the same |
+| Planted faults, each alone in a throw-away copy | 40 plants, 40 caught. One was missed in the first run (what was worked out for one device list used for another); a test was added |
+| Set-up tests alone | 497 passed in 401 s |
+| Persona tests and character checks | 136 passed; `validate_expressions.py`, `check_skills.py`, `evals/run.py --validate` and `--selftest`, the r7b and r8 checks and `gen_expressions.py --check` pass |
+| `integration/run_all.sh`, one run | everything passed (protocol 334, persona 136, integration 76 and 76, cross-package 18, the differential test, the three brain-lost timing runs) but the brain test count in the documents, which is stale (known) |
+| `spec.json` (both), `limits.json` | unchanged (sha256 7c9fa276..., 9dc2e59b...) |
+| Paid model calls | none |
+
+One slip: a search for one word over the Python files under `persona/` was run once without leaving out the unseen sets. The
+ten lines it printed came from set r7 and from tests, none from the unseen sets. Every later search left them out.

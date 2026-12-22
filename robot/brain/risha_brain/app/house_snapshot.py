@@ -191,7 +191,11 @@ def store_snapshot(snapshot: Snapshot, path: Path, go_on=lambda: True):
 
 class HouseFetcher:
     def __init__(self, port: HousePort, path, *, clock, on_snapshot, on_event, period_s: float = MAX_PERIOD_S,
-                 deadline_s: float = DEADLINE_S):
+                 deadline_s: float = DEADLINE_S, prepare=None, fits=None):
+        """Fix round 2 (HOUSE-R101): with `prepare(snapshot, pause)`, what the policy makes of the list is worked out in the
+        fetch's own thread and given to on_snapshot(snapshot, ready); `fits(snapshot, ready)` false on the event loop: the
+        owner's table changed in between, so it is worked out again, in a thread again."""
+        self.prepare, self.fits = prepare, fits
         self.port, self.path, self.clock = port, Path(path), clock
         self.on_snapshot, self.on_event = on_snapshot, on_event
         self.period_s, self.deadline_s = min(float(period_s), MAX_PERIOD_S), float(deadline_s)
@@ -260,21 +264,41 @@ class HouseFetcher:
             why = str(e)
         except BaseException as e:  # noqa: BLE001 - whatever the port raises; never its text, which may hold a secret
             why = f"the house server failed ({e.__class__.__name__})"
+        self._hand_over(loop, turn, snapshot, why)
+
+    def _hand_over(self, loop, turn: int, snapshot: Snapshot | None, why: str):
+        """The end of the thread's work: what the policy makes of the list, then the event loop takes both."""
+        ready = None
+        if snapshot is not None and self.prepare is not None:
+            try:
+                ready = self.prepare(snapshot, lambda: time.sleep(0.0005))
+            except Exception as e:  # noqa: BLE001 - never without the list for that
+                log.error("house list: %s", type(e).__name__)
+                ready = False
         try:
-            loop.call_soon_threadsafe(self._done, turn, snapshot, why)
+            loop.call_soon_threadsafe(self._done, turn, snapshot, why, ready)
         except RuntimeError:                                    # the loop is closed
             pass
 
-    def _done(self, turn: int, snapshot: Snapshot | None, why: str):
+    def _done(self, turn: int, snapshot: Snapshot | None, why: str, ready=None):
         if turn != self._turn or not self._running:
             return
+        if snapshot is not None and ready is not False and self.fits is not None and not self.fits(snapshot, ready):
+            t = threading.Thread(target=self._hand_over, args=(self._loop, turn, snapshot, why), daemon=True,
+                                 name="house-devices")
+            self._threads.append(t)
+            try:
+                t.start()
+                return
+            except RuntimeError:                                # no thread to be had: the policy works it out as it goes
+                self._threads.remove(t)
         self._running = False
         self._turn += 1                                         # a late answer of this fetch is nobody's
         if self._deadline is not None:
             self._deadline.cancel()
             self._deadline = None
         if snapshot is not None:
-            self.on_snapshot(snapshot)
+            self.on_snapshot(snapshot, *([ready or None] if self.prepare is not None else []))
         self._note(snapshot is not None, why, len(snapshot.devices) if snapshot else None)
         if self._again:
             self._again = False

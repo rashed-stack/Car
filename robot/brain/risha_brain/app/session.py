@@ -230,6 +230,11 @@ def build_sdk_servers(defs: dict, handler_for: Callable, *, always_load: bool = 
     return out
 
 
+def policy_folder(config) -> Path:
+    """Where the owner's table and the house's device list are (revision C, Q17)."""
+    return Path(os.environ.get("RISHA_POLICY_DIR") or config.defaults.get("policy_dir") or POLICY_TABLE_DIR)
+
+
 def guest_open_skills(persona: Persona) -> set:
     """Names of the listed skills a guest may read (round 4, step 6): a shipped skill whose own header says
     `guest: open`. Everything else is closed to guests."""
@@ -303,7 +308,8 @@ class RishaApp:
                  config: AppConfig | None = None, persona: Persona | None = None, memory: MemoryBook | None = None,
                  tts=None, client_factory: Callable | None = None,
                  stall_s: float | None = None, clock=time.monotonic, wall=_dt.datetime.now,
-                 net_probe: Callable | None = None, notify_owner: Callable | None = None, house_port=None):
+                 net_probe: Callable | None = None, notify_owner: Callable | None = None, house_port=None,
+                 owner_files=None):
         self.body = body
         self.config = config or load_config()
         from . import skills as _skills
@@ -323,6 +329,8 @@ class RishaApp:
             self.policy.confirm = self._confirm
         self.policy.on_unlock_changed = self._unlock_changed        # round 7, house step fix round 1 (U7-08)
         self.state_dir = Path(self.config.state_dir)
+        self._reload_lock = asyncio.Lock()
+        self._owner_files = owner_files           # Policy.prepare_policy_folder's, of the start (HOUSE-R101)
         self._owner_file_notices: list = []       # round 7 (decision 5): kept until notify_owner is set, below
         self._table_owner_name: str | None = None
         self._list_not_stored_told = False
@@ -332,7 +340,8 @@ class RishaApp:
             if house_port is not None:
                 self.house_fetcher = HouseFetcher(
                     house_port, self.policy_dir / SNAPSHOT_FILE, clock=self.policy.clock,
-                    on_snapshot=self.policy.set_house_snapshot, on_event=self._house_list_event)
+                    on_snapshot=self.policy.set_house_snapshot, on_event=self._house_list_event,
+                    prepare=self.policy.prepare_house_snapshot, fits=self.policy.fits_house_snapshot)
         self.reflex = reflex
         if reflex is not None:
             reflex.voice = self.policy.speech_voice       # quiet hours lower reflex speech too (B10)
@@ -491,12 +500,15 @@ class RishaApp:
                 log.exception("audit tidy failed")
         # revision C (Q17): the owner's table is setupd's file under /var/lib/risha/policy, readable but not
         # writable by the brain's own user; a file the brain could write is refused and the defaults stay
-        self.policy_dir = Path(os.environ.get("RISHA_POLICY_DIR") or d.get("policy_dir") or POLICY_TABLE_DIR)
-        self._load_owner_files()
+        self.policy_dir = policy_folder(self.config)
+        ready, self._owner_files = self._owner_files, None        # read beside the loop by make_stack, or read here
+        self._load_owner_files(self.policy.apply_policy_folder(ready) if ready is not None else None)
 
-    def _load_owner_files(self) -> dict:
-        """Round 7 (decision 5): the policy folder as it is now takes the place of what was read before."""
-        out = self.policy.load_policy_folder(self.policy_dir, keep_snapshot=self.house_fetcher is not None)
+    def _load_owner_files(self, out: dict | None = None) -> dict:
+        """Round 7 (decision 5): the policy folder as it is now takes the place of what was read before: read here, or, `out`,
+        already in force (make_stack at the start, reload_owner_files)."""
+        if out is None:
+            out = self.policy.load_policy_folder(self.policy_dir, keep_snapshot=self.house_fetcher is not None)
         # fix round 1 (U7-05): what the notice says is true at a start (built-in rules alone) and at a reload (the stricter
         # rows of the last good file stay)
         rules = ("I use my built-in rules: I ask you about every house device and about every tool I have no rule of my "
@@ -505,7 +517,8 @@ class RishaApp:
                 ("table", "owner_table_refused", "I can't use the file with your house and tool settings ({why}), so "
                  "none of it applies. " + (
                      "The settings before it are gone too, except the strictest ones: the tools you marked never or ask, "
-                     "your shops and banks, and the plugs that may feed a camera stay as they were. For the rest "
+                     "your shops and banks, the plugs that may feed a camera and the blinds that your house does not "
+                     "confirm stay as they were. For the rest "
                      if out.get("kept") else "What it marks as never, or as a shop, I can't know until it is repaired. ")
                  + rules),
                 ("snapshot", "house_devices_refused", "I can't use the stored list of your house's devices ({why}), so "
@@ -545,11 +558,19 @@ class RishaApp:
             except Exception:  # noqa: BLE001
                 log.exception("owner notice failed")
 
-    def reload_owner_files(self) -> dict:
+    async def reload_owner_files(self) -> dict:
         """Round 7 (decision 5): read the owner's table and the house's device list again (the later link calls this after
-        a save), and ask the house server for a new list. What was in force is replaced, never merged. Returns
-        Policy.load_policy_folder's report."""
-        out = self._load_owner_files()
+        a save), and ask the house server for a new list. What was in force is replaced, never merged, and stays in force
+        until the new one is ready. Returns Policy.load_policy_folder's report. Fix round 2 (HOUSE-R101): the files are
+        read, checked and worked out in a thread; the event loop only puts the finished table in force."""
+        async with self._reload_lock:
+            out = None
+            while out is None:                    # None: the house's list changed meanwhile, so it is prepared anew
+                ready = await asyncio.to_thread(self.policy.prepare_policy_folder, self.policy_dir,
+                                                keep_snapshot=self.house_fetcher is not None,
+                                                pause=lambda: time.sleep(0.0005))
+                out = self.policy.apply_policy_folder(ready)
+            self._load_owner_files(out)
         self._send_owner_file_notices()
         self.emit("owner_files_reloaded", table=out["table"], snapshot=out["snapshot"])
         if self.house_fetcher is not None:

@@ -2,7 +2,7 @@
 files of the policy folder as the brain reads them, and what the house server's own devices answer to.
 
 The policy folder is setupd's: until the set-up page exists its files are written by hand. So every check the page would
-make is made here, and a file that fails one is refused WHOLE: none of its rows applies (Policy.replace_owner_table).
+make is made here, and a file that fails one is refused WHOLE: none of its rows applies (Policy.prepare_policy_folder).
 
   <policy folder>/connectors.json              the owner's table (written by setup, never writable by the brain)
   <policy folder>/snapshot/house_devices.json  the house server's device list, written by the brain's own fetcher
@@ -40,6 +40,7 @@ MAX_SCENE_LEVELS = 4                   # a scene in a scene in a scene in a scen
 MAX_TABLE_BYTES = 750_000
 MAX_NAMES_ALL = 250                    # names of inputs, apps and channels (NAME_LISTS) in the whole file
 MAX_TOOL_ROWS = 5000                   # of all servers
+MAX_MONEY_SERVERS = 1000               # fix round 2 (HOUSE-R101)
 SNAPSHOT_MAX_AGE_S = 24 * 3600.0       # N2: an older device list gives the strict reading
 SNAPSHOT_AHEAD_S = 300.0               # a list "from the future" (a clock set back) is not trusted either
 
@@ -77,6 +78,74 @@ def server_fold(name) -> str:
     """Fix round 1 (U7-06): a server's name as tool names are made: every run of signs that are no Latin letter or digit
     is one underscore; case and outer underscores do not count. A name with no Latin letter or digit folds to ""."""
     return re.sub(r"[^a-z0-9]+", "_", str(name).lower()).strip("_")
+
+
+@lru_cache(maxsize=4)
+def money_folds(marked: frozenset) -> frozenset:
+    """The servers the owner marked as a shop or a bank, folded; one marked as "mcp__bank" is the server "bank" too."""
+    out = {server_fold(m) for m in marked}
+    return frozenset(out | {m[len("mcp_"):] for m in out if m.startswith("mcp_")})
+
+
+# Fix round 2 (HOUSE-R102): the tool rows are compared folded when a table is loaded.
+_STRICTNESS = {"allow": 0, "confirm": 1, "never": 2}
+
+
+def own_tools() -> dict:
+    """{server: its tools} of the robot's own servers, the tools the brain knows by name."""
+    from .tool_motion import OWN_SERVERS, declarations
+    return {srv: tuple(declarations()["servers"].get(srv, ())) for srv in OWN_SERVERS}
+
+
+def own_name(srv: str, tool: str) -> tuple[str, str | None] | None:
+    """(the robot's own server, its tool or None: no tool of it) that a tool row means, however it is written ("Memory",
+    "mcp__memory", "Recall", "mcp__memory__recall"); None for a row of any other server."""
+    s = server_fold(srv).removeprefix("mcp_")
+    known = own_tools().get(s)
+    if known is None:
+        return None
+    t = server_fold(tool).removeprefix("mcp_").removeprefix(s + "_")
+    return s, next((k for k in known if server_fold(k) == t), None)
+
+
+def _same_name(text: str) -> str:
+    """Two names that are one name to a reader: any case, spaces and signs; the letters of every alphabet count."""
+    return re.sub(r"[\W_]+", "_", str(text).casefold()).strip("_") or str(text)
+
+
+def _row_name(srv: str, tool: str) -> tuple[str, str]:
+    own = own_name(srv, tool)
+    return own if own and own[1] else (_same_name(srv).removeprefix("mcp_"), _same_name(tool))
+
+
+def strictest_spelling(servers: dict) -> dict:
+    """The in-process door: of several rows of one file that are the same tool written in several ways, each gets the
+    strictest answer among them. Rows written once stay as they are."""
+    groups: dict[tuple, list] = {}
+    for srv, tools in servers.items():
+        for tool in tools:
+            groups.setdefault(_row_name(srv, tool), []).append((srv, tool))
+    out = {srv: dict(tools) for srv, tools in servers.items()}
+    for rows in groups.values():
+        if len(rows) > 1:
+            most = max((servers[s][t] for s, t in rows), key=_STRICTNESS.get)
+            for s, t in rows:
+                out[s][t] = most
+    return out
+
+
+def lay_own_rows(in_force: dict, servers: dict):
+    """A row for one of the robot's own tools that is written another way ("Memory": {"Recall": "never"}) counts for that
+    tool when it is stricter than what is in force: such a spelling never makes anything looser, as an allow of any other
+    server is read exactly (U7-06)."""
+    for srv, tools in servers.items():
+        for tool, v in tools.items():
+            own = own_name(srv, tool)
+            if own is None or own[1] is None or own == (srv, tool):
+                continue
+            row = in_force.setdefault(own[0], {})
+            if _STRICTNESS[v] > _STRICTNESS.get(row.get(own[1]), 0 if own[1] in row else 1):
+                row[own[1]] = v
 
 
 def servers_of_tool(tool_name: str) -> set:
@@ -184,10 +253,12 @@ def check_answers(entity: str, row: dict, where: str = "a device row"):
         raise Refused(f"{FOOTAGE_KEY} in {where} is not true or false")
 
 
-def _money_servers(data: dict) -> frozenset:
+def _money_servers(data: dict, most: int | None = None) -> frozenset:
     ms = data.get("money_servers", [])
     if not isinstance(ms, list) or not all(isinstance(x, str) and x.strip() for x in ms):
         raise Refused("money_servers is not a list of names")
+    if most is not None and len(ms) > most:
+        raise Refused(f"money_servers has more than {most} names")
     return frozenset(x.strip().lower() for x in ms)
 
 
@@ -247,7 +318,7 @@ def _servers(servers) -> dict:
         raise Refused("servers is not a table of tool rows")
     if sum(map(len, servers.values())) > MAX_TOOL_ROWS or len(servers) > MAX_TOOL_ROWS:
         raise Refused("more tool rows than the brain reads")
-    out = {}
+    out, seen, rows = {}, {}, 0
     for n, (srv, tools) in enumerate(servers.items(), 1):
         if srv in _NEVER_A_TOOL:
             raise Refused(f"{srv} among the servers, where it is not read")
@@ -258,6 +329,12 @@ def _servers(servers) -> dict:
                 raise Refused(f"{tool} among the tool rows of server {n}, where it is not read")
             if not isinstance(v, str) or v not in ("allow", "confirm", "never"):
                 raise Refused(f"a tool row of server {n} is not allow, confirm or never")
+            own = own_name(srv, tool)
+            if own is not None and own[1] is None:           # HOUSE-R102: misspelt, until proven otherwise
+                raise Refused(f"a tool row of server {n} names no tool that the robot's own {own[0]} has")
+            first = seen.setdefault(_row_name(srv, tool), n)
+            if first != n or len(seen) != (rows := rows + 1):
+                raise Refused(f"two tool rows (server {first} and server {n}) are one tool written in two ways")
         out[srv] = dict(tools)
     return out
 
@@ -266,7 +343,7 @@ def parse_table(data: dict, locked) -> OwnerTable:
     """The whole table, checked, or Refused. `locked(entity, row)`: the policy's own test of a device that is security
     whatever its row says."""
     _only_keys(data, TOP_KEYS, "at the top of the file")
-    out = OwnerTable(money_servers=_money_servers(data))
+    out = OwnerTable(money_servers=_money_servers(data, MAX_MONEY_SERVERS))
     out.servers = _servers(data.get("servers", {}))
     house = data.get("house", {})
     if not isinstance(house, dict):
@@ -288,6 +365,8 @@ def parse_table(data: dict, locked) -> OwnerTable:
                 raise Refused(f"{k} in {where} is not a text of at most {MAX_TEXT} signs")
         devs = row.get("devices")
         if devs is not None:
+            if house_rule.domain_of(e) not in house_rule.COLLECTIONS:           # fix round 2 (HOUSE-R103)
+                raise Refused(f"devices in {where}, which is no scene or group, where it is not read")
             if not isinstance(devs, list) or len(devs) > MAX_MEMBERS or not all(isinstance(d, str) for d in devs):
                 raise Refused(f"devices in {where} is not a list of at most {MAX_MEMBERS} device ids")
             members += len(devs)

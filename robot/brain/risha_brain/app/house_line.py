@@ -21,6 +21,7 @@ import re
 import time
 
 from .. import owner_files
+from ..house_index import HouseTable
 
 HOUSE_TOOL = "mcp__homeassistant__turn_on"      # the probe call: what deciding one device's comfort call would see
 MAX_LISTED = 30
@@ -155,13 +156,19 @@ class HouseLine:
         self._known_key = None
 
     def known(self, policy) -> dict | None:
-        """The rows worked out by warm(), when they still hold for this table, device list and time."""
+        """The rows worked out when the table was loaded (HOUSE-R101) or by warm(), when they still hold for this table,
+        device list and time."""
+        ready = policy._known("usable") if hasattr(policy, "_known") else None
+        if ready is not None:
+            return ready
         if self._known_key is None or self._known_key != (self.rows_key(policy), self._digest(policy)):
             return None
         return self._known
 
     @staticmethod
     def _digest(policy) -> str:
+        if isinstance(getattr(policy, "house_table", None), HouseTable):     # it counts its own changes (HOUSE-R101)
+            return f"{id(policy.house_table)}.{policy.house_table.version}"
         table = json.dumps(getattr(policy, "house_table", None) or {}, sort_keys=True, ensure_ascii=False, default=str)
         return hashlib.sha256(table.encode("utf-8", "backslashreplace")).hexdigest()
 

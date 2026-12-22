@@ -17,6 +17,7 @@ addresses, device words and the person's own text are data, never translated.
 """
 from __future__ import annotations
 
+import bisect
 import re
 import unicodedata
 from functools import lru_cache
@@ -170,6 +171,8 @@ TEXT: dict[str, tuple[str, str]] = {
     "phone_to": ("To: {who}", "إلى: {who}"),
     "phone_text": ("Full text: {text}", "النص كاملًا: {text}"),
     "phone_device": ("Device {entity}: {name}", "الجهاز {entity}: {name}"),      # round 7: the whole name
+    # the house step, fix round 2 (HOUSE-R101): after PHONE_DEVICES of those lines, how many more there would be
+    "phone_devices_more": ("More devices, not named here: {n}", "أجهزة أخرى لم تُذكر هنا بأسمائها: {n}"),
     # fix round (M09): the reason is written in English for engineers; the Arabic label says so
     "phone_reason": ("Why I ask: {reason}", "سبب السؤال (بالإنجليزية): {reason}"),
     # fix round (M02): every argument of the call, by name and value
@@ -291,6 +294,8 @@ AR_LATIN_WORDS = 4
 # round 7 (decision 15; fix round 1, N11): the warning form's length for device names of up to NAME_CHARS characters.
 # Naming the right device comes first (N8): a whole name said because its short form is another row's may go over it
 WARNING_WORDS = 30
+# the house step, fix round 2 (HOUSE-R101): at most this many lines with a device's whole name on the phone
+PHONE_DEVICES = 12
 # an entry that needs another word of the tool name, so that no verb is promised that the tool does not do
 # ("remove_from_cart" is not "add to the cart", "delete_event" is not "create an event")
 NEEDS_WORD = {"cart": {"add", "put"}, "event": {"create", "add", "new", "schedule", "invite"}}
@@ -488,12 +493,7 @@ def _entities(args: dict) -> list[str]:
             for x in v:
                 walk(x, depth + 1, key)
     walk(args or {})
-    out = []
-    for s in texts:
-        for m in _ENTITY.finditer(s):
-            if m.group(0) not in out:
-                out.append(m.group(0))
-    return out
+    return list(dict.fromkeys(m.group(0) for s in texts for m in _ENTITY.finditer(s)))
 
 
 def _named_entity(args: dict, names: dict | None) -> str | None:
@@ -965,12 +965,124 @@ def _dress(entity: str, name: str, kind: str, lang: str, bare: bool, own: bool) 
     return ar_word, name
 
 
-def _points_elsewhere(short: str, full: str, others: set) -> bool:
+class _Forms:
+    """Folded forms of names, sorted, each with the row (or the area) it belongs to: a question looks one up instead of
+    walking the table (fix round 2 of the house step, HOUSE-R101)."""
+
+    __slots__ = ("sorted",)
+
+    def __init__(self, pairs):
+        self.sorted = sorted(set(pairs))
+
+    def owned(self, text: str, whole: bool, but) -> bool:
+        """A form of somebody not in `but` is this text (`whole`), or begins with it."""
+        at = bisect.bisect_left(self.sorted, (text,))
+        while at < len(self.sorted):
+            form, owner = self.sorted[at]
+            if form != text if whole else not form.startswith(text):
+                return False
+            if owner not in but:
+                return True
+            at += 1
+        return False
+
+
+def _points_elsewhere(short: str, full: str, lists, but) -> bool:
     """The short form is another name, or the beginning of one (at a word boundary; anywhere when the short form was
-    itself cut inside a word)."""
+    itself cut inside a word). `lists`: the _Forms of the names; `but`: whose names do not count."""
     f = _fold_name(short)
+    if not f:
+        return any(x.owned("", False, but) for x in lists)
     in_word = short.split()[-1] not in full.split()
-    return any(o == f or not f or o.startswith(f if in_word else f + " ") for o in others)
+    return any(x.owned(f, True, but) or x.owned(f if in_word else f + " ", False, but) for x in lists)
+
+
+class _Names:
+    """The names of the rows as one kind of question says them: `whole` {folded whole name: rows}, `forms[words]` the
+    whole and the short names together, `starts` the whole names alone."""
+
+    __slots__ = ("whole", "forms", "starts")
+
+    def __init__(self, names, words, said=None, pause=None):
+        self.whole: dict[str, list] = {}
+        fulls, usual, shorter = [], [], {w: [] for w in words if w != AR_LATIN_WORDS}
+        for n, (e, row) in enumerate((names or {}).items()):
+            if pause and n % 25 == 0:
+                pause()
+            own = bool(isinstance(row, dict) and str(row.get("name") or "").strip())
+
+            def folds(x):
+                return {_fold_name(x), _fold_name(said(e, x, own))} if said else {_fold_name(x)}
+            for nm in _row_names(e, row):
+                for f in folds(nm):
+                    fulls.append((f, e))
+                    self.whole.setdefault(f, []).append(e)
+                usual += [(f, e) for f in folds(spoken_name(nm))]
+                for w, out in shorter.items():
+                    out += [(f, e) for f in folds(spoken_name(nm, w))]
+        base = _Forms(fulls + usual)
+        self.forms = {w: [base] + ([_Forms(shorter[w])] if w in shorter else []) for w in words}
+        self.starts = _Forms([(f + " ", e) for f, e in fulls])
+
+
+class Spoken:
+    """What the text of a question needs of the owner's table. Of a HouseTable it is built whole by the loader's thread
+    (build); of any other dict each part is worked out where a question first needs it, for that question alone."""
+
+    WORDS = (AR_LATIN_WORDS, AR_LATIN_WORDS - 1)
+
+    def __init__(self, names):
+        self.names = names or {}
+        self._parts: dict = {}
+
+    @staticmethod
+    def of(names) -> "Spoken":
+        return getattr(names, "spoken", None) or Spoken(names)
+
+    def build(self, pause=None) -> "Spoken":
+        for lang, bare, kind in (("en", False, ""), ("en", False, "camera"), ("en", True, "script"), ("en", True, "scene"),
+                                 ("en", True, "automation"), ("ar", False, "")):
+            self.dressed(kind, lang, bare, pause)
+        self.plain(pause)
+        self.areas()
+        for e in self.names:
+            self.phone(e)
+        return self
+
+    def dressed(self, kind: str, lang: str, bare: bool, pause=None) -> _Names:
+        """The names with the words this question adds to them or leaves out (_dress): it hangs on no more than this."""
+        key = ("ar",) if lang == "ar" else ("en", kind if kind == "camera" or bare and kind in _BARE_KINDS else "")
+        if key not in self._parts:
+            self._parts[key] = _Names(self.names, self.WORDS, lambda e, x, own: _dress(e, x, kind, lang, bare, own)[1], pause)
+        return self._parts[key]
+
+    def plain(self, pause=None) -> _Names:
+        if "plain" not in self._parts:
+            self._parts["plain"] = _Names(self.names, self.WORDS, None, pause)
+        return self._parts["plain"]
+
+    def areas(self) -> dict:
+        if "areas" not in self._parts:
+            rooms = {" ".join(str(r.get("area") or "").split()) for r in self.names.values() if isinstance(r, dict)} - {""}
+            self._parts["areas"] = {w: [_Forms((_fold_name(x), _fold_name(a)) for a in rooms
+                                               for x in (a, spoken_name(a), spoken_name(a, w)))] for w in self.WORDS}
+        return self._parts["areas"]
+
+    def phone(self, entity: str) -> tuple[str, bool, bool]:
+        """(the row's whole name, the phone always shows it, only when the question does not hold it): it is shortened in
+        speech, or (N8) another row has the same name."""
+        row = self.names.get(entity) or {}
+        full = " ".join(str(row.get("name") or "").split())
+        if not full:
+            return "", False, False
+        phones = self._parts.setdefault("phone", {})
+        if entity not in phones:
+            twin = any(x != entity for x in self.plain().whole.get(_fold_name(full), ()))
+            phones[entity] = (full, spoken_name(full) != full or twin, spoken_name(full, AR_LATIN_WORDS - 1) != full)
+        return phones[entity]
+
+
+_BARE_KINDS = ("script", "scene", "automation")
 
 
 def _name_to_say(entity: str | None, full: str, kind: str, lang: str, bare: bool, own: bool, names: dict | None,
@@ -982,28 +1094,18 @@ def _name_to_say(entity: str | None, full: str, kind: str, lang: str, bare: bool
     def said(e, name, is_own):
         return _dress(e, name, kind, lang, bare, is_own) if e else ("", name)
 
-    short_others, others, by_name = set(), set(), {}
-    for e, row in (names or {}).items():
-        if e == entity:
-            continue
-        is_own = bool(isinstance(row, dict) and str(row.get("name") or "").strip())
-        for nm in _row_names(e, row):
-            for f in {_fold_name(nm), _fold_name(said(e, nm, is_own)[1])}:
-                others.add(f)
-                by_name.setdefault(f, []).append(e)
-            for sh in {spoken_name(nm), spoken_name(nm, max_words)}:
-                short_others |= {_fold_name(sh), _fold_name(said(e, sh, is_own)[1])}
+    rows = Spoken.of(names).dressed(kind, lang, bare)
 
     def free(sh):
         name = said(entity, sh, own)[1]
-        return not any(_points_elsewhere(x, full if x == sh else name, others | short_others) for x in {sh, name})
+        return not any(_points_elsewhere(x, full if x == sh else name, rows.forms[max_words], (entity,)) for x in {sh, name})
 
     usual, sh = spoken_name(full), spoken_name(full, max_words)
     # a name whose usual short form is another row's is said whole, never cut shorter still
     if sh != full and (usual == full or free(usual)) and (sh == usual or free(sh)):
         return *said(entity, sh, own), []
     ar_word, name = said(entity, full, own)
-    return ar_word, name, by_name.get(_fold_name(name), []) if entity else []
+    return ar_word, name, [e for e in rows.whole.get(_fold_name(name), ()) if e != entity] if entity else []
 
 
 def _area_to_say(full: str, names: dict | None, max_words: int = AR_LATIN_WORDS) -> str:
@@ -1012,11 +1114,9 @@ def _area_to_say(full: str, names: dict | None, max_words: int = AR_LATIN_WORDS)
     sh = spoken_name(full, max_words)
     if sh == full:
         return full
-    others = {" ".join(str(r.get("area") or "").split()) for r in (names or {}).values() if isinstance(r, dict)}
-    others = {a for a in others if a and _fold_name(a) != _fold_name(full)}
-    folded = {_fold_name(x) for a in others for x in (a, spoken_name(a), spoken_name(a, max_words))}
+    folded = Spoken.of(names).areas()[max_words]
     usual = spoken_name(full)
-    return full if any(x != full and _points_elsewhere(x, full, folded) for x in (usual, sh)) else sh
+    return full if any(x != full and _points_elsewhere(x, full, folded, (_fold_name(full),)) for x in (usual, sh)) else sh
 
 
 def _undo_of(kind: str) -> str:
@@ -1093,9 +1193,10 @@ def device_phrase(args: dict, kind: str, lang: str, names: dict | None, bare: bo
 
 def _short_beside_id(entity: str, full: str, twins: list, names: dict | None, max_words: int) -> str:
     sh = spoken_name(full, max_words)
-    others = {_fold_name(x) for e, row in (names or {}).items() if e != entity and e not in twins
-              for n in _row_names(e, row) for x in (n, spoken_name(n), spoken_name(n, max_words))}
-    return full if sh != full and _points_elsewhere(sh, full, others) else sh
+    if sh == full:
+        return sh
+    others = Spoken.of(names).plain().forms[max_words]
+    return full if _points_elsewhere(sh, full, others, {entity, *twins}) else sh
 
 
 def _area_words(area, lang: str, names: dict | None, max_words: int) -> str:
@@ -1119,7 +1220,8 @@ def _room_tells_apart(entity: str, name: str, twins: list, names: dict | None, l
     area = names[entity]["area"]
     said = [_fold_name(t("device_in_room", lang, device=name, area=a)) + " "
             for a in (area, _area_words(area, lang, names, AR_LATIN_WORDS))]
-    return not any((_fold_name(n) + " ").startswith(x) for e, row in names.items() for n in _row_names(e, row) for x in said)
+    starts = Spoken.of(names).plain().starts
+    return not any(starts.owned(x, False, ()) for x in said)
 
 
 def undo_clause(undo: str, lang: str, undo_days: int, has_recipients: bool) -> str:
@@ -1319,15 +1421,19 @@ def confirm_phone_text(req, question: str, lang: str = "en", timeout_s: float | 
         lines.append(t("phone_arg", lang, field=str(k), value=_phone_value(v)))
     ents = _entities(args)
     if req.tool_name.startswith("mcp__") and house_rule.is_house_call(req.tool_name, args, house_patterns()):
-        ents += [e for e in house_rule.read_call(_short, args, names).devices if e not in ents]   # named by name (N8)
+        named = set(ents)
+        ents += [e for e in house_rule.read_call(_short, args, names).devices if e not in named]   # named by name (N8)
+    # shortened in speech, or (fix round 1, N8) another row's name too: the entity id tells which one it is
+    spoken, whole = Spoken.of(names), []
     for e in ents:
-        full = " ".join(str(((names or {}).get(e) or {}).get("name") or "").split())
-        # shortened in speech, or (fix round 1, N8) another row's name too: the entity id tells which one it is
-        twin = any(x != e and _fold_name(full) in [_fold_name(n) for n in _row_names(x, r)]
-                   for x, r in (names or {}).items())
-        if full and (spoken_name(full) != full or twin
-                     or (spoken_name(full, AR_LATIN_WORDS - 1) != full and full not in question)):
-            lines.append(t("phone_device", lang, entity=e, name=full))
+        full, always, unless_said = spoken.phone(e)
+        if always or (unless_said and full not in question):
+            whole.append((e, full))
+    if len(whole) > PHONE_DEVICES:      # HOUSE-R101: a fixed number of lines, whatever is no comfort device first
+        whole.sort(key=lambda x: _row_comfort(x[0], names))
+    lines += [t("phone_device", lang, entity=e, name=full) for e, full in whole[:PHONE_DEVICES]]
+    if len(whole) > PHONE_DEVICES:
+        lines.append(t("phone_devices_more", lang, n=len(whole) - PHONE_DEVICES))
     if getattr(req, "reason", ""):
         lines.append(t("phone_reason", lang, reason=req.reason))
     if timeout_s:

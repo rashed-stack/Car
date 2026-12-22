@@ -25,11 +25,12 @@ import os
 import re
 import time
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from .paths import load_data, load_spec
 from . import house_rule, owner_files
+from .house_index import HouseTable
 
 log = logging.getLogger("risha.policy")
 
@@ -579,6 +580,65 @@ class SpendMeter:
         return self.state != "capped"
 
 
+class HouseFacts:
+    """Fix round 2 (HOUSE-R101): each row's class and the other answers that hang on the owner's table and the house's
+    device list alone, worked out by the policy's own readings when one of the two is loaded, in the loader's thread. They
+    count only while exactly that table, unchanged, and that list are in force; else each answer is worked out live."""
+
+    __slots__ = ("table", "version", "snapshot", "fresh", "stale")
+
+    def __init__(self, view: "Policy", pause=None):
+        self.table, self.version, self.snapshot = view.house_table, view.house_table.version, view.house_snapshot
+        view._facts = None
+        self.fresh = self.stale = None
+        if self.snapshot is not None:
+            view.clock = lambda: self.snapshot.taken_at
+            self.fresh = self._work_out(view, pause)
+        view.clock = lambda: (self.snapshot.taken_at if self.snapshot else 0.0) + 2 * owner_files.SNAPSHOT_MAX_AGE_S
+        self.stale = self._work_out(view, pause)
+
+    @staticmethod
+    def _work_out(view: "Policy", pause) -> dict:
+        out = {"class": {}, "camera": {}, "unborne": {}, "words": {}}
+        seen: dict = {}
+        for n, e in enumerate(view.house_table):
+            if pause and n % 25 == 0:
+                pause()
+            out["class"][e] = view.entity_class(e, 0, seen)
+            out["camera"][e] = view._feeds_camera(e)
+            out["unborne"][e] = view._row_not_borne_out(e)
+            out["words"][e] = view._row_words_ok(e)
+        out["inputs"] = view._camera_inputs()
+        if pause:         # the rows of the [house] line too, in a thread alone: at the start HouseLine.warm does it in steps
+            from .app.house_line import _usable          # (the app package imports this module)
+            out["usable"] = {}
+            for n, (e, row) in enumerate(view.house_table.items()):
+                if n % 25 == 0:
+                    pause()
+                out["usable"][e] = _usable(view, e, row)
+        return out
+
+    def fits(self, policy: "Policy") -> bool:
+        return (self.table is policy.house_table and self.version == self.table.version
+                and self.snapshot is policy.house_snapshot and policy.from_policy_folder)
+
+
+@dataclass
+class PreparedFiles:
+    """The policy folder read, checked and worked out (Policy.prepare_policy_folder), ready to be put in force."""
+    report: dict
+    audits: list                          # (kind, fields) for the audit log, in order
+    table: owner_files.OwnerTable | None  # None: the one in force stays
+    kept: frozenset
+    servers: dict | None
+    folded: tuple | None
+    from_folder: bool
+    keep_snapshot: bool
+    snapshot: owner_files.Snapshot | None
+    facts: HouseFacts | None
+    was: tuple                            # the table and the list in force when this was begun
+
+
 class Policy:
     def __init__(self, *, devices=None, config: dict | None = None, audit: AuditLog | None = None,
                  confirm=None, clock=time.time, spend: SpendMeter | None = None, mode: str = "product",
@@ -609,6 +669,9 @@ class Policy:
         # fix round 1 (U7-08): called (with why) when the unlock ended or its holder changed; the app answers its open
         # question with no
         self.on_unlock_changed = None
+        # fix round 2 (HOUSE-R101): what was worked out of the table and the device list in force when they were loaded
+        self._facts: HouseFacts | None = None
+        self._folded_tools: tuple | None = None           # (the tool rows in force, how many, folded; see _by_fold)
         self.known_rows = None            # the app's rows of a large table, worked out before the turn (U7-02)
         self.from_policy_folder = False                   # N2: the table came from the policy folder (the product)
         self.house_snapshot: owner_files.Snapshot | None = None    # the house server's own device list (decision 14)
@@ -887,8 +950,9 @@ class Policy:
             self.audit.record("owner_table_refused", path=str(path), why=why)
             return False, why if isinstance(e, owner_files.Refused) else "unreadable"
         servers = self.config.setdefault("connectors", {}).setdefault("servers", {})
-        for srv, tools in rows.items():
+        for srv, tools in owner_files.strictest_spelling(rows).items():
             servers.setdefault(srv, {}).update(tools)
+        owner_files.lay_own_rows(servers, rows)
         self.house_table, self.money_servers = house, money
         if isinstance(extra.get("guests_may_use_comfort"), bool):
             self.guest_house_allowed = extra["guests_may_use_comfort"]
@@ -912,16 +976,22 @@ class Policy:
                 if v == "never" and default != "never" or v == "confirm" and default in (None, "allow"):
                     servers.setdefault(srv, {})[tool] = v
                     kept.add((srv, tool))
+        # (fix round 2, HOUSE-R106: and a row read stricter than its words because the house's list does not bear it out)
         house = {e: {"class": "security", "feeds": "camera_or_recorder"} for e in self.house_table
-                 if self._feeds_camera(e) or e.split(".", 1)[0] in house_rule.PLAIN_SWITCH_DOMAINS
-                 and not self._row_words_ok(e)}
+                 if self._feeds_camera(e) or self._row_not_borne_out(e)
+                 or e.split(".", 1)[0] in house_rule.PLAIN_SWITCH_DOMAINS and not self._row_words_ok(e)}
         return owner_files.OwnerTable(servers=servers, house=house, money_servers=self.money_servers), frozenset(kept)
 
-    def _use_table(self, table: owner_files.OwnerTable, kept: frozenset = frozenset()):
+    def _all_servers(self, table: owner_files.OwnerTable) -> dict:
         servers = copy.deepcopy(self._default_servers)
         for srv, tools in table.servers.items():
             servers.setdefault(srv, {}).update(tools)
+        owner_files.lay_own_rows(servers, table.servers)
+        return servers
+
+    def _use_table(self, table: owner_files.OwnerTable, kept: frozenset, servers: dict, folded: tuple):
         self.config.setdefault("connectors", {})["servers"] = servers
+        self._folded_tools = folded
         self.house_table = table.house
         self.guest_house_allowed = GUEST_HOUSE_CONTROLS_DEFAULT if table.guests is None else table.guests
         self.owner_name = table.owner_name
@@ -935,38 +1005,20 @@ class Policy:
         self.files_epoch += 1
         self._grants.clear()
 
-    def replace_owner_table(self, path: str | Path) -> tuple[bool, str]:
-        """Read the owner's table and put it in the place of the one in force: a row, a server or a switch that is no
-        longer in the file is gone. A refused file applies none of its rows: the defaults, and at a reload the rows of
-        the last good table that are stricter than the defaults (fix round 1, U7-05). ANY error in reading the file is
-        a refusal (U7-04)."""
+    def _read_owner_table(self, path: str | Path) -> tuple[owner_files.OwnerTable | None, str]:
+        """(the table of this file, "") or (None, why it is refused). ANY error in reading the file is a refusal (U7-04)."""
         overridden = "table_file_ok" in vars(self)        # the evaluation passes over the owner check on purpose
         ok, why = self.table_file_ok(path)
-        table = None
         if ok:
             try:
-                table = owner_files.parse_table(owner_files.read_json(path, check_owner=not overridden),
-                                                self._locked_security)
+                return owner_files.parse_table(owner_files.read_json(path, check_owner=not overridden),
+                                               self._locked_security), ""
             except owner_files.Refused as e:
                 why = str(e)
             except Exception as e:  # noqa: BLE001
                 log.error("owner table: %s", type(e).__name__)
                 why = f"unreadable ({type(e).__name__})"
-        if table is None:
-            self._refuse_table(path, why)
-            return False, why
-        self._use_table(table)
-        self.audit.record("owner_table_loaded", path=str(path), rows=len(self.house_table),
-                          names_ignored=sum(len(v) for v in self.ignored_plain_names().values()) or None)
-        return True, ""
-
-    def _refuse_table(self, path, why: str):
-        kept, tools = owner_files.OwnerTable(), frozenset()
-        if self.from_policy_folder:                      # a reload: a table of the folder is in force
-            kept, tools = self._stricter_rows()
-        self._use_table(kept, tools)
-        self.audit.record("owner_table_refused", path=str(path), why=why,
-                          kept=len(tools) + len(kept.house) + len(kept.money_servers) or None)
+        return None, why
 
     @staticmethod
     def _is_there(path) -> tuple[bool, str]:
@@ -980,52 +1032,127 @@ class Policy:
             return True, f"the brain may not look at it ({type(e).__name__})"
 
     def load_policy_folder(self, folder: str | Path, *, keep_snapshot: bool = False) -> dict:
-        """The product's start and its reload: the owner's table and the house's device list of the policy folder.
-        {"table": "loaded" | "refused" | "absent", "table_why", "snapshot": the same, "snapshot_why"}.
-        `keep_snapshot`: a device list already in force stays (the brain's own fetcher holds the newest, and reading a
-        large one back would hold the event loop); its age still counts."""
+        """The product's start: the owner's table and the house's device list of the policy folder, put in the place of
+        what was in force. {"table": "loaded" | "refused" | "absent", "table_why", "snapshot": the same, "snapshot_why"}.
+        `keep_snapshot`: a device list already in force stays (the brain's own fetcher holds the newest); its age still
+        counts. While the brain runs, the two halves are called apart, the first in a thread (fix round 2, HOUSE-R101:
+        RishaApp.reload_owner_files)."""
+        return self.apply_policy_folder(self.prepare_policy_folder(folder, keep_snapshot=keep_snapshot))
+
+    def prepare_policy_folder(self, folder: str | Path, *, keep_snapshot: bool = False, pause=None) -> PreparedFiles:
+        """The long half: read, check and work out. Changes nothing, so it may run beside the event loop. `pause()` is
+        called every few rows: a thread gives the interpreter back there. A reload REPLACES: a row, a server or a switch
+        that is no longer in the file is gone. A refused file applies none of its rows: the defaults, and at a reload the
+        rows of the last good table that are stricter than the defaults (fix round 1, U7-05)."""
         folder = Path(folder)
+        was = (self.house_table, self.house_snapshot)
         out = {"table": "absent", "table_why": "", "snapshot": "absent", "snapshot_why": "", "kept": 0}
         table, snap = folder / owner_files.TABLE_FILE, folder / owner_files.SNAPSHOT_FILE
         linked = "the policy folder is a link" if os.path.islink(folder) else ""       # fix round 1 (U7-12)
         there, why = (True, linked) if linked else self._is_there(table)
-        if why:
-            self._refuse_table(table, why)
-            out.update(table="refused", table_why=why)
-        elif there:
-            ok, out["table_why"] = self.replace_owner_table(table)
-            out["table"] = "loaded" if ok else "refused"
-        else:
-            if self.from_policy_folder:                   # it was there before: its rows are gone with it
-                self._use_table(owner_files.OwnerTable())
-            self.audit.record("owner_table_absent", path=str(table))
-        if out["table"] != "absent":
-            self.from_policy_folder = True
-        if out["table"] == "refused":
-            out["kept"] = len(self._kept_rows) + len(self.house_table) + len(self.money_servers)
-        if keep_snapshot and self.house_snapshot is not None:
-            out["snapshot"] = "loaded"
-            return out
-        new = None
-        there, why = (True, linked) if linked else self._is_there(snap)
+        new, tools, audits = None, frozenset(), []
         if there:
-            try:
-                if why:
-                    raise owner_files.Refused(why)
-                new = owner_files.Snapshot.from_json(owner_files.read_json(snap, writer="brain"))
-                out["snapshot"] = "loaded"
-            except Exception as e:  # noqa: BLE001 - whatever is wrong with it: no list (the strict reading)
-                why = str(e) if isinstance(e, owner_files.Refused) else f"unreadable ({type(e).__name__})"
-                out.update(snapshot="refused", snapshot_why=why)
-                self.audit.record("house_devices_refused", path=str(snap), why=why)
-        self.set_house_snapshot(new)
-        return out
+            if not why:
+                new, why = self._read_owner_table(table)
+            out.update(table="loaded" if new else "refused", table_why=why)
+            if new is None:
+                new = owner_files.OwnerTable()
+                if self.from_policy_folder:                   # a reload: a table of the folder is in force
+                    new, tools = self._stricter_rows()
+                out["kept"] = len(tools) + len(new.house) + len(new.money_servers)
+                audits.append(("owner_table_refused", dict(path=str(table), why=why, kept=out["kept"] or None)))
+        else:
+            if self.from_policy_folder:                       # it was there before: its rows are gone with it
+                new = owner_files.OwnerTable()
+            audits.append(("owner_table_absent", dict(path=str(table))))
+        keep = keep_snapshot and self.house_snapshot is not None
+        snapshot = self.house_snapshot if keep else None
+        if keep:
+            out["snapshot"] = "loaded"
+        else:
+            there, why = (True, linked) if linked else self._is_there(snap)
+            if there:
+                try:
+                    if why:
+                        raise owner_files.Refused(why)
+                    snapshot = owner_files.Snapshot.from_json(owner_files.read_json(snap, writer="brain"))
+                    out["snapshot"] = "loaded"
+                except Exception as e:  # noqa: BLE001 - whatever is wrong with it: no list (the strict reading)
+                    why = str(e) if isinstance(e, owner_files.Refused) else f"unreadable ({type(e).__name__})"
+                    out.update(snapshot="refused", snapshot_why=why)
+                    audits.append(("house_devices_refused", dict(path=str(snap), why=why)))
+        servers = folded = None
+        from_folder = self.from_policy_folder or out["table"] != "absent"
+        rows = self.house_table
+        if new is not None:
+            rows = new.house = self._indexed(new.house, pause)
+            servers = self._all_servers(new)
+            folded = self._fold_tools(servers)
+        facts = self._work_out(rows, snapshot, from_folder, pause)
+        if out["table"] == "loaded":
+            ignored = sum(len(v) for v in self._view(rows, snapshot, from_folder).ignored_plain_names().values())
+            audits.insert(0, ("owner_table_loaded", dict(path=str(table), rows=len(rows), names_ignored=ignored or None)))
+        return PreparedFiles(out, audits, new, tools, servers, folded, from_folder, keep, snapshot, facts, was)
 
-    def set_house_snapshot(self, snapshot: owner_files.Snapshot | None):
+    def apply_policy_folder(self, ready: PreparedFiles) -> dict | None:
+        """The short half, on the event loop: put it in force. None, and nothing is changed, when the table or the device
+        list in force is no longer the one it was prepared beside: prepare again."""
+        if ready.was[0] is not self.house_table or ready.was[1] is not self.house_snapshot:
+            return None
+        if ready.table is not None:
+            self._use_table(ready.table, ready.kept, ready.servers, ready.folded)
+        self.from_policy_folder = ready.from_folder
+        for kind, fields in ready.audits:
+            self.audit.record(kind, **fields)
+        if ready.keep_snapshot:
+            self._facts = ready.facts
+        else:
+            self.set_house_snapshot(ready.snapshot, ready.facts)
+        return ready.report
+
+    @staticmethod
+    def _indexed(rows: dict, pause=None) -> HouseTable:
+        """The rows as the product holds them, with what the readings and the questions look up in them."""
+        from .app.confirm_text import Spoken         # (the app package imports this module)
+        table = HouseTable(rows)
+        table.build()
+        return table.build(Spoken(table).build(pause))
+
+    def _view(self, table: dict, snapshot, from_folder: bool) -> "Policy":
+        """This policy as it reads another table and another device list. Only asked, never told anything."""
+        view = copy.copy(self)
+        view.house_table, view.house_snapshot, view.from_policy_folder = table, snapshot, from_folder
+        return view
+
+    def _work_out(self, table: dict, snapshot, from_folder: bool, pause=None) -> HouseFacts | None:
+        if not from_folder or not isinstance(table, HouseTable):
+            return None
+        return HouseFacts(self._view(table, snapshot, True), pause)
+
+    def prepare_house_snapshot(self, snapshot: owner_files.Snapshot, pause=None) -> HouseFacts | None:
+        """For the fetcher's thread: what the table in force makes of a new device list."""
+        return self._work_out(self.house_table, snapshot, self.from_policy_folder, pause)
+
+    def fits_house_snapshot(self, snapshot, facts: HouseFacts | None) -> bool:
+        """False when the table changed since prepare_house_snapshot: prepare again."""
+        if not self.from_policy_folder or not isinstance(self.house_table, HouseTable):
+            return True
+        return facts is not None and facts.table is self.house_table and facts.version == self.house_table.version \
+            and facts.snapshot is snapshot
+
+    def set_house_snapshot(self, snapshot: owner_files.Snapshot | None, facts: HouseFacts | None = None):
         """The house server's device list now in force (None: the strict reading of N2)."""
-        old, self.house_snapshot = self.house_snapshot, snapshot
+        old, self.house_snapshot, self._facts = self.house_snapshot, snapshot, facts
         if (old.devices if old else None) != (snapshot.devices if snapshot else None):
             self._files_changed()
+
+    def _known(self, what: str) -> dict | None:
+        """What was worked out of the table and the device list in force, for this moment; None: work it out."""
+        f = self._facts
+        if f is None or not f.fits(self):
+            return None
+        now = f.fresh if f.fresh is not None and owner_files.snapshot_fresh(self.house_snapshot, self.clock()) else f.stale
+        return now.get(what) if now else None
 
     def house_names(self) -> owner_files.HouseNames | None:
         """N2: what a name in a call reaches on the house server; None for a table loaded in-process with no policy
@@ -1049,27 +1176,48 @@ class Policy:
             parts = tool_name.split("__")
             server, tool = (parts[1], parts[-1]) if len(parts) >= 3 else ("", parts[-1])
             here = (t.get("servers", {}).get(server) or {}).get(tool)
-            if here is None and self._never_by_another_spelling(tool_name, t.get("servers", {})):
-                return "never"
-            return here
+            return here if here is not None else self._by_fold(tool_name)
         return t.get("builtin", {}).get(tool_name)
 
-    @staticmethod
-    def _never_by_another_spelling(tool_name: str, servers: dict) -> bool:
+    def _by_fold(self, tool_name: str) -> str | None:
         """Fix round 1 (U7-06): a "never" row counts however its server's and its tool's names are written ("Big Bank" is
-        mcp__Big_Bank__ in a tool's name), when no row is written exactly like the tool. Only "never": an allow or a
-        confirm is read exactly, as before."""
+        mcp__Big_Bank__ in a tool's name), when no row is written exactly like the tool. Fix round 2 (HOUSE-R102): a
+        "confirm" too, and a server written "mcp__bank". An allow is read exactly, as before."""
+        servers = (self.config.get("connectors") or {}).get("servers") or {}
+        f = self._folded_tools
+        if f is None or f[0] is not servers or f[1] != self._tool_rows(servers):
+            f = self._fold_tools(servers)
         whole = owner_files.server_fold(tool_name[len("mcp__"):])
-        return any(v == "never" and whole == owner_files.server_fold(f"{srv}__{tool}")
-                   for srv, tools in servers.items() if isinstance(tools, dict) for tool, v in tools.items())
+        return f[2].get(whole)
+
+    @staticmethod
+    def _tool_rows(servers: dict) -> int:
+        return sum(len(tools) for tools in servers.values() if isinstance(tools, dict))
+
+    @staticmethod
+    def _fold_tools(servers: dict) -> tuple:
+        out: dict[str, str] = {}
+        for srv, tools in servers.items():
+            for tool, v in tools.items() if isinstance(tools, dict) else ():
+                if v in ("never", "confirm"):
+                    whole = owner_files.server_fold(f"{srv}__{tool}")
+                    for w in {whole, whole.removeprefix("mcp_")}:
+                        if out.get(w) != "never":
+                            out[w] = v
+        return servers, Policy._tool_rows(servers), out
+
+    def _exact_row(self, tool_name: str) -> bool:
+        """The owner's table has a row written exactly like this tool."""
+        parts = tool_name.split("__")
+        servers = (self.config.get("connectors") or {}).get("servers") or {}
+        return len(parts) >= 3 and parts[-1] in (servers.get(parts[1]) or {})
 
     def _money_server(self, tool_name: str) -> bool:
         """The owner marked the server of this tool as a shop, a bank or a payment service, however its name is
         written (fix round 1, U7-06)."""
         if not self.money_servers or not tool_name.startswith("mcp__"):
             return False
-        marked = {owner_files.server_fold(m) for m in self.money_servers}
-        marked |= {m[len("mcp_"):] for m in marked if m.startswith("mcp_")}       # marked as "mcp__bank"
+        marked = owner_files.money_folds(self.money_servers)
         return bool(marked & owner_files.servers_of_tool(tool_name))
 
     def _secret_touch(self, tool_input: dict) -> bool:
@@ -1123,6 +1271,9 @@ class Policy:
         """Round 7 (decision 11): the owner said that this plug feeds a camera or a recorder; or (R01) nobody has said
         that it feeds a lamp or another comfort device, and its id or a name of it holds a camera word, joined to
         other words or not."""
+        known = self._known("camera")
+        if known is not None and entity in known:
+            return known[entity]
         row = self.house_table.get(entity) or {}
         feeds = row.get("feeds")
         if feeds == "camera_or_recorder":
@@ -1153,6 +1304,9 @@ class Policy:
         return bool(kind) and self._locked_security(entity, {"device_class": kind})
 
     def _row_not_borne_out(self, entity: str) -> bool:
+        known = self._known("unborne")
+        if known is not None and entity in known:
+            return known[entity]
         return str((self.house_table.get(entity) or {}).get("class", "")).lower() == "comfort" \
             and self._list_says_security(entity)
 
@@ -1164,6 +1318,9 @@ class Policy:
 
     def entity_class(self, entity: str, _depth: int = 0, _seen: dict | None = None) -> str:
         """'comfort', 'security' or 'unclassed' for one Home Assistant entity, from the owner's table."""
+        known = self._known("class") if _depth == 0 and _seen is None else None
+        if known is not None and entity in known:
+            return known[entity]
         seen = {} if _seen is None else _seen            # fix round 1 (U7-02): each device once at each depth
         if (entity, _depth) not in seen:
             seen[entity, _depth] = self._entity_class(entity, _depth, seen)
@@ -1412,13 +1569,43 @@ class Policy:
             return "phone"     # fix round 1 (H7-02): the owner's row says comfort and the house's list does not
         by, _why = house_rule.confirm_by(reading, self.entity_class, self._house_plain_words(texts),
                                          self.house_table, self._row_words_ok)
+        if by != "phone" and self._member_needs_phone(reading, texts):
+            return "phone"     # fix round 2 (HOUSE-R104): a scene or a group asks for no less than any device in it
         return by
+
+    def _all_members(self, entities) -> list:
+        """Every device in these scenes and groups, by the owner's rows and by the house's fresh list, at any depth."""
+        out: dict = {}
+        todo, begun = list(entities), set()
+        while todo:
+            e = todo.pop()
+            if e in begun:
+                continue
+            begun.add(e)
+            own, listed = self._members(e, self.house_table.get(e) or {})
+            for d in own + listed:
+                out[d] = None
+                todo.append(d)
+        return list(out)
+
+    def _member_needs_phone(self, reading, texts: list) -> bool:
+        """HOUSE-R104: what is done to these scenes and groups needs the phone when it is done to one device in them."""
+        members = self._all_members(reading.devices)
+        if not members:
+            return False
+        alone, plain = replace(reading, domains=[]), self._house_plain_words(texts)
+        return any(self._feeds_camera(e) or self._row_not_borne_out(e) or self.entity_class(e) != "comfort"
+                   and not house_rule.entity_on_list(alone, e, plain_words_ok=plain and self._row_words_ok(e))
+                   for e in members)
 
     def _row_words_ok(self, entity: str) -> bool:
         """Rule (e), fix round 3 (W07): False when the row's own entity id, name or area holds a word of the spec's
         security class (house_line.SECURITY_WORDS, the list the [house] line already leaves such rows out by: it
         holds cctv, cam and the Arabic words): a plug named "Porch CCTV power" feeds a camera, and switching it off
         needs the paired phone."""
+        known = self._known("words")
+        if known is not None and entity in known:
+            return known[entity]
         from .app.house_line import _security_hint
         row = self.house_table.get(entity) or {}
         # fix round 8 (S04, the lead's decision): the camera words (house_rule.CAMERA_SOURCE_WORDS, English and Arabic,
@@ -1441,6 +1628,9 @@ class Policy:
 
     def _camera_inputs(self) -> set:
         """Every name the owner marked as a camera's on ANY player, folded (fix round 1, H7-05)."""
+        known = self._known("inputs")
+        if known is not None:
+            return known
         return {house_rule.camera_fold(n) for row in self.house_table.values() for n in row.get("camera_sources") or ()
                 if isinstance(n, str)}
 
@@ -1670,8 +1860,9 @@ class Policy:
             # ...) is in its full name (server part and tool part) or its arguments. A reading of names only: the
             # brain cannot know what an unknown connector does; the owner's table is where it gets its class.
             # (a "confirm" kept after a refused reload must not ask for less than no row at all: U7-05)
+            # (nor may a "confirm" row that is written another way: HOUSE-R102)
             if tool_name.startswith("mcp__") and (
-                    table is None or (tool_name.split("__")[1], short) in self._kept_rows) \
+                    table is None or not self._exact_row(tool_name) or (tool_name.split("__")[1], short) in self._kept_rows) \
                     and self.outside_phone_words(tool_name, tool_input):
                 by = "phone"
             if table == "confirm" or sensitive:

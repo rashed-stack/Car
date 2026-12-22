@@ -328,12 +328,12 @@ def test_u7_05_what_the_owner_is_told_is_true(tmp_path, folder):
         app.notify_owner = lambda kind, text: told.append(text)
         app.policy_dir = folder
         write(folder, "{")
-        app.reload_owner_files()                                 # as at a start: no table before it
+        await app.reload_owner_files()                                 # as at a start: no table before it
         assert "I can't know until it is repaired" in told[-1] and "stay as they were" not in told[-1]
         write(folder, STRICT)
-        app.reload_owner_files()
+        await app.reload_owner_files()
         write(folder, "{")
-        app.reload_owner_files()
+        await app.reload_owner_files()
         assert "stay as they were" in told[-1] and "marked never" in told[-1]
         for text in told:                                        # untrue: the brain's own tools are not asked about
             assert "about every tool." not in text and "I have no rule of my own for" in text
@@ -528,7 +528,7 @@ def test_u7_10_the_fetchers_report_reaches_that_notice(tmp_path):
         assert told == ["house_devices_not_stored"] and s.policy.house_snapshot is not None
         # U7-11: a reload asks the house again
         n = s.app.house_fetcher.port.asked.count("get_states")
-        s.app.reload_owner_files()
+        await s.app.reload_owner_files()
         await wait_for(lambda: s.app.house_fetcher.port.asked.count("get_states") > n)
         await s.close()
     asyncio.run(go())
@@ -775,7 +775,7 @@ def test_h7_05_a_camera_s_input_on_one_player_is_plain_on_none():
 @pytest.mark.parametrize("name", ["Kamera", "\u0643\u0627\u0645\u064a\u0631\u0627 \u0627\u0644\u0628\u0627\u0628",
                                   "\u0645\u0642\u0628\u0633 \u0643\u064e\u0627\u0645\u064a\u0631\u0627", "\u06a9\u0627\u0645\u06cc\u0631\u0627",
                                   "Arlo plug", "Blue Iris PC", "Reolink", "Baby monitor", "C4mera", "babymonitor_plug", "Porch cam",
-                                  "UniFi Protect", "Eufy Security", "Tapo camera", "Kasa cam 2", "Hikvision", "Recorder NVR"])
+                                  "UniFi Protect", "Eufy Security", "Tapo camera", "Kasa cam 2", "Recorder NVR"])
 def test_h7_06_a_plug_named_like_a_camera_in_either_language(name):
     rows = {**ROWS, "switch.x1": {"class": "comfort", "name": name}}
     assert decide("turn_off", {"entity_id": "switch.x1"}, rows) == PHONE
@@ -787,6 +787,7 @@ def test_h7_06_a_plug_named_like_a_camera_in_either_language(name):
 @pytest.mark.parametrize("name", ["Ring light", "Blink lamp", "Nest of tables", "Canary lamp", "Carlo's lamp", "Heater",
                                   "Tapo P100", "Kasa plug", "Tuya plug 3", "Smart Life plug", "SmartLife heater", "UniFi switch",
                                   "Ubiquiti router", "monitor plug", "Desk monitor", "Heart monitor", "Wyze plug", "Eufy lamp",
+                                  "Hikvision", "Dahua plug",          # fix round 2, HOUSE-R107: they make plugs too
                                   "\u0645\u0635\u0628\u0627\u062d \u0627\u0644\u0645\u0643\u062a\u0628"])
 def test_h7_06_ordinary_words_are_no_camera(name):
     rows = {**ROWS, "switch.x1": {"class": "comfort", "name": name}}

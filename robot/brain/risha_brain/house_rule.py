@@ -642,8 +642,10 @@ def _camera_word(text: str) -> bool:
 # R01 of round 6: the long camera words, matched anywhere in a plug's squeezed id or name. The house system joins a
 # device's name into a lower-case id ("FrontDoorCam plug" -> "frontdoorcam_plug"), so a joined word is no whole word.
 # Fix round 1 (H7-04, H7-06): kamera, monitor (a baby monitor) and rtsp, for a declared name and for R01 alike.
-LONG_CAMERA_WORDS = ("camera", "cctv", "nvr", "dvr", "ipcam", "webcam", "doorbell", "kamera", "monitor", "rtsp")
-# N20: for a plug (R01) the bare word "monitor" is a screen; only the phrase "baby monitor", joined or not, counts
+LONG_CAMERA_WORDS = ("camera", "cctv", "nvr", "dvr", "ipcam", "webcam", "doorbell", "kamera", "camara", "monitor", "rtsp")
+# (Fix round 2, HOUSE-R107: camara, as Spanish writes a camera.)
+# N20: for a plug (R01) the bare word "monitor" is a screen; only the phrase "baby monitor", joined or not, counts, and
+# (HOUSE-R107) a word that begins with "baby" beside it: "Baby's monitor", "Baby room monitor" (plug_feeds_camera)
 PLUG_CAMERA_WORDS = tuple(w for w in LONG_CAMERA_WORDS if w != "monitor") + ("babymonitor",)
 # The short word "cam" counts only at the END of a part of the name ("frontdoorcam", "porchcam2"): the first of the four
 # attempts of round 6's ninth review holds none of the long words.
@@ -657,8 +659,8 @@ _ARABIC_FORMS = str.maketrans({
     "\u06a9": "\u0643", "\u06aa": "\u0643", "\u06af": "\u0643", "\u06cc": "\u064a", "\u0649": "\u064a", "\u06d2": "\u064a",
     "\u0671": "\u0627", "\u0629": "\u0647", "\u06c1": "\u0647", "\u06be": "\u0647", "\u06d5": "\u0647", "\u06c3": "\u0647",
     "\u0640": None})
-# Digits written for the letter they look like ("C4mera", "R1ng"); "1" stands for i and for l
-_LOOK_ALIKES = tuple(str.maketrans({"4": "a", "1": one, "0": "o", "3": "e", "5": "s", "7": "t"}) for one in "il")
+# Digits written for the letter they look like ("C4mera", "R1ng", "8link"); "1" stands for i and for l
+_LOOK_ALIKES = tuple(str.maketrans({"8": "b", "4": "a", "1": one, "0": "o", "3": "e", "5": "s", "7": "t"}) for one in "il")
 
 
 class _FoldedLetters(dict):
@@ -678,6 +680,9 @@ class _FoldedLetters(dict):
             c = None
         else:
             c = _ARABIC_FORMS.get(code, c)
+            small = unicodedata.name(c, "").removeprefix("LATIN LETTER SMALL CAPITAL ") if c else ""
+            if len(small) == 1:                  # a small capital "c" is a "c" (HOUSE-R107); NFKD leaves it
+                c = small.lower()
         if c is not None and self.squash and not c.isalnum():
             c = None
         self[code] = c
@@ -765,13 +770,14 @@ CAMERA_APP_NAMES = tuple(dict.fromkeys((
 # camera.
 CAMERA_ONLY, ALSO_PLUGS, ORDINARY_WORD = "camera only", "also plugs", "an ordinary word, or too short"
 MAKER_MARKS = {
-    **dict.fromkeys(("agentdvr", "annke", "arlo", "blueiris", "dahua", "doorbird", "eufysecurity", "frigate", "frigatenvr",
-                     "gdmss", "hikconnect", "hikvision", "ispy", "ivms", "lorex", "motioneye", "reolink", "scrypted",
+    **dict.fromkeys(("agentdvr", "annke", "arlo", "blueiris", "doorbird", "eufysecurity", "frigate", "frigatenvr",
+                     "gdmss", "hikconnect", "ispy", "ivms", "lorex", "motioneye", "reolink", "scrypted",
                      "shinobi", "simplisafe", "surveillancestation", "unifiprotect", "v380", "vivotek", "xmeye", "ycc365",
                      "zoneminder"), CAMERA_ONLY),
-    # plugs, bulbs, heating or network gear under the same name, or it may be so
-    **dict.fromkeys(("amcrest", "eufy", "ezviz", "foscam", "imou", "kasa", "netatmo", "smartlife", "swann", "tapo", "tuya",
-                     "ubiquiti", "unifi", "wyze"), ALSO_PLUGS),
+    # plugs, bulbs, heating or network gear under the same name, or it may be so (HOUSE-R107: Dahua's ICS1-W2 and
+    # Hikvision's DS-PSP1-WE are plugs)
+    **dict.fromkeys(("amcrest", "dahua", "eufy", "ezviz", "foscam", "hikvision", "imou", "kasa",
+                     "netatmo", "smartlife", "swann", "tapo", "tuya", "ubiquiti", "unifi", "wyze"), ALSO_PLUGS),
     # a ring light, a blinking light, a nest of tables, a canary lamp
     **dict.fromkeys(("ring", "blink", "nest", "canary", "yi"), ORDINARY_WORD),
 }
@@ -785,6 +791,8 @@ def plug_feeds_camera(text) -> bool:
         return True
     for t in _spellings(text):
         ws = [w for w in re.split(r"[\W_]+", t) if w]
+        if "monitor" in "".join(ws) and any(w.startswith(("baby", "babies")) for w in ws):
+            return True
         ws += [w.rstrip("0123456789") for w in ws]
         if any(w in _PLUG_MAKERS for w in ws) or any(a + b in _PLUG_MAKERS for a, b in zip(ws, ws[1:])):
             return True
@@ -992,7 +1000,8 @@ class Reading:
     @property
     def devices(self) -> list:
         """Every device the call may reach: the entity ids, then the rows a name or area matched."""
-        return self.entities + [c for c in self.candidates if c not in self.entities]
+        named = set(self.entities)
+        return self.entities + [c for c in self.candidates if c not in named]
 
     @property
     def domain_filter(self) -> list:
@@ -1007,6 +1016,9 @@ class Reading:
 def row_names(want: str, table: dict) -> list:
     """The rows whose own name is `want` (any case, trimmed)."""
     w = str(want).strip().lower()
+    index = getattr(table, "names", None)        # a table of the policy folder: worked out when it was loaded (R101)
+    if index is not None:
+        return list(index.by_name.get(w, ())) if w else []
     return [e for e, row in (table or {}).items() if isinstance(row, dict) and w
             and str(row.get("name", "")).strip().lower() == w]
 
@@ -1022,7 +1034,8 @@ def name_or_area(want: str, table: dict, key: str) -> tuple[list, bool]:
     by_name = row_names(want, table)
     if not by_name:
         return by_area, bool(by_area)
-    return by_name + [e for e in by_area if e not in by_name], False
+    named = set(by_name)
+    return by_name + [e for e in by_area if e not in named], False
 
 
 def resolve_name(raw: str, table: dict, key: str, house=None, assistant: bool = False) -> tuple[list, bool, str]:
@@ -1045,6 +1058,9 @@ def resolve_name(raw: str, table: dict, key: str, house=None, assistant: bool = 
 
 def is_area(want: str, table: dict) -> bool:
     w = str(want).strip().lower()
+    index = getattr(table, "names", None)
+    if index is not None:
+        return bool(w) and w in index.by_area
     return bool(w) and any(isinstance(row, dict) and str(row.get("area", "")).strip().lower() == w
                            for row in (table or {}).values())
 
@@ -1055,6 +1071,13 @@ def area_reach(areas, domains, table: dict) -> tuple[list, list]:
     rows of those domains. Devices the table does not hold are not in it: see policy.house_class."""
     want = {str(a).strip().lower() for a in areas}
     exact, reach = [], []
+    index = getattr(table, "names", None)
+    if index is not None:
+        exact = [e for a in sorted(want) for e in (index.by_area.get(a, ()) if a else index.no_area)
+                 if not domains or domain_of(e) in domains]
+        exact = sorted(exact) if len(want) > 1 else exact
+        rest = [] if "" in want else [e for e in index.no_area if not domains or domain_of(e) in domains]
+        return exact, sorted(exact + rest) if rest else list(exact)
     for e, row in sorted((table or {}).items()):
         row = row if isinstance(row, dict) else {}
         if domains and domain_of(e) not in domains:
@@ -1232,9 +1255,8 @@ def read_call(short: str, args, table: dict | None = None, *, require_rows: bool
             r.doubt = r.doubt or doubt
             if area_here:
                 r.areas.append(want)
-            for e in rows:
-                if e not in r.candidates:
-                    r.candidates.append(e)
+            seen = set(r.candidates)
+            r.candidates.extend(e for e in rows if e not in seen)
             if area_here or len(rows) != 1:
                 r.unresolved = True
                 r.unmatched = r.unmatched or not area_here

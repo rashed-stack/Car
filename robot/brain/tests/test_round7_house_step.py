@@ -342,14 +342,14 @@ def test_reload_tells_the_owner_and_keeps_the_name_that_guards_the_notes(tmp_pat
         app.notify_owner = lambda kind, text: told.append((kind, text))
         app.policy_dir = folder
         write(folder, FULL)
-        assert app.reload_owner_files()["table"] == "loaded" and not told
+        assert (await app.reload_owner_files())["table"] == "loaded" and not told
         assert "owner a" in app.memory.owner_names
         write(folder, "{")
-        assert app.reload_owner_files()["table"] == "refused"
+        assert (await app.reload_owner_files())["table"] == "refused"
         assert told[0][0] == "owner_table_refused" and "none of it applies" in told[0][1]
         assert pol.owner_name is None and "owner a" in app.memory.owner_names
         write(folder, {**FULL, "owner_name": "Owner B"})
-        app.reload_owner_files()
+        await app.reload_owner_files()
         assert "owner b" in app.memory.owner_names and "owner a" not in app.memory.owner_names
     with_app(tmp_path, body)
 

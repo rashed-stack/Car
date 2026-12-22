@@ -44,7 +44,7 @@ round 7. Where this note differs from the sections below (2.3, 3.5, 4.2.4 and th
 11. **R01** also takes a part of a name that ENDS in "cam" ("frontdoorcam"): the first of the four attempts of round
    6 holds none of the seven long words.
 12. **The product's doors in the brain** for the later link: `RishaApp.answer_question(question, allow, phone)`,
-   `RishaApp.reload_owner_files()` and `Policy.unlock_from_phone(phone)`. `phone_answer(allow)` has no id to check: it
+   `RishaApp.reload_owner_files()` (a coroutine since fix round 2, 2026-12-22: await it) and `Policy.unlock_from_phone(phone)`. `phone_answer(allow)` has no id to check: it
    stays for the console, the tests and the evaluation, and the link must never call it. The rule for a crown hold
    that began before the question (DS03) belongs to the link's stage and is not built.
 13. **Refused rows.** The brain itself refuses a table with a forbidden move, whole (4.2.1), since no page checks it.
@@ -404,7 +404,7 @@ the_data_root` wraps `os.open`, `os.replace` and `os.mkdir` and fails on any oth
 | Path under `/var/lib/risha` | Owner:group, mode | Format | Writer | Reader |
 |---|---|---|---|---|
 | `policy/` | setup:risha 0750 | folder | setupd (made at start) | mindd |
-| `policy/connectors.json` (+ `.prev`) | setup:risha 0640 | JSON, the brain's format (2.3.1) | setupd, atomic, previous kept | mindd (`Policy.load_owner_table` / `replace_owner_table`) |
+| `policy/connectors.json` (+ `.prev`) | setup:risha 0640 | JSON, the brain's format (2.3.1) | setupd, atomic, previous kept | mindd (`Policy.load_policy_folder`) |
 | `policy/history/connectors.<UTC yyyymmddThhmmssZ>.<n>.json` | setup:setup 0600 in 0700 | the table as saved | setupd at every save; EVERY version kept until a factory reset (spec `stored`: "every change keeps the previous version"; the files are a few kilobytes; DC08) | setupd (the page's version list) |
 | `policy/house_devices.json` (S2) | setup:risha 0640 | `{"gen": n, "taken_at": iso, "devices": [{"entity_id","name","area","aliases":[...]}]}` (aliases: every alias the house server lists for the entity; DC03) | setupd at each house save or refresh, before the table (1.5) | mindd (decision 14) |
 | `policy/owner_settings.json` (S3) | setup:risha 0640 | `{"retention": {"journal_days", "forgotten_note_undo_days", "audit_days"}}` | setupd | mindd, setupd |
@@ -987,7 +987,7 @@ S1 verbs:
 | `lock` | `phone` | `ok` | none | `Policy.lock()`; bridge clears holder |
 | `question` | `phone` | the pending question (`question, phone_text, confirm_by, lang, expires, left_s`) or null | `phone` is the holder and the policy is unlocked | the bridge's copy of the last `confirm_asked` event |
 | `answer` | `question, allow, phone` | `ok` | `allow` is JSON true or false (else `bad_args`); a question is pending; `question` equals its id (else `stale_question`); `phone` is the holder (else `not_holder`); `Policy.role == "owner"` (else `not_unlocked`) | `RishaApp.phone_answer(allow, question=..., phone=...)` |
-| `reload` | `phone, what: ["table"]` (S2 adds `"house_devices"`, S3 `"settings"`, `"skills"`, `"servers"`) | `loaded: {what: bool}, why` | FRESH(phone) as mindd knows it | `Policy.replace_owner_table(path)` (3.5) and the S2/S3 readers |
+| `reload` | `phone, what: ["table"]` (S2 adds `"house_devices"`, S3 `"settings"`, `"skills"`, `"servers"`) | `loaded: {what: bool}, why` | FRESH(phone) as mindd knows it | `await RishaApp.reload_owner_files()` (3.5, dated note) and the S2/S3 readers |
 | `setup_ring` | `on, seconds` (0 = until cleared), `kind`: `"ring"` (pairing, the default) or `"frame"` (the set-up frame without the ring: the idle fingerprint, a presence request, "pairing closed", a sign; DS02, DS14) and, for `"frame"`, `text` (one of a closed list of set-up texts, by key) | `ok` | `on`: no question pending (else `question_pending`) | `eyes.clear_show()` then `eyes.setup_ring(True, kind=..., text=...)`; the bridge records `ring_until` and `layer_up_at` (the monotonic time the layer went up, used by 3.4) |
 | `show_code` | `code, seconds` | `ok` | ring up (else `ring_not_up`); code is 6 digits | `eyes.setup_code(code, seconds)` (LEFT eye). The code goes nowhere else: no event, no audit field, no speech |
 | `show_fingerprint` | `text, seconds` | `ok` | the set-up layer up (ring or frame) | `eyes.setup_fingerprint(text, seconds)` (RIGHT eye, always inside the set-up frame; DS14) |
@@ -1060,6 +1060,13 @@ Brain changes (in `app/session.py`, after the MIND lane's work is committed):
 - The bridge forwards `asked` with the id; `answer` carries it back. A late or wrong id approves nothing.
 
 ### 3.5 The reload of the owner table (decision 5)
+
+**Dated note, 2026-12-22 (fix round 2 of the house step, HOUSE-R101 to R103).** Reading a large table on the event loop held a
+stop back. `Policy.replace_owner_table` below is therefore gone. `Policy.prepare_policy_folder` reads, checks and works
+out both files in a thread, and `Policy.apply_policy_folder` puts the result in force on the event loop;
+`RishaApp.reload_owner_files()` does both and must be awaited. The rules (1) to (4) below hold as written. Also refused
+whole: a tool row that no own server of the robot has, two rows that are one tool in two spellings, and `devices` on a row
+that is no scene or group. See `ROUND-7-SETUP.md`, "The house step, brain side: fix round 2".
 
 Brain changes in `policy.py`:
 

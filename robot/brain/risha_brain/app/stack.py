@@ -13,7 +13,7 @@ from ..reflex import Reflexes
 from ..tools import ToolBox
 from ..virtual_mcu import VirtualMCUServer, World
 from .config import load_config
-from .session import RishaApp, guest_safe_policy_config
+from .session import RishaApp, guest_safe_policy_config, policy_folder
 
 DESK = dict(table=(-300.0, 900.0, -400.0, 400.0), pad=(-150.0, 250.0))
 
@@ -126,7 +126,12 @@ async def make_stack(*, world: World | None = None, crest: str = "up", tts=None,
     toolbox = ToolBox(body, policy, reflex=reflex,
                       skills_dir=str(config.skills_dirs[0]) if config.skills_dirs else None)
     reflex.toolbox = toolbox
-    app = RishaApp(body, policy=policy, reflex=reflex, toolbox=toolbox, config=config, tts=tts,
+    # HOUSE-R101: a large owner's table is read and worked out beside the loop, which carries the heartbeat already
+    import asyncio
+    import time
+    owner_files = await asyncio.to_thread(policy.prepare_policy_folder, policy_folder(config),
+                                          pause=lambda: time.sleep(0.0005))
+    app = RishaApp(body, policy=policy, owner_files=owner_files, reflex=reflex, toolbox=toolbox, config=config, tts=tts,
                    client_factory=client_factory, stall_s=stall_s, house_port=house_port,
                    wall=lambda: _dt.datetime.fromtimestamp(clock()))
     await reflex.start()
@@ -134,6 +139,5 @@ async def make_stack(*, world: World | None = None, crest: str = "up", tts=None,
         await app.start()
     else:
         app._speech_task = None
-        import asyncio
         app._speech_task = asyncio.create_task(app._speech_worker())
     return Stack(server, body, policy, reflex, toolbox, app, port)
