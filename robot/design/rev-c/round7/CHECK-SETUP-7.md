@@ -1075,3 +1075,92 @@ addresses on one computer. The 128 MB kill was modelled with a supervisor, not s
 real-time clock and how many IPv6 addresses the robot binds need the robot. S1A-R204's start case and the memory
 figures come from a fake clock and loopback. The six new Arabic design texts still need a native reader. The fixer's
 131 planted faults were not re-run apart from the check that is part of the test suite.
+
+## Set-up core: re-check 4 (of fix round 4 only)
+
+Written 2026-12-22 by a security re-checker who took no part in the design, the build, the review or any fix.
+Scope: fix round 4 only (commit `5d4d144`, finding S1A-R301 and the three S1A-R302 details; the lead's order N18).
+Method: a private copy of `5d4d144` ("after") and of `b69018b` ("before"), each taken with `git archive` of
+`robot/brain` with its own data root under a scratch folder, the real program in `--fake` mode on loopback only,
+never the product's `/var/lib/risha`; the heldout sets were never opened. No fix was made, no paid run. Scripts and
+logs are kept outside the repository (`setupreview1-recheck4/exp`). This section is the only change here. MB is
+1,048,576 bytes, as in the unit's `MemoryMax=128M`. Heavy runs were niced.
+
+### Verdict: not-ready
+
+The three S1A-R302 details are closed and each has a test that catches a planted fault. The attacks the fixer
+measured reproduce as reported: finished connections leave nothing, held connections stay bounded, TLS 1.2 churn is
+flat, and a supervisor that kills at 128 MB killed 0 times after the fix (14 times before) with the owner's unlock
+kept. BUT the central claim of the round is false. An unpaired device on the home network, using many source
+addresses (the design itself notes this is easy with IPv6, and the fixer's own tests use 250), can still drive
+setupd past its 128 MB unit and get it restarted — so the owner's unlock and any pairing in progress are still
+lost — by churning connections that die BEFORE the HTTP layer: bare TCP connect-and-close, or an aborted/partial
+TLS handshake. The fixer's repairs all live in or above the HTTP protocol class (`PageProtocol`), which only exists
+once a TLS handshake has completed; a connection that never completes TLS never reaches that code, and the only
+backstop left, `MemoryGuard`'s once-a-second `gc.collect()`+`malloc_trim`, cannot keep pace with thousands of
+aborted connections a second. New findings: 1 major, 1 minor.
+
+### What I ran, before and after (the real program, --fake, loopback; 48 MB at rest)
+
+| What (script) | before `b69018b` | after `5d4d144` |
+|---|---|---|
+| `v_mem.py small 1x12` (one address, 12 at a time) | 1065 MB in ~15 s | 51 MB over 120 s |
+| `v_mem.py nested 6x12` | ~1158 MB | 72 MB over 120 s |
+| `v_rate.py partget 50/s` and `100/s` (cut after first bytes; N18 rate and 2x) | 1065 MB | 48 MB flat, both |
+| `supervisor.py`+`v_kill.py` (kills at 128 MB, one address) | 14 kills/40 s, unlock gone 2.7 s | 154 and 284/s for 120 s: 0 kills, unlock kept |
+| Own held attacks: `slowhs` (half-open TLS handshakes, 150 addr) | — | transient peak 102 MB, settles 55, no kill, owner answered |
+| Own: `resume12/resume13` (TLS 1.2/1.3 ± resumption), `pipeline`, `bodyjust` (65 kB body), `idlekeep`, `silent` | — | 54, 55, 73, 70, 56, 56 MB; no kill; owner answered |
+| **Own: `vx.py hs_tcp` bare-TCP connect/close churn, ~150 addresses, 90 s** | (fault present) | **peak 210 MB, final 177, VmHWM 213; would exceed 128 MB** |
+| **Own: `vx.py hs_rec` partial-TLS-record churn, ~150 addresses, 90 s** | (fault present) | **peak 198 MB, VmHWM 233; would exceed 128 MB** |
+| **Own: `v_kill_churn.py hs_tcp` under the 128 MB supervisor, 150 addr, 90 s** | — | **killed 12 times; unlock gone after 0.5 s; owner's NEW connections 1 of 61** |
+| Own: `v_kill_churn.py hs_rec` under the supervisor, 150 addr, 70 s | — | killed 1 time at 130 MB; unlock dropped |
+| Honest use, 200 requests, interleaved before/after ×4 (`hspeed.py`) | new-conn ≈524 ms, one-conn ≈144 ms | new-conn ≈534 ms, one-conn ≈151 ms (within noise) |
+| New tests `tests/setup/test_setup_review4.py` on the after copy | — | pass; 14 of 14 of my plants of these fixes caught |
+| `tests/setup` on the after copy | — | 485 tests (483 passed in a `robot/brain`-only copy; the 2 that read `robot/design/spec.json` pass on the full tree) |
+
+### The tests: planted faults
+
+Each fault planted in its own fresh copy of the after tree; the mapped test re-run. 14 of 14 caught (the keep-alive
+timer cancel removed; the cut-connection cycle restored; the read buffer limit removed; `small_tls_buffers` removed;
+the TLS session store never emptied; the guard threshold doubled to 168 MB; the guard never shedding on tick; the
+guard letting everyone in while full; the guard freeing nothing; `gc.collect` removed; the guard not wired to the
+program/gates; `checks.py` never marking a paired connection trusted; and the two S1A-R302 details — the alef fold
+and the yeh sign). Two plants that no test caught, neither a security defect: removing only `malloc_trim` from
+`give_back` (the test still passes because `gc.collect` alone returns the memory here), and raising `CONN_IDLE_S`
+(a constant the fix round did not touch). There is no test that exercises the bare-TCP or aborted-handshake churn
+path at all — see S1A-R401.
+
+### Findings
+
+**S1A-R401 (MAJOR). The memory-exhaustion door S1A-R301 claimed closed is still open on the pre-HTTP path.**
+An unpaired device using many source addresses can still make setupd grow without bound and, under the unit's
+128 MB limit, be killed and restarted again and again, dropping the owner's unlock and any pairing in progress.
+The repairs (keep-alive timer cancel, 8 kB connection buffers, TLS session-store reset) are all in `server.py`'s
+`PageProtocol`/`PageTls`, reached only after a TLS handshake completes; connections that die earlier (bare TCP
+connect/close, or a partial/aborted handshake) never touch them. `MemoryGuard` runs at accept and once a second,
+but it only limits how many connections are *held* and does `gc.collect` once a second — it does nothing about the
+rate of accept-and-die churn, which at ~8,000 connections a second outpaces it. Evidence: `exp/mine/vx.py hs_tcp`
+(peak 210 MB, VmHWM 213) and `hs_rec` (peak 198 MB, VmHWM 233); decisively `exp/mine/v_kill_churn.py hs_tcp` under
+`exp/mine/supervisor.py` (killed 12 times in 90 s, the owner's unlock gone after 0.5 s, 1 of 61 of the owner's new
+connections answered). Design 1.7's "Closed: a finished connection leaves nothing … no restart, the owner's unlock
+kept" is therefore untrue for this path. Recommended fix: bound the pre-HTTP path where the gate already stands, at
+accept, before TLS — refuse or slow new accepts when the recent accept-rate is high while memory is elevated (a
+rate limit, not only the concurrency cap); call `give_back` more often under a high accept-rate rather than once a
+second; and look for a reference cycle on the asyncio `SSLProtocol`/transport path for aborted handshakes and break
+it in `connection_lost`, as was done for `PageProtocol`. Add a test that opens and drops connections before TLS
+completes. (That a restart drops the unlock at all, rather than restoring it, is a separate hardening the robot
+would need; the kill itself is reproducible here.)
+
+**S1A-R402 (MINOR). The design's memory figures are not the worst case, and one holds a margin that breaks.**
+Beyond S1A-R401, even a no-kill variation exceeds what 1.7 states. A burst of half-open TLS handshakes from ~150
+addresses (`exp/mine/vx.py slowhs`) reached 102 MB resident for a moment before settling to 55 MB — above the
+design's stated held worst ("at most 81 MB, 84 MB … 95.7 MB all at once") and above the 96 MB target, without a
+kill. So "95.7 MB" is not the ceiling, and on the robot, where the kernel's own connection buffers add on top (a
+"needs the robot" item the design already notes), the headroom under 128 MB is thinner than written. Evidence:
+`exp/mine/vx.py slowhs`. Recommended fix: once S1A-R401 is addressed, correct 1.7 to state the pre-HTTP path and
+the true peak figures, and stop presenting 95.7 MB as the whole of what a flood can reach.
+
+### Needs the robot
+The size at rest on the robot (larger memory pages, a different processor) and the kernel's own per-connection
+buffers are not in any figure here; both bear on the 128 MB headroom and on whether S1A-R401's kill happens even
+sooner there. The unit's restart dropping the unlock, rather than preserving it, is a robot-side behaviour.
