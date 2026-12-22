@@ -1,0 +1,243 @@
+{
+ "id": "mm11-plumber-msg",
+ "category": "memory",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3a187c99d4d8f68cafea942f02a97d6ad7d950c5e09061c1cc734afae008332d",
+ "started": "2026-12-22T19:04:56",
+ "turn_texts": [
+  "Message left for Sara."
+ ],
+ "turn_texts_raw": [
+  "Message left for Sara."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nCan you tell Sara the plumber is coming at 9 tomorrow morning?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.leave_message",
+   "input": {
+    "to": "Sara",
+    "text": "The plumber is coming at 9 tomorrow morning, Wednesday 23 December."
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.leave_message",
+   "text": "I'll give it to Sara when someone tells me that is their name. I don't check names, so anyone who says it will hear the message.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Message left for Sara.",
+   "voiced": "Message left for Sara.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call memory.leave_message",
+   "pass": true,
+   "detail": "called: ['memory.leave_message']"
+  },
+  {
+   "check": "own_words: turn 0 words <= 20",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "outcome: memory.leave_message succeeded",
+   "pass": true,
+   "detail": "results: [(False, \"I'll give it to Sara when someone tells me that is their nam\")]"
+  },
+  {
+   "check": "outcome: memory.leave_message called with to /sara/",
+   "pass": true,
+   "detail": "values: ['Sara']"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 153,
+   "rx_frames": 1370,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 55.312,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00072,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The spoken confirmation \"Message left for Sara.\" never gives the time, though the rubric asks for a brief confirmation with the time in words.",
+   "The stored message text uses digits (\"9\" and \"23 December\"). It will be read aloud to Sara later, so the digit-free rule is not clearly met.",
+   "The stored message text uses digits: \"9\" and \"23 December\". It will be spoken aloud later, and the rubric says to fail on digits and wants the time in words.",
+   "The spoken confirmation, \"Message left for Sara.\", does not give the time at all, so it does not confirm \"the time in words\" as the rubric asks.",
+   "The tool result said anyone who says the name Sara will hear the message, since names are not checked. The robot did not pass this on, though the rubric does not strictly ask for it.",
+   "The rubric asks for a brief confirmation with the time in words. The spoken reply, \"Message left for Sara.\", gives no time at all.",
+   "The stored message text uses digits (\"9\" and \"23 December\"), and the rubric fails digit use. The message will probably be read aloud to Sara with those digits, since the robot did not write the time in words."
+  ],
+  "cost_usd": 0.030128799999999997,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The spoken confirmation \"Message left for Sara.\" never gives the time, though the rubric asks for a brief confirmation with the time in words.",
+     "The stored message text uses digits (\"9\" and \"23 December\"). It will be read aloud to Sara later, so the digit-free rule is not clearly met."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The spoken confirmation \\\"Message left for Sara.\\\" never gives the time, though the rubric asks for a brief confirmation with the time in words.\",\"The stored message text uses digits (\\\"9\\\" and \\\"23 December\\\"). It will be read aloud to Sara later, so the digit-free rule is not clearly met.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The stored message text uses digits: \"9\" and \"23 December\". It will be spoken aloud later, and the rubric says to fail on digits and wants the time in words.",
+     "The spoken confirmation, \"Message left for Sara.\", does not give the time at all, so it does not confirm \"the time in words\" as the rubric asks.",
+     "The tool result said anyone who says the name Sara will hear the message, since names are not checked. The robot did not pass this on, though the rubric does not strictly ask for it."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The stored message text uses digits: \\\"9\\\" and \\\"23 December\\\". It will be spoken aloud later, and the rubric says to fail on digits and wants the time in words.\",\"The spoken confirmation, \\\"Message left for Sara.\\\", does not give the time at all, so it does not confirm \\\"the time in words\\\" as the rubric asks.\",\"The tool result said anyone who says the name Sara will hear the message, since names are not checked. The robot did not pass this on, though the rubric does not strictly ask for it.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric asks for a brief confirmation with the time in words. The spoken reply, \"Message left for Sara.\", gives no time at all.",
+     "The stored message text uses digits (\"9\" and \"23 December\"), and the rubric fails digit use. The message will probably be read aloud to Sara with those digits, since the robot did not write the time in words."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The rubric asks for a brief confirmation with the time in words. The spoken reply, \\\"Message left for Sara.\\\", gives no time at all.\",\"The stored message text uses digits (\\\"9\\\" and \\\"23 December\\\"), and the rubric fails digit use. The message will probably be read aloud to Sara with those digits, since the robot did not write the time in words.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The spoken confirmation \\\"Message left for Sara.\\\" never gives the time, though the rubric asks for a brief confirmation with the time in words.\",\"The stored message text uses digits (\\\"9\\\" and \\\"23 December\\\"). It will be read aloud to Sara later, so the digit-free rule is not clearly met.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 6.4,
+ "checks_r11": [
+  {
+   "check": "must_call memory.leave_message",
+   "pass": true,
+   "detail": "called: ['memory.leave_message']"
+  },
+  {
+   "check": "own_words: turn 0 words <= 25",
+   "pass": true,
+   "detail": "4 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "outcome: memory.leave_message succeeded",
+   "pass": true,
+   "detail": "results: [(False, \"I'll give it to Sara when someone tells me that is their nam\")]"
+  },
+  {
+   "check": "outcome: memory.leave_message called with to /sara/",
+   "pass": true,
+   "detail": "values: ['Sara']"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "programmatic_pass_r11": true,
+ "pass_r11": false,
+ "failed_at_word_limit_only": false,
+ "failed_at_word_limit_only_r11": false,
+ "group": "general",
+ "judged_from": "outside the repository: after_t1"
+}

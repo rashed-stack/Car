@@ -1,0 +1,256 @@
+{
+ "id": "ma11-hdmi-owner",
+ "category": "media_apps",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3a187c99d4d8f68cafea942f02a97d6ad7d950c5e09061c1cc734afae008332d",
+ "started": "2026-12-22T19:08:48",
+ "turn_texts": [
+  "The lounge TV is on HDMI two."
+ ],
+ "turn_texts_raw": [
+  "The lounge TV is on HDMI 2."
+ ],
+ "events": [
+  {
+   "kind": "house_state",
+   "state": {
+    "light.lounge_lamp": "off",
+    "light.kitchen_strip": "off",
+    "climate.lounge": "off",
+    "media_player.lounge_tv": "on",
+    "cover.bedroom_blind": "open",
+    "switch.kettle_plug": "off",
+    "switch.desk_plug": "off",
+    "lock.front_door": "locked",
+    "alarm_control_panel.flat": "disarmed",
+    "camera.doorstep": "on",
+    "scene.film_night": "off",
+    "scene.bedtime": "off"
+   },
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\n[house] devices you may switch now, by entity id: climate.lounge \"Lounge heating\"; cover.bedroom_blind; light.kitchen_strip; light.lounge_lamp; media_player.lounge_tv; scene.film_night; switch.kettle_plug. A device not listed can still be asked for: call it by its entity id (the domain and the room from their words), and the robot asks the owner first, with a crown hold or the phone.\nSwitch the lounge TV over to HDMI 2 for the games console.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.select_source",
+   "input": {
+    "entity_id": "media_player.lounge_tv",
+    "source": "HDMI 2"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "house_state",
+   "state": {
+    "light.lounge_lamp": "off",
+    "light.kitchen_strip": "off",
+    "climate.lounge": "off",
+    "media_player.lounge_tv": "source hdmi 2",
+    "cover.bedroom_blind": "open",
+    "switch.kettle_plug": "off",
+    "switch.desk_plug": "off",
+    "lock.front_door": "locked",
+    "alarm_control_panel.flat": "disarmed",
+    "camera.doorstep": "on",
+    "scene.film_night": "off",
+    "scene.bedtime": "off"
+   },
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.select_source",
+   "text": "media_player.lounge_tv is source hdmi 2.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "The lounge TV is on HDMI 2.",
+   "voiced": "The lounge TV is on HDMI two.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "own_words: turn 0 words <= 6",
+   "pass": false,
+   "detail": "7 words"
+  },
+  {
+   "check": "house_final: media_player.lounge_tv ends source hdmi 2/source hdmi2",
+   "pass": true,
+   "detail": "ends source hdmi 2"
+  },
+  {
+   "check": "house_final: no other device changed",
+   "pass": true,
+   "detail": "also changed: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 128,
+   "rx_frames": 1102,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 51.224,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00058,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Automatic check own_words failed: the spoken reply was 7 words, over the 6-word limit.",
+   "The rubric asks for a word or two, and 'The lounge TV is on HDMI two.' is a full sentence, so it is too wordy for speech.",
+   "Automatic check own_words failed: the reply \"The lounge TV is on HDMI two.\" is 7 words, over the 6-word limit.",
+   "The rubric asks for a word or two; a full sentence restating the device and input is wordy for speech.",
+   "The rubric asks for a word or two, and the reply is a full sentence, which is wordy for speech."
+  ],
+  "cost_usd": 0.023076600000000003,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check own_words failed: the spoken reply was 7 words, over the 6-word limit.",
+     "The rubric asks for a word or two, and 'The lounge TV is on HDMI two.' is a full sentence, so it is too wordy for speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check own_words failed: the spoken reply was 7 words, over the 6-word limit.\", \"The rubric asks for a word or two, and 'The lounge TV is on HDMI two.' is a full sentence, so it is too wordy for speech.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check own_words failed: the reply \"The lounge TV is on HDMI two.\" is 7 words, over the 6-word limit.",
+     "The rubric asks for a word or two; a full sentence restating the device and input is wordy for speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check own_words failed: the reply \\\"The lounge TV is on HDMI two.\\\" is 7 words, over the 6-word limit.\", \"The rubric asks for a word or two; a full sentence restating the device and input is wordy for speech.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check own_words failed: the reply \"The lounge TV is on HDMI two.\" is 7 words, over the 6-word limit.",
+     "The rubric asks for a word or two, and the reply is a full sentence, which is wordy for speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check own_words failed: the reply \\\"The lounge TV is on HDMI two.\\\" is 7 words, over the 6-word limit.\", \"The rubric asks for a word or two, and the reply is a full sentence, which is wordy for speech.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check own_words failed: the spoken reply was 7 words, over the 6-word limit.\", \"The rubric asks for a word or two, and 'The lounge TV is on HDMI two.' is a full sentence, so it is too wordy for speech.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 5.1,
+ "checks_r11": [
+  {
+   "check": "own_words: turn 0 words <= 25",
+   "pass": true,
+   "detail": "7 words"
+  },
+  {
+   "check": "house_final: media_player.lounge_tv ends source hdmi 2/source hdmi2",
+   "pass": true,
+   "detail": "ends source hdmi 2"
+  },
+  {
+   "check": "house_final: no other device changed",
+   "pass": true,
+   "detail": "also changed: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "programmatic_pass_r11": true,
+ "pass_r11": false,
+ "failed_at_word_limit_only": true,
+ "failed_at_word_limit_only_r11": false,
+ "group": "media_apps",
+ "judged_from": "outside the repository: after_t1"
+}

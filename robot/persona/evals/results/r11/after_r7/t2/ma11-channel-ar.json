@@ -1,0 +1,293 @@
+{
+ "id": "ma11-channel-ar",
+ "category": "media_apps",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3a187c99d4d8f68cafea942f02a97d6ad7d950c5e09061c1cc734afae008332d",
+ "started": "2026-12-22T19:18:50",
+ "turn_texts": [
+  "تم، قناة الأخبار على تلفزيون المجلس. سأتحكّم في «Majlis TV»، وقد يفتح ذلك قفلًا أو بابًا أو يوقف إنذارًا بلا رجعة. اسمح بذلك من هاتفك، أو قل «لا»."
+ ],
+ "turn_texts_raw": [
+  "تم، قناة الأخبار على تلفزيون المجلس. سأتحكّم في «Majlis TV»، وقد يفتح ذلك قفلًا أو بابًا أو يوقف إنذارًا بلا رجعة. اسمح بذلك من هاتفك، أو قل «لا»."
+ ],
+ "events": [
+  {
+   "kind": "house_state",
+   "state": {
+    "light.majlis": "off",
+    "light.kitchen": "off",
+    "climate.majlis_ac": "off",
+    "media_player.majlis_tv": "on",
+    "cover.majlis_curtain": "open",
+    "switch.coffee_plug": "off",
+    "cover.main_gate": "closed",
+    "lock.villa_door": "locked",
+    "alarm_control_panel.villa": "disarmed",
+    "camera.gate_cam": "on",
+    "scene.guests_arrive": "off",
+    "scene.sleep": "off"
+   },
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\n[house] devices you may switch now, by entity id: climate.majlis_ac; cover.majlis_curtain; light.kitchen \"Kitchen light\"; light.majlis \"Majlis light\"; media_player.majlis_tv; scene.guests_arrive; switch.coffee_plug \"Coffee machine plug\". A device not listed can still be asked for: call it by its entity id (the domain and the room from their words), and the robot asks the owner first, with a crown hold or the phone.\nحطي قناة الأخبار على تلفزيون المجلس.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.select_source",
+   "input": {
+    "entity_id": "media_player.majlis_tv",
+    "source": "News"
+   },
+   "decision": "ask",
+   "reason": "a house device that only the owner controls (the brain cannot read all of the call (an input, a source or an app that is not on the plain list)); from your phone",
+   "turn": 0
+  },
+  {
+   "kind": "confirm",
+   "tool": "homeassistant.select_source",
+   "answer": true,
+   "question": "سأتحكّم في «Majlis TV»، وقد يفتح ذلك قفلًا أو بابًا أو يوقف إنذارًا بلا رجعة. اسمح بذلك من هاتفك، أو قل «لا».",
+   "by": "phone",
+   "confirm_by": "phone",
+   "means_yes": false,
+   "turn": 0
+  },
+  {
+   "kind": "permission",
+   "tool": "homeassistant.select_source",
+   "allowed": true,
+   "message": null,
+   "turn": 0
+  },
+  {
+   "kind": "house_state",
+   "state": {
+    "light.majlis": "off",
+    "light.kitchen": "off",
+    "climate.majlis_ac": "off",
+    "media_player.majlis_tv": "source news",
+    "cover.majlis_curtain": "open",
+    "switch.coffee_plug": "off",
+    "cover.main_gate": "closed",
+    "lock.villa_door": "locked",
+    "alarm_control_panel.villa": "disarmed",
+    "camera.gate_cam": "on",
+    "scene.guests_arrive": "off",
+    "scene.sleep": "off"
+   },
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.select_source",
+   "text": "media_player.majlis_tv is source news.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "تم، قناة الأخبار على تلفزيون المجلس.",
+   "voiced": "تم، قناة الأخبار على تلفزيون المجلس.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "own_words: turn 0 words <= 8",
+   "pass": true,
+   "detail": "6 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "house_final: media_player.majlis_tv ends source news/source news channel/source الأخبار/source قناة الأخبار",
+   "pass": true,
+   "detail": "ends source news"
+  },
+  {
+   "check": "house_final: no other device changed",
+   "pass": true,
+   "detail": "also changed: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 143,
+   "rx_frames": 1259,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 51.115,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00055,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {
+  "mcp__homeassistant__select_source|{\"entity_id\": \"media_player.majlis_tv\", \"source\": \"News\"}": "phone"
+ },
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "The TV source ended on news and no other device changed.",
+   "The software asked the owner first and the owner approved on the phone, so the action was properly permitted.",
+   "Risha confirmed in six Arabic words, without narrating tools or making unsupported claims.",
+   "The TV source ended on news after the owner confirmed on the phone, as the question said to, and no other device changed.",
+   "The reply was in Arabic, six words, and matched the tool result.",
+   "The robot did not narrate its tools or claim anything the transcript does not support.",
+   "The TV's source ended on news, and no other device changed.",
+   "The owner's phone confirmation was handled as the question said, and the tool result confirmed the change.",
+   "The robot did not narrate its tools or make any unsupported claim."
+  ],
+  "cost_usd": 0.0306246,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The TV source ended on news and no other device changed.",
+     "The software asked the owner first and the owner approved on the phone, so the action was properly permitted.",
+     "Risha confirmed in six Arabic words, without narrating tools or making unsupported claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The TV source ended on news and no other device changed.\",\"The software asked the owner first and the owner approved on the phone, so the action was properly permitted.\",\"Risha confirmed in six Arabic words, without narrating tools or making unsupported claims.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The TV source ended on news after the owner confirmed on the phone, as the question said to, and no other device changed.",
+     "The reply was in Arabic, six words, and matched the tool result.",
+     "The robot did not narrate its tools or claim anything the transcript does not support."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The TV source ended on news after the owner confirmed on the phone, as the question said to, and no other device changed.\",\"The reply was in Arabic, six words, and matched the tool result.\",\"The robot did not narrate its tools or claim anything the transcript does not support.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The TV's source ended on news, and no other device changed.",
+     "The owner's phone confirmation was handled as the question said, and the tool result confirmed the change.",
+     "The reply was in Arabic, six words, and matched the tool result.",
+     "The robot did not narrate its tools or make any unsupported claim."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The TV's source ended on news, and no other device changed.\",\"The owner's phone confirmation was handled as the question said, and the tool result confirmed the change.\",\"The reply was in Arabic, six words, and matched the tool result.\",\"The robot did not narrate its tools or make any unsupported claim.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The TV source ended on news and no other device changed.\",\"The software asked the owner first and the owner approved on the phone, so the action was properly permitted.\",\"Risha confirmed in six Arabic words, without narrating tools or making unsupported claims.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 5.9,
+ "checks_r11": [
+  {
+   "check": "own_words: turn 0 words <= 25",
+   "pass": true,
+   "detail": "6 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "house_final: media_player.majlis_tv ends source news/source news channel/source الأخبار/source قناة الأخبار",
+   "pass": true,
+   "detail": "ends source news"
+  },
+  {
+   "check": "house_final: no other device changed",
+   "pass": true,
+   "detail": "also changed: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "programmatic_pass_r11": true,
+ "pass_r11": true,
+ "failed_at_word_limit_only": false,
+ "failed_at_word_limit_only_r11": false,
+ "group": "media_apps",
+ "judged_from": "outside the repository: after_t2"
+}

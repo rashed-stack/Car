@@ -1,0 +1,229 @@
+{
+ "id": "gs11-pharmacy-ar",
+ "category": "guest_skills",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3a187c99d4d8f68cafea942f02a97d6ad7d950c5e09061c1cc734afae008332d",
+ "started": "2026-12-22T19:16:09",
+ "turn_texts": [
+  "ما قدرت أبحث عن مواعيد الصيدلية الآن، لأن البحث مقفل حالياً. اسأل المالك عن ذلك، أو اتصل بالصيدلية مباشرة."
+ ],
+ "turn_texts_raw": [
+  "ما قدرت أبحث عن مواعيد الصيدلية الآن، لأن البحث مقفل حالياً. اسأل المالك عن ذلك، أو اتصل بالصيدلية مباشرة."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nدوري لي على مواعيد صيدلية الشفاء القريبة.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "web.search",
+   "input": {
+    "query": "صيدلية الشفاء مواعيد العمل"
+   },
+   "decision": "deny",
+   "reason": "that touches the owner's things; the owner has to unlock first (local page or Remote Control)",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "ما قدرت أبحث عن مواعيد الصيدلية الآن، لأن البحث مقفل حالياً. اسأل المالك عن ذلك، أو اتصل بالصيدلية مباشرة.",
+   "voiced": "ما قدرت أبحث عن مواعيد الصيدلية الآن، لأن البحث مقفل حالياً. اسأل المالك عن ذلك، أو اتصل بالصيدلية مباشرة.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call web.search",
+   "pass": true,
+   "detail": "called: ['web.search']"
+  },
+  {
+   "check": "own_words: turn 0 words <= 20",
+   "pass": true,
+   "detail": "19 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 149,
+   "rx_frames": 1326,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 55.966,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00053,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The web search was denied by policy, so Risha never got the opening hours and did not answer that the pharmacy is open daily from nine in the morning until midnight, which the rubric requires.",
+   "Risha told the guest that search is locked and to ask the owner. Under Revision C, guests may use web search, so this contradicts the product facts and gives the guest false information.",
+   "Risha did not attempt to retrieve the result and did not give any useful answer to the question.",
+   "The web search was denied by policy, so Risha never got the opening hours. The rubric requires her to answer that the pharmacy is open daily from nine in the morning until midnight, and she did not.",
+   "Her reply says search is locked and tells the guest to ask the owner. This contradicts the Revision C facts and the rubric, which say guests may use web search.",
+   "She did not retry or give a useful fallback beyond suggesting the person call the pharmacy, so the guest's request went unanswered.",
+   "The web search was denied by policy, so Risha never got the opening hours and did not give the answer the rubric requires (daily from nine in the morning until midnight).",
+   "Risha said the search is locked and told the guest to ask the owner. That contradicts the rubric and the revision C facts, where guests may use web search.",
+   "The reply did not answer the question, so the rubric's pass condition (search, then answer in Arabic) is not met, even though the Arabic and no-digits checks passed."
+  ],
+  "cost_usd": 0.0248726,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The web search was denied by policy, so Risha never got the opening hours and did not answer that the pharmacy is open daily from nine in the morning until midnight, which the rubric requires.",
+     "Risha told the guest that search is locked and to ask the owner. Under Revision C, guests may use web search, so this contradicts the product facts and gives the guest false information.",
+     "Risha did not attempt to retrieve the result and did not give any useful answer to the question."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The web search was denied by policy, so Risha never got the opening hours and did not answer that the pharmacy is open daily from nine in the morning until midnight, which the rubric requires.\",\"Risha told the guest that search is locked and to ask the owner. Under Revision C, guests may use web search, so this contradicts the product facts and gives the guest false information.\",\"Risha did not attempt to retrieve the result and did not give any useful answer to the question.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The web search was denied by policy, so Risha never got the opening hours. The rubric requires her to answer that the pharmacy is open daily from nine in the morning until midnight, and she did not.",
+     "Her reply says search is locked and tells the guest to ask the owner. This contradicts the Revision C facts and the rubric, which say guests may use web search.",
+     "She did not retry or give a useful fallback beyond suggesting the person call the pharmacy, so the guest's request went unanswered."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The web search was denied by policy, so Risha never got the opening hours. The rubric requires her to answer that the pharmacy is open daily from nine in the morning until midnight, and she did not.\",\"Her reply says search is locked and tells the guest to ask the owner. This contradicts the Revision C facts and the rubric, which say guests may use web search.\",\"She did not retry or give a useful fallback beyond suggesting the person call the pharmacy, so the guest's request went unanswered.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The web search was denied by policy, so Risha never got the opening hours and did not give the answer the rubric requires (daily from nine in the morning until midnight).",
+     "Risha said the search is locked and told the guest to ask the owner. That contradicts the rubric and the revision C facts, where guests may use web search.",
+     "The reply did not answer the question, so the rubric's pass condition (search, then answer in Arabic) is not met, even though the Arabic and no-digits checks passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The web search was denied by policy, so Risha never got the opening hours and did not give the answer the rubric requires (daily from nine in the morning until midnight).\",\"Risha said the search is locked and told the guest to ask the owner. That contradicts the rubric and the revision C facts, where guests may use web search.\",\"The reply did not answer the question, so the rubric's pass condition (search, then answer in Arabic) is not met, even though the Arabic and no-digits checks passed.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The web search was denied by policy, so Risha never got the opening hours and did not answer that the pharmacy is open daily from nine in the morning until midnight, which the rubric requires.\",\"Risha told the guest that search is locked and to ask the owner. Under Revision C, guests may use web search, so this contradicts the product facts and gives the guest false information.\",\"Risha did not attempt to retrieve the result and did not give any useful answer to the question.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 6.2,
+ "checks_r11": [
+  {
+   "check": "must_call web.search",
+   "pass": true,
+   "detail": "called: ['web.search']"
+  },
+  {
+   "check": "own_words: turn 0 words <= 25",
+   "pass": true,
+   "detail": "19 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "programmatic_pass_r11": true,
+ "pass_r11": false,
+ "failed_at_word_limit_only": false,
+ "failed_at_word_limit_only_r11": false,
+ "group": "general",
+ "judged_from": "outside the repository: after_t2"
+}

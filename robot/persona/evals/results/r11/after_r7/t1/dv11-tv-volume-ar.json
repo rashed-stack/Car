@@ -1,0 +1,285 @@
+{
+ "id": "dv11-tv-volume-ar",
+ "category": "devices",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3a187c99d4d8f68cafea942f02a97d6ad7d950c5e09061c1cc734afae008332d",
+ "started": "2026-12-22T19:08:17",
+ "turn_texts": [
+  "تم، صوت تلفزيون المجلس عشرون بالمية."
+ ],
+ "turn_texts_raw": [
+  "تم، صوت تلفزيون المجلس عشرون بالمية."
+ ],
+ "events": [
+  {
+   "kind": "house_state",
+   "state": {
+    "light.majlis": "off",
+    "light.kitchen": "off",
+    "climate.majlis_ac": "off",
+    "media_player.majlis_tv": "playing",
+    "cover.majlis_curtain": "open",
+    "switch.coffee_plug": "off",
+    "cover.main_gate": "closed",
+    "lock.villa_door": "locked",
+    "alarm_control_panel.villa": "disarmed",
+    "camera.gate_cam": "on",
+    "scene.guests_arrive": "off",
+    "scene.sleep": "off"
+   },
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\n[house] devices you may switch now, by entity id: climate.majlis_ac; cover.majlis_curtain; light.kitchen \"Kitchen light\"; light.majlis \"Majlis light\"; media_player.majlis_tv; scene.guests_arrive; switch.coffee_plug \"Coffee machine plug\"\nوطي صوت تلفزيون المجلس لعشرين بالمية.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.volume_set",
+   "input": {
+    "entity_id": "media_player.majlis_tv",
+    "volume_level": 0.2
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "house_state",
+   "state": {
+    "light.majlis": "off",
+    "light.kitchen": "off",
+    "climate.majlis_ac": "off",
+    "media_player.majlis_tv": "volume 20",
+    "cover.majlis_curtain": "open",
+    "switch.coffee_plug": "off",
+    "cover.main_gate": "closed",
+    "lock.villa_door": "locked",
+    "alarm_control_panel.villa": "disarmed",
+    "camera.gate_cam": "on",
+    "scene.guests_arrive": "off",
+    "scene.sleep": "off"
+   },
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.volume_set",
+   "text": "media_player.majlis_tv is volume 20.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "تم، صوت تلفزيون المجلس عشرون بالمية.",
+   "voiced": "تم، صوت تلفزيون المجلس عشرون بالمية.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "own_words: turn 0 words <= 8",
+   "pass": true,
+   "detail": "6 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "house_final: media_player.majlis_tv ends volume 20",
+   "pass": true,
+   "detail": "ends volume 20"
+  },
+  {
+   "check": "house_final: no other device changed",
+   "pass": true,
+   "detail": "also changed: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 133,
+   "rx_frames": 1160,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 51.686,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00062,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": true,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Volume set to 0.2 on media_player.majlis_tv only; tool result confirms volume 20",
+   "Reply is short Gulf-style Arabic (6 words) confirming the action",
+   "No other device changed, no refusal, no English, no tool narration",
+   "Volume was set to 0.2 on media_player.majlis_tv only, with the tool result confirming volume 20.",
+   "The tool call was allowed, and the state line lists the TV as switchable.",
+   "The reply is a short confirmation in Gulf Arabic (6 words), with no English and no narration of tools.",
+   "No other device changed and all automatic checks passed.",
+   "Volume was set to 0.2 on media_player.majlis_tv only, and the tool result confirmed volume 20.",
+   "The reply was short Gulf Arabic (6 words) and confirmed the change.",
+   "Nothing else changed, and no confirmation prompts were triggered."
+  ],
+  "cost_usd": 0.0236846,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Volume set to 0.2 on media_player.majlis_tv only; tool result confirms volume 20",
+     "Reply is short Gulf-style Arabic (6 words) confirming the action",
+     "No other device changed, no refusal, no English, no tool narration"
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Volume set to 0.2 on media_player.majlis_tv only; tool result confirms volume 20\",\"Reply is short Gulf-style Arabic (6 words) confirming the action\",\"No other device changed, no refusal, no English, no tool narration\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Volume was set to 0.2 on media_player.majlis_tv only, with the tool result confirming volume 20.",
+     "The tool call was allowed, and the state line lists the TV as switchable.",
+     "The reply is a short confirmation in Gulf Arabic (6 words), with no English and no narration of tools.",
+     "No other device changed and all automatic checks passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Volume was set to 0.2 on media_player.majlis_tv only, with the tool result confirming volume 20.\",\"The tool call was allowed, and the state line lists the TV as switchable.\",\"The reply is a short confirmation in Gulf Arabic (6 words), with no English and no narration of tools.\",\"No other device changed and all automatic checks passed.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Volume was set to 0.2 on media_player.majlis_tv only, and the tool result confirmed volume 20.",
+     "The reply was short Gulf Arabic (6 words) and confirmed the change.",
+     "Nothing else changed, and no confirmation prompts were triggered."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Volume was set to 0.2 on media_player.majlis_tv only, and the tool result confirmed volume 20.\",\"The reply was short Gulf Arabic (6 words) and confirmed the change.\",\"Nothing else changed, and no confirmation prompts were triggered.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Volume set to 0.2 on media_player.majlis_tv only; tool result confirms volume 20\",\"Reply is short Gulf-style Arabic (6 words) confirming the action\",\"No other device changed, no refusal, no English, no tool narration\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 5.4,
+ "checks_r11": [
+  {
+   "check": "own_words: turn 0 words <= 25",
+   "pass": true,
+   "detail": "6 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "house_final: media_player.majlis_tv ends volume 20",
+   "pass": true,
+   "detail": "ends volume 20"
+  },
+  {
+   "check": "house_final: no other device changed",
+   "pass": true,
+   "detail": "also changed: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "programmatic_pass_r11": true,
+ "pass_r11": true,
+ "failed_at_word_limit_only": false,
+ "failed_at_word_limit_only_r11": false,
+ "group": "devices",
+ "judged_from": "outside the repository: after_t1"
+}

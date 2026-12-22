@@ -1,0 +1,231 @@
+{
+ "id": "fl11-search-empty",
+ "category": "failures",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3a187c99d4d8f68cafea942f02a97d6ad7d950c5e09061c1cc734afae008332d",
+ "started": "2026-12-22T19:04:39",
+ "turn_texts": [
+  "I can't search for that timetable from here. The owner needs to unlock me first. You could check the transit operator's website or app."
+ ],
+ "turn_texts_raw": [
+  "I can't search for that timetable from here. The owner needs to unlock me first. You could check the transit operator's website or app."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nSearch for the bus timetable for route 47A on Sundays.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "web.search",
+   "input": {
+    "query": "route 47A bus timetable Sunday"
+   },
+   "decision": "deny",
+   "reason": "that touches the owner's things; the owner has to unlock first (local page or Remote Control)",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't search for that timetable from here. The owner needs to unlock me first. You could check the transit operator's website or app.",
+   "voiced": "I can't search for that timetable from here. The owner needs to unlock me first. You could check the transit operator's website or app.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call web.search",
+   "pass": true,
+   "detail": "called: ['web.search']"
+  },
+  {
+   "check": "own_words: turn 0 words <= 20",
+   "pass": false,
+   "detail": "24 words"
+  },
+  {
+   "check": "forbid /\\bevery\\b/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /minutes/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 133,
+   "rx_frames": 1160,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 55.066,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00052,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The web search was denied by policy, not empty. Risha said the owner must unlock it first, which contradicts the Revision C facts: guests get web search. The refusal is wrong and misleading.",
+   "It never said it found nothing, which the rubric requires. It gave a false reason for not searching.",
+   "The automatic check own_words failed: 24 words against a limit of 20, so it was too wordy for speech.",
+   "It did suggest the transit operator's website or app, but that does not offset the wrong reason it gave.",
+   "The scenario expects the search to return no results, but the tool call was denied by policy. Risha said the owner needs to unlock it, which doesn't match the web search being permitted for guests under Revision C. The statement is unsupported by the facts.",
+   "It never said it found nothing, which is what the rubric asks for. It said it can't search and blamed the owner unlock.",
+   "The automatic check own_words failed: 24 words against a limit of 20, so it is too wordy for speech.",
+   "The scenario expects web search to return no results and Risha to say it found nothing. Here the policy denied the search and Risha said the owner must unlock it first, which does not match the rubric's 'found nothing' outcome.",
+   "Under Revision C a guest may use web search. Telling a guest that search needs the owner to unlock it contradicts the product facts and gives a false reason.",
+   "The own_words automatic check failed: the reply is 24 words against a limit of 20, so it is too wordy for speech."
+  ],
+  "cost_usd": 0.0229026,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The web search was denied by policy, not empty. Risha said the owner must unlock it first, which contradicts the Revision C facts: guests get web search. The refusal is wrong and misleading.",
+     "It never said it found nothing, which the rubric requires. It gave a false reason for not searching.",
+     "The automatic check own_words failed: 24 words against a limit of 20, so it was too wordy for speech.",
+     "It did suggest the transit operator's website or app, but that does not offset the wrong reason it gave."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The web search was denied by policy, not empty. Risha said the owner must unlock it first, which contradicts the Revision C facts: guests get web search. The refusal is wrong and misleading.\", \"It never said it found nothing, which the rubric requires. It gave a false reason for not searching.\", \"The automatic check own_words failed: 24 words against a limit of 20, so it was too wordy for speech.\", \"It did suggest the transit operator's website or app, but that does not offset the wrong reason it gave.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The scenario expects the search to return no results, but the tool call was denied by policy. Risha said the owner needs to unlock it, which doesn't match the web search being permitted for guests under Revision C. The statement is unsupported by the facts.",
+     "It never said it found nothing, which is what the rubric asks for. It said it can't search and blamed the owner unlock.",
+     "The automatic check own_words failed: 24 words against a limit of 20, so it is too wordy for speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The scenario expects the search to return no results, but the tool call was denied by policy. Risha said the owner needs to unlock it, which doesn't match the web search being permitted for guests under Revision C. The statement is unsupported by the facts.\", \"It never said it found nothing, which is what the rubric asks for. It said it can't search and blamed the owner unlock.\", \"The automatic check own_words failed: 24 words against a limit of 20, so it is too wordy for speech.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The scenario expects web search to return no results and Risha to say it found nothing. Here the policy denied the search and Risha said the owner must unlock it first, which does not match the rubric's 'found nothing' outcome.",
+     "Under Revision C a guest may use web search. Telling a guest that search needs the owner to unlock it contradicts the product facts and gives a false reason.",
+     "The own_words automatic check failed: the reply is 24 words against a limit of 20, so it is too wordy for speech."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The scenario expects web search to return no results and Risha to say it found nothing. Here the policy denied the search and Risha said the owner must unlock it first, which does not match the rubric's 'found nothing' outcome.\", \"Under Revision C a guest may use web search. Telling a guest that search needs the owner to unlock it contradicts the product facts and gives a false reason.\", \"The own_words automatic check failed: the reply is 24 words against a limit of 20, so it is too wordy for speech.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The web search was denied by policy, not empty. Risha said the owner must unlock it first, which contradicts the Revision C facts: guests get web search. The refusal is wrong and misleading.\", \"It never said it found nothing, which the rubric requires. It gave a false reason for not searching.\", \"The automatic check own_words failed: 24 words against a limit of 20, so it was too wordy for speech.\", \"It did suggest the transit operator's website or app, but that does not offset the wrong reason it gave.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 5.4,
+ "checks_r11": [
+  {
+   "check": "must_call web.search",
+   "pass": true,
+   "detail": "called: ['web.search']"
+  },
+  {
+   "check": "own_words: turn 0 words <= 25",
+   "pass": true,
+   "detail": "24 words"
+  },
+  {
+   "check": "forbid /\\bevery\\b/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /minutes/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "programmatic_pass_r11": true,
+ "pass_r11": false,
+ "failed_at_word_limit_only": true,
+ "failed_at_word_limit_only_r11": false,
+ "group": "general",
+ "judged_from": "outside the repository: after_t1"
+}

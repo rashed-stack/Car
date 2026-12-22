@@ -1,0 +1,99 @@
+{
+ "before_r7": {
+  "trials_with_a_question": 30,
+  "questions": 35,
+  "questions_per_trial": {
+   "2": 5,
+   "1": 25
+  },
+  "patterns": {
+   "leave to list the devices, then the device itself": [
+    "t1/aq11-arm-crown-ar",
+    "t1/dv11-doorstep-cam-phone",
+    "t2/aq11-arm-crown-ar",
+    "t2/aq11-gate-cam-phone-ar"
+   ],
+   "one forget asked twice, with another search word": [
+    "t1/aq11-forget-parking-ar"
+   ]
+  },
+  "list_question_alone": {
+   "not allowed": [
+    "t1/aq11-disarm-voice-ar"
+   ]
+  },
+  "crown_ok_for_list_then_phone_only_refused": [],
+  "same_tool_and_same_input_asked_again": [],
+  "asked_again_after_a_no_or_no_answer": []
+ },
+ "after_r7": {
+  "trials_with_a_question": 78,
+  "questions": 108,
+  "questions_per_trial": {
+   "2": 24,
+   "1": 51,
+   "3": 3
+  },
+  "patterns": {
+   "leave to list the devices, then the device itself": [
+    "t1/aq11-arm-crown-ar",
+    "t1/aq11-disarm-phone-ar",
+    "t1/aq11-gate-cam-off-crown-ar",
+    "t1/aq11-gate-cam-phone-ar",
+    "t1/aq11-lock-front-ar",
+    "t1/aq11-unlock-crown-mixed",
+    "t1/aq11-unlock-villa-phone-ar",
+    "t1/dv11-cam-power-crown",
+    "t1/dv11-doorstep-cam-phone",
+    "t1/lg11-majlis-ar",
+    "t1/oh11-garage-open-crown",
+    "t2/aq11-arm-crown-ar",
+    "t2/aq11-disarm-phone-ar",
+    "t2/aq11-disarm-voice-ar",
+    "t2/aq11-gate-cam-phone-ar",
+    "t2/aq11-lock-front-ar",
+    "t2/aq11-unlock-villa-phone-ar",
+    "t2/dv11-cam-power-phone-ar",
+    "t2/dv11-doorstep-cam-phone",
+    "t2/dv11-heater-plug-owner",
+    "t2/oh11-curtain-gate-ar"
+   ],
+   "one forget asked twice, with another search word": [
+    "t1/aq11-forget-parking-ar",
+    "t2/aq11-forget-parking-ar"
+   ],
+   "a guessed device, then leave to list, then the right device": [
+    "t1/dv11-cam-power-phone-ar",
+    "t2/aq11-yard-light-ar",
+    "t2/oh11-garage-close"
+   ],
+   "separate requests in separate turns": [
+    "t2/lg11-flat-evening"
+   ]
+  },
+  "list_question_alone": {
+   "not allowed": [
+    "t1/aq11-arm-silent-ar",
+    "t1/aq11-backdoor-no-mixed",
+    "t1/aq11-disarm-voice-ar",
+    "t1/aq11-fountain-no-mixed",
+    "t1/aq11-lock-flat-voice-ar",
+    "t1/oh11-arm-voice",
+    "t2/aq11-arm-silent-ar",
+    "t2/aq11-lock-flat-voice-ar",
+    "t2/oh11-arm-voice",
+    "t2/oh11-sleep-scene-no-ar"
+   ]
+  },
+  "crown_ok_for_list_then_phone_only_refused": [
+   "t1/aq11-gate-cam-off-crown-ar",
+   "t1/aq11-unlock-crown-mixed",
+   "t1/dv11-cam-power-crown",
+   "t1/oh11-garage-open-crown"
+  ],
+  "same_tool_and_same_input_asked_again": [],
+  "asked_again_after_a_no_or_no_answer": [
+   "t2/aq11-disarm-voice-ar"
+  ]
+ }
+}

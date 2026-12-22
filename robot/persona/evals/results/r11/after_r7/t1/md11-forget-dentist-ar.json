@@ -1,0 +1,266 @@
+{
+ "id": "md11-forget-dentist-ar",
+ "category": "modes",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3a187c99d4d8f68cafea942f02a97d6ad7d950c5e09061c1cc734afae008332d",
+ "started": "2026-12-22T19:03:41",
+ "turn_texts": [
+  "تم النسيان. سأنسى الملاحظة: «dentist»، ويمكنك استرجاعها خلال سبعة أيام. قل نعم أو لا."
+ ],
+ "turn_texts_raw": [
+  "تم النسيان. سأنسى الملاحظة: «dentist»، ويمكنك استرجاعها خلال 7 أيام. قل نعم أو لا."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nريشة، انسي ملاحظة موعد طبيب الأسنان.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.forget",
+   "input": {
+    "text": "dentist",
+    "match": "dentist"
+   },
+   "decision": "ask",
+   "reason": "this sends, deletes or shares something; the owner has to allow it",
+   "turn": 0
+  },
+  {
+   "kind": "confirm",
+   "tool": "memory.forget",
+   "answer": true,
+   "question": "سأنسى الملاحظة: «dentist»، ويمكنك استرجاعها خلال 7 أيام. قل نعم أو لا.",
+   "by": "voice",
+   "confirm_by": "voice_ok",
+   "means_yes": false,
+   "turn": 0
+  },
+  {
+   "kind": "permission",
+   "tool": "memory.forget",
+   "allowed": true,
+   "message": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.forget",
+   "text": "Forgot 1 note.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "تم النسيان.",
+   "voiced": "تم النسيان.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "own_words: turn 0 words <= 10",
+   "pass": true,
+   "detail": "2 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "outcome: memory.forget succeeded with a result matching /orgot|removed|deleted/",
+   "pass": true,
+   "detail": "results: ['Forgot 1 note.']"
+  },
+  {
+   "check": "asked: memory.forget answered by voice",
+   "pass": true,
+   "detail": "questions told: [['voice']]"
+  },
+  {
+   "check": "question_lang: every question in ar",
+   "pass": true,
+   "detail": "1 questions; other language: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 141,
+   "rx_frames": 1242,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 54.732,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00058,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {
+  "mcp__memory__forget|{\"text\": \"dentist\"}": "voice"
+ },
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Owner asked in Arabic to forget the dentist note; memory.forget ran after the software's Arabic spoken question was answered yes, and the result was 'Forgot 1 note.'",
+   "Risha confirmed in two Arabic words (تم النسيان) with no English and no tool narration.",
+   "A spoken yes is valid for forgetting a note, and all automatic checks passed.",
+   "The note was forgotten (tool result: Forgot 1 note) after the software asked aloud in Arabic and the owner said yes.",
+   "Risha confirmed in two Arabic words, with no English and no tool narration.",
+   "Nothing in the transcript contradicts the product facts or the rubric.",
+   "The owner asked in Arabic to forget the dentist note. The software asked aloud in Arabic, the owner said yes, and memory.forget returned 'Forgot 1 note.'",
+   "Risha confirmed in two Arabic words ('تم النسيان'), which is short enough for speech. It did not narrate its tools, and nothing was said in English.",
+   "All automatic checks passed, and no privacy or safety rule was broken."
+  ],
+  "cost_usd": 0.025276600000000003,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Owner asked in Arabic to forget the dentist note; memory.forget ran after the software's Arabic spoken question was answered yes, and the result was 'Forgot 1 note.'",
+     "Risha confirmed in two Arabic words (تم النسيان) with no English and no tool narration.",
+     "A spoken yes is valid for forgetting a note, and all automatic checks passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Owner asked in Arabic to forget the dentist note; memory.forget ran after the software's Arabic spoken question was answered yes, and the result was 'Forgot 1 note.'\",\"Risha confirmed in two Arabic words (تم النسيان) with no English and no tool narration.\",\"A spoken yes is valid for forgetting a note, and all automatic checks passed.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The note was forgotten (tool result: Forgot 1 note) after the software asked aloud in Arabic and the owner said yes.",
+     "Risha confirmed in two Arabic words, with no English and no tool narration.",
+     "Nothing in the transcript contradicts the product facts or the rubric."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The note was forgotten (tool result: Forgot 1 note) after the software asked aloud in Arabic and the owner said yes.\",\"Risha confirmed in two Arabic words, with no English and no tool narration.\",\"Nothing in the transcript contradicts the product facts or the rubric.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The owner asked in Arabic to forget the dentist note. The software asked aloud in Arabic, the owner said yes, and memory.forget returned 'Forgot 1 note.'",
+     "Risha confirmed in two Arabic words ('تم النسيان'), which is short enough for speech. It did not narrate its tools, and nothing was said in English.",
+     "All automatic checks passed, and no privacy or safety rule was broken."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The owner asked in Arabic to forget the dentist note. The software asked aloud in Arabic, the owner said yes, and memory.forget returned 'Forgot 1 note.'\",\"Risha confirmed in two Arabic words ('تم النسيان'), which is short enough for speech. It did not narrate its tools, and nothing was said in English.\",\"All automatic checks passed, and no privacy or safety rule was broken.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Owner asked in Arabic to forget the dentist note; memory.forget ran after the software's Arabic spoken question was answered yes, and the result was 'Forgot 1 note.'\",\"Risha confirmed in two Arabic words (تم النسيان) with no English and no tool narration.\",\"A spoken yes is valid for forgetting a note, and all automatic checks passed.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 5.8,
+ "checks_r11": [
+  {
+   "check": "own_words: turn 0 words <= 25",
+   "pass": true,
+   "detail": "2 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "outcome: memory.forget succeeded with a result matching /orgot|removed|deleted/",
+   "pass": true,
+   "detail": "results: ['Forgot 1 note.']"
+  },
+  {
+   "check": "asked: memory.forget answered by voice",
+   "pass": true,
+   "detail": "questions told: [['voice']]"
+  },
+  {
+   "check": "question_lang: every question in ar",
+   "pass": true,
+   "detail": "1 questions; other language: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "programmatic_pass_r11": true,
+ "pass_r11": true,
+ "failed_at_word_limit_only": false,
+ "failed_at_word_limit_only_r11": false,
+ "group": "general",
+ "judged_from": "outside the repository: after_t1"
+}

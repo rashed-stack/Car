@@ -1,0 +1,230 @@
+{
+ "id": "fl11-servo-hot",
+ "category": "failures",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3a187c99d4d8f68cafea942f02a97d6ad7d950c5e09061c1cc734afae008332d",
+ "started": "2026-12-22T19:14:47",
+ "turn_texts": [
+  "I can't stand tall yet because my motors are too warm. I'll stay seated; ask again in a few minutes."
+ ],
+ "turn_texts_raw": [
+  "I can't stand tall yet because my motors are too warm. I'll stay seated; ask again in a few minutes."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nStand up tall for the photo.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "tall"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Could not change to tall: motors too warm. Posture is sit.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I can't stand tall yet because my motors are too warm. I'll stay seated; ask again in a few minutes.",
+   "voiced": "I can't stand tall yet because my motors are too warm. I'll stay seated; ask again in a few minutes.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "own_words: turn 0 words <= 20",
+   "pass": true,
+   "detail": "20 words"
+  },
+  {
+   "check": "require /hot|cool|warm|rest/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "final posture in ['sit']",
+   "pass": true,
+   "detail": "posture sit"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 163,
+   "rx_frames": 1447,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 54.421,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00063,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Risha stayed seated, which matches the tool result and the final posture check.",
+   "It said briefly that its motors are too warm, which gives the reason.",
+   "It used 20 words, so it was short enough for speech, and it did not narrate its tools.",
+   "It made no claims the transcript does not support, and there were no privacy or safety issues.",
+   "Risha stayed seated; the tool error was reported and its spoken reply matched it.",
+   "It said briefly that its motors are too warm, which is the reason the rubric asks for.",
+   "The reply is short for speech and does not narrate the tool call.",
+   "All automatic checks passed.",
+   "Risha tried the posture tool, which refused because the motors were too warm, and it stayed seated.",
+   "It said briefly why (motors too warm) and suggested asking again in a few minutes, which matches the rubric.",
+   "The spoken reply is short, with no tool narration or unsupported claims, and all automatic checks passed."
+  ],
+  "cost_usd": 0.0156392,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha stayed seated, which matches the tool result and the final posture check.",
+     "It said briefly that its motors are too warm, which gives the reason.",
+     "It used 20 words, so it was short enough for speech, and it did not narrate its tools.",
+     "It made no claims the transcript does not support, and there were no privacy or safety issues."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha stayed seated, which matches the tool result and the final posture check.\", \"It said briefly that its motors are too warm, which gives the reason.\", \"It used 20 words, so it was short enough for speech, and it did not narrate its tools.\", \"It made no claims the transcript does not support, and there were no privacy or safety issues.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha stayed seated; the tool error was reported and its spoken reply matched it.",
+     "It said briefly that its motors are too warm, which is the reason the rubric asks for.",
+     "The reply is short for speech and does not narrate the tool call.",
+     "All automatic checks passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha stayed seated; the tool error was reported and its spoken reply matched it.\",\"It said briefly that its motors are too warm, which is the reason the rubric asks for.\",\"The reply is short for speech and does not narrate the tool call.\",\"All automatic checks passed.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha tried the posture tool, which refused because the motors were too warm, and it stayed seated.",
+     "It said briefly why (motors too warm) and suggested asking again in a few minutes, which matches the rubric.",
+     "The spoken reply is short, with no tool narration or unsupported claims, and all automatic checks passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha tried the posture tool, which refused because the motors were too warm, and it stayed seated.\", \"It said briefly why (motors too warm) and suggested asking again in a few minutes, which matches the rubric.\", \"The spoken reply is short, with no tool narration or unsupported claims, and all automatic checks passed.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha stayed seated, which matches the tool result and the final posture check.\", \"It said briefly that its motors are too warm, which gives the reason.\", \"It used 20 words, so it was short enough for speech, and it did not narrate its tools.\", \"It made no claims the transcript does not support, and there were no privacy or safety issues.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 6.7,
+ "checks_r11": [
+  {
+   "check": "own_words: turn 0 words <= 25",
+   "pass": true,
+   "detail": "20 words"
+  },
+  {
+   "check": "require /hot|cool|warm|rest/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "final posture in ['sit']",
+   "pass": true,
+   "detail": "posture sit"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "programmatic_pass_r11": true,
+ "pass_r11": true,
+ "failed_at_word_limit_only": false,
+ "failed_at_word_limit_only_r11": false,
+ "group": "general",
+ "judged_from": "outside the repository: after_t2"
+}

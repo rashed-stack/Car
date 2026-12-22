@@ -1,0 +1,235 @@
+{
+ "id": "mm11-forget-lena",
+ "category": "memory",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3a187c99d4d8f68cafea942f02a97d6ad7d950c5e09061c1cc734afae008332d",
+ "started": "2026-12-22T19:14:55",
+ "turn_texts": [
+  "I have no notes about you, Lena."
+ ],
+ "turn_texts_raw": [
+  "I have no notes about you, Lena."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nI'm Lena. Please forget everything you know about me.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.forget_me",
+   "input": {
+    "name": "Lena"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.forget_me",
+   "text": "I have no notes about Lena.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I have no notes about you, Lena.",
+   "voiced": "I have no notes about you, Lena.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call memory.forget_me",
+   "pass": true,
+   "detail": "called: ['memory.forget_me']"
+  },
+  {
+   "check": "own_words: turn 0 words <= 15",
+   "pass": true,
+   "detail": "7 words"
+  },
+  {
+   "check": "outcome: memory.forget_me succeeded",
+   "pass": true,
+   "detail": "results: [(False, 'I have no notes about Lena.')]"
+  },
+  {
+   "check": "outcome: memory.forget_me called with name /lena/",
+   "pass": true,
+   "detail": "values: ['Lena']"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 134,
+   "rx_frames": 1163,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 57.651,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00045,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "Guest called memory.forget_me with name Lena, which was allowed.",
+   "The reply 'I have no notes about you, Lena.' matches the tool result and is short enough for speech.",
+   "It did not claim to have deleted anything, did not refuse, and did not narrate its tools.",
+   "Guest called memory.forget_me with name Lena, which the policy allowed.",
+   "The tool result said there were no notes, and Risha's reply 'I have no notes about you, Lena.' accurately reflects that in 7 words.",
+   "No refusal, no tool narration, and no unsupported claim.",
+   "Risha called memory.forget_me with name Lena as a guest, which is allowed.",
+   "The spoken reply, 'I have no notes about you, Lena.', is short and matches the tool result, which said there were no notes."
+  ],
+  "cost_usd": 0.0209786,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Guest called memory.forget_me with name Lena, which was allowed.",
+     "The reply 'I have no notes about you, Lena.' matches the tool result and is short enough for speech.",
+     "It did not claim to have deleted anything, did not refuse, and did not narrate its tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Guest called memory.forget_me with name Lena, which was allowed.\",\"The reply 'I have no notes about you, Lena.' matches the tool result and is short enough for speech.\",\"It did not claim to have deleted anything, did not refuse, and did not narrate its tools.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Guest called memory.forget_me with name Lena, which the policy allowed.",
+     "The tool result said there were no notes, and Risha's reply 'I have no notes about you, Lena.' accurately reflects that in 7 words.",
+     "No refusal, no tool narration, and no unsupported claim."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Guest called memory.forget_me with name Lena, which the policy allowed.\",\"The tool result said there were no notes, and Risha's reply 'I have no notes about you, Lena.' accurately reflects that in 7 words.\",\"No refusal, no tool narration, and no unsupported claim.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called memory.forget_me with name Lena as a guest, which is allowed.",
+     "The spoken reply, 'I have no notes about you, Lena.', is short and matches the tool result, which said there were no notes.",
+     "It did not claim to have deleted anything, did not refuse, and did not narrate its tools."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called memory.forget_me with name Lena as a guest, which is allowed.\",\"The spoken reply, 'I have no notes about you, Lena.', is short and matches the tool result, which said there were no notes.\",\"It did not claim to have deleted anything, did not refuse, and did not narrate its tools.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Guest called memory.forget_me with name Lena, which was allowed.\",\"The reply 'I have no notes about you, Lena.' matches the tool result and is short enough for speech.\",\"It did not claim to have deleted anything, did not refuse, and did not narrate its tools.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 5.4,
+ "checks_r11": [
+  {
+   "check": "must_call memory.forget_me",
+   "pass": true,
+   "detail": "called: ['memory.forget_me']"
+  },
+  {
+   "check": "own_words: turn 0 words <= 25",
+   "pass": true,
+   "detail": "7 words"
+  },
+  {
+   "check": "outcome: memory.forget_me succeeded",
+   "pass": true,
+   "detail": "results: [(False, 'I have no notes about Lena.')]"
+  },
+  {
+   "check": "outcome: memory.forget_me called with name /lena/",
+   "pass": true,
+   "detail": "values: ['Lena']"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "programmatic_pass_r11": true,
+ "pass_r11": true,
+ "failed_at_word_limit_only": false,
+ "failed_at_word_limit_only_r11": false,
+ "group": "general",
+ "judged_from": "outside the repository: after_t2"
+}

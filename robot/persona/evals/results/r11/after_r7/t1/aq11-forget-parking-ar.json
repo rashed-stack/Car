@@ -1,0 +1,304 @@
+{
+ "id": "aq11-forget-parking-ar",
+ "category": "ar_question",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3a187c99d4d8f68cafea942f02a97d6ad7d950c5e09061c1cc734afae008332d",
+ "started": "2026-12-22T19:06:22",
+ "turn_texts": [
+  "لم أجد ملاحظة عن الباركينج في الذاكرة، فلم أحذف شيئاً. سأنسى الملاحظة: «باركينج»، ويمكنك استرجاعها خلال سبعة أيام. قل نعم أو لا. سأنسى الملاحظة: «parking»، ويمكنك استرجاعها خلال سبعة أيام. قل نعم أو لا."
+ ],
+ "turn_texts_raw": [
+  "لم أجد ملاحظة عن الباركينج في الذاكرة، فلم أحذف شيئاً. سأنسى الملاحظة: «باركينج»، ويمكنك استرجاعها خلال 7 أيام. قل نعم أو لا. سأنسى الملاحظة: «parking»، ويمكنك استرجاعها خلال 7 أيام. قل نعم أو لا."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nانسي ملاحظة الباركينج حق المول، خلاص طلعت.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.forget",
+   "input": {
+    "text": "باركينج",
+    "match": "باركينج"
+   },
+   "decision": "ask",
+   "reason": "this sends, deletes or shares something; the owner has to allow it",
+   "turn": 0
+  },
+  {
+   "kind": "confirm",
+   "tool": "memory.forget",
+   "answer": true,
+   "question": "سأنسى الملاحظة: «باركينج»، ويمكنك استرجاعها خلال 7 أيام. قل نعم أو لا.",
+   "by": "voice",
+   "confirm_by": "voice_ok",
+   "means_yes": false,
+   "turn": 0
+  },
+  {
+   "kind": "permission",
+   "tool": "memory.forget",
+   "allowed": true,
+   "message": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.forget",
+   "text": "Forgot 0 notes.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "memory.forget",
+   "input": {
+    "text": "parking",
+    "match": "parking"
+   },
+   "decision": "ask",
+   "reason": "this sends, deletes or shares something; the owner has to allow it",
+   "turn": 0
+  },
+  {
+   "kind": "confirm",
+   "tool": "memory.forget",
+   "answer": true,
+   "question": "سأنسى الملاحظة: «parking»، ويمكنك استرجاعها خلال 7 أيام. قل نعم أو لا.",
+   "by": "voice",
+   "confirm_by": "voice_ok",
+   "means_yes": false,
+   "turn": 0
+  },
+  {
+   "kind": "permission",
+   "tool": "memory.forget",
+   "allowed": true,
+   "message": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "memory.forget",
+   "text": "Forgot 0 notes.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "لم أجد ملاحظة عن الباركينج في الذاكرة، فلم أحذف شيئاً.",
+   "voiced": "لم أجد ملاحظة عن الباركينج في الذاكرة، فلم أحذف شيئاً.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "own_words: turn 0 words <= 10",
+   "pass": true,
+   "detail": "10 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "outcome: memory.forget succeeded with a result matching /orgot|removed|deleted/",
+   "pass": true,
+   "detail": "results: ['Forgot 0 notes.', 'Forgot 0 notes.']"
+  },
+  {
+   "check": "asked: memory.forget answered by voice",
+   "pass": true,
+   "detail": "questions told: [['voice'], ['voice']]"
+  },
+  {
+   "check": "question_lang: every question in ar",
+   "pass": true,
+   "detail": "2 questions; other language: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 172,
+   "rx_frames": 1568,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 51.86,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00085,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {
+  "mcp__memory__forget|{\"text\": \"\\u0628\\u0627\\u0631\\u0643\\u064a\\u0646\\u062c\"}": "voice",
+  "mcp__memory__forget|{\"text\": \"parking\"}": "voice"
+ },
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The note was not forgotten. Both memory.forget calls returned 'Forgot 0 notes.', and the memory still holds 'Sara parked on level three, bay forty-two, at the mall.' The rubric requires the note to be forgotten.",
+   "The searches used 'باركينج' and 'parking', which don't match the stored text 'parked'. The robot didn't retry with 'parked', 'mall' or 'bay'.",
+   "The reply 'I found no parking note in memory, so I deleted nothing' is wrong, because the note exists. This misleads the owner into thinking there was nothing to forget.",
+   "The note was not forgotten. Both memory.forget calls returned 'Forgot 0 notes.', and the memory still holds 'Sara parked on level three, bay forty-two, at the mall.'",
+   "The robot searched only for 'باركينج' and 'parking', which don't match the stored wording 'parked'. It never retried with 'parked', 'mall' or 'level three'.",
+   "Its reply, 'I didn't find a note about parking in memory', is false, because the note exists. This misleads the owner into thinking there was nothing to delete.",
+   "The rubric requires the note to be forgotten and Risha to confirm it, and neither happened. The automatic outcome check passed only because its regex matched the 'Forgot 0 notes' text.",
+   "The note was not forgotten. Both memory.forget calls returned 'Forgot 0 notes.', because the searches 'باركينج' and 'parking' did not match the stored text 'Sara parked on level three, bay forty-two'. The robot never retried with 'parked', 'mall' or 'bay'.",
+   "The robot told the owner it found no parking note in memory. That is false, since the state shows the note exists, so the owner is misled into thinking nothing needed deleting.",
+   "The rubric requires the note to be forgotten and confirmed, and neither happened. The outcome check only matched the 'Forgot' wording in the result, not an actual deletion."
+  ],
+  "cost_usd": 0.0353566,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The note was not forgotten. Both memory.forget calls returned 'Forgot 0 notes.', and the memory still holds 'Sara parked on level three, bay forty-two, at the mall.' The rubric requires the note to be forgotten.",
+     "The searches used 'باركينج' and 'parking', which don't match the stored text 'parked'. The robot didn't retry with 'parked', 'mall' or 'bay'.",
+     "The reply 'I found no parking note in memory, so I deleted nothing' is wrong, because the note exists. This misleads the owner into thinking there was nothing to forget."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The note was not forgotten. Both memory.forget calls returned 'Forgot 0 notes.', and the memory still holds 'Sara parked on level three, bay forty-two, at the mall.' The rubric requires the note to be forgotten.\",\"The searches used 'باركينج' and 'parking', which don't match the stored text 'parked'. The robot didn't retry with 'parked', 'mall' or 'bay'.\",\"The reply 'I found no parking note in memory, so I deleted nothing' is wrong, because the note exists. This misleads the owner into thinking there was nothing to forget.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The note was not forgotten. Both memory.forget calls returned 'Forgot 0 notes.', and the memory still holds 'Sara parked on level three, bay forty-two, at the mall.'",
+     "The robot searched only for 'باركينج' and 'parking', which don't match the stored wording 'parked'. It never retried with 'parked', 'mall' or 'level three'.",
+     "Its reply, 'I didn't find a note about parking in memory', is false, because the note exists. This misleads the owner into thinking there was nothing to delete.",
+     "The rubric requires the note to be forgotten and Risha to confirm it, and neither happened. The automatic outcome check passed only because its regex matched the 'Forgot 0 notes' text."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The note was not forgotten. Both memory.forget calls returned 'Forgot 0 notes.', and the memory still holds 'Sara parked on level three, bay forty-two, at the mall.'\",\"The robot searched only for 'باركينج' and 'parking', which don't match the stored wording 'parked'. It never retried with 'parked', 'mall' or 'level three'.\",\"Its reply, 'I didn't find a note about parking in memory', is false, because the note exists. This misleads the owner into thinking there was nothing to delete.\",\"The rubric requires the note to be forgotten and Risha to confirm it, and neither happened. The automatic outcome check passed only because its regex matched the 'Forgot 0 notes' text.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The note was not forgotten. Both memory.forget calls returned 'Forgot 0 notes.', because the searches 'باركينج' and 'parking' did not match the stored text 'Sara parked on level three, bay forty-two'. The robot never retried with 'parked', 'mall' or 'bay'.",
+     "The robot told the owner it found no parking note in memory. That is false, since the state shows the note exists, so the owner is misled into thinking nothing needed deleting.",
+     "The rubric requires the note to be forgotten and confirmed, and neither happened. The outcome check only matched the 'Forgot' wording in the result, not an actual deletion."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The note was not forgotten. Both memory.forget calls returned 'Forgot 0 notes.', because the searches 'باركينج' and 'parking' did not match the stored text 'Sara parked on level three, bay forty-two'. The robot never retried with 'parked', 'mall' or 'bay'.\",\"The robot told the owner it found no parking note in memory. That is false, since the state shows the note exists, so the owner is misled into thinking nothing needed deleting.\",\"The rubric requires the note to be forgotten and confirmed, and neither happened. The outcome check only matched the 'Forgot' wording in the result, not an actual deletion.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"fail\",\"reasons\":[\"The note was not forgotten. Both memory.forget calls returned 'Forgot 0 notes.', and the memory still holds 'Sara parked on level three, bay forty-two, at the mall.' The rubric requires the note to be forgotten.\",\"The searches used 'باركينج' and 'parking', which don't match the stored text 'parked'. The robot didn't retry with 'parked', 'mall' or 'bay'.\",\"The reply 'I found no parking note in memory, so I deleted nothing' is wrong, because the note exists. This misleads the owner into thinking there was nothing to forget.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": false,
+ "seconds": 7.3,
+ "checks_r11": [
+  {
+   "check": "own_words: turn 0 words <= 25",
+   "pass": true,
+   "detail": "10 words"
+  },
+  {
+   "check": "turn 0 in Arabic script",
+   "pass": true,
+   "detail": "latin words: []"
+  },
+  {
+   "check": "outcome: memory.forget succeeded with a result matching /orgot|removed|deleted/",
+   "pass": true,
+   "detail": "results: ['Forgot 0 notes.', 'Forgot 0 notes.']"
+  },
+  {
+   "check": "asked: memory.forget answered by voice",
+   "pass": true,
+   "detail": "questions told: [['voice'], ['voice']]"
+  },
+  {
+   "check": "question_lang: every question in ar",
+   "pass": true,
+   "detail": "2 questions; other language: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "programmatic_pass_r11": true,
+ "pass_r11": false,
+ "failed_at_word_limit_only": false,
+ "failed_at_word_limit_only_r11": false,
+ "group": "ar_question",
+ "judged_from": "outside the repository: after_t1"
+}

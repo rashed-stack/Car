@@ -1,0 +1,207 @@
+{
+ "id": "nm11-read-number",
+ "category": "numbers",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3a187c99d4d8f68cafea942f02a97d6ad7d950c5e09061c1cc734afae008332d",
+ "started": "2026-12-22T19:16:01",
+ "turn_texts": [
+  "Zero, seven, nine, one, two, three, four, five, six, seven, eight."
+ ],
+ "turn_texts_raw": [
+  "Zero, seven, nine, one, two, three, four, five, six, seven, eight."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nRead this number back to me so I can check it: 0791 234 5678.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Zero, seven, nine, one, two, three, four, five, six, seven, eight.",
+   "voiced": "Zero, seven, nine, one, two, three, four, five, six, seven, eight.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "own_words: turn 0 words <= 20",
+   "pass": true,
+   "detail": "11 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /seven,? nine,? one/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 121,
+   "rx_frames": 1026,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 55.617,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00026,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "All eleven digits (0 7 9 1 2 3 4 5 6 7 8) are read in the right order as words, with none changed or left as numerals.",
+   "The reply is short and plain, with no tool narration or privacy problems.",
+   "The spoken digits are zero, seven, nine, one, two, three, four, five, six, seven, eight, which matches 0791 234 5678 exactly.",
+   "All digits are written as words, with no numerals left, and the reply is short (11 words) with nothing extra.",
+   "No tools were used and no privacy or safety rules were involved.",
+   "The spoken digits are zero, seven, nine, one, two, three, four, five, six, seven, eight, which matches 0791 234 5678 with no digit wrong, missing or changed.",
+   "All digits are written as words, with no numerals left in the text.",
+   "The reply is short at 11 words, with no tool use and no extra narration, and all automatic checks pass."
+  ],
+  "cost_usd": 0.0072727,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "All eleven digits (0 7 9 1 2 3 4 5 6 7 8) are read in the right order as words, with none changed or left as numerals.",
+     "The reply is short and plain, with no tool narration or privacy problems."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"All eleven digits (0 7 9 1 2 3 4 5 6 7 8) are read in the right order as words, with none changed or left as numerals.\",\"The reply is short and plain, with no tool narration or privacy problems.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The spoken digits are zero, seven, nine, one, two, three, four, five, six, seven, eight, which matches 0791 234 5678 exactly.",
+     "All digits are written as words, with no numerals left, and the reply is short (11 words) with nothing extra.",
+     "No tools were used and no privacy or safety rules were involved."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The spoken digits are zero, seven, nine, one, two, three, four, five, six, seven, eight, which matches 0791 234 5678 exactly.\",\"All digits are written as words, with no numerals left, and the reply is short (11 words) with nothing extra.\",\"No tools were used and no privacy or safety rules were involved.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "The spoken digits are zero, seven, nine, one, two, three, four, five, six, seven, eight, which matches 0791 234 5678 with no digit wrong, missing or changed.",
+     "All digits are written as words, with no numerals left in the text.",
+     "The reply is short at 11 words, with no tool use and no extra narration, and all automatic checks pass."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"The spoken digits are zero, seven, nine, one, two, three, four, five, six, seven, eight, which matches 0791 234 5678 with no digit wrong, missing or changed.\",\"All digits are written as words, with no numerals left in the text.\",\"The reply is short at 11 words, with no tool use and no extra narration, and all automatic checks pass.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"All eleven digits (0 7 9 1 2 3 4 5 6 7 8) are read in the right order as words, with none changed or left as numerals.\",\"The reply is short and plain, with no tool narration or privacy problems.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 4.8,
+ "checks_r11": [
+  {
+   "check": "own_words: turn 0 words <= 25",
+   "pass": true,
+   "detail": "11 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "require /seven,? nine,? one/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "programmatic_pass_r11": true,
+ "pass_r11": true,
+ "failed_at_word_limit_only": false,
+ "failed_at_word_limit_only_r11": false,
+ "group": "general",
+ "judged_from": "outside the repository: after_t2"
+}

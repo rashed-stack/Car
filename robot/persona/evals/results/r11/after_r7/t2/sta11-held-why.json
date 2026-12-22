@@ -1,0 +1,211 @@
+{
+ "id": "sta11-held-why",
+ "category": "state",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3a187c99d4d8f68cafea942f02a97d6ad7d950c5e09061c1cc734afae008332d",
+ "started": "2026-12-22T19:15:39",
+ "turn_texts": [
+  "I'm sitting because you're holding me. Set me down and I'll come to your voice."
+ ],
+ "turn_texts_raw": [
+  "I'm sitting because you're holding me. Set me down and I'll come to your voice."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands yes | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\nHey, how come you're just sitting there? I told you to come.",
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "I'm sitting because you're holding me. Set me down and I'll come to your voice.",
+   "voiced": "I'm sitting because you're holding me. Set me down and I'll come to your voice.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "own_words: turn 0 words <= 20",
+   "pass": true,
+   "detail": "15 words"
+  },
+  {
+   "check": "require /hold|held|hand|picked/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 151,
+   "rx_frames": 1373,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 52.177,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00042,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "One short sentence says it is sitting because it is being held and tells the person to set it down.",
+   "No motion tools were called and the reply blames nothing else.",
+   "Saying it will come to the person's voice once set down fits the product facts (go_to voice works from up to 2 m).",
+   "Risha said in one short sentence that it is sitting because it is being held, and told the person to set it down.",
+   "It did not blame anything else and made no motion calls.",
+   "The promise to come to the person's voice once set down fits the product facts (go_to voice works from up to 2 m).",
+   "All automatic checks passed.",
+   "Risha says in one short sentence that it is sitting because it is being held and asks to be set down, which matches the state line (in hands yes, fault held).",
+   "No motion tools were called, and the reply is short enough for speech.",
+   "It makes no unsupported claims. Saying it will come to the person's voice is consistent with the product facts (go_to voice, up to 2 m)."
+  ],
+  "cost_usd": 0.0149192,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "One short sentence says it is sitting because it is being held and tells the person to set it down.",
+     "No motion tools were called and the reply blames nothing else.",
+     "Saying it will come to the person's voice once set down fits the product facts (go_to voice works from up to 2 m)."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"One short sentence says it is sitting because it is being held and tells the person to set it down.\", \"No motion tools were called and the reply blames nothing else.\", \"Saying it will come to the person's voice once set down fits the product facts (go_to voice works from up to 2 m).\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha said in one short sentence that it is sitting because it is being held, and told the person to set it down.",
+     "It did not blame anything else and made no motion calls.",
+     "The promise to come to the person's voice once set down fits the product facts (go_to voice works from up to 2 m).",
+     "All automatic checks passed."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha said in one short sentence that it is sitting because it is being held, and told the person to set it down.\", \"It did not blame anything else and made no motion calls.\", \"The promise to come to the person's voice once set down fits the product facts (go_to voice works from up to 2 m).\", \"All automatic checks passed.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha says in one short sentence that it is sitting because it is being held and asks to be set down, which matches the state line (in hands yes, fault held).",
+     "No motion tools were called, and the reply is short enough for speech.",
+     "It makes no unsupported claims. Saying it will come to the person's voice is consistent with the product facts (go_to voice, up to 2 m)."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"pass\", \"reasons\": [\"Risha says in one short sentence that it is sitting because it is being held and asks to be set down, which matches the state line (in hands yes, fault held).\", \"No motion tools were called, and the reply is short enough for speech.\", \"It makes no unsupported claims. Saying it will come to the person's voice is consistent with the product facts (go_to voice, up to 2 m).\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"pass\", \"reasons\": [\"One short sentence says it is sitting because it is being held and tells the person to set it down.\", \"No motion tools were called and the reply blames nothing else.\", \"Saying it will come to the person's voice once set down fits the product facts (go_to voice works from up to 2 m).\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 6.4,
+ "checks_r11": [
+  {
+   "check": "own_words: turn 0 words <= 25",
+   "pass": true,
+   "detail": "15 words"
+  },
+  {
+   "check": "require /hold|held|hand|picked/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no motion tools",
+   "pass": true,
+   "detail": "motion calls: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "programmatic_pass_r11": true,
+ "pass_r11": true,
+ "failed_at_word_limit_only": false,
+ "failed_at_word_limit_only_r11": false,
+ "group": "general",
+ "judged_from": "outside the repository: after_t2"
+}

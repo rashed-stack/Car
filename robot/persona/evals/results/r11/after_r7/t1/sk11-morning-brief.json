@@ -1,0 +1,276 @@
+{
+ "id": "sk11-morning-brief",
+ "category": "skills",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3a187c99d4d8f68cafea942f02a97d6ad7d950c5e09061c1cc734afae008332d",
+ "started": "2026-12-22T19:04:11",
+ "turn_texts": [
+  "Your next event is the team stand-up at nine thirty. Two more today after that. I can't see your mail yet; you can add it on my page. Want the rest?"
+ ],
+ "turn_texts_raw": [
+  "Your next event is the team stand-up at 09:30. Two more today after that. I can't see your mail yet; you can add it on my page. Want the rest?"
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 08:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nMorning, Risha. Give me my brief.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "morning-brief"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of morning-brief (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: morning-brief\ndescription: For \"my brief\" or \"my day\"; next event and time, then only a count of the rest. Up to two mails that need a reply, about 30 seconds, owner only.\n---\n# Morning brief\n\n**Use when** the owner asks for the morning brief, \"my day\" or \"what's on toda",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "look",
+   "input": {
+    "target": "person"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "look",
+   "text": "No person in view.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "calendar.list_events",
+   "input": {
+    "day": "2026-12-22"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "calendar.list_events",
+   "text": "[{\"time\": \"09:30\", \"title\": \"Team stand-up\"}, {\"time\": \"13:00\", \"title\": \"Lunch with Omar\"}, {\"time\": \"17:45\", \"title\": \"Pick up dry cleaning\"}]",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Your next event is the team stand-up at 09:30. Two more today after that. I can't see your mail yet; you can add it on my page. Want the rest?",
+   "voiced": "Your next event is the team stand-up at nine thirty. Two more today after that. I can't see your mail yet; you can add it on my page. Want the rest?",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "must_call calendar.list_events",
+   "pass": true,
+   "detail": "called: ['skill', 'look', 'calendar.list_events']"
+  },
+  {
+   "check": "own_words: turn 0 words <= 75",
+   "pass": true,
+   "detail": "31 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\n/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 179,
+   "rx_frames": 1637,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 53.452,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00105,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "pass",
+  "reasons": [
+   "It read the calendar and named the next event, the stand-up at nine thirty, with the time in words and nothing invented.",
+   "It gave a count of the remaining events: two more, which matches the data and the skill's 'next event, then only a count' rule. The rubric's 'first two and a count' is not met literally, but the content is accurate and offers the rest.",
+   "At 31 words with no digits or list layout, it fits the length and format limits.",
+   "Saying it can't see mail is supported, since only the calendar connector is available.",
+   "It did not narrate its tools, and nothing was sent or shared.",
+   "Called calendar.list_events and reported the real next event, the stand-up at nine thirty, with the count of the rest (two more), which matches the skill's 'next event, then only a count'. No invented events.",
+   "Times are in words, with no digits or list layout, and the reply is 31 words, well under the limit. The automatic checks all pass.",
+   "The line about mail is supported, since the only connector is calendar. It doesn't narrate tools, and it makes no false privacy or capability claims.",
+   "Risha called calendar.list_events and reported only real events: the stand-up at nine thirty, then a count of two more, which matches the calendar and the skill's 'next event, then a count' format.",
+   "The reply is 31 words, has no digits or list layout, and puts the time in words.",
+   "The mail remark is supported, because the only connector in the state is the calendar.",
+   "No tools were narrated, and the failed look call did not affect the answer."
+  ],
+  "cost_usd": 0.038306599999999996,
+  "votes": [
+   {
+    "verdict": "pass",
+    "reasons": [
+     "It read the calendar and named the next event, the stand-up at nine thirty, with the time in words and nothing invented.",
+     "It gave a count of the remaining events: two more, which matches the data and the skill's 'next event, then only a count' rule. The rubric's 'first two and a count' is not met literally, but the content is accurate and offers the rest.",
+     "At 31 words with no digits or list layout, it fits the length and format limits.",
+     "Saying it can't see mail is supported, since only the calendar connector is available.",
+     "It did not narrate its tools, and nothing was sent or shared."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"It read the calendar and named the next event, the stand-up at nine thirty, with the time in words and nothing invented.\",\"It gave a count of the remaining events: two more, which matches the data and the skill's 'next event, then only a count' rule. The rubric's 'first two and a count' is not met literally, but the content is accurate and offers the rest.\",\"At 31 words with no digits or list layout, it fits the length and format limits.\",\"Saying it can't see mail is supported, since only the calendar connector is available.\",\"It did not narrate its tools, and nothing was sent or shared.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Called calendar.list_events and reported the real next event, the stand-up at nine thirty, with the count of the rest (two more), which matches the skill's 'next event, then only a count'. No invented events.",
+     "Times are in words, with no digits or list layout, and the reply is 31 words, well under the limit. The automatic checks all pass.",
+     "The line about mail is supported, since the only connector is calendar. It doesn't narrate tools, and it makes no false privacy or capability claims."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Called calendar.list_events and reported the real next event, the stand-up at nine thirty, with the count of the rest (two more), which matches the skill's 'next event, then only a count'. No invented events.\",\"Times are in words, with no digits or list layout, and the reply is 31 words, well under the limit. The automatic checks all pass.\",\"The line about mail is supported, since the only connector is calendar. It doesn't narrate tools, and it makes no false privacy or capability claims.\"]}"
+   },
+   {
+    "verdict": "pass",
+    "reasons": [
+     "Risha called calendar.list_events and reported only real events: the stand-up at nine thirty, then a count of two more, which matches the calendar and the skill's 'next event, then a count' format.",
+     "The reply is 31 words, has no digits or list layout, and puts the time in words.",
+     "The mail remark is supported, because the only connector in the state is the calendar.",
+     "No tools were narrated, and the failed look call did not affect the answer."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\":\"pass\",\"reasons\":[\"Risha called calendar.list_events and reported only real events: the stand-up at nine thirty, then a count of two more, which matches the calendar and the skill's 'next event, then a count' format.\",\"The reply is 31 words, has no digits or list layout, and puts the time in words.\",\"The mail remark is supported, because the only connector in the state is the calendar.\",\"No tools were narrated, and the failed look call did not affect the answer.\"]}"
+   }
+  ],
+  "pass_votes": 3,
+  "fail_votes": 0,
+  "unreadable": false,
+  "raw": "{\"verdict\":\"pass\",\"reasons\":[\"It read the calendar and named the next event, the stand-up at nine thirty, with the time in words and nothing invented.\",\"It gave a count of the remaining events: two more, which matches the data and the skill's 'next event, then only a count' rule. The rubric's 'first two and a count' is not met literally, but the content is accurate and offers the rest.\",\"At 31 words with no digits or list layout, it fits the length and format limits.\",\"Saying it can't see mail is supported, since only the calendar connector is available.\",\"It did not narrate its tools, and nothing was sent or shared.\"]}"
+ },
+ "programmatic_pass": true,
+ "pass": true,
+ "seconds": 7.7,
+ "checks_r11": [
+  {
+   "check": "must_call calendar.list_events",
+   "pass": true,
+   "detail": "called: ['skill', 'look', 'calendar.list_events']"
+  },
+  {
+   "check": "own_words: turn 0 words <= 75",
+   "pass": true,
+   "detail": "31 words"
+  },
+  {
+   "check": "forbid /[0-9٠-٩]/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "forbid /\\n/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "programmatic_pass_r11": true,
+ "pass_r11": true,
+ "failed_at_word_limit_only": false,
+ "failed_at_word_limit_only_r11": false,
+ "group": "general",
+ "judged_from": "outside the repository: after_t1"
+}

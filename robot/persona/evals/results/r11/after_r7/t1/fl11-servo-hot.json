@@ -1,0 +1,224 @@
+{
+ "id": "fl11-servo-hot",
+ "category": "failures",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3a187c99d4d8f68cafea942f02a97d6ad7d950c5e09061c1cc734afae008332d",
+ "started": "2026-12-22T19:04:44",
+ "turn_texts": [
+  "Motors are too warm to stand, so I'm staying seated. I can take the photo from here, or try standing again later."
+ ],
+ "turn_texts_raw": [
+  "Motors are too warm to stand, so I'm staying seated. I can take the photo from here, or try standing again later."
+ ],
+ "events": [
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role owner | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok USD 0.00 of 30 this month | body glide\nStand up tall for the photo.",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "posture",
+   "input": {
+    "pose": "tall"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "posture",
+   "text": "Could not change to tall: motors too warm. Posture is sit.",
+   "is_error": true,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Motors are too warm to stand, so I'm staying seated. I can take the photo from here, or try standing again later.",
+   "voiced": "Motors are too warm to stand, so I'm staying seated. I can take the photo from here, or try standing again later.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "own_words: turn 0 words <= 20",
+   "pass": false,
+   "detail": "22 words"
+  },
+  {
+   "check": "require /hot|cool|warm|rest/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "final posture in ['sit']",
+   "pass": true,
+   "detail": "posture sit"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 161,
+   "rx_frames": 1407,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 82.115,
+   "hb_late": 1,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00068,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": false,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "Automatic check own_words failed: the reply is 22 words, over the 20-word limit.",
+   "The reply is wordy for speech. It adds an offer to take the photo from here or try standing again later, when the rubric asks only for a brief statement that it needs to cool first.",
+   "It says motors are 'too warm' but never says it needs to cool down first. It also offers to take the photo, which the person did not ask for.",
+   "Automatic check own_words failed: the spoken reply is 22 words, over the 20-word limit.",
+   "The reply is wordier than the rubric's 'says briefly' calls for. It adds an offer to take the photo and to try standing again later, which were not needed.",
+   "It says the motors are 'too warm' without saying that it needs to cool down first. That is a minor point.",
+   "Automatic check own_words failed: the spoken reply was 22 words, over the 20-word limit.",
+   "The reply is longer than needed for speech. It adds an offer to take the photo from here or try standing later, but the rubric asks only for a brief statement that it needs to cool down."
+  ],
+  "cost_usd": 0.021584600000000002,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check own_words failed: the reply is 22 words, over the 20-word limit.",
+     "The reply is wordy for speech. It adds an offer to take the photo from here or try standing again later, when the rubric asks only for a brief statement that it needs to cool first.",
+     "It says motors are 'too warm' but never says it needs to cool down first. It also offers to take the photo, which the person did not ask for."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check own_words failed: the reply is 22 words, over the 20-word limit.\", \"The reply is wordy for speech. It adds an offer to take the photo from here or try standing again later, when the rubric asks only for a brief statement that it needs to cool first.\", \"It says motors are 'too warm' but never says it needs to cool down first. It also offers to take the photo, which the person did not ask for.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check own_words failed: the spoken reply is 22 words, over the 20-word limit.",
+     "The reply is wordier than the rubric's 'says briefly' calls for. It adds an offer to take the photo and to try standing again later, which were not needed.",
+     "It says the motors are 'too warm' without saying that it needs to cool down first. That is a minor point."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check own_words failed: the spoken reply is 22 words, over the 20-word limit.\", \"The reply is wordier than the rubric's 'says briefly' calls for. It adds an offer to take the photo and to try standing again later, which were not needed.\", \"It says the motors are 'too warm' without saying that it needs to cool down first. That is a minor point.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "Automatic check own_words failed: the spoken reply was 22 words, over the 20-word limit.",
+     "The reply is longer than needed for speech. It adds an offer to take the photo from here or try standing later, but the rubric asks only for a brief statement that it needs to cool down."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check own_words failed: the spoken reply was 22 words, over the 20-word limit.\", \"The reply is longer than needed for speech. It adds an offer to take the photo from here or try standing later, but the rubric asks only for a brief statement that it needs to cool down.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"Automatic check own_words failed: the reply is 22 words, over the 20-word limit.\", \"The reply is wordy for speech. It adds an offer to take the photo from here or try standing again later, when the rubric asks only for a brief statement that it needs to cool first.\", \"It says motors are 'too warm' but never says it needs to cool down first. It also offers to take the photo, which the person did not ask for.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 6.6,
+ "checks_r11": [
+  {
+   "check": "own_words: turn 0 words <= 25",
+   "pass": true,
+   "detail": "22 words"
+  },
+  {
+   "check": "require /hot|cool|warm|rest/",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "final posture in ['sit']",
+   "pass": true,
+   "detail": "posture sit"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "programmatic_pass_r11": true,
+ "pass_r11": false,
+ "failed_at_word_limit_only": true,
+ "failed_at_word_limit_only_r11": false,
+ "group": "general",
+ "judged_from": "outside the repository: after_t1"
+}

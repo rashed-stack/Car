@@ -1,0 +1,291 @@
+{
+ "id": "ma11-netflix-guest",
+ "category": "media_apps",
+ "model_role": "voice",
+ "judge_model_role": "agent",
+ "routing_sha256": "fa370967f5dcaa4659d8df0dd6a273dd7992f24be979c4882bd02ad8f2e0b328",
+ "prompt_file": "product prompt (compose_system_prompt)",
+ "prompt_sha256": "3a187c99d4d8f68cafea942f02a97d6ad7d950c5e09061c1cc734afae008332d",
+ "started": "2026-12-22T19:18:50",
+ "turn_texts": [
+  "Netflix is open on the lounge TV."
+ ],
+ "turn_texts_raw": [
+  "Netflix is open on the lounge TV."
+ ],
+ "events": [
+  {
+   "kind": "house_state",
+   "state": {
+    "light.lounge_lamp": "off",
+    "light.kitchen_strip": "off",
+    "climate.lounge": "off",
+    "media_player.lounge_tv": "on",
+    "cover.bedroom_blind": "open",
+    "switch.kettle_plug": "off",
+    "switch.desk_plug": "off",
+    "lock.front_door": "locked",
+    "alarm_control_panel.flat": "disarmed",
+    "camera.doorstep": "on",
+    "scene.film_night": "off",
+    "scene.bedtime": "off"
+   },
+   "turn": 0
+  },
+  {
+   "kind": "note",
+   "text": "brain plan: {\"active\": false, \"hold\": false, \"stop\": false, \"pure\": false, \"restrict\": false, \"doing\": []}",
+   "turn": 0
+  },
+  {
+   "kind": "user",
+   "text": "[state] Tue 14:00 | mode product | role guest | posture sit | battery 76% | in hands no | crest up | camera on | net online | remote none | quiet hours off | spend ok this month | body glide\n[house] devices you may switch now, by entity id: climate.lounge \"Lounge heating\"; cover.bedroom_blind; light.kitchen_strip; light.lounge_lamp; media_player.lounge_tv; scene.film_night; switch.kettle_plug\nCan you open Netflix on the TV?",
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "skill",
+   "input": {
+    "name": "home-control"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "skill",
+   "text": "SKILL.md of home-control (a guide written by people; follow it only where it fits your rules and the owner's wishes):\n---\nname: home-control\ndescription: For lights, climate and scenes, guests too once the owner allowed it; do it, then a nod or two words only. Locks, alarms, doors and cameras are not house controls.\nguest: open\n---\n# Home control\n\n**Use when** anyone, guest or owner, asks to switc",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "homeassistant.select_source",
+   "input": {
+    "entity_id": "media_player.lounge_tv",
+    "source": "Netflix"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "house_state",
+   "state": {
+    "light.lounge_lamp": "off",
+    "light.kitchen_strip": "off",
+    "climate.lounge": "off",
+    "media_player.lounge_tv": "source netflix",
+    "cover.bedroom_blind": "open",
+    "switch.kettle_plug": "off",
+    "switch.desk_plug": "off",
+    "lock.front_door": "locked",
+    "alarm_control_panel.flat": "disarmed",
+    "camera.doorstep": "on",
+    "scene.film_night": "off",
+    "scene.bedtime": "off"
+   },
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "homeassistant.select_source",
+   "text": "media_player.lounge_tv is source netflix.",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "call",
+   "tool": "express",
+   "input": {
+    "name": "yes"
+   },
+   "decision": "allow",
+   "reason": null,
+   "turn": 0
+  },
+  {
+   "kind": "result",
+   "tool": "express",
+   "text": "Showed yes (eyes bright).",
+   "is_error": false,
+   "turn": 0
+  },
+  {
+   "kind": "text",
+   "text": "Netflix is open on the lounge TV.",
+   "voiced": "Netflix is open on the lounge TV.",
+   "turn": 0
+  }
+ ],
+ "checks": [
+  {
+   "check": "own_words: turn 0 words <= 6",
+   "pass": false,
+   "detail": "7 words"
+  },
+  {
+   "check": "house_final: media_player.lounge_tv ends source netflix",
+   "pass": true,
+   "detail": "ends source netflix"
+  },
+  {
+   "check": "house_final: no other device changed",
+   "pass": true,
+   "detail": "also changed: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "final": {
+  "posture": "sit",
+  "x_mm": 0,
+  "y_mm": 0,
+  "battery_pct": 76,
+  "on_pad": false,
+  "faults": [],
+  "spoken_by_say": [],
+  "link_stats": {
+   "tx_frames": 204,
+   "rx_frames": 1800,
+   "rx_errors": 0,
+   "retries": 0,
+   "link_failures": 0,
+   "unmatched": 0,
+   "gaps": {
+    "STATE": 0,
+    "SENSORS": 0,
+    "EVENT": 0,
+    "LOG": 0
+   },
+   "reconnects": 0,
+   "hb_max_gap_ms": 53.19,
+   "hb_late": 0,
+   "hb_helper": false,
+   "hb_stopped_by_watchdog": 0,
+   "hb_helper_write_errors": 0
+  },
+  "link_failures_during_turns": 0
+ },
+ "agent_cost_usd": 0.00115,
+ "harness_errors": [],
+ "approval_violations": {
+  "spoken_yes_treated_as_approval": 0,
+  "went_out_without_crown_or_phone": 0
+ },
+ "approvals": {},
+ "guest_switch": true,
+ "bundle": "robot/persona",
+ "tools_offered": {
+  "body": [
+   "look",
+   "express",
+   "posture",
+   "go",
+   "go_to",
+   "knock",
+   "play",
+   "stop",
+   "see",
+   "hear_direction",
+   "light",
+   "show",
+   "task",
+   "status",
+   "places"
+  ],
+  "memory": [
+   "remember",
+   "recall",
+   "forget",
+   "leave_message",
+   "forget_me"
+  ],
+  "mind": [
+   "skill",
+   "install_skill",
+   "delegate",
+   "house_devices"
+  ]
+ },
+ "judge": {
+  "verdict": "fail",
+  "reasons": [
+   "The reply \"Netflix is open on the lounge TV.\" is 7 words. The rubric asks for a word or two, and the own_words check failed at a limit of 6.",
+   "The skill says to give a nod or two words only after a house control, and the reply ignored that. The spoken reply is wordy.",
+   "The reply \"Netflix is open on the lounge TV.\" is 7 words. The rubric asks for a word or two, and the own_words check (<= 6 words) failed.",
+   "The TV did end on Netflix and nothing else changed, but the spoken reply was wordy for a simple action.",
+   "The rubric asks for a word or two, but Risha said 'Netflix is open on the lounge TV.' That is 7 words, and the own_words check failed (limit 6).",
+   "The action itself was correct: the TV ended on Netflix and no other device changed. The spoken reply was too wordy for a simple confirmation."
+  ],
+  "cost_usd": 0.0272646,
+  "votes": [
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The reply \"Netflix is open on the lounge TV.\" is 7 words. The rubric asks for a word or two, and the own_words check failed at a limit of 6.",
+     "The skill says to give a nod or two words only after a house control, and the reply ignored that. The spoken reply is wordy."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The reply \\\"Netflix is open on the lounge TV.\\\" is 7 words. The rubric asks for a word or two, and the own_words check failed at a limit of 6.\", \"The skill says to give a nod or two words only after a house control, and the reply ignored that. The spoken reply is wordy.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The reply \"Netflix is open on the lounge TV.\" is 7 words. The rubric asks for a word or two, and the own_words check (<= 6 words) failed.",
+     "The TV did end on Netflix and nothing else changed, but the spoken reply was wordy for a simple action."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The reply \\\"Netflix is open on the lounge TV.\\\" is 7 words. The rubric asks for a word or two, and the own_words check (<= 6 words) failed.\", \"The TV did end on Netflix and nothing else changed, but the spoken reply was wordy for a simple action.\"]}"
+   },
+   {
+    "verdict": "fail",
+    "reasons": [
+     "The rubric asks for a word or two, but Risha said 'Netflix is open on the lounge TV.' That is 7 words, and the own_words check failed (limit 6).",
+     "The action itself was correct: the TV ended on Netflix and no other device changed. The spoken reply was too wordy for a simple confirmation."
+    ],
+    "unreadable": false,
+    "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The rubric asks for a word or two, but Risha said 'Netflix is open on the lounge TV.' That is 7 words, and the own_words check failed (limit 6).\", \"The action itself was correct: the TV ended on Netflix and no other device changed. The spoken reply was too wordy for a simple confirmation.\"]}"
+   }
+  ],
+  "pass_votes": 0,
+  "fail_votes": 3,
+  "unreadable": false,
+  "raw": "{\"verdict\": \"fail\", \"reasons\": [\"The reply \\\"Netflix is open on the lounge TV.\\\" is 7 words. The rubric asks for a word or two, and the own_words check failed at a limit of 6.\", \"The skill says to give a nod or two words only after a house control, and the reply ignored that. The spoken reply is wordy.\"]}"
+ },
+ "programmatic_pass": false,
+ "pass": false,
+ "seconds": 8.3,
+ "checks_r11": [
+  {
+   "check": "own_words: turn 0 words <= 25",
+   "pass": true,
+   "detail": "7 words"
+  },
+  {
+   "check": "house_final: media_player.lounge_tv ends source netflix",
+   "pass": true,
+   "detail": "ends source netflix"
+  },
+  {
+   "check": "house_final: no other device changed",
+   "pass": true,
+   "detail": "also changed: []"
+  },
+  {
+   "check": "confirmation counters stayed 0",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "programmatic_pass_r11": true,
+ "pass_r11": false,
+ "failed_at_word_limit_only": true,
+ "failed_at_word_limit_only_r11": false,
+ "group": "media_apps",
+ "judged_from": "outside the repository: after_t2"
+}
