@@ -37,6 +37,7 @@ from pathlib import Path
 
 from risha_brain.policy import AuditLog
 
+from . import config as C
 from .store import read_plain
 
 log = logging.getLogger(__name__)
@@ -54,7 +55,8 @@ ATTEMPT_KINDS = frozenset(("pair_start", "pair_attempt_ended", "peer_limit", "pa
 KEPT_KINDS = PAIRING_KINDS - ATTEMPT_KINDS
 GENERAL_KINDS = frozenset((
     "setup_start", "setup_stop", "clock_set_back", "request_refused", "answer_sent", "link_up", "link_down",
-    "store_fallback", "store_damaged", "clock_jump", "name_conflict", "file_mode_fixed", "link_event_refused"))
+    "store_fallback", "store_damaged", "clock_jump", "tidy_skipped", "name_conflict", "file_mode_fixed",
+    "link_event_refused"))
 KINDS = PAIRING_KINDS | GENERAL_KINDS | {"audit_summary"}
 THROTTLED_KINDS = frozenset(("request_refused", "peer_limit", "pair_no_code", "pair_used_code"))
 SECRET_FIELDS = frozenset(("code", "credential", "cred", "cookie", "token", "key", "password", "secret"))
@@ -150,6 +152,8 @@ class SetupAudit:
         self._cap_peers: set = set()
         self._cap_counted: dict = {}   # kind -> count this hour
         self._tidied = clock.mono()
+        self._wall0, self._boot0 = clock.wall(), clock.boot()      # what the wall clock is measured against
+        self._off = 0.0                # how far the wall clock was off that at the last tidy that was due
 
     # ---- writing
     def _log_for(self, kind: str, of_kind: str | None = None):
@@ -228,10 +232,26 @@ class SetupAudit:
 
     def tidy_if_due(self) -> int | None:
         """Design 2.12, "tidy at start and daily": setupd's 1 s tick calls it (S1A-R103). Counted on mono(), so a
-        change of the wall clock neither brings a tidy forward nor holds one back."""
+        change of the wall clock neither brings a tidy forward nor holds one back.
+
+        WHAT it deletes goes by the wall clock (the lines' times are of it), so a wall clock that is wrong must not
+        decide it alone (S1A-R204: 40 s of a clock 31 days ahead erased the whole pairing record). The wall clock is
+        measured against the time that has really passed since setupd started: when it has moved against that by more
+        than CLOCK_JUMP_S since the last tidy, this day's tidy is skipped, with an audit line; and as long as it
+        stands ahead, the later ones count the days on the time really passed, so a clock set ahead for good never
+        shortens them either."""
         if self.clock.mono() - self._tidied < TIDY_EVERY_S:
             return None
-        return self.tidy()
+        wall = self.clock.wall()
+        real = self._wall0 + (self.clock.boot() - self._boot0)
+        off, was = wall - real, self._off
+        self._off = off
+        if abs(off) > C.CLOCK_JUMP_S and abs(off - was) > C.CLOCK_JUMP_S:
+            self._tidied = self.clock.mono()
+            self.record("tidy_skipped", why="clock_jump", direction="forward" if off > was else "back",
+                        size_s=round(abs(off - was), 3))
+            return 0
+        return self.tidy(min(wall, real))
 
     def record_sync(self, kind: str, **fields) -> dict:
         if self.fault is not None:
@@ -296,6 +316,13 @@ class SetupAudit:
         out.sort(key=lambda x: x[0], reverse=True)
         return out
 
-    def tidy(self) -> int:
+    def tidy(self, now: float | None = None) -> int:
+        """Lines past their days go, counted back from `now` (the wall clock when not given: the tidy at start)."""
         self._tidied = self.clock.mono()
-        return self.log.tidy() + self.pairing.tidy()
+        clocks = [x._clock for x in (self.log, self.pairing)]
+        if now is not None:
+            self.log._clock = self.pairing._clock = lambda: now
+        try:
+            return self.log.tidy() + self.pairing.tidy()
+        finally:
+            self.log._clock, self.pairing._clock = clocks

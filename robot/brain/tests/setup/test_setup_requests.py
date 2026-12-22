@@ -322,16 +322,13 @@ def test_session_slots_kept_under_a_flood():
         stuck = []
 
         async def slow(peer):
-            async def receive():
-                await asyncio.sleep(3600)
-
+            """A request that holds its slot: its answer is not read. (Until S1A-R202 this was a POST whose body never
+            comes; such a body holds no slot any more, test_setup_review3.py::test_s1ar202_*.)"""
             async def send(m):
-                pass
-            scope = {"type": "http", "method": "POST", "path": "/api/pair/start", "query_string": b"",
-                     "headers": [(b"host", b"risha.local"), (b"origin", b"https://risha.local"),
-                                 (b"content-type", b"application/json")],
-                     "client": (peer, 1)}
-            await rig.app(scope, receive, send)
+                await asyncio.sleep(3600)
+            scope = {"type": "http", "method": "GET", "path": "/api/facts", "query_string": b"",
+                     "headers": [(b"host", b"risha.local")], "client": (peer, 1)}
+            await rig.app(scope, None, send)
         for i in range(C.SLOTS - C.SLOTS_KEPT_FOR_SESSIONS):
             stuck.append(asyncio.create_task(slow(f"192.168.9.{i + 1}")))
         await asyncio.sleep(0.05)

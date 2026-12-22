@@ -253,3 +253,59 @@ out of the page. Nothing about the body, limits, speeds or the safety controller
 - The written limits in design 1.7: a wrong code's write can be timed, names that only look alike in ways not
   covered, many devices together filling the connections. The SD card's real write time needs the robot.
 - The six new Arabic texts need the native reviewer.
+
+## Stage S1, part A: fix round 3
+
+Written 2026-12-22 by the SETUP lane, after re-check 2 of the core ("Re-check 2 of stage S1, part A" in
+`CHECK-SETUP-7.md`: 0 major, 4 minor, 2 nits). This is the last fix round of the core. S1A-R201 to S1A-R205 were first
+repeated on a copy of the code as the re-checker found it, with the re-checker's own scripts, and each one showed; the
+four gaps of S1A-R206 were confirmed by planting the faults. Nothing under `brain/risha_brain` was touched, and
+nothing about limits, speeds, the drive or the safety controller.
+
+### What changed, finding by finding
+
+| Finding | State | What was done | Test that fails without it |
+|---|---|---|---|
+| S1A-R204 (minor) a wrong wall clock at the daily tidy erases the pairing record | fixed while the program runs; the start is a written limit | The wall clock is measured against the time really passed. If it jumped by more than 120 s, that day's tidy is skipped, with an audit line (`tidy_skipped`). After that the days are counted from the earlier of the two clocks, so a clock that stays wrong erases nothing on the later days either. At a START there is nothing to measure against: a clock more than 30 days ahead at that moment still removes the older lines (design 1.7) | `test_s1ar204_*` |
+| S1A-R201 (minor) one silent device locks the owner out where the robot has two addresses | fixed | The gate's table goes by the connection itself, so every connection counts, whichever address of the robot it came to. The log lines of Python's network library are limited too | `test_s1ar201_*` (one on the real server with two addresses) |
+| S1A-R203 (minor) names that look like a paired phone's | fixed for the listed ones; the rest a written limit | The Persian yeh is compared as it is drawn; every digit is the plain digit; the listed letters, apostrophes and hyphens are folded. Honest names are still accepted | `test_s1ar203_*` (25 look-alikes refused, 19 honest names and 8 honest pairs accepted) |
+| S1A-R202 (minor) new visitors kept out | the cheap, certain part fixed; the rest a written limit | A request takes its place only when its body is there; an answer not read for 10 s ends its connection. A device that keeps opening new connections can still keep NEW visitors out (design 1.7, with the reason) | `test_s1ar202_*` |
+| S1A-R205 (nit) the design promised too much | corrected, and a small gain | The sentence in design 1.7 now says what the gate does, with figures. Connections older than 2 s make room first; this needed one more sort key, no new part | `test_s1ar205_*` |
+| S1A-R206 (nit) four parts without a test | fixed | One test for each: a request in progress is not closed as idle, a slot is given back once, three old copies are kept, a waiting phone's name is taken | `test_s1ar206_*` |
+
+### Changes to earlier tests (none weakened)
+
+- `test_setup_requests.py::test_session_slots_kept_under_a_flood` held its 24 slots with requests whose body never
+  comes. That is what S1A-R202 closes, so it failed. It now holds them with answers that are not read; every one of
+  its assertions is as it was.
+- `planted_faults.py`: 21 plants added.
+
+### Results (all on this computer, 2026-12-22)
+
+| What | Result |
+|---|---|
+| New tests (`tests/setup/test_setup_review3.py`) on the old code | 35 of 69 failed. The 34 that passed are honest names and pairs, two name cases already refused, and tests of parts that worked but had no test. Some of the 35 fail only because the new part does not exist there; the planted faults prove those |
+| `tests/setup` after the fixes | First run 470 passed, 1 failed (the test named above, corrected). Run again on the final state: 471 passed, 0 failed (402 earlier + 69 new) in 396 s |
+| Planted faults (each alone in its own copy) | 131 plants (110 earlier, 21 new): 131 caught, 0 baseline failures. Before that, the four faults of S1A-R206 were planted in the old code: the 399 earlier tests passed with each of them, so the gaps were real |
+| One silent device, robot on two addresses (real program with `--fake`, 300 tries) | Old code: 300 connections held, the owner refused 50 of 50 times and 20 of 20 more. Now: 12 held, all gone after 12 s more, the owner answered every time |
+| The same against a program allowed 1,024 open files | Old code: 1,009 held, one time-out for the owner, 99 MB of log. Now: 12 held, no log line |
+| 24 requests whose body never comes, renewed | Old code: 60 of 60 new visits refused. Now: 60 of 60 answered |
+| 24 connections that ask and never read, not renewed | Old code: new visits refused 60 of 60 times in about 50 s. Now: refused at first (20 of 20 after 5 s), then answered (40 of 40) |
+| The same, opened again each time they are ended (the written limit) | 40 of 60 new visits refused in 60 s; the owner answered 60 of 60 times |
+| Silent connections from 128 addresses, the owner opening 4 at once | At 25 and 50 new ones a second: old 25 to 52 of 80 answered, now 80 of 80. At 75 and more a second no gain: 26 to 39 of 80 at 75 to 100, 17 at 400, 2 at 1,400 (old: 32 to 42, 24, 7) |
+| The re-checker's in-process attacks (clock, kept lines, paging, bad files, gate) | all held |
+| Browser check (Chromium, `tests/setup/e2e/pair.mjs`) | 12 of 12 checks passed |
+| Whole brain suite on the working tree | 2995 passed, 0 failed in 1552 s; no speed test missed. Another lane was changing its files in `risha_brain` and its tests meanwhile; none of them failed |
+
+### What this means for the robot
+
+The record of who tried to pair can no longer be wiped by a clock that goes wrong while the robot is on. One silent
+device can no longer keep the owner off the page, also when the robot has two network addresses. A new phone cannot
+take a name that looks like a paired phone's in the ways the re-check showed. A device in the house that keeps trying
+can still keep a NEW phone from reaching the set-up page while it is there; it gains nothing else by it. Cost: USD 0.
+
+### Left open
+
+- The written limits in design 1.7: new visitors kept out by a device that keeps trying, many addresses filling the
+  gate, look-alikes on no list, and a clock that is wrong at the moment the program starts.
+- How many addresses the robot really has, and its real-time clock, need the robot.

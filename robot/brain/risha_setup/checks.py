@@ -1,6 +1,8 @@
 """The request checks of design 2.9, in this order, in one ASGI middleware, before routing:
-(the connection gate of gate.py stands before all of them) peer address, connection slots, Host, method and route, Origin (POST), body (POST), rate, cookie and token by the
-route's access level. Every refusal writes its audit line (`request_refused`) before answering, inside try/finally.
+(the connection gate of gate.py stands before all of them) peer address, connection slots (a POST takes its slot only
+when its body is there: S1A-R202), Host, method and route, Origin (POST), body (POST), rate, cookie and token by the
+route's access level. An answer that is not read for ANSWER_S ends its connection. Every refusal writes its audit line
+(`request_refused`) before answering, inside try/finally.
 Every answer carries the security headers; never an Access-Control-Allow-* header, never HSTS (CH-10)."""
 from __future__ import annotations
 
@@ -147,6 +149,10 @@ class Refused(Exception):
         self.status, self.check, self.extra_headers = status, check, tuple(extra_headers)
 
 
+class AnswerUnread(Exception):
+    """The other side did not read its answer in time; its connection is ended (S1A-R202)."""
+
+
 async def send_json(send, status: int, obj, headers=()):
     body = json.dumps(obj).encode()
     hdrs = [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())]
@@ -183,6 +189,26 @@ class RequestChecks:
                "route": None}
         scope["risha"] = ctx
 
+        client = scope.get("client") or (None, None)
+        gate, ends = core.gate, (client, scope.get("server"))
+        left, unread = [C.ANSWER_S], [False]         # the time this answer may still wait for its reader
+
+        async def send_timed(msg):
+            t0 = core.clock.real()
+            try:
+                if unread[0]:                        # an error page after it would wait again
+                    raise asyncio.TimeoutError
+                await asyncio.wait_for(send(msg), max(0.0, left[0]))
+            except asyncio.TimeoutError:                           # uvicorn waits for the reader without an end
+                if not unread[0]:
+                    unread[0] = True
+                    core.audit.record("request_refused", route=path[:64], method=method[:8], check="answer_unread",
+                                      peer=str(peer)[:64], status=0)
+                    if gate is not None:
+                        gate.hang_up(*ends)
+                raise AnswerUnread() from None
+            left[0] -= core.clock.real() - t0
+
         async def send_wrapped(msg):
             if msg["type"] == "http.response.start":
                 hdrs = [(k, v) for k, v in msg.get("headers", []) if not k.lower().startswith(b"access-control-")
@@ -190,9 +216,8 @@ class RequestChecks:
                 hdrs += list(SECURITY_HEADERS)
                 hdrs += [(b"set-cookie", c) for c in ctx["set_cookies"]]
                 msg = dict(msg, headers=hdrs)
-            await send(msg)
+            await send_timed(msg)
 
-        client = scope.get("client") or (None, None)
         peer = client[0]
         ctx["peer"] = peer
         method = scope.get("method", "")
@@ -208,17 +233,18 @@ class RequestChecks:
                 counted[0] = False
                 self._release(peer)
         ctx["release_slot"] = release_slot
-        gate = core.gate
         if gate is not None:
-            gate.begin(client)
+            gate.begin(*ends)
         try:
             await self._checked(scope, receive, send, send_wrapped, ctx, core, peer, method, path, hdr, counted)
+        except AnswerUnread:
+            pass
         finally:
             release_slot()
             if ctx.get("code_attempt") is not None:
                 ctx["code_attempt"].code_busy = False
             if gate is not None:
-                gate.end(client)
+                gate.end(*ends)
 
     async def _refuse(self, send_wrapped, refused, path, method, peer):
         """Every refusal: its answer (with the security headers) and its audit line, inside try/finally."""
@@ -241,7 +267,7 @@ class RequestChecks:
             await self._refuse(send_wrapped, refused, path, method, peer)
             return
         if ctx["phone"] is not None and core.gate is not None:
-            core.gate.trust(scope["client"])        # a paired phone's connection is never dropped for a newcomer
+            core.gate.trust(scope["client"], scope.get("server"))    # never dropped for a newcomer
         await self.app(scope, receive, send_wrapped)
 
     async def _checks(self, scope, receive, ctx, core, peer, method, path, hdr, counted):
@@ -249,16 +275,10 @@ class RequestChecks:
         # 1. peer
         if not peer_ok(peer, own=self._own_addrs(), allow_loopback=core.cfg.allow_loopback):
             raise Refused(403, "peer")
-        # 6 (slots, checked before any other work): per peer, and the last 8 of 32 for valid sessions
-        if core.inflight.get(peer, 0) >= C.INFLIGHT_PER_PEER:
-            raise Refused(503, "slots_peer", [(b"retry-after", b"5")])
-        if core.inflight_total >= C.SLOTS - C.SLOTS_KEPT_FOR_SESSIONS:
-            kind, _ = core.phones.lookup(parse_cookies(hdr.get("cookie", "")).get(C.COOKIE))
-            if kind is None or core.inflight_total >= C.SLOTS:
-                raise Refused(503, "slots", [(b"retry-after", b"5")])
-        core.inflight[peer] = core.inflight.get(peer, 0) + 1
-        core.inflight_total += 1
-        counted[0] = True
+        # 6 (slots): before any other work, but a POST only when its body is there (below), so that a body that never
+        # comes keeps no slot from a new visitor (S1A-R202); the gate limits how many such bodies can wait
+        if method != "POST":
+            self._take_slot(core, peer, hdr, counted)
         # 2. Host
         host, port = norm_host(hdr.get("host", ""))
         if host is None or host not in self.own_hosts() or (port is not None and port != core.cfg.https_port):
@@ -326,6 +346,7 @@ class RequestChecks:
             if not body_ok(route.body or {}, body):
                 raise Refused(400, "body_fields")
             ctx["body"] = body
+            self._take_slot(core, peer, hdr, counted)
 
             async def receive_done():
                 return {"type": "http.request", "body": b"", "more_body": False}
@@ -339,6 +360,18 @@ class RequestChecks:
             return self.core.ports.network.addresses()
         except Exception:
             return []
+
+    def _take_slot(self, core, peer, hdr, counted):
+        """Design 2.9 item 6: per peer, and the last 8 of 32 for valid sessions."""
+        if core.inflight.get(peer, 0) >= C.INFLIGHT_PER_PEER:
+            raise Refused(503, "slots_peer", [(b"retry-after", b"5")])
+        if core.inflight_total >= C.SLOTS - C.SLOTS_KEPT_FOR_SESSIONS:
+            kind, _ = core.phones.lookup(parse_cookies(hdr.get("cookie", "")).get(C.COOKIE))
+            if kind is None or core.inflight_total >= C.SLOTS:
+                raise Refused(503, "slots", [(b"retry-after", b"5")])
+        core.inflight[peer] = core.inflight.get(peer, 0) + 1
+        core.inflight_total += 1
+        counted[0] = True
 
     def _release(self, peer):
         core = self.core

@@ -6,8 +6,12 @@ One device that opened 32 connections and sent nothing used to lock everyone out
 - one address holds at most CONN_PER_PEER connections; the next one from it is closed at once;
 - a connection with no request in progress for CONN_IDLE_S is closed (a TLS handshake that never ends too);
 - when CONNECTIONS_MAX are held, the newcomer gets in and one connection without a paired phone's session is closed:
-  one of the address that holds the most, an idle one before a busy one, the oldest first. A connection that carried
-  a paired phone's session is never closed for a newcomer.
+  one that was opened or used in the last CONN_NEW_S only when there is no older one; of the rest, one of the address
+  that holds the most, an idle one before a busy one, the oldest first. So a newcomer gets in, but under a flood from
+  many addresses it can be dropped again before it is answered (S1A-R205, design 1.7). A connection that carried a
+  paired phone's session is never closed for a newcomer.
+The table holds the connections themselves, not the client's address and port: the same client port can be connected
+to two addresses of the robot at once, and both count (S1A-R201). A request finds its connection by both ends.
 Every refusal is audited through the throttle (`request_refused`, check `connections`), so it cannot fill a file.
 LogLimit keeps the server's own log short: at most LOG_LINES_MIN lines of one text a minute, the rest counted."""
 from __future__ import annotations
@@ -35,17 +39,17 @@ class _Listener(socket.socket):
     def accept(self):
         fd, addr = self._accept()
         conn = _Conn(self.family, self.type, self.proto, fileno=fd)
-        if not self.gate.admit(conn, addr):
+        if not self.gate.admit(conn, addr, conn.getsockname()):
             conn.close()
             raise ConnectionAbortedError("refused by the connection gate")     # asyncio goes on to the next one
         return conn, addr
 
 
 class _Entry:
-    __slots__ = ("conn", "client", "peer", "since", "active", "trusted")
+    __slots__ = ("conn", "client", "server", "peer", "since", "active", "trusted")
 
-    def __init__(self, conn, client, peer, since):
-        self.conn, self.client, self.peer, self.since = conn, client, peer, since
+    def __init__(self, conn, client, peer, since, server=None):
+        self.conn, self.client, self.peer, self.since, self.server = conn, client, peer, since, server
         self.active, self.trusted = 0, False
 
 
@@ -54,14 +58,15 @@ class ConnectionGate:
                  on_refused=None):
         self.clock, self.most, self.per_peer, self.idle_s = clock, most, per_peer, idle_s
         self.on_refused = on_refused
-        self.entries: dict = {}            # client (address, port) -> _Entry
+        self.entries: dict = {}            # the connection itself -> _Entry
         self.refused = self.dropped = 0
 
     # ---- at accept
     def _count(self, peer) -> int:
         return sum(1 for e in self.entries.values() if e.peer == peer)
 
-    def admit(self, conn, addr) -> bool:
+    def admit(self, conn, addr, local=None) -> bool:
+        """`addr` is the client's end, `local` the robot's end of the connection."""
         client = (str(addr[0]), int(addr[1]))
         peer = client[0].removeprefix("::ffff:")
         if self._count(peer) >= self.per_peer or (len(self.entries) >= self.most and not self._make_room()):
@@ -70,7 +75,7 @@ class ConnectionGate:
                 self.on_refused(peer)
             return False
         conn.gate = self
-        self.entries[client] = _Entry(conn, client, peer, self.clock.mono())
+        self.entries[conn] = _Entry(conn, client, peer, self.clock.mono(), local and (str(local[0]), int(local[1])))
         return True
 
     def _make_room(self) -> bool:
@@ -80,12 +85,13 @@ class ConnectionGate:
         free = [e for e in self.entries.values() if not e.trusted]
         if not free:
             return False
-        self._drop(min(free, key=lambda e: (-held[e.peer], e.active > 0, e.since)))
+        new = self.clock.mono() - C.CONN_NEW_S
+        self._drop(min(free, key=lambda e: (e.since > new, -held[e.peer], e.active > 0, e.since)))
         return True
 
     def _drop(self, e) -> None:
         """Hang up: the transport sees the end of the connection and closes the socket itself."""
-        self.entries.pop(e.client, None)
+        self.entries.pop(e.conn, None)
         self.dropped += 1
         try:
             e.conn.shutdown(socket.SHUT_RDWR)
@@ -93,26 +99,37 @@ class ConnectionGate:
             pass
 
     def closed(self, conn) -> None:
-        for client, e in list(self.entries.items()):
-            if e.conn is conn:
-                del self.entries[client]
+        self.entries.pop(conn, None)
 
-    # ---- from the request checks
-    def begin(self, client) -> None:
-        e = self.entries.get(client)
+    # ---- from the request checks (client and server: both ends, as the scope of the request gives them)
+    def _find(self, client, server=None):
+        """The newest connection with these two ends (an end that is not known matches any)."""
+        for e in reversed(self.entries.values()):
+            if e.client == client and (server is None or e.server is None or e.server == server):
+                return e
+        return None
+
+    def begin(self, client, server=None) -> None:
+        e = self._find(client, server)
         if e:
             e.active += 1
 
-    def end(self, client) -> None:
-        e = self.entries.get(client)
+    def end(self, client, server=None) -> None:
+        e = self._find(client, server)
         if e:
             e.active = max(0, e.active - 1)
             e.since = self.clock.mono()
 
-    def trust(self, client) -> None:
-        e = self.entries.get(client)
+    def trust(self, client, server=None) -> None:
+        e = self._find(client, server)
         if e:
             e.trusted = True
+
+    def hang_up(self, client, server=None) -> None:
+        """S1A-R202: the other side does not read its answer; a paired phone's connection too (it opens a new one)."""
+        e = self._find(client, server)
+        if e:
+            self._drop(e)
 
     # ---- the 1 s tick
     def tick(self) -> None:
@@ -140,8 +157,8 @@ class ConnectionGate:
 
 
 class LogLimit(logging.Filter):
-    """At most C.LOG_LINES_MIN lines of the same text (its template) a minute; the next minute's first says how many
-    were left out."""
+    """At most C.LOG_LINES_MIN lines of the same text (the first line of its template: asyncio puts socket numbers on
+    the ones after it) a minute; the next minute's first says how many were left out."""
 
     def __init__(self, clock):
         super().__init__()
@@ -149,7 +166,7 @@ class LogLimit(logging.Filter):
         self.seen: dict = {}               # template -> [start of its minute, lines, left out]
 
     def filter(self, record) -> bool:
-        key = str(record.msg)[:200]
+        key = str(record.msg).split("\n", 1)[0][:200]
         now = self.clock.mono()
         s = self.seen.get(key)
         if s is None or now - s[0] >= 60:
@@ -167,7 +184,7 @@ class LogLimit(logging.Filter):
         return False
 
 
-def limit_logs(clock, names=("uvicorn.error", "risha_setup.checks")) -> None:
+def limit_logs(clock, names=("uvicorn.error", "risha_setup.checks", "asyncio")) -> None:
     """Put one LogLimit on each logger an unpaired device can make write (idempotent)."""
     for n in names:
         logger = logging.getLogger(n)

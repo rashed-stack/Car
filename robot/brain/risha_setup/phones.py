@@ -43,10 +43,19 @@ LOOKALIKE = str.maketrans(dict(zip(
     "\u0430\u0435\u043e\u0440\u0441\u0443\u0445\u0456\u0455\u0458\u04bb\u0501\u051b\u051d\u04cf\u043a"
     "\u0391\u0392\u0395\u0396\u0397\u0399\u039a\u039c\u039d\u039f\u03a1\u03a4\u03a5\u03a7"
     "\u03bf\u03bd\u03b9\u03b1\u03c1\u03c5\u03ba\u03c7\u03f2\u03f3"
-    "Il1|0\u06cc\u06a9\u06c1",
-    "ABEKMHOPCTYXISJYQW" "aeopcyxisjhdqwik" "ABEZHIKMNOPTYX" "oviapukxcj" "iiiio\u0649\u0643\u0647"))
-    | {"\u0640": ""})                                        # the Arabic stretching line, which is no letter
-# Alphabets a name may use beside Latin letters: none has letters drawn like Latin ones. Any other pair is refused.
+    "Il1|0\u06a9\u06c1",
+    "ABEKMHOPCTYXISJYQW" "aeopcyxisjhdqwik" "ABEZHIKMNOPTYX" "oviapukxcj" "iiiio\u0643\u0647"))
+    | {"\u0640": ""}                                         # the Arabic stretching line, which is no letter
+    # S1A-R203: letters drawn like "O" in alphabets that may stand beside Latin letters (Hebrew samekh, Malayalam TTHA,
+    # Myanmar WA, Ethiopic pharyngeal A, the Chinese zero), every apostrophe and hyphen, two more forms of the heh, and
+    # the Lisu letters, which are Latin capitals in all but name
+    | dict.fromkeys(map(ord, "\u05e1\u0d20\u101d\u12d0\u3007"), "o")
+    | dict.fromkeys(map(ord, "\u2018\u2019\u201b\u02b9\u02bb\u02bc\u02bd\u02c8\u2032\u05f3\ua78c`"), "'")
+    | dict.fromkeys(map(ord, "\u2010\u2011\u2012\u2013\u2014\u2015\u2212\u05be"), "-")
+    | dict.fromkeys(map(ord, "\u06be\u06d5"), "\u0647")
+    | {0xa4d0 + i: c for i, c in enumerate("BP?DT?GK?JC?ZF?MNLSR??VH??WXY?A?E?IOU") if c != "?"})
+# Alphabets a name may use beside Latin letters. A few of their letters and digits are drawn like a Latin letter: those
+# known are folded (LOOKALIKE, BESIDE_LATIN), the rest is a written limit (design 1.7). Any other pair is refused.
 MIXABLE = frozenset(("ARABIC", "HEBREW", "CJK", "HIRAGANA", "KATAKANA", "KATAKANA-HIRAGANA", "HANGUL", "BOPOMOFO",
                      "IDEOGRAPHIC", "DEVANAGARI", "BENGALI", "GURMUKHI", "GUJARATI", "TAMIL", "TELUGU", "KANNADA",
                      "MALAYALAM", "SINHALA", "THAI", "LAO", "TIBETAN", "MYANMAR", "KHMER", "ETHIOPIC", "SYRIAC",
@@ -58,6 +67,33 @@ def alphabets(name: str) -> set:
     Unicode name (the standard library has no script lookup), those of MIXABLE left out."""
     return {unicodedata.name(ch, "?").split(" ")[0] for ch in unicodedata.normalize("NFKC", name)
             if unicodedata.category(ch).startswith("L")} - MIXABLE
+
+
+# S1A-R203: signs that look like a Latin letter only where they stand next to one: the Arabic five (Arabic and Persian)
+# and the lone heh like "o", the alef like "l". Elsewhere they are what they are.
+BESIDE_LATIN = {"\u0665": "o", "\u06f5": "o", "\u0647": "o", "\u0627": "i"}
+
+
+def _latin(ch: str) -> bool:
+    return unicodedata.category(ch).startswith("L") and unicodedata.name(ch, "").startswith("LATIN ")
+
+
+def as_drawn(name: str) -> str:
+    """The name with what is drawn alike by its place made one (S1A-R203): the Persian yeh is the Arabic yeh at the
+    start and in the middle of a word and the dotless one at its end, as it is drawn; every digit of every alphabet is
+    the plain digit; and BESIDE_LATIN."""
+    out = []
+    for i, ch in enumerate(name):
+        if ch in BESIDE_LATIN and (_latin(name[i - 1:i] or " ") or _latin(name[i + 1:i + 2] or " ")):
+            ch = BESIDE_LATIN[ch]
+        elif ch == "\u06cc":
+            after = next((c for c in name[i + 1:] if not unicodedata.category(c).startswith("M")), " ")
+            joined = after != "\u0621" and unicodedata.name(after, "").startswith(("ARABIC LETTER", "ARABIC TATWEEL"))
+            ch = "\u064a" if joined else "\u0649"
+        elif unicodedata.category(ch) == "Nd":
+            ch = str(unicodedata.decimal(ch))
+        out.append(ch)
+    return "".join(out)
 
 
 def iso(t: float) -> str:
@@ -92,9 +128,11 @@ def clean_name(name: str) -> str:
 def name_key(name: str) -> str:
     """What two names are compared on: the cleaned name, NFKC (so a full-width or other compatibility look-alike
     is the same name), look-alike letters made one (LOOKALIKE: a Cyrillic or Greek letter drawn like a Latin one is
-    that letter, "I", "l", "1" and "|" are one, "0" and "O" are one), case folded, NFKC again."""
-    n = unicodedata.normalize("NFKC", clean_name(name)).translate(LOOKALIKE)
-    return unicodedata.normalize("NFKC", n.casefold())
+    that letter, "I", "l", "1" and "|" are one, "0" and "O" are one; as_drawn), case folded, a second dot over an "i"
+    or a "j" left out, a hamza over either yeh one, NFKC again."""
+    n = unicodedata.normalize("NFKC", clean_name(name).replace("\u00b4", "'"))
+    n = re.sub("(?<=[ij])\u0307+", "", as_drawn(n).translate(LOOKALIKE).casefold())
+    return unicodedata.normalize("NFKC", n.replace("\u0649\u0654", "\u0626"))
 
 
 def name_problem(name, others=()) -> str | None:

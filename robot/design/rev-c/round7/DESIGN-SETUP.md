@@ -219,16 +219,40 @@ DS08, DS15, DS04):
   guesser nothing that the fifth try would not end; and hiding it by a write when no code is live would let any
   device in the house wear out the SD card.
 - **Names that only look alike** (added 2026-12-22, S1A-R105). Refused are invisible characters, mixed alphabets and
-  the letters drawn alike in Latin, Cyrillic and Greek. Not refused: accents ("Owner" and "Ownér"), "rn" beside "m",
-  rare Latin letters (small capitals, phonetic signs), Arabic letters that differ only in dots, a different word that
-  reads the same. A new phone is never known by its name alone: the owner approves it by the tag shown on both
-  screens (2.7), and the phone list shows when it was paired and who approved it.
+  the letters drawn alike in Latin, Cyrillic and Greek; since the second re-check (S1A-R203) also the Persian yeh, the
+  digits of every alphabet and the letters listed in 2.7. Not refused: accents ("Owner" and "Ownér"), "rn" beside "m",
+  rare Latin letters (small capitals, phonetic signs), Arabic letters that differ only in dots or that lack them, other
+  letters of the Indian, Ethiopic or Chinese kind that happen to look like a Latin one, whole names in a rare alphabet
+  drawn like Latin (Cherokee), a different word that reads the same. No list of look-alikes is ever complete. A new
+  phone is never known by its name alone: the owner approves it by the tag shown on both screens (2.7), and the phone
+  list shows when it was paired and who approved it.
 - **Many devices holding connections at once** (added 2026-12-22, S1A-R109). One device can no longer shut anyone
   out (2.9 item 0). A device that takes many addresses (easy with IPv6), or many devices together, can still fill
-  the 128 places again and again: a newcomer always gets in, and the owner's page keeps the connection it has, but a
-  visitor's idle connection may be closed and must be opened again, and the robot's processor is kept busy with TLS.
+  the 128 places again and again. Corrected 2026-12-22 (S1A-R205; this said "a newcomer always gets in"): a newcomer
+  is let in, but may be dropped again before it is answered, and that includes a NEW connection of the owner's own
+  page, because a browser that opens several at once holds the most. The gate closes connections older than 2 s
+  first. Measured with silent connections from 128 addresses and an owner opening 4 connections at once: all 80 of 80
+  answered at 25 and at 50 new connections a second; from 75 a second on every place is taken by a connection younger
+  than 2 s, the protection no longer helps, and 26 to 39 of 80 were answered at 75 to 100 a second, 17 at 400 and 2 at
+  1,400. A connection that already carried a paired phone's session is never dropped for a newcomer and kept working
+  at every rate. The robot's processor is kept busy with TLS meanwhile.
   Nothing is lost and no check is skipped; the audit names the addresses (16 a minute). The owner finds and removes
   the device, as with "Pairing kept closed".
+- **New visitors kept out of the page** (added 2026-12-22, S1A-R202). A device that is already on the home network can
+  keep NEW, unpaired visitors from the set-up page for as long as it keeps trying, the very first phone included. The
+  simple ways are closed: a request whose body never comes holds no slot, and an answer that is not read for 10 s ends
+  its connection. What is left: 24 connections from 6 addresses that leave their answers unread, or read them slowly,
+  and are opened again each time, hold the 24 slots of unpaired visitors most of the time (measured over 60 s: 40 of 60
+  new visits refused, the paired phone answered 60 of 60 times). This is accepted, because
+  it gains the device nothing else: it cannot pair, unlock, read anything, change a record or keep a paired phone out
+  (8 slots are kept for paired phones), and the robot's crown, voice and safety do not depend on the page. Closing it
+  would take a judgement of who is honest among devices that all look alike before they are paired. The audit names the
+  addresses (`answer_unread`, `body_slow`, `slots`); the owner finds and removes the device, as with "Pairing kept
+  closed".
+- **A clock that is wrong when setupd starts** (added 2026-12-22, S1A-R204). While setupd runs, a wrong wall clock
+  erases nothing (2.12). At a start there is nothing to measure the wall clock against: if it stands more than the
+  retention days ahead at that moment (a bad real-time clock, or a forged network time that the clock kept over a
+  restart), the tidy at start takes the older lines for past their days and removes them, the pairing record's too.
 - **Who has the setup user's rights** can plant a pipe or a folder in the store (S1A-R110). That is damage, said on
   the page; before, it could make the start hang.
 - **The 90 days and the robot's own clock.** Time switched off is counted from the real-time clock at start. A
@@ -518,6 +542,17 @@ names are compared, Cyrillic and Greek letters drawn like Latin ones count as th
 "0" and "O" are one, the Persian yeh and kaf are the Arabic ones, and the Arabic stretching line counts as nothing.
 What is left is in 1.7. Tests: `test_setup_review2.py::test_s1ar105_*`.
 
+Corrected again 2026-12-22 (second re-check, S1A-R203: "يوسف" with a Persian yeh, "هاتف ۱" with a Persian digit and
+"Owner" with a Hebrew samekh for its O were accepted beside the same-looking name). The Persian yeh was taken only as
+the dotless yeh; it is now taken as it is drawn: the Arabic yeh at the start and in the middle of a word, the dotless
+one at its end. When two names are compared, every digit of every alphabet is the plain digit; the Hebrew samekh, the
+Malayalam ttha, the Myanmar wa, the Ethiopic pharyngeal a and the Chinese zero are "o"; the Arabic five and a lone heh
+are "o", and an alef is "l", only where they stand next to a Latin letter; the Lisu letters are the Latin capitals they
+are drawn as; every apostrophe is one and every hyphen or dash is one; a second dot over an "i" counts as nothing; two
+more forms of the heh are the heh. This changes only the comparison: such a name is still accepted when no paired or
+waiting phone has one that looks like it. Tests: `test_setup_review3.py::test_s1ar203_*` (25 look-alikes refused, 19
+honest names and 8 honest pairs accepted).
+
 Attempts: `POST /api/pair/start` is refused (`409 not_now`) in `DAMAGED` and when 4 phones are paired; otherwise an
 attempt is made and waits (in `IDLE` and `LOCKED_OUT` it simply waits for a window: the answer does not tell a
 guesser when a code is live, DS24). Limits (DS08): at most 16 attempts held robot-wide, at most 2 live attempts and
@@ -592,14 +627,19 @@ or port takes a picture, a voice sample or a fingerprint reading.
 
 ### 2.9 Request checks (in this order, in one middleware, before routing)
 
-0. **The connection gate** (added 2026-12-22, S1A-R109: one device holding 32 silent connections shut everyone out, the
-   owner too, because uvicorn's own limit answered 503 before any check below). `gate.py` decides when a connection is
-   accepted, before TLS: at most 12 from one address (the next is closed at once); a connection with no request in
-   progress for 10 s is closed, an unfinished TLS handshake too; when 128 are held, a newcomer gets in and one
-   connection is closed for it, of the address that holds the most, an idle one first, the oldest first, never one
-   that carried a paired phone's session. Port 80 has its own 128. A request body must have arrived whole within 10 s
-   (408). Refusals are audited through the throttle (check `connections`), and the server's own log takes at most 5
-   lines of one text a minute, the rest counted. Tests: `test_setup_review2.py::test_s1ar109_*`.
+0. **The connection gate** (added 2026-12-22, S1A-R109: one device holding 32 silent connections shut everyone out,
+   the owner too, because uvicorn's own limit answered 503 before any check below). `gate.py` decides when a
+   connection is accepted, before TLS: at most 12 from one address (the next is closed at once), counted over all the
+   robot's own addresses together (corrected 2026-12-22, S1A-R201: the table went by the client's address and port,
+   so a second connection from the same port to another address of the robot hid the first; it now goes by the
+   connection itself, and a request finds its own by both ends); a connection with no request in progress for 10 s is
+   closed, an unfinished TLS handshake too; when 128 are held, a newcomer gets in and one connection is closed for
+   it: one older than 2 s before a newer one, then of the address that holds the most, an idle one first, the oldest
+   first, never one that carried a paired phone's session (what this does not give is in 1.7). Port 80 has its own
+   128. A request body must have arrived whole within 10 s (408). Refusals are audited through the throttle (check
+   `connections`), and the server's own log takes at most 5 lines of one text a minute, the rest counted (the lines
+   of asyncio too: S1A-R201). Tests: `test_setup_review2.py::test_s1ar109_*`,
+   `test_setup_review3.py::test_s1ar201_*`, `::test_s1ar205_*`.
 1. **Peer address** (`checks.peer_ok`): `ipaddress.ip_address(scope["client"][0])`, an IPv4-mapped IPv6 address
    unwrapped; allowed: IPv4 `10/8`, `172.16/12`, `192.168/16`, `127/8`, `169.254/16`; IPv6 `::1`, `fe80::/10`,
    `fc00::/7`. Everything else, `100.64/10` and every global IPv6 address included, is refused with 403 and an audit
@@ -628,9 +668,12 @@ or port takes a picture, a voice sample or a fingerprint reading.
    answering, inside a `try/finally`, so an error cannot skip it.
 6. **Rate and slots** (DS08; corrected 2026-12-22, S1A-R108: the 32 slots are the program's own, counted in
    `checks.py`; one attempt has at most one code in progress, a second is `429 code_busy`; and the slot is given back
-   before the 250 ms wait of a code's answer): PAIR_START as in 2.7; all POSTs at most 60 a minute per session; at most 4 requests in
-   flight per peer address (the long poll counts) and, of uvicorn's 32 connection slots, the last 8 only for requests
-   whose session cookie is valid (checked before any other work); else 503 with `Retry-After: 5`.
+   before the 250 ms wait of a code's answer; corrected again the same day, S1A-R202: a POST takes its slot only when
+   its body has arrived whole and in order, every other request at once, and an answer that the other side does not
+   read for 10 s, `ANSWER_S`, is given up, audited as `answer_unread`, and its connection closed): PAIR_START as in
+   2.7; all POSTs at most 60 a minute per session; at most 4 requests in flight per peer address (the long poll
+   counts) and, of the 32 slots, the last 8 only for requests whose session cookie is valid (for all but a POST
+   checked before any other work); else 503 with `Retry-After: 5`.
 7. **Cookie and token**: per the route's access level (2.5); comparisons with `hmac.compare_digest`.
 
 Every answer carries: `Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self';
@@ -686,6 +729,13 @@ paragraph replaces what the one after it says about the same points:
   `pair_attempt_ended` carries the address too. Measured with the full flood from 16 long IPv6 addresses, the file
   grows by less than 0.4 MB a day past the cap (`test_s1ar104_*`), so 30 days stay under its first rotation.
 - The tidy by retention days runs daily while setupd runs (S1A-R103), counted on `mono()`, not only at its start.
+  Corrected 2026-12-22 (S1A-R204: that was true of WHEN it runs, not of WHAT it deletes; a wall clock 31 days ahead for
+  40 s at the wrong moment erased the whole pairing record). The wall clock is now measured against the time really
+  passed since setupd started (`boot()`). When it has moved against that by more than `CLOCK_JUMP_S` (120 s) since the
+  last tidy, that day's tidy is skipped and audited (`tidy_skipped`, with size and direction). The later tidies count
+  the days back from the EARLIER of the two clocks, so a clock that is set ahead for good shortens no line's days, and
+  one that was put right only keeps lines a little longer, until the next start. The tidy at start has no such measure:
+  see 1.7. Tests: `test_setup_review3.py::test_s1ar204_*`.
 - `before=` takes a line's `id` (`<time>/<n>`, n its number among the lines of that time) and skips no line of the
   same time (S1A-R111); a query that is not understood is a `400 bad_query`, never the newest lines without a word.
 - A limit that stays: counts not yet written (up to a minute, past the cap up to an hour) are lost when the power is
@@ -1764,3 +1814,18 @@ and an older sentence differ, this section holds.
   DAMAGED, and stays so at every start until a factory reset, because the `.bad` entry is itself a bad entry.
 - 6: the page's activity box has four lists and four "Older" buttons; a refused name says that the name is the
   problem, no longer that the code is wrong.
+
+## Corrections after re-check 2 of stage S1, part A (2026-12-22)
+
+The findings are S1A-R201 to S1A-R206 in `CHECK-SETUP-7.md`; the tests are `test_setup_review3.py`. Where this section
+and an older sentence differ, this section holds.
+
+- 2.9 item 0 (S1A-R201, S1A-R205): the gate counts every connection, whichever address of the robot it came to; a
+  connection older than 2 s makes room before a newer one; asyncio's log lines are limited too.
+- 2.9 item 6 (S1A-R202): a POST takes its slot when its body is there; an answer not read for 10 s ends its connection.
+  What a device in the house can still do to new visitors is a written limit in 1.7, not an open fault.
+- 1.7 (S1A-R205): "a newcomer always gets in" was wrong; the sentence now says what the gate does, with the figures.
+- 2.7 (S1A-R203): names; see the last "Corrected again" there and the rest in 1.7.
+- 2.12 (S1A-R204): a wall clock that jumped erases no line while setupd runs; new kind `tidy_skipped` in
+  `setup/audit.jsonl`. The tidy at start is a written limit in 1.7.
+- S1A-R206: four parts of the earlier fixes got the tests they lacked; no behaviour changed.
