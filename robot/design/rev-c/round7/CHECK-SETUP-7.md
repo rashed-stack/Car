@@ -685,3 +685,151 @@ other minors and nits can ride with part B.
 It did not test the brain's side of the link (part B does not exist yet), SO_PEERCRED across two real users, real file
 owners (everything ran as one user), the robot's real network, mDNS, eye boards or real phone browsers. It did not run
 the tests with the locked library versions. It made no paid run and changed no code.
+
+## Re-check 1 of stage S1, part A
+
+Written 2026-12-22 by a security re-checker who took no part in the design, the build, the review or the fix. Checked:
+fix round 1 of the set-up program's core (`brain/risha_setup`, `brain/tests/setup/test_setup_review1.py`) against the
+findings S1A-01 to S1A-12 above. Everything ran on a private copy of the working tree (without the unseen sets), with
+its own data folder; the reviewed files were the same at the end as at the start (43 sha256 sums). No fix was made, no
+paid run. This section is the only change in the repository.
+
+### Verdict: ready after fixes
+
+Ten of the twelve findings are closed as they were stated. **S1A-01, the major one, is closed in the files but not on
+the owner's page**: a device that is not paired can still push the pairing record off the page, now with pairing
+requests in place of junk requests. S1A-05 (look-alike names) is closed for the listed names only. Nobody paired,
+unlocked or acted without the owner in any attack. New findings: 1 major, 5 minor, 5 nits.
+
+### Is each finding closed?
+
+"Finder" is the first reviewer's own script, run again on the fixed code. The variations are the re-checker's.
+
+| Finding | Finder's attack now | Variations | Closed? |
+|---|---|---|---|
+| S1A-01 record erased or hidden | 15,000 refused requests over TLS in 5.0 s: all 6 lines of an attack (5 wrong codes, 1 lockout) still on the page and in the files | a flood of pairing requests in place of junk (live, 1 and 16 addresses); hiding one line in a summary; filling the file to its cap | Files yes, **page no** (S1A-R101); see also S1A-R102, R103 |
+| S1A-02 odd digit in Host | 421 on HTTPS, 308 on port 80, no traceback | 22 odd Hosts, 300,000 random Host strings (0 exceptions), 17 Origins | Yes |
+| S1A-03 presence outlives the holder | refused, the holder stays signed in | A asks, B unlocks, A unlocks again; asked at 290 s and held at 305 s; asked, locked, unlocked again: nobody is signed out. The honest case still works | Yes |
+| S1A-04 any phone ends the unlock | 409, unlock kept | with a presence action waiting: 409, action and unlock kept | Yes |
+| S1A-05 look-alike names | the finder's names are all refused | 19 names | Listed names yes; the same look is still possible (S1A-R105) |
+| S1A-06 answer time | wrong code 251.9 to 253.1 ms, no live code about 251.9 ms | the wait of a second connection; the stall question | The answer yes; a weaker hint is left (S1A-R107) |
+| S1A-07 "never paired" from missing files | DAMAGED in all three cases | 7 states of lost or bad files (a dangling link as marker among them), a full card while the marker is written (healed at the next start) | Yes |
+| S1A-08 link events unchecked | ignored | 19 hostile events, none acted on; a bad `status` answer | Events yes; the status answer has the same gap (S1A-R106) |
+| S1A-09 fifth phone | never a fifth, no error | with 4 paired: window and start both 409 | Yes |
+| S1A-10 second setupd | `AlreadyRunning` | second real process (exit 1), files and temp files untouched, a link at `lock` | Yes |
+| S1A-11 links, wrong modes | nothing written through a link; 0666 put back to 0600 | links, a folder and FIFOs in place of the files | Yes (S1A-R110: a FIFO hangs the start) |
+| S1A-12 small differences | all fixed | HEAD on 8 paths, 17 Origins | Yes |
+
+Four finder checks still print BROKEN or stop, and none is a gap: A50b (a fault of that script, held when run
+correctly as A50c), A51 (its only odd case left is blanks around the Host value, which HTTP allows), A32b (the residual
+that design 1.7 names), A69 (the script stops at `AlreadyRunning`, which is the fix).
+
+### The questions the lead asked
+
+- **Can a flood still push pairing attempts off the page?** Yes, in 9 s from 16 addresses (S1A-R101).
+- **Can a flood fill the disk?** No. An unpaired device writes about 13 KB a minute at most, and past 4 MB only
+  summaries. All of the pairing record is bounded at 64 MB.
+- **Can a meaningful refusal be hidden in a summary?** Yes: the "second device used the code" line (S1A-R102).
+- **Can the 250 ms wait stall the program?** It does not stop the program or the owner's page (60 of 60 requests
+  answered, 8.6 ms). It does let 24 slow requests keep new visitors out (S1A-R108). A cheaper stall, older than the
+  fix, does lock the owner out (S1A-R109).
+- **Is the changed builder test weaker?** No. It still accounts for all 152 refusals, as full lines plus counts.
+  Dropping the counts made a test fail (plant 01c).
+
+### Findings
+
+**S1A-R101 (major). An unpaired device still pushes the pairing record off the owner's page, in seconds.**
+- Spec `brain.local_page.attempts_logged`: attempts and failures are "written to the audit log and shown on the page".
+- The page shows the newest 50 pairing lines and has no button for older ones. Pairing starts and codes sent with no
+  live code write pairing lines too, so an attacker fills the 50 places with those.
+- Shown live over TLS (`live_push.py`): after 5 wrong codes and the lockout, one address removed all 6 lines from the
+  page in 341 s with 428 requests; 16 addresses (one device can hold that many) did it in 9 s with 96 requests. In the
+  fake-clock run they also left the 200 lines of `/api/activity`: after 24 minutes from one address, 3 from 16.
+- What limits it: the lines stay in the file, `?kind=pair_code_wrong` still finds them, and the lockout notice with
+  the address stays until it is read. The design's sentence "no number of other lines hides a pairing line" is true
+  only of lines from the other file.
+- Fix: give the lines that matter (`pair_code_wrong`, `pair_lockout`, `pair_two_devices`, `pair_ok`, `pair_approved`,
+  phone and unlock lines) their own places, apart from the kinds an unpaired device can repeat (`ATTEMPT_KINDS`), in
+  the answer and on the page; add an "older" button. Test: the lockout lines, then 30 minutes of starts and codes
+  from 16 addresses; the lines must still be on the page.
+
+**S1A-R102 (minor). The line that says a second device used the code can be hidden in a summary.**
+- Shown (`sim_audit.py`, TWO): 16 addresses send one junk request each, then a 17th device sends the used code. The
+  record holds only `audit_summary ... pair_two_devices, peer "others", count 1`: no address, no attempt. The approval
+  is still blocked and the owner's card still says two devices.
+- Within one address, 3 junk requests are enough to lose the path of a fourth, meaningful refusal (its check is still
+  counted by name). Counts also wait in memory for up to 60 s, so a power cut loses them.
+- Fix: always write the first `pair_two_devices` of each attempt in full, outside the 16-address limit, and do not let
+  `request_refused` use up places of the pairing kinds.
+
+**S1A-R103 (minor). The 4 MB cap can be reached on purpose, and then lasts.**
+- Shown: 16 addresses reach 4 MB in 308 minutes (13 KB a minute). From then on a new device's `pair_start` leaves only
+  `peer "capped", count 1`, with no address. Wrong codes against a live code are still written in full.
+- The cap does not end by itself: the old lines are removed only when setupd starts. After 40 simulated days of
+  running, all 30,304 lines older than the 30 kept days were still there. Design 2.12 says "tidy at start and daily".
+  The missing daily tidy is older than the fix.
+- Fix: tidy daily from the tick; past the cap keep one full line per address and hour, or cap per address.
+
+**S1A-R104 (minor). Two numbers that carry the S1A-01 fix have no test.**
+- With the pairing file rotating at 1 MB, and separately with the 4 MB cap removed, the other 302 set-up tests all
+  pass. With the 1 MB rotation the cap is never reached, so by the measured rate the record would again be erased, in
+  about 5 hours. The page's own 50 places (`app.js`) are not tested either.
+- Fix: a test that fills the pairing file past the cap and asserts size, rotation and that the first line is kept; a
+  browser check of the page's list.
+
+**S1A-R105 (minor). A new phone can still look exactly like a paired one.**
+- With "Owner" paired, "Оwner" with a Cyrillic or Greek capital O is accepted, and so is "Owner" + U+1D159 (a musical
+  sign that shows as nothing). The person still has to approve the phone and type its tag.
+- Fix: refuse a name that mixes Latin with Cyrillic or Greek letters, refuse U+1D159 and unassigned characters; or
+  write the rest into design 1.7.
+
+**S1A-R109 (minor; older than the fix). 32 idle connections from one device lock everyone out, the owner too.**
+- Shown live: one address opens 32 TLS connections, sends nothing and renews them every 4 s. The owner's page got 503
+  in 59 of 60 tries. It ends when the device stops.
+- Why: uvicorn's own `limit_concurrency=32` answers before the program's checks, so the 8 slots design 2.9 keeps for
+  paired phones do not help, and no audit line is written. Each such refusal also writes one line to the server's
+  log without a limit (4,413 lines in the stall runs).
+- Fix: set uvicorn's limit well above 32, limit connections per address when they are accepted, and limit that log.
+
+**S1A-R106 (nit).** The brain's `status` answer is not checked as events now are: `question` = "x", 5 or an object is
+taken as a pending question (presence is refused, the ring stays down). Only a faulty or hostile brain can send it.
+Fix: check the reply's `question` for its shape.
+
+**S1A-R107 (nit).** The write of a wrong code still shows on a second connection, because the whole program waits for
+the disk: its longest wait was 2.6 to 3.4 ms, against a median of 1.5 ms and at most 2.9 ms with no live code (4 and
+30 samples). A slower card would show it more clearly. The probe still costs a counted wrong code. Fix: write it into
+design 1.7, or write the file in a thread.
+
+**S1A-R108 (nit; opened by the fix).** 24 code requests kept in flight from 6 addresses, all with ONE attempt cookie,
+hold all the slots open to unpaired visitors: 59 of 60 new visits got 503, so a new phone cannot pair meanwhile. With
+the wait removed, the same attack blocked none of 60. Fix: at most one code request in flight per attempt, and release
+the slot while waiting.
+
+**S1A-R110 (nit).** A FIFO at `phones.json` or `audit.jsonl` makes the start hang, and a folder at
+`audit_pairing.jsonl` stops it with an error, in place of DAMAGED. Only the setup user or root can plant these. Fix:
+stop reading once `check_folder` reports a bad entry.
+
+**S1A-R111 (nit).** Paging with `before=` skips lines with the same time as the last one shown, and a time whose "+"
+is not encoded is ignored without a word (the newest lines come back). Fix: page on a line number; answer 400 to a
+malformed time.
+
+### Planted faults
+
+21 faults planted by the re-checker, at least one per fix, each alone in its own copy: 17 caught, 4 not. Of the 4, 3
+are S1A-R104 (rotation size, the 4 MB cap, the page's 50 places). The fourth, removing the "finite number" test for
+link events, changes nothing: the range tests refuse NaN and infinity by themselves (checked).
+
+### Test runs on the copy
+
+| What | Result |
+|---|---|
+| `tests/setup` | 305 passed, 0 failed, 321 s |
+| Whole brain suite | 2701 passed, 0 failed, 1278 s; no speed test missed |
+| Finder's browser attack (Chromium) | held |
+
+### What this re-check did not do
+
+No real phone, robot, SD card or home network; one user on one computer, so the check of the brain's user across two
+real users is not proved. The many addresses were loopback addresses. The S1A-R103 times and the 24 and 3 minutes of
+S1A-R101 come from a fake clock. The fixer's own 84 planted faults were not run again apart from the check that is part
+of the test suite.
