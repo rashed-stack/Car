@@ -833,3 +833,134 @@ No real phone, robot, SD card or home network; one user on one computer, so the 
 real users is not proved. The many addresses were loopback addresses. The S1A-R103 times and the 24 and 3 minutes of
 S1A-R101 come from a fake clock. The fixer's own 84 planted faults were not run again apart from the check that is part
 of the test suite.
+
+---
+
+## Re-check 2 of stage S1, part A
+
+Written 2026-12-22 by a security re-checker who took no part in the design, the build, the review or the fixes. Checked:
+fix round 2 of the set-up program's core, on a private copy taken from commit `fde736c` (without the unseen sets), with
+its own data folder, never the product's. Against: findings S1A-R101 to S1A-R111 above. No fix was made, no paid run.
+This section is the only change in the repository. Scripts and logs are kept outside it (`setupreview1-recheck2/exp`).
+
+### Verdict: ready after fixes
+
+**The major finding, S1A-R101, is closed**, in the files, in the answer and on the page as a browser draws it. Of the
+ten others, six are closed and one (S1A-R107) is rightly accepted. Three are closed only for the attack as it was
+written: S1A-R108 and S1A-R109 come back through another door, and S1A-R105 through other letters. Nobody paired,
+unlocked, read or acted without the owner in any attack. New findings: 0 blockers, 0 major, 4 minor, 2 nits.
+
+### Is each finding closed?
+
+| Finding | Finder's attack now | Variations | Closed? |
+|---|---|---|---|
+| R101 record pushed off the page | 6 of 6 lines still in the answer after the flood from 16 addresses | 150 s of everything an unpaired device can send (31,648 requests, 16 addresses): Chromium still draws 5 wrong codes and the lockout; every route with 4 cookies and 7 bodies writes no kept line; 320 crown holds do not hide the lockout | Yes (but see S1A-R204) |
+| R102 second device hidden | full line with address and attempt | 8 other attempts, 3 tries each: 5 kept lines, the rest attempt lines | Yes |
+| R103 cap, no daily tidy | past the cap the address is written; old lines gone after 40 simulated days | wall clock wrong at the daily tidy | As stated yes; opens S1A-R204 |
+| R104 untested numbers | rotation and cap are tested now | no old copy kept (planted) | Yes; a small gap is in S1A-R206 |
+| R105 look-alike names | all its names refused | 27 look-alikes, 30 honest names | For Cyrillic and Greek yes; others no (S1A-R203) |
+| R106 status answer | 4 wrong questions ignored | 11 status answers | Yes |
+| R107 timing hint | 2.8 to 3.0 ms with a wrong code, median 1.5 ms without (one wait of 20.8 ms) | | Accepted: the reason is sound |
+| R108 slots held by codes | 60 of 60 new visits answered | bodies that never come; answers never read | **No** (S1A-R202) |
+| R109 silent connections | owner 60 of 60 | the same source port on two addresses; many addresses | One listening address yes; **two no** (S1A-R201) |
+| R110 FIFO or folder | DAMAGED in all cases | FIFO at 10 other names, two starts each | Yes |
+| R111 paging | odd times answered 400 | 503 lines, most of one time: all seen, none twice; 13 odd queries | Yes |
+
+### The questions the lead asked
+
+- **Can an unpaired device use the gate to shut the owner out?** Yes, in two ways: S1A-R201 (one address, two listening
+  addresses) and S1A-R205 (many addresses). From one address against one listening address it cannot (80 of 80 answered
+  at 1,410 new connections a second).
+- **Can it be treated as a paired phone?** No. A false cookie, half a cookie, or a true cookie on a refused request
+  never marks a connection. A removed phone's connection keeps the mark until it closes, but gets 401.
+- **Can it write a kept line, or make a real one disappear, without a live code?** Not through the page. A wrong wall
+  clock can remove them all (S1A-R204).
+- **Does the name rule refuse honest names?** Arabic, Arabic with Latin, Hebrew, Chinese, Japanese and accented names
+  are taken. Refused: Russian or Greek words beside Latin ones ("Виктор iPhone"), as designed; and, from before this
+  round, emoji made of several signs and Persian words with a joiner.
+- **Was the older test weakened?** No. It still accounts for all 50 lines (3 written, 47 counted) and now also asks for
+  the 3 addresses.
+- **Is the reason for S1A-R107 sound?** Yes. Seeing the hint costs one of the five wrong codes, and is audited.
+
+### Findings
+
+**S1A-R201 (minor). One silent device still locks the owner out where the robot listens on two addresses.**
+- The gate knows a connection by the client's address and port only, and one gate serves every listening address. A
+  device opens a connection to address A, then one to address B from the SAME source port: the second entry replaces the
+  first, which is then neither counted nor closed.
+- Shown live (`v_twohosts_tls.py`): one address held 300 connections, all open after 45 s without a byte sent. The
+  owner and new visitors got 503 in 50 of 50 tries each on the attacked address; the other address still answered.
+- With 1,024 open files allowed (the usual system default) the same device used them up from the other address
+  (`v_fd.py`): the owner's page, on an address not attacked, had 1 time-out in 5 tries and then answers of 0.2 to 1 s,
+  and the server's own log grew by 102 MB in under a minute: `LogLimit` does not cover the `asyncio` logger.
+- When: `bind_addresses` takes every address of both interfaces. Two IPv6 addresses on one interface are usual; with a
+  single IPv4 address only, the attack does not work. It ends when the device leaves. No test uses two addresses.
+- Fix: key the table by the connection itself, or by both ends; limit the `asyncio` logger; test with two addresses.
+
+**S1A-R202 (minor). New visitors can still be kept out, more easily than before (S1A-R108 again).**
+- The 250 ms wait holds no slot now, but two other waits do, and neither needs an attempt or a cookie. 24 connections
+  from 6 addresses (one device can hold that many) fill the 24 slots:
+  - `v_slowbody.py`: a POST whose body never comes holds its slot for 10 s, then is sent again: 60 of 60 new visits 503.
+  - `v_noread_long.py`: a device that asks for the page's script many times and never reads the answers holds its slots
+    without end: 20 of 20 new visits 503 after 240 s, with nothing more sent. The gate calls these connections busy, so
+    it never closes them.
+- The owner's page is not touched (all answered). A new phone cannot pair meanwhile, the very first one included.
+- Fix: read the body before taking a slot (or a shorter time and fewer slots for it); a time limit on sending an
+  answer; when the visitors' slots are full, end the oldest waiting one.
+
+**S1A-R203 (minor). Names that look exactly like a paired phone's are still accepted, Arabic ones among them.**
+- Arabic: "يوسف" and "ليلى" written with the Persian yeh (U+06CC), which looks the same at the start or in the middle
+  of a word; "هاتف ١" with the Persian digit one (U+06F1). The design says that the Persian yeh is taken as the Arabic
+  one; the code takes it only as the dotless form.
+- Beside Latin letters: a Hebrew samekh, a Malayalam or Myanmar letter, or an Arabic, Devanagari or Telugu digit in
+  place of the "O" of "Owner"; "OWNER" all in Lisu letters; "Sami" with an extra dot on the "i"; three kinds of
+  apostrophe. The comment in `phones.py` that none of the mixable alphabets has letters drawn like Latin ones is wrong.
+- What limits it: the owner still approves the phone by the tag. Design 1.7 lists other leftovers, not these.
+- Fix: take U+06CC as both yeh forms when names are compared; make all digits plain ones; add the letters above, or
+  Unicode's own look-alike table; write the rest into 1.7.
+
+**S1A-R204 (minor; opened by the fix of S1A-R103). A wrong wall clock at the daily tidy erases the whole pairing record.**
+- Shown on a fake clock (`core2.py`, C1): 5 wrong codes and a lockout on record; the wall clock 31 days ahead for 40 s
+  when the day is up; all of them gone, from the page and from every file. Before the fix this could happen only at a
+  start.
+- Who can do it: a device that can forge the network time, or nobody at all (a clock that is wrong and then corrected).
+  Design 2.12 says the tidy is counted on `mono()`; that is true of WHEN it runs, not of WHAT it deletes.
+- Fix: skip the tidy when the wall clock has moved more than `CLOCK_JUMP_S` against `mono()` since the last one, and
+  audit it.
+
+**S1A-R205 (nit). The written limit for many devices promises more than the gate gives.**
+- Design 1.7 says "a newcomer always gets in". With silent connections from 128 addresses (one device can take that
+  many with IPv6), an owner opening 4 connections at once, as a browser does, got 44 of 80 through at 100 new
+  connections a second, 15 of 80 at 394, 2 of 80 at 1,419 (`v_many.py`). The gate drops from the address that holds the
+  most, and that is then the owner's browser. A connection that already carried the owner's session kept working.
+- Fix: do not drop a connection in its first second or two while older silent ones exist; correct the sentence.
+
+**S1A-R206 (nit). Parts of the fixes have no test that fails without them.**
+- Not caught by the set-up tests: a request in progress closed as idle after 10 s (it would cut the page's 25 s long
+  poll); a slot given back twice (the count of slots in use then runs too low); no old copy of the pairing record kept;
+  the name of a phone that is still waiting not compared.
+- Fix: one test for each.
+
+### Planted faults
+
+18 faults planted by the re-checker, at least one for each fix with code, each alone in its own copy: 13 caught, 5 not.
+Four are S1A-R206. The fifth, the check of the battery figure in the status answer, does little harm, because the
+facts answer drops a value that is no whole number.
+
+### Test runs on the copy
+
+| What | Result |
+|---|---|
+| `tests/setup` | 402 passed, 0 failed, 380 s |
+| Whole brain suite | 2798 passed, 0 failed, 1331 s; no speed test missed |
+| First reviewer's scripts | the known four that are no gaps (A50b, A51, A32b, A69); all else held |
+| First reviewer's browser attack (Chromium) | held |
+
+The 3 failures the fixer saw in another lane's file did not appear on the committed state.
+
+### What this re-check did not do
+
+No real phone, robot, SD card or home network; the many addresses and the two listening addresses were loopback
+addresses on one computer, and how many IPv6 addresses the robot will really bind is not known until its network port
+exists. S1A-R204 was shown on a fake clock. The fixer's 110 planted faults were not run again, apart from the check that
+is part of the test suite. The 6 new Arabic texts were not judged; they still need a native reader.
