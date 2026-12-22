@@ -815,7 +815,10 @@ its port at that moment. Two repeats ran clean.
 | The tests of rounds 2 to 5 and of the server with uvicorn 0.55.0 (the robot's), before the last change of two numbers | 197 passed |
 
 One helper of `test_setup_review4.py` now tells the gate that its made-up connections are through their handshake.
-`test_s1ar301_a_held_connection_takes_little` (round 4) failed once while a flood of mine ran beside it, and passed in every other run.
+`test_s1ar301_a_held_connection_takes_little` (round 4) failed now and then, on the old code as often (6 of 12 and 2 of 6
+tries): Python's table of interned names grows by 1.9 MB in one step at some moment, and when that fell into the
+measurement it was counted as the connections'. The test now leaves out what `pathlib` took: 15 of 15 tries passed, and
+all 17 planted faults of S1A-R301 were caught again.
 
 ### What this means for the robot
 

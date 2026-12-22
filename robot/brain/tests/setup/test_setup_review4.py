@@ -79,6 +79,13 @@ def test_s1ar301_a_finished_connection_leaves_nothing_behind(end):
     with_two_addresses(t)
 
 
+def counted():
+    """The bytes held now, without what pathlib took: it interns names, and Python's table of those grows by 1.9 MB in
+    one step at some moment or other, which is nobody's connection."""
+    seen = tracemalloc.take_snapshot().filter_traces([tracemalloc.Filter(False, "*/pathlib/*")])
+    return sum(s.size for s in seen.statistics("filename"))
+
+
 def test_s1ar301_a_held_connection_takes_little():
     """Requests without an end and no answer read (v_hold.py pipe): asyncio's own limits let one connection keep 768 kB."""
     def t(rig, port, on_loop):
@@ -86,7 +93,7 @@ def test_s1ar301_a_held_connection_takes_little():
         held = []
         tracemalloc.start()
         try:
-            before = tracemalloc.get_traced_memory()[0]
+            before = counted()
             for i in range(8):
                 s = client_ctx().wrap_socket(dial_from(port, HOSTS[0], f"127.0.0.{20 + i}", rcvbuf=2048),
                                              server_hostname="risha.local")
@@ -98,7 +105,7 @@ def test_s1ar301_a_held_connection_takes_little():
                 except OSError:
                     pass
             on_loop(gc.collect)                                      # what the requests left is not what is held
-            each = (tracemalloc.get_traced_memory()[0] - before) / len(held)
+            each = (counted() - before) / len(held)
             assert on_loop(lambda: len(rig.core.gate.entries)) == len(held)
         finally:
             tracemalloc.stop()
