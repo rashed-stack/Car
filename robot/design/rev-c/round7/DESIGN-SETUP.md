@@ -1104,6 +1104,14 @@ out both files in a thread, and `Policy.apply_policy_folder` puts the result in 
 whole: a tool row that no own server of the robot has, two rows that are one tool in two spellings, and `devices` on a row
 that is no scene or group. See `ROUND-7-SETUP.md`, "The house step, brain side: fix round 2".
 
+**Dated note, 2026-12-22 (fix round 3 of the house step, HOUSE-R201 to R205).** (1) A question for a call that reaches many
+devices names the locks, doors, alarms and cameras that the owner's table or the house's list knows there, in place of the
+general warning; the phone text lists them first. A page that shows a question again must pass on `ConfirmRequest.strict`
+(built by `Policy.confirm_request`). (2) A house call that names more than 100 devices is refused whole (rule
+`house_too_many`). (3) A tool row may write its tool in full, `mcp__<server>__<tool>`; with another server's name in front, the
+product's door refuses the file. (4) In-process, a `devices` list on a row that is no scene or group is read, not ignored:
+where the row is a crown question, a member that needs the phone makes it the phone's. The product's door refuses the key there.
+
 Brain changes in `policy.py`:
 
 - `Policy.replace_owner_table(path) -> (bool, str)`: (1) `self.table_file_ok(path)` (instance lookup, so the frozen

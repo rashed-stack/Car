@@ -1091,6 +1091,55 @@ def area_reach(areas, domains, table: dict) -> tuple[list, list]:
     return exact, reach
 
 
+def area_id_of(area) -> str:
+    """The id the house system makes of a room's name ("Living room" -> "living_room")."""
+    return re.sub(r"[\W_]+", "_", str(area or "").casefold()).strip("_")
+
+
+def area_by_id(area_id: str, table: dict) -> list:
+    """Round 7, fix round 3 (HOUSE-R201): the rows whose recorded room has this id, as far as its name tells. Used to name
+    devices to the owner, never to call a room safe: the table does not record area ids."""
+    want, index = area_id_of(area_id), getattr(table, "names", None)
+    if index is not None:
+        return list(index.by_area_id.get(want, ())) if want else []
+    return [e for e, row in sorted((table or {}).items())
+            if isinstance(row, dict) and want and area_id_of(row.get("area")) == want]
+
+
+# Round 7, fix round 3 (HOUSE-R202): a call that names more devices than this is refused whole. By measurement: the longest
+# hold of the event loop at this number is under 50 ms (ROUND-7-SETUP.md, "fix round 3").
+MAX_NAMED = 100
+
+
+def names_too_many(args, table: dict | None = None) -> bool:
+    """The call names over MAX_NAMED devices: every id it holds, and every other text in a field that names or selects
+    devices. It stops counting there."""
+    left = [MAX_NAMED]
+
+    def walk(v, key, depth) -> bool:
+        if depth > MAX_DEPTH + 1:
+            return False
+        if isinstance(v, dict):
+            for k, x in v.items():
+                k2 = str(k).strip().lower()
+                if _WHOLE_ENTITY_RE.match(k2) and _device_string(k2, table):
+                    left[0] -= 1
+                if left[0] < 0 or walk(x, k2, depth + 1):
+                    return True
+            return False
+        if isinstance(v, (list, tuple)):
+            return any(walk(x, key, depth + 1) for x in v)
+        if isinstance(v, str):
+            found = 0
+            for m in _ENTITY_RE.finditer(v.lower()):
+                found += key in ENTITY_KEYS or _device_string(m.group(0), table)
+                if found > left[0]:
+                    break
+            left[0] -= found or key in TARGET_KEYS
+        return left[0] < 0
+    return walk(args or {}, None, 0)
+
+
 def _device_string(e: str, table: dict) -> bool:
     return domain_of(e) in HOUSE_DOMAINS or e in (table or {})
 
@@ -1151,6 +1200,7 @@ def read_call(short: str, args, table: dict | None = None, *, require_rows: bool
     field_ids: list = []                         # fix round 7 (H9): ids named in an entity field
     contents: list = []                          # fix round 7 (H10): what play_media is told to play
     shown: list = []                             # round 7 (decision 11): what names an input, an app, a channel, a title
+    names_read: set = set()
     name = tool_key(short) or ""                 # fix round 5 (V15): the exact name only
 
     def bad(why: str):
@@ -1250,6 +1300,9 @@ def read_call(short: str, args, table: dict | None = None, *, require_rows: bool
         elif key in NAME_KEYS:
             # fix round 3 (W02): a name is a row's own name; an area (or a name that is only an area's) selects every
             # device the house system has there, which the brain cannot see, so it names no single device
+            if (key, v) in names_read:           # written twice: read once (fix round 3, HOUSE-R202)
+                return
+            names_read.add((key, v))
             want = v.strip().lower()
             rows, area_here, doubt = resolve_name(v, table, key, house, name in ASSISTANT_TOOL_ARGS)
             r.doubt = r.doubt or doubt

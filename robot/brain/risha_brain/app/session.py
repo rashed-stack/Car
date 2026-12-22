@@ -248,6 +248,17 @@ from .confirm_text import (CONTENT_KEYS, RECIPIENT_KEYS, HOW_TO_ANSWER_AR, SPOKE
 HOW_TO_ANSWER = dict(_ct.HOW_TO_ANSWER_EN)   # revision C (Q26): how the person may answer (English; read live)
 
 
+# The notice about a refused owner's file (round 7, fix round 3, HOUSE-R205): the owner's own rows are not in force. English
+# and Arabic in one notice, because no language is known at a start (the Arabic is new: native review).
+REFUSED_NOT_IN_FORCE = (
+    "Your own rows, the tools you marked never and your shops and banks among them, are NOT in force until then: "
+    "what the file says of them I can't know until it is repaired. ",
+    "لا أستطيع استخدام ملف إعدادات منزلك وأدواتك، لذلك لا يسري أي من إعداداتك، ومنها الأدوات التي منعتها منعًا تامًا ومتاجرك "
+    "وبنوكك، إلى أن يُصحَّح الملف.")
+REFUSED_KEPT_AR = ("لا أستطيع استخدام ملف إعدادات منزلك وأدواتك، لذلك لا يسري شيء منه إلى أن يُصحَّح. بقيت من إعداداتك السابقة "
+                   "أشدّها فقط، ومنها الأدوات التي منعتها منعًا تامًا.")
+
+
 def how_to_answer_by_lang() -> dict:
     """Round 6 (G1): the answer lines by language; English is this module's HOW_TO_ANSWER, read at call time."""
     return {"en": HOW_TO_ANSWER, "ar": HOW_TO_ANSWER_AR}
@@ -515,12 +526,12 @@ class RishaApp:
                  "own for, and guests can't use the house controls.")
         for part, kind, text in (
                 ("table", "owner_table_refused", "I can't use the file with your house and tool settings ({why}), so "
-                 "none of it applies. " + (
+                 "none of it applies until the file is corrected. " + (
                      "The settings before it are gone too, except the strictest ones: the tools you marked never or ask, "
                      "your shops and banks, the plugs that may feed a camera and the blinds that your house does not "
                      "confirm stay as they were. For the rest "
-                     if out.get("kept") else "What it marks as never, or as a shop, I can't know until it is repaired. ")
-                 + rules),
+                     if out.get("kept") else REFUSED_NOT_IN_FORCE[0]) + rules
+                 + " " + (REFUSED_KEPT_AR if out.get("kept") else REFUSED_NOT_IN_FORCE[1])),
                 ("snapshot", "house_devices_refused", "I can't use the stored list of your house's devices ({why}), so "
                  "I ask you about every device called by its name.")):
             if out[part] == "refused":

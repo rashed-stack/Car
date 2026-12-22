@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import copy
 
+from .house_rule import area_id_of
+
 
 class HouseRow(dict):
     """One row of a HouseTable: a change to it tells the table."""
@@ -72,17 +74,19 @@ for _name in ("__setitem__", "__delitem__", "__ior__", "update", "setdefault", "
 class TableIndex:
     """The rows by name and by area, read as house_rule.row_names and house_rule.area_reach read them."""
 
-    __slots__ = ("by_name", "by_area", "no_area")
+    __slots__ = ("by_name", "by_area", "no_area", "by_area_id")
 
     def __init__(self, table: dict):
         self.by_name: dict[str, list] = {}
         self.by_area: dict[str, list] = {}
         self.no_area: list = []
+        self.by_area_id: dict[str, list] = {}              # fix round 3 (HOUSE-R201): house_rule.area_by_id
         for e, row in table.items():
             self.by_name.setdefault(str(row.get("name", "")).strip().lower(), []).append(e)
         for e in sorted(table):
             area = str(table[e].get("area", "")).strip().lower()
             if area:
                 self.by_area.setdefault(area, []).append(e)
+                self.by_area_id.setdefault(area_id_of(area), []).append(e)
             else:
                 self.no_area.append(e)

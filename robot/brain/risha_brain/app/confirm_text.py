@@ -22,7 +22,7 @@ import re
 import unicodedata
 from functools import lru_cache
 
-from .. import house_rule
+from .. import house_reach, house_rule
 
 # key: (English, Arabic). The Arabic speaks to the person in the generic masculine imperative and speaks of the robot
 # in the masculine first person (spec expression_rules[6]).
@@ -116,6 +116,64 @@ TEXT: dict[str, tuple[str, str]] = {
     # round 7 (wording pass): 9 words in English (from 13) and 11 in Arabic (from 15), the same three verbs
     "undo_may_open": ("this may unlock, disarm or open, and can't be undone",
                       "وقد يفتح ذلك قفلًا أو بابًا أو يوقف إنذارًا بلا رجعة"),
+    # round 7, the house step, fix round 3 (HOUSE-R201): for a call that reaches many devices, what it does to the locks,
+    # doors, alarms and cameras among them, in the place of the general warning above (the Arabic is new: native review)
+    "undo_strict": ("this {what}, and can't be undone", "وهذا {what} بلا رجعة"),
+    "strict_and": (", ", " و"),
+    "strict_and_last": (" and ", " و"),
+    "strict_and_more": ("{what} and more", "{what} وغير ذلك"),
+    "strict_unlock": ("unlocks {what}", "يفتح {what}"),
+    "strict_may_unlock": ("may unlock {what}", "قد يفتح {what}"),
+    "strict_disarm": ("disarms {what}", "يوقف {what}"),
+    "strict_may_disarm": ("may disarm {what}", "قد يوقف {what}"),
+    "strict_open": ("opens {what}", "يفتح {what}"),
+    "strict_may_open": ("may open {what}", "قد يفتح {what}"),
+    "strict_show": ("shows {what}", "يعرض {what}"),
+    "strict_may_show": ("may show {what}", "قد يعرض {what}"),
+    "strict_save": ("saves a picture from {what}", "يحفظ صورة من {what}"),
+    "strict_may_save": ("may save a picture from {what}", "قد يحفظ صورة من {what}"),
+    "strict_may_camera": ("may show or turn off {what}", "قد يعرض أو يطفئ {what}"),
+    "strict_off": ("turns off {what}", "يطفئ {what}"),
+    "strict_may_off": ("may turn off {what}", "قد يطفئ {what}"),
+    "strict_on": ("turns on {what}", "يشغّل {what}"),
+    "strict_may_on": ("may turn on {what}", "قد يشغّل {what}"),
+    "strict_may_change": ("may change {what}", "قد يغيّر {what}"),
+    "strict_read": ("reads the state of {what}", "يقرأ حالة {what}"),
+    "strict_may_read": ("may read the state of {what}", "قد يقرأ حالة {what}"),
+    "strict_reach": ("reaches {what}", "يصل إلى {what}"),
+    # one device by its name: the Arabic says its kind first, where the verb alone does not
+    "strict_dev_lock": ("{device}", "قفل {device}"),
+    "strict_dev_alarm": ("{device}", "الإنذار {device}"),
+    "strict_dev_camera": ("{device}", "الكاميرا {device}"),
+    # how many of a kind (Arabic: one, two, 3 to 10, 11 on)
+    "n_lock_1": ("1 lock", "قفلًا واحدًا"), "n_lock_2": ("2 locks", "قفلين"),
+    "n_lock_few": ("{n} locks", "{n} أقفال"), "n_lock_many": ("{n} locks", "{n} قفلًا"),
+    "n_door_1": ("1 door", "بابًا واحدًا"), "n_door_2": ("2 doors", "بابين"),
+    "n_door_few": ("{n} doors", "{n} أبواب"), "n_door_many": ("{n} doors", "{n} بابًا"),
+    "n_alarm_1": ("1 alarm", "إنذارًا واحدًا"), "n_alarm_2": ("2 alarms", "إنذارين"),
+    "n_alarm_few": ("{n} alarms", "{n} إنذارات"), "n_alarm_many": ("{n} alarms", "{n} إنذارًا"),
+    "n_valve_1": ("1 valve", "صمامًا واحدًا"), "n_valve_2": ("2 valves", "صمامين"),
+    "n_valve_few": ("{n} valves", "{n} صمامات"), "n_valve_many": ("{n} valves", "{n} صمامًا"),
+    "n_blind_1": ("1 blind", "ستارة واحدة"), "n_blind_2": ("2 blinds", "ستارتين"),
+    "n_blind_few": ("{n} blinds", "{n} ستائر"), "n_blind_many": ("{n} blinds", "{n} ستارة"),
+    "n_camera_1": ("1 camera", "كاميرا واحدة"), "n_camera_2": ("2 cameras", "كاميرتين"),
+    "n_camera_few": ("{n} cameras", "{n} كاميرات"), "n_camera_many": ("{n} cameras", "{n} كاميرا"),
+    "n_device_1": ("1 security device", "جهازًا أمنيًا واحدًا"), "n_device_2": ("2 security devices", "جهازين أمنيين"),
+    "n_device_few": ("{n} security devices", "{n} أجهزة أمنية"),
+    "n_device_many": ("{n} security devices", "{n} جهازًا أمنيًا"),
+    "n_reach_1": ("1 security device", "جهاز أمني واحد"),              # (after a preposition)
+    "n_other_1": ("1 more security device", "جهاز أمني آخر"),
+    "n_other_2": ("2 more security devices", "جهازين أمنيين آخرين"),
+    "n_other_few": ("{n} more security devices", "{n} أجهزة أمنية أخرى"),
+    "n_other_many": ("{n} more security devices", "{n} جهازًا أمنيًا آخر"),
+    # on the phone: a line for each of them, then how many more there are, by their kinds
+    "phone_strict": ("This {what} ({id})", "هذا {what} ({id})"),
+    "phone_strict_more": ("And {n} more {kinds}, not named here", "وأخرى لم تُذكر هنا بأسمائها ({kinds}): {n}"),
+    "kinds_or": (", ", "، "),
+    "kinds_or_last": (" or ", " أو "),
+    "kind_lock": ("locks", "أقفال"), "kind_door": ("doors", "أبواب"), "kind_alarm": ("alarms", "إنذارات"),
+    "kind_valve": ("valves", "صمامات"), "kind_blind": ("blinds", "ستائر"), "kind_camera": ("cameras", "كاميرات"),
+    "kind_device": ("security devices", "أجهزة أمنية"),
     # a tool with no entry: no verb is guessed. English adds the tool's own words (data); Arabic says a tool will run
     # and that its name is on the phone (the via_unknown entries)
     "act_unknown": ("I'll", "سأنفّذ أداة"),
@@ -187,6 +245,9 @@ TEXT: dict[str, tuple[str, str]] = {
 
 # 3 to 10 as words, the form used with a masculine counted noun (مستلمين، أشخاص)
 AR_NUMBER_WORDS = {3: "ثلاثة", 4: "أربعة", 5: "خمسة", 6: "ستة", 7: "سبعة", 8: "ثمانية", 9: "تسعة", 10: "عشرة"}
+
+# and with a feminine one (كاميرات، ستائر)
+AR_NUMBER_WORDS_F = {3: "ثلاث", 4: "أربع", 5: "خمس", 6: "ست", 7: "سبع", 8: "ثماني", 9: "تسع", 10: "عشر"}
 
 # the robot's own servers are not named as an account
 OWN_SERVERS = ("memory", "mind", "body")
@@ -295,7 +356,7 @@ AR_LATIN_WORDS = 4
 # Naming the right device comes first (N8): a whole name said because its short form is another row's may go over it
 WARNING_WORDS = 30
 # the house step, fix round 2 (HOUSE-R101): at most this many lines with a device's whole name on the phone
-PHONE_DEVICES = 12
+PHONE_DEVICES = house_reach.NAMED
 # an entry that needs another word of the tool name, so that no verb is promised that the tool does not do
 # ("remove_from_cart" is not "add to the cart", "delete_event" is not "create an event")
 NEEDS_WORD = {"cart": {"add", "put"}, "event": {"create", "add", "new", "schedule", "invite"}}
@@ -1262,15 +1323,100 @@ def first_sentence(req, lang: str = "en", names: dict | None = None, undo_days: 
     name, then by leaving out the item. The device's name still follows N8 in every one of them, and the room or the id
     that tells two devices of one name apart is never left out (fix round 2, N15); when none is short enough, the
     first one is said: the right device comes before the length."""
+    lang = "ar" if lang == "ar" else "en"
     first = _first_sentence(req, lang, names, undo_days)
-    if t("undo_may_open", "ar" if lang == "ar" else "en") not in first:
+    warning = t("undo_may_open", lang)
+    if warning not in first:
         return first
     room = WARNING_WORDS - len(answer_line("phone", lang).split())
-    for kw in ({}, {"max_words": AR_LATIN_WORDS - 1}, {"max_words": AR_LATIN_WORDS - 1, "with_item": False}):
+    shorter = ({}, {"max_words": AR_LATIN_WORDS - 1}, {"max_words": AR_LATIN_WORDS - 1, "with_item": False})
+    strict = tuple(getattr(req, "strict", None) or ())
+    if strict and first.endswith(warning + "."):
+        # the house step, fix round 3 (HOUSE-R201): the known locks, doors, alarms and cameras take the place of the general
+        # warning, in the fullest form that keeps the limit; never longer than the warning would have been when none does
+        starts: list[str] = []
+        clauses = strict_clauses(strict, lang, names)
+        for clause in clauses:
+            for n, kw in enumerate(shorter):
+                if n == len(starts):
+                    starts.append((_first_sentence(req, lang, names, undo_days, **kw) if kw else first)[:-len(warning) - 1])
+                if len((starts[n] + clause).split()) <= room:
+                    return starts[n] + clause + "."
+        return starts[0] + next(c for c in clauses if len(c.split()) <= len(warning.split())) + "."
+    for kw in shorter:
         s = _first_sentence(req, lang, names, undo_days, **kw)
         if len(s.split()) <= room:
             return s
     return first
+
+
+# ---- the house step, fix round 3 (HOUSE-R201): the strict devices a call for many devices reaches (house_reach)
+
+def _count_of(noun: str, n: int, lang: str) -> str:
+    """"2 locks"; Arabic: the number and the noun agree (M7-108)."""
+    words = AR_NUMBER_WORDS_F if noun in ("camera", "blind") else AR_NUMBER_WORDS
+    if noun == "reach" and n > 1:
+        noun = "device"                  # from two on the noun is the same after the preposition
+    form = {1: "1", 2: "2"}.get(n, "few" if n <= 10 else "many")
+    return t(f"n_{noun}_{form}", lang, n=words[n] if lang == "ar" and 3 <= n <= 10 else n)
+
+
+def _effect(d, what: str, lang: str) -> str:
+    return t(f"strict_{'' if d.sure else 'may_'}{d.effect}", lang, what=what)
+
+
+def _strict_name(d, lang: str, names: dict | None) -> str:
+    """The device as the question says it: its whole name, never a shortened one (N8), with its id when another row or
+    another device of the house has that name; its id's words when it has no name."""
+    kind = "unlock" if d.effect == "unlock" else ""
+    full = d.name or _entity_words(d.entity)
+    ar_word, name = _dress(d.entity, full, kind, lang, False, bool(d.name))
+    said = t("device_arabic_name" if lang == "ar" and _ARABIC.search(name) else "device", lang, name=name)
+    twins = [e for e in Spoken.of(names).dressed(kind, lang, False).whole.get(_fold_name(name), ()) if e != d.entity]
+    if d.twin or twins:
+        said = t("device_told_apart", lang, device=said, id=re.sub(r"[._]+", " ", d.entity))
+    if f"strict_dev_{d.noun}" in TEXT and (d.noun != "camera" or house_rule.domain_of(d.entity) in house_rule.CAMERA_DOMAINS):
+        return t(f"strict_dev_{d.noun}", lang, device=said)
+    return ar_word + " " + said if ar_word else said
+
+
+def strict_clauses(strict, lang: str, names: dict | None) -> list[str]:
+    """What the call does to them, the fullest form first: the one device by name, or how many of each kind; then the
+    gravest kind and how many more; then "and more"; then only how many."""
+    groups: dict[tuple, list] = {}
+    for d in strict:
+        groups.setdefault((d.effect, d.sure, d.noun), []).append(d)
+    counts = [_effect(g[0], _count_of(g[0].noun, len(g), lang), lang) for g in groups.values()]
+    forms = [_effect(strict[0], _strict_name(strict[0], lang, names), lang)] if len(strict) == 1 else []
+    forms.append(_listing(counts, "strict_and", lang))
+    if len(counts) > 1:
+        rest = len(strict) - len(next(iter(groups.values())))
+        forms.append(_listing([counts[0], t("strict_reach", lang, what=_count_of("other", rest, lang))], "strict_and", lang))
+        forms.append(t("strict_and_more", lang, what=counts[0]))
+    forms.append(t("strict_reach", lang, what=_count_of("reach", len(strict), lang)))
+    return [t("undo_strict", lang, what=f) for f in forms]
+
+
+def _listing(parts: list[str], key: str, lang: str) -> str:
+    return parts[0] if len(parts) == 1 else t(key, lang).join(parts[:-1]) + t(f"{key}_last", lang) + parts[-1]
+
+
+def strict_lines(strict, lang: str) -> list[str]:
+    """For the phone: each of them with what happens to it, its whole name and its id; over PHONE_DEVICES, how many more
+    there are and of which kinds."""
+    lines = []
+    for d in strict[:PHONE_DEVICES]:
+        name = d.name or _entity_words(d.entity)
+        if lang == "ar" and not _ARABIC.search(name):
+            name = "«" + name + "»"
+        if f"strict_dev_{d.noun}" in TEXT and (d.noun != "camera" or house_rule.domain_of(d.entity) in house_rule.CAMERA_DOMAINS):
+            name = t(f"strict_dev_{d.noun}", lang, device=name)
+        lines.append(t("phone_strict", lang, what=_effect(d, name, lang), id=d.entity))
+    rest = strict[PHONE_DEVICES:]
+    if rest:
+        kinds = [t(f"kind_{k}", lang) for k in house_reach.NOUNS if any(d.noun == k for d in rest)]
+        lines.append(t("phone_strict_more", lang, n=len(rest), kinds=_listing(kinds, "kinds_or", lang)))
+    return lines
 
 
 def _first_sentence(req, lang: str, names: dict | None, undo_days: int | None, max_words: int = AR_LATIN_WORDS,
@@ -1310,6 +1456,8 @@ def _first_sentence(req, lang: str, names: dict | None, undo_days: int | None, m
                 kind, place = "unsure", "any"
         if getattr(req, "target_unsure", False) and kind not in PHONE_FORM_EXCEPTIONS["provable_read"]:
             undo = "may_open"             # round 7 (N2): the name may be another device's on the house server
+        if hk is not None and exception and getattr(req, "strict", None):
+            undo = "may_open"             # fix round 3 (HOUSE-R201): no mild form for a room with such a device
     rec = recipients(args)
     item = item_text(args) if with_item else ""
     days = _default_undo_days() if undo_days is None else int(undo_days)
@@ -1406,7 +1554,8 @@ def confirm_phone_text(req, question: str, lang: str = "en", timeout_s: float | 
     lang = "ar" if lang == "ar" else "en"
     args = dict(getattr(req, "tool_input", None) or {})
     server, _short = tool_parts(req.tool_name)
-    lines = [question, t("phone_tool", lang, tool=req.tool_name, account=server or "-")]
+    strict = tuple(getattr(req, "strict", None) or ())       # the house step, fix round 3 (HOUSE-R201): before all else
+    lines = [question, *strict_lines(strict, lang), t("phone_tool", lang, tool=req.tool_name, account=server or "-")]
     rec = recipients(args)
     if rec:
         lines.append(t("phone_to", lang, who=", ".join(rec)))
@@ -1424,16 +1573,19 @@ def confirm_phone_text(req, question: str, lang: str = "en", timeout_s: float | 
         named = set(ents)
         ents += [e for e in house_rule.read_call(_short, args, names).devices if e not in named]   # named by name (N8)
     # shortened in speech, or (fix round 1, N8) another row's name too: the entity id tells which one it is
-    spoken, whole = Spoken.of(names), []
+    spoken, whole, told = Spoken.of(names), [], {d.entity for d in strict}
     for e in ents:
+        if e in told:                      # with what happens to it, above
+            continue
         full, always, unless_said = spoken.phone(e)
         if always or (unless_said and full not in question):
             whole.append((e, full))
-    if len(whole) > PHONE_DEVICES:      # HOUSE-R101: a fixed number of lines, whatever is no comfort device first
+    room = max(PHONE_DEVICES - len(strict), 0)
+    if len(whole) > room:               # HOUSE-R101: a fixed number of lines, whatever is no comfort device first
         whole.sort(key=lambda x: _row_comfort(x[0], names))
-    lines += [t("phone_device", lang, entity=e, name=full) for e, full in whole[:PHONE_DEVICES]]
-    if len(whole) > PHONE_DEVICES:
-        lines.append(t("phone_devices_more", lang, n=len(whole) - PHONE_DEVICES))
+    lines += [t("phone_device", lang, entity=e, name=full) for e, full in whole[:room]]
+    if len(whole) > room:
+        lines.append(t("phone_devices_more", lang, n=len(whole) - room))
     if getattr(req, "reason", ""):
         lines.append(t("phone_reason", lang, reason=req.reason))
     if timeout_s:

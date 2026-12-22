@@ -108,6 +108,19 @@ def own_name(srv: str, tool: str) -> tuple[str, str | None] | None:
     return s, next((k for k in known if server_fold(k) == t), None)
 
 
+def fronted(tool) -> tuple[str, str] | None:
+    """Fix round 3 (HOUSE-R204): (server, tool) of a tool row whose tool is written in full, mcp__<server>__<tool>; None for
+    any other. The tool's own name is the last part, as the brain reads a tool's name in a call."""
+    parts = str(tool).strip().split("__")
+    if len(parts) < 3 or parts[0].lower() != "mcp" or not all(parts):
+        return None
+    return "__".join(parts[1:-1]), parts[-1]
+
+
+def _server_name(srv) -> str:
+    return _same_name(srv).removeprefix("mcp_")
+
+
 def _same_name(text: str) -> str:
     """Two names that are one name to a reader: any case, spaces and signs; the letters of every alphabet count."""
     return re.sub(r"[\W_]+", "_", str(text).casefold()).strip("_") or str(text)
@@ -115,7 +128,10 @@ def _same_name(text: str) -> str:
 
 def _row_name(srv: str, tool: str) -> tuple[str, str]:
     own = own_name(srv, tool)
-    return own if own and own[1] else (_same_name(srv).removeprefix("mcp_"), _same_name(tool))
+    if own and own[1]:
+        return own
+    front = fronted(tool)
+    return _row_name(*front) if front else (_server_name(srv), _same_name(tool))
 
 
 def strictest_spelling(servers: dict) -> dict:
@@ -137,10 +153,12 @@ def strictest_spelling(servers: dict) -> dict:
 def lay_own_rows(in_force: dict, servers: dict):
     """A row for one of the robot's own tools that is written another way ("Memory": {"Recall": "never"}) counts for that
     tool when it is stricter than what is in force: such a spelling never makes anything looser, as an allow of any other
-    server is read exactly (U7-06)."""
+    server is read exactly (U7-06). Fix round 3 (HOUSE-R204): so does a row whose tool is written in full, for the
+    server in front (for a server that is not the robot's own: Policy._fold_tools)."""
     for srv, tools in servers.items():
         for tool, v in tools.items():
-            own = own_name(srv, tool)
+            front = fronted(tool)
+            own = own_name(*front) if front and own_name(srv, tool) is None else own_name(srv, tool)
             if own is None or own[1] is None or own == (srv, tool):
                 continue
             row = in_force.setdefault(own[0], {})
@@ -329,7 +347,9 @@ def _servers(servers) -> dict:
                 raise Refused(f"{tool} among the tool rows of server {n}, where it is not read")
             if not isinstance(v, str) or v not in ("allow", "confirm", "never"):
                 raise Refused(f"a tool row of server {n} is not allow, confirm or never")
-            own = own_name(srv, tool)
+            own, front = own_name(srv, tool), fronted(tool)
+            if front and _server_name(front[0]) != _server_name(srv):             # HOUSE-R204
+                raise Refused(f"a tool row of server {n} names a tool of another server")
             if own is not None and own[1] is None:           # HOUSE-R102: misspelt, until proven otherwise
                 raise Refused(f"a tool row of server {n} names no tool that the robot's own {own[0]} has")
             first = seen.setdefault(_row_name(srv, tool), n)
@@ -514,6 +534,13 @@ class Snapshot:
         acts on (a service called for a whole room reaches them too; a room's hidden battery sensors do not count)."""
         return {e for e in self._areas.get(_loose(raw), ())
                 if e not in self._hidden or house_rule.domain_of(e) in domains}
+
+    def ids(self):
+        return self._own.keys()
+
+    def shown(self, entity: str) -> bool:
+        """The house server shows this device to its assistant."""
+        return entity not in self._hidden
 
     def names_of(self, entity: str) -> list:
         return self._own.get(entity, [])

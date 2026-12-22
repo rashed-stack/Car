@@ -844,7 +844,7 @@ The code before this round is commit 3f1b5a0.
 |---|---|---|---|
 | R101 a large table makes a stop wait | fixed | What hangs only on the table and the device list is worked out when they are loaded, in a thread; a question looks it up. The event loop puts the finished table in force. The phone names at most 12 devices | `test_r101_*` |
 | R102 another spelling of an own tool | fixed | Compared folded when the file is loaded, see below | `test_r102_*` |
-| R103 `devices` where it is not read | fixed | The product's door refuses the file; the in-process door ignores it, as before | `test_r103_*` |
+| R103 `devices` where it is not read | fixed | The product's door refuses the file; the in-process door accepts it and reads the list (corrected in fix round 3, HOUSE-R203: it said "ignores it, as before") | `test_r103_*` |
 | R104 a group with a device that needs the phone | fixed | The group needs the phone when any member does, at any level: by its row, R01, the owner's `feeds` or the house's list | `test_r104_*` |
 | R105 two missing tests | tests added | The code was right | `test_r105_*` |
 | R106 an unconfirmed awning after a refused reload | fixed | Its row is kept, as a security row | `test_r106_*` |
@@ -916,7 +916,8 @@ This list is for the recorded calls that are decided again.
 4. **R102.** The product's door refuses a file with two spellings of one tool, or with a tool an own server does not have.
    In-process, two spellings of one tool both get the strictest answer.
 5. **R103.** The product's door refuses a file with `devices` on a row that is no scene or group. When a file has several
-   mistakes, the reason that is named can be this one instead of a later one.
+   mistakes, the reason that is named can be this one instead of a later one. (Added in fix round 3, HOUSE-R203: in-process
+   such a list is read; see point 12 of the list in fix round 3.)
 6. **R104, stricter.** A call on a scene or a group with a member that needs the phone: the phone, where it was the crown.
    This also holds for reading its state, when reading that member needs the phone.
 7. **R106, stricter.** After a refused reload: a cover the house's list does not bear out keeps the phone. The notice to the
@@ -925,7 +926,9 @@ This list is for the recorded calls that are decided again.
    "cámara"/"camara" in its name needs the phone. As the name of an input, app or channel, one with "camara", with an 8 for
    a b, or with small capitals that spell a camera word is not plain.
 9. **R107, looser, by the lead's decision.** A plug whose only sign of a camera is "Hikvision" or "Dahua" in its name is an
-   ordinary plug, unless the owner's `feeds` says otherwise. This is the only way in which something became looser.
+   ordinary plug, unless the owner's `feeds` says otherwise. This is the only way in which
+   something became looser by the call itself; a file refused for a new reason is point 14 of the list in fix round 3
+   (HOUSE-R205).
 
 Nothing else differs in what was compared:
 
@@ -1067,3 +1070,207 @@ were taken on Python 3.13 and without the kernel's memory.
   with the kernel's memory counted; the silent connections; the owner's new connections with the shorter waiting queue; the two tests,
   their two plants and E2E-07. Until then no bound is claimed for a flood.
 - Needs the robot: the size at rest there, and one run under its own limit, which counts program and kernel together.
+
+## The house step, brain side: fix round 3
+
+Date: 2026-12-22. This closes HOUSE-R201 to HOUSE-R205, the last section of `CHECK-HOUSE-7.md`. No paid model call was made.
+The code before this round is commit b34c92c. No decision about any recorded call changed.
+
+### The findings
+
+| Finding | State | What was done | Test (`brain/tests/test_round7_house_fix3.py`) |
+|---|---|---|---|
+| R201 the question does not name the lock | fixed | A call that reaches many devices says what it does to the locks, doors, alarms and cameras known there; the phone lists them first | `test_r201_*` |
+| R202 a call with very many ids holds the loop | fixed | A house call that names more than 100 devices is refused whole, with what to do instead. A name or room written twice is read once | `test_r202_*` |
+| R203 `devices` on a switch row, in-process | record corrected | The code stays; the two sentences of fix round 2 are corrected in place, and a test holds the behaviour | `test_r203_*` |
+| R204 a "never" written with the full tool name | fixed | `mcp__<server>__<tool>` is read as that tool of that server | `test_r204_*` |
+| R205 the list of differences was short by one case | fixed | Point 14 below; the notice now says that the owner's own rows are not in force | `test_r205_*` |
+
+### What the owner is told (R201)
+
+`house_reach.reached` works out which devices a call may reach: the owner's table and the house's fresh list together, with
+the members of scenes and groups. The decision and the text both use it, through `Policy._read_and_reach`. A device is told
+when the call unlocks, disarms, opens or toggles it, when it is a camera or a plug that feeds one, or when the owner's table
+makes it a security device. A lock that is locked or a door that is closed is not told as a danger.
+
+"Turn off every device in Hall", the four cases of the check:
+
+| Case | English | Arabic |
+|---|---|---|
+| The list has a lock in the room | I'll turn off every device in Hall; this unlocks the Front door, and can't be undone. | سأطفئ كل جهاز في «Hall»، وهذا يفتح قفل «Front door» بلا رجعة. |
+| A list or table without such a device | I'll turn off every device in Hall; this may unlock, disarm or open, and can't be undone. (as before) | سأطفئ كل جهاز في «Hall»، وقد يفتح ذلك قفلًا أو بابًا أو يوقف إنذارًا بلا رجعة. (as before) |
+| No list, the lock is in the owner's table | as the first | as the first |
+| 15 locks and 10 lamps | I'll turn off every device in Hall; this unlocks 15 locks, and can't be undone. | سأطفئ كل جهاز في «Hall»، وهذا يفتح 15 قفلًا بلا رجعة. |
+
+The way to answer follows, unchanged. On the phone, straight after the question: "This unlocks Front door (lock.front_door)";
+in the last case 12 such lines, "And 3 more locks, not named here", and further down "More devices, not named here: 10".
+
+- The limit of 30 words holds. The forms are tried from the fullest: the one name, or the count of each kind; the gravest
+  kind and how many more; the gravest kind "and more"; only how many. No sentence is longer than its limit or than it was.
+- "May" is said where the call does not fix it: a toggle, a scene, a floor, a label, an area id, a kind of device the reader
+  cannot limit, or a room that only one of table and list gives.
+- "All" beside a plain verb is now read with that verb for the text ("lock all" unlocks nothing); it stays a phone question.
+
+### The number of R202
+
+The longest hold for a table of 1,000 strict devices with a list of 1,498 others, worst of five each, in ms:
+
+| Names in the call | Fresh list | No table | List too old |
+|---|---|---|---|
+| 200 | 60 | 38 | 79 |
+| 100 | 30 | 18 | 42 |
+
+So the number is 100. With 101 or 1,000 ids the refusal takes 1 to 3 ms (before: 68 to 140 ms for 1,000).
+
+### How long the event loop was held
+
+Quiet machine, the real app, a stop sent in the middle, the re-checker's six largest tables. 80 ms are allowed.
+
+| Step | Longest hold |
+|---|---|
+| Any question, English or Arabic (room, name, id with a room, all, floor, label, area id, scene) | 42 ms |
+| A reload, good or refused; twelve questions during a reload | 45 ms |
+| The start of the app | at most 78 ms in 15 of 16 starts, **82 ms once** |
+
+The start did not get slower: seven starts each, in turn, gave 56 to 78 ms now and 56 to 74 ms before this round (same
+table). It is close to the limit, and it is before the robot listens. The robot's own computer has to be measured.
+
+### Every way in which a decision or a text can differ from commit 3f1b5a0, continued
+
+Points 1 to 9 stand in fix round 2.
+
+10. **R201, text only.** A question for a call that reaches many devices (a room, area id, floor, label, scene, group,
+    everything, several devices, or nothing named), when a strict device is known there: the general warning gives way to what
+    happens to that device, a mild form for such a room becomes the warning form, and the phone text gets the lines above.
+    With no such device known not one character changes.
+11. **R202, stricter.** A house call that names more than 100 devices is refused (rule `house_too_many`), at both doors.
+12. **R203, stricter.** In-process, a `devices` list on a switch, light, fan, player or cover row is read: where the row
+    itself is a crown question, a member that needs the phone makes it the phone's. (At 3f1b5a0 it was not read.) A row the
+    owner calls comfort is NOT made stricter by such a list, as at 3f1b5a0. The product's door refuses the file.
+13. **R204, stricter.** A "never" or "confirm" with the full tool name counts, at both doors. The product's door refuses a
+    file in which it names another server's tool, or in which the same tool also stands in its short form; in-process the
+    strictest row wins. An "allow" written so makes nothing looser.
+14. **R205, can be looser.** A file that 3f1b5a0 accepted and that is now refused (R102, R103, R204, or over 1,000 money
+    servers) puts none of its rows in force. At a start there is nothing older to keep, so its "never" and shop rows are lost
+    until the file is corrected. This was decided for every refused file (U7-05).
+15. **R205, text only.** The notice about a refused table says that it is so "until the file is corrected", at a start also
+    that the owner's own rows, "never" rows, shops and banks among them, are NOT in force; and it says so in Arabic too.
+
+| Compared with b34c92c | Result |
+|---|---|
+| The 41,708 earlier cases | 0 decisions differ, 0 looser. 4,408 spoken texts changed, 325 others on the phone only; every one reaches a known strict device. 36,975 are the same, word for word |
+| 24,000 new random cases | 0 decisions differ; 3,621 spoken and 293 phone texts changed, each with a known strict device |
+| Length of the spoken text | none longer than 30 words that was not so before (22 were, for a name that must be said whole) |
+| The 613 shapes | 613 of 613 the same, decision and question, against 3f1b5a0 too; of the wider 2,558 no decision differs, 191 questions do, each with a known strict device |
+| The `[house]` line for every table | the same |
+
+**For whoever decides recorded calls again:** build the request with `Policy.confirm_request(tool, args, decision)`, or go
+through `authorize`. A `ConfirmRequest` made by hand has no strict devices and gives the text of before this round.
+
+### New Arabic texts, for the native review
+
+| Key in `confirm_text.TEXT` | English | Arabic |
+|---|---|---|
+| `undo_strict` | `this {what}, and can't be undone` | `وهذا {what} بلا رجعة` |
+| `strict_and` | `, ` | ` و` |
+| `strict_and_last` | ` and ` | ` و` |
+| `strict_and_more` | `{what} and more` | `{what} وغير ذلك` |
+| `strict_unlock` | `unlocks {what}` | `يفتح {what}` |
+| `strict_may_unlock` | `may unlock {what}` | `قد يفتح {what}` |
+| `strict_disarm` | `disarms {what}` | `يوقف {what}` |
+| `strict_may_disarm` | `may disarm {what}` | `قد يوقف {what}` |
+| `strict_open` | `opens {what}` | `يفتح {what}` |
+| `strict_may_open` | `may open {what}` | `قد يفتح {what}` |
+| `strict_show` | `shows {what}` | `يعرض {what}` |
+| `strict_may_show` | `may show {what}` | `قد يعرض {what}` |
+| `strict_save` | `saves a picture from {what}` | `يحفظ صورة من {what}` |
+| `strict_may_save` | `may save a picture from {what}` | `قد يحفظ صورة من {what}` |
+| `strict_may_camera` | `may show or turn off {what}` | `قد يعرض أو يطفئ {what}` |
+| `strict_off` | `turns off {what}` | `يطفئ {what}` |
+| `strict_may_off` | `may turn off {what}` | `قد يطفئ {what}` |
+| `strict_on` | `turns on {what}` | `يشغّل {what}` |
+| `strict_may_on` | `may turn on {what}` | `قد يشغّل {what}` |
+| `strict_may_change` | `may change {what}` | `قد يغيّر {what}` |
+| `strict_read` | `reads the state of {what}` | `يقرأ حالة {what}` |
+| `strict_may_read` | `may read the state of {what}` | `قد يقرأ حالة {what}` |
+| `strict_reach` | `reaches {what}` | `يصل إلى {what}` |
+| `strict_dev_lock` | `{device}` | `قفل {device}` |
+| `strict_dev_alarm` | `{device}` | `الإنذار {device}` |
+| `strict_dev_camera` | `{device}` | `الكاميرا {device}` |
+| `n_lock_1` | `1 lock` | `قفلًا واحدًا` |
+| `n_lock_2` | `2 locks` | `قفلين` |
+| `n_lock_few` | `{n} locks` | `{n} أقفال` |
+| `n_lock_many` | `{n} locks` | `{n} قفلًا` |
+| `n_door_1` | `1 door` | `بابًا واحدًا` |
+| `n_door_2` | `2 doors` | `بابين` |
+| `n_door_few` | `{n} doors` | `{n} أبواب` |
+| `n_door_many` | `{n} doors` | `{n} بابًا` |
+| `n_alarm_1` | `1 alarm` | `إنذارًا واحدًا` |
+| `n_alarm_2` | `2 alarms` | `إنذارين` |
+| `n_alarm_few` | `{n} alarms` | `{n} إنذارات` |
+| `n_alarm_many` | `{n} alarms` | `{n} إنذارًا` |
+| `n_valve_1` | `1 valve` | `صمامًا واحدًا` |
+| `n_valve_2` | `2 valves` | `صمامين` |
+| `n_valve_few` | `{n} valves` | `{n} صمامات` |
+| `n_valve_many` | `{n} valves` | `{n} صمامًا` |
+| `n_blind_1` | `1 blind` | `ستارة واحدة` |
+| `n_blind_2` | `2 blinds` | `ستارتين` |
+| `n_blind_few` | `{n} blinds` | `{n} ستائر` |
+| `n_blind_many` | `{n} blinds` | `{n} ستارة` |
+| `n_camera_1` | `1 camera` | `كاميرا واحدة` |
+| `n_camera_2` | `2 cameras` | `كاميرتين` |
+| `n_camera_few` | `{n} cameras` | `{n} كاميرات` |
+| `n_camera_many` | `{n} cameras` | `{n} كاميرا` |
+| `n_device_1` | `1 security device` | `جهازًا أمنيًا واحدًا` |
+| `n_device_2` | `2 security devices` | `جهازين أمنيين` |
+| `n_device_few` | `{n} security devices` | `{n} أجهزة أمنية` |
+| `n_device_many` | `{n} security devices` | `{n} جهازًا أمنيًا` |
+| `n_reach_1` | `1 security device` | `جهاز أمني واحد` |
+| `n_other_1` | `1 more security device` | `جهاز أمني آخر` |
+| `n_other_2` | `2 more security devices` | `جهازين أمنيين آخرين` |
+| `n_other_few` | `{n} more security devices` | `{n} أجهزة أمنية أخرى` |
+| `n_other_many` | `{n} more security devices` | `{n} جهازًا أمنيًا آخر` |
+| `phone_strict` | `This {what} ({id})` | `هذا {what} ({id})` |
+| `phone_strict_more` | `And {n} more {kinds}, not named here` | `وأخرى لم تُذكر هنا بأسمائها ({kinds}): {n}` |
+| `kinds_or` | `, ` | `، ` |
+| `kinds_or_last` | ` or ` | ` أو ` |
+| `kind_lock` | `locks` | `أقفال` |
+| `kind_door` | `doors` | `أبواب` |
+| `kind_alarm` | `alarms` | `إنذارات` |
+| `kind_valve` | `valves` | `صمامات` |
+| `kind_blind` | `blinds` | `ستائر` |
+| `kind_camera` | `cameras` | `كاميرات` |
+| `kind_device` | `security devices` | `أجهزة أمنية` |
+| `AR_NUMBER_WORDS_F` (3 to 10, feminine noun) | | ثلاث، أربع، خمس، ست، سبع، ثماني، تسع، عشر |
+| `session.REFUSED_NOT_IN_FORCE` | Your own rows, the tools you marked never and your shops and banks among them, are NOT in force until then: what the file says of them I can't know until it is repaired. | لا أستطيع استخدام ملف إعدادات منزلك وأدواتك، لذلك لا يسري أي من إعداداتك، ومنها الأدوات التي منعتها منعًا تامًا ومتاجرك وبنوكك، إلى أن يُصحَّح الملف. |
+| `session.REFUSED_KEPT_AR` | (the English says it already) | لا أستطيع استخدام ملف إعدادات منزلك وأدواتك، لذلك لا يسري شيء منه إلى أن يُصحَّح. بقيت من إعداداتك السابقة أشدّها فقط، ومنها الأدوات التي منعتها منعًا تامًا. |
+
+No Arabic text of before was changed. The numbers 3 to 10 with a masculine noun use the words that were there.
+
+### Other changes in the code
+
+- `brain/risha_brain/house_reach.py` is new. `ConfirmRequest` has a new last field, `strict`, empty by default.
+- New in `Policy`: `strict_reach`, `confirm_request`. `_all_members`, private and new in fix round 2, is gone.
+- No earlier test was changed.
+
+### Left open
+
+- The house's list has no floors and no labels, so such a call names every strict device known, with "may".
+- A plug that only the house's list knows, with no camera word in its name, cannot be known to feed a camera.
+- When one strict device is known, the question no longer says that there may be others that the brain does not know.
+- A cover with no known kind, or a garage or gate, is counted as a "door"; its own name is on the phone.
+- A call for one device whose name another device may answer keeps the general warning.
+- In-process only: a comfort switch with a lock in its `devices` list is still not asked about (point 12).
+- The other open points of fix rounds 1 and 2 stay open.
+
+### Results (all on this computer, 2026-12-22)
+
+| What | Result |
+|---|---|
+| Whole brain suite | 3,509 passed, 0 failed in 1,656 s (3,442 at b34c92c), final code, private copy with the set-up core of commit 96dc30f, whose tests are in it. It ran as a step of `run_all.sh`, once. No speed test missed |
+| New test file | 67 cases, all pass. Of its first 64, 59 fail on the code before the fix; the 5 others are those of R203, where the code was right. The 3 added later came from the planted faults |
+| Planted faults, each alone in a throw-away copy | 26 plants, 26 caught. In the first run 5 were missed: tests were added for four, and the fifth showed a needless piece of code, which was removed |
+| Persona tests and character checks | 136 passed; `validate_expressions.py`, `check_skills.py`, `evals/run.py --validate` and `--selftest`, the r7b and r8 checks and `gen_expressions.py --check` pass |
+| `integration/run_all.sh`, one run | everything passed (protocol 334, persona 136, integration 76 and 76, cross-package 18, the differential test, the three brain-lost timing runs) but the brain test count in the documents, which is stale (known) |
+| `spec.json` (both), `limits.json` | unchanged (sha256 7c9fa276..., 9dc2e59b...) |
+| Paid model calls | none |

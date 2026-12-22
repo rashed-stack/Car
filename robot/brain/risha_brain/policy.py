@@ -29,7 +29,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from .paths import load_data, load_spec
-from . import house_rule, owner_files
+from . import house_reach, house_rule, owner_files
 from .house_index import HouseTable
 
 log = logging.getLogger("risha.policy")
@@ -67,6 +67,8 @@ HOUSE_LINE_SECURITY = ("That's a security device. Locks, alarms, the garage and 
 HOUSE_LINE_UNCLASSED = ("I don't know what kind of device that is yet, so I treat it like a lock: only {owner} "
                         "can use it. They can sort it out on my set-up page.")
 HOUSE_LINE_GUESTS_OFF = "Guests can't use the house controls here. {Owner} can turn that on in my set-up page."
+HOUSE_LINE_TOO_MANY = ("One house call may name at most {n} devices, and this one names more. Name fewer of them, or give the "
+                       "room instead.")      # round 7, fix round 3 (HOUSE-R202)
 GUEST_LIST_NONE = "No house device you may switch is set up yet."     # round 7 (decision 17): a guest's empty list
 COMFORT_COVER_CLASSES = ("blind", "shade", "curtain", "awning")
 # Q26: house actions that open the home or show it need the paired phone (not a crown hold)
@@ -127,6 +129,9 @@ class ConfirmRequest:
     confirm_by: str = "crown_or_phone"   # Q26: "phone", "crown_or_phone" or "voice_ok" (forget only)
     answered_by: str | None = None       # round 7 (decision 3): set by the app: "crown", "voice", "phone", "phone:<id>"
     target_unsure: bool = False          # round 7 (N2): the house server may answer the name with another device
+    # round 7, fix round 3 (HOUSE-R201): the locks, doors, alarms and cameras a call for many devices reaches
+    # (Policy.strict_reach); () for any other call, or when none is known: then the question warns in general
+    strict: tuple = ()
 
 
 def _body_tool_names() -> frozenset:
@@ -599,15 +604,17 @@ class HouseFacts:
 
     @staticmethod
     def _work_out(view: "Policy", pause) -> dict:
-        out = {"class": {}, "camera": {}, "unborne": {}, "words": {}}
+        out = {"class": {}, "camera": {}, "unborne": {}, "words": {}, "noun": {}}
         seen: dict = {}
-        for n, e in enumerate(view.house_table):
+        listed = view._fresh_list()          # (fix round 3: and the devices that only the house's own list knows)
+        for n, e in enumerate((*view.house_table, *(x for x in (listed.ids() if listed else ()) if x not in view.house_table))):
             if pause and n % 25 == 0:
                 pause()
             out["class"][e] = view.entity_class(e, 0, seen)
             out["camera"][e] = view._feeds_camera(e)
             out["unborne"][e] = view._row_not_borne_out(e)
             out["words"][e] = view._row_words_ok(e)
+            out["noun"][e] = view._strict_noun(e, out)
         out["inputs"] = view._camera_inputs()
         if pause:         # the rows of the [house] line too, in a thread alone: at the start HouseLine.warm does it in steps
             from .app.house_line import _usable          # (the app package imports this module)
@@ -1200,8 +1207,9 @@ class Policy:
         for srv, tools in servers.items():
             for tool, v in tools.items() if isinstance(tools, dict) else ():
                 if v in ("never", "confirm"):
+                    front = owner_files.fronted(tool)          # fix round 3 (HOUSE-R204): mcp__<server>__<tool>
                     whole = owner_files.server_fold(f"{srv}__{tool}")
-                    for w in {whole, whole.removeprefix("mcp_")}:
+                    for w in {whole, whole.removeprefix("mcp_"), *([owner_files.server_fold("__".join(front))] if front else ())}:
                         if out.get(w) != "never":
                             out[w] = v
         return servers, Policy._tool_rows(servers), out
@@ -1389,12 +1397,16 @@ class Policy:
                 for x in v:
                     walk(x, depth + 1)
         walk(tool_input or {})
+        names_read: set = set()
         for key, v in pairs:
             if v is None:
                 continue
             if not isinstance(v, str):
                 unresolved = True                     # a name or area that is not text names no single row
                 continue
+            if (key, v) in names_read:                # written twice: read once (fix round 3, HOUSE-R202)
+                continue
+            names_read.add((key, v))
             want = v.strip().lower()
             # fix round 1 (H7-03, H7-08): only a text that is an id and nothing else is passed over here (found above),
             # and never in a room field
@@ -1561,42 +1573,92 @@ class Policy:
         # offered only when the call is PROVED to be on the closed list of house_rule.CROWN_LIST (locking, arming,
         # closing, a read of a device that is not a camera, a plain switch of a row that is security only for its
         # domain, a read-only list). Every other verb, value, shape or argument answers "phone".
-        reading = house_rule.read_call(tool_name.split("__")[-1], tool_input or {}, self.house_table,
-                                       require_rows=True, house=self.house_names())
-        if any(self._feeds_camera(e) for e in reading.devices):
+        short = tool_name.split("__")[-1]
+        reading, reach = self._read_and_reach(short, tool_input or {})
+        # (fix round 3, HOUSE-R201: `reach` is what the question names its devices from, members of scenes and groups too)
+        if any(self._feeds_camera(e) for e in reach):
             return "phone"     # round 7 (decision 11; R01 too, fix round 1, H7-01): whatever is done to it, a read too
-        if any(self._row_not_borne_out(e) for e in reading.devices):
+        if any(self._row_not_borne_out(e) for e in reach):
             return "phone"     # fix round 1 (H7-02): the owner's row says comfort and the house's list does not
         by, _why = house_rule.confirm_by(reading, self.entity_class, self._house_plain_words(texts),
                                          self.house_table, self._row_words_ok)
-        if by != "phone" and self._member_needs_phone(reading, texts):
+        if by != "phone" and (self._member_needs_phone(reading, reach, texts) or any(
+                house_reach.needs_phone(d) for d in house_reach.strict_devices(
+                    reading, short, tool_input or {}, reach, self._strict_noun))):
             return "phone"     # fix round 2 (HOUSE-R104): a scene or a group asks for no less than any device in it
         return by
 
-    def _all_members(self, entities) -> list:
-        """Every device in these scenes and groups, by the owner's rows and by the house's fresh list, at any depth."""
-        out: dict = {}
-        todo, begun = list(entities), set()
-        while todo:
-            e = todo.pop()
-            if e in begun:
-                continue
-            begun.add(e)
-            own, listed = self._members(e, self.house_table.get(e) or {})
-            for d in own + listed:
-                out[d] = None
-                todo.append(d)
-        return list(out)
-
-    def _member_needs_phone(self, reading, texts: list) -> bool:
+    def _member_needs_phone(self, reading, reach: dict, texts: list) -> bool:
         """HOUSE-R104: what is done to these scenes and groups needs the phone when it is done to one device in them."""
-        members = self._all_members(reading.devices)
+        named = set(reading.devices)
+        members = [e for e in reach if e not in named]
         if not members:
             return False
         alone, plain = replace(reading, domains=[]), self._house_plain_words(texts)
-        return any(self._feeds_camera(e) or self._row_not_borne_out(e) or self.entity_class(e) != "comfort"
+        return any(self.entity_class(e) != "comfort"
                    and not house_rule.entity_on_list(alone, e, plain_words_ok=plain and self._row_words_ok(e))
                    for e in members)
+
+    def _fresh_list(self) -> "owner_files.Snapshot | None":
+        """The house's own device list, when it is in force and fresh, for a table of the policy folder."""
+        ok = self.from_policy_folder and owner_files.snapshot_fresh(self.house_snapshot, self.clock())
+        return self.house_snapshot if ok else None
+
+    def _read_and_reach(self, short: str, tool_input: dict) -> tuple:
+        """Fix round 3 (HOUSE-R201): (the call as it is read, every known device it may reach: house_reach.reached). The
+        decision and the text of the question both start here."""
+        reading = house_rule.read_call(short, tool_input, self.house_table, require_rows=True, house=self.house_names())
+
+        def members(e: str) -> list:
+            own, listed = self._members(e, self.house_table.get(e) or {})
+            return own + listed
+        return reading, house_reach.reached(reading, tool_input, self.house_table, self._fresh_list(), members,
+                                            house_rule.tool_key(short) in house_rule.ASSISTANT_TOOL_ARGS)
+
+    def _strict_noun(self, entity: str, known: dict | None = None) -> str:
+        """What the question calls this device when a call reaches it (house_reach.NOUNS); "" for one that neither the
+        owner's table, R01, `feeds` nor its own kind makes a security device or a camera."""
+        ready = self._known("noun") if known is None else None
+        if ready is not None and entity in ready:
+            return ready[entity]
+        domain = entity.split(".", 1)[0]
+        if domain in house_reach.NOT_SWITCHED:
+            return ""
+        if domain in house_rule.CAMERA_DOMAINS or (known["camera"][entity] if known else self._feeds_camera(entity)):
+            return "camera"
+        if (known["class"][entity] if known else self.entity_class(entity)) != "security":
+            return ""
+        if domain == "cover":
+            kinds = {str(x.get("device_class") or "").lower() for x in
+                     (self.house_table.get(entity) or {}, self._listed(entity)[1] or {})} - {""}
+            return "blind" if kinds and kinds <= set(house_reach.WINDOW_CLASSES) else "door"
+        return {"lock": "lock", "alarm_control_panel": "alarm", "valve": "valve"}.get(domain, "device")
+
+    def strict_reach(self, tool_name: str, tool_input: dict | None = None) -> tuple:
+        """Fix round 3 (HOUSE-R201): for a call that reaches more than one named device, the strict ones among those the
+        decision looked at, the gravest first (house_reach.StrictDevice; the names of as many as the phone names)."""
+        tool_input = tool_input or {}
+        if not self.is_house_tool(tool_name, tool_input):
+            return ()
+        short = tool_name.split("__")[-1]
+        reading, reach = self._read_and_reach(short, tool_input)
+        reading = house_reach.with_verb(reading, short, tool_input, self.house_table)
+        if not house_reach.is_wide(reading):
+            return ()
+        out = house_reach.strict_devices(reading, short, tool_input, reach, self._strict_noun)
+        listed = self._fresh_list()
+        for n, d in enumerate(out[:house_reach.NAMED]):
+            name = " ".join(str((self.house_table.get(d.entity) or {}).get("name") or "").split())
+            name = name or " ".join(next(iter(listed.names_of(d.entity) if listed else ()), "").split())
+            twin = bool(name and listed and listed.answering(name)[1] - {d.entity})
+            out[n] = d._replace(name=name, twin=twin)
+        return tuple(out)
+
+    def confirm_request(self, tool_name: str, tool_input: dict, d: "Decision") -> ConfirmRequest:
+        """What the application's confirm hook is handed for this "ask"."""
+        return ConfirmRequest(tool_name, tool_input, d.reason, self.role, d.confirm_by or "crown_or_phone",
+                              target_unsure=self._target_unsure(tool_name, tool_input),
+                              strict=self.strict_reach(tool_name, tool_input))
 
     def _row_words_ok(self, entity: str) -> bool:
         """Rule (e), fix round 3 (W07): False when the row's own entity id, name or area holds a word of the spec's
@@ -1817,6 +1879,8 @@ class Policy:
             return Decision("deny", "that skill is for the owner; the owner has to unlock first",
                             rule="guest_skill_closed")
         if self.is_house_tool(tool_name, tool_input):     # revision C, Q25 (owner table per entity)
+            if house_rule.names_too_many(tool_input, self.house_table):     # round 7, fix round 3 (HOUSE-R202)
+                return Decision("deny", HOUSE_LINE_TOO_MANY.format(n=house_rule.MAX_NAMED), rule="house_too_many")
             klass, why = self.house_class(tool_name, tool_input)
             if role == "guest":
                 if klass != "comfort":
@@ -1882,8 +1946,7 @@ class Policy:
         req, asked_under, asked_in = None, self.files_epoch, self.unlock_epoch
         if self.confirm is not None:
             try:
-                req = ConfirmRequest(tool_name, tool_input, d.reason, self.role, d.confirm_by or "crown_or_phone",
-                                     target_unsure=self._target_unsure(tool_name, tool_input))
+                req = self.confirm_request(tool_name, tool_input, d)
                 answer = bool(await asyncio.wait_for(self.confirm(req), self.config["confirm_timeout_seconds"]))
                 why = "the owner said no"
             except asyncio.TimeoutError:
