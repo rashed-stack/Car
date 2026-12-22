@@ -374,7 +374,9 @@ def test_m201_the_app_starts_and_its_lag_watch_keeps_running_with_a_torn_audit_l
     cfg = load_config(persona_dir=tmp_path / "nopersona", memory_dir=mem, skills_dirs=[], state_dir=state)
     now = [1000.0]
     app = RishaApp(None, config=cfg, clock=lambda: now[0])
-    assert path.read_text(encoding="utf-8") == good + "\n"       # started; the torn line is gone
+    # started; the torn line is gone (after it, since the house step's fix round 1, the line that says there is no table)
+    text = path.read_text(encoding="utf-8")
+    assert text.startswith(good + "\n") and json.loads(text[len(good) + 1:])["kind"] == "owner_table_absent"
     good = _torn_audit(path)                                     # another power cut, later
     now[0] += 1.1 * 86400
 

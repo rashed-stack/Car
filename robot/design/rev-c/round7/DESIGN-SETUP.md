@@ -49,6 +49,35 @@ round 7. Where this note differs from the sections below (2.3, 3.5, 4.2.4 and th
    that began before the question (DS03) belongs to the link's stage and is not built.
 13. **Refused rows.** The brain itself refuses a table with a forbidden move, whole (4.2.1), since no page checks it.
 
+**Second dated note, 2026-12-22 (fix round 1 of the house step; `ROUND-7-SETUP.md`, "The house step, brain side: fix
+round 1").** It wins over the note above and the sections below where they differ:
+
+14. **Unknown keys (corrects DC06).** At the product's door (the policy folder) a key the brain does not know, at any
+   level, and a key it knows at a level where it is not read, refuse the whole file. The reason names the key and the
+   level and nothing else of the file. The in-process door `Policy.load_owner_table` (tests, evaluation) ignores keys
+   it does not know, as it always did (the frozen table has `about` and `house_about`); there, only a key that is new
+   in round 7 in a wrong place refuses.
+15. **Limits.** Looked at before any work: the table at most 750,000 bytes, 1,000 device rows, 5,000 tool rows, 250
+   devices of one scene or group and 5,000 in all, 250 names of inputs, apps and channels in all, scenes in scenes 4
+   deep. The device list at most 900,000 bytes, 1,500 devices, 32 other names of a device or a room and 2,000 in all.
+   Over a limit the file or the list is refused whole.
+16. **A refused reload keeps what is stricter.** Of the table in force it keeps the "never" rows, the "confirm" rows
+   where the default is an allow, the money servers and the plugs that need the phone; everything else falls to the
+   defaults. At a start there is no table before it, so the defaults alone hold (open).
+17. **The policy folder may not be a symbolic link**, and a folder the brain may not look into is a refusal, not "no
+   file". `owner_table_absent` is written at a start too. A text with half a letter refuses the file.
+18. **The house's own list wins on the strict side.** With a fresh list a comfort cover counts as security unless the
+   list calls it a blind, a shade, a curtain, an awning or a shutter; so does any device the list gives a security
+   class. In the product, a comfort cover with no fresh list asks for the phone. A `group` row is read like a scene:
+   it must list its devices, all comfort rows; members that a fresh list gives are checked too.
+19. **Answers.** An allow is taken only from the phone that holds the unlock; with no holder known, only a no. A lock,
+   a new unlock or another holder answers the open question with no (the deep-model question too).
+20. **R01 and declared names** read Arabic, Persian and Urdu spellings, look-alike digits, `kamera`, `monitor` and
+   `rtsp`; R01 also the camera makers' names as whole words, but for `ring`, `blink`, `nest`, `canary` and `yi`, which
+   are ordinary words. The owner's `feeds` answer "comfort" is the remedy for a plug that is caught wrongly. A name
+   marked as a camera's on one player is not accepted as plain on any other.
+21. **Money servers and "never" rows** are found however the server's name is written ("Big Bank" is `mcp__Big_Bank__`).
+
 ## 0. What this is, and the rules a builder must keep
 
 What setupd is (spec `brain.processes[7]`, line 6241): "Local page at risha.local, reachable only from a paired phone
@@ -89,7 +118,8 @@ Three rules every builder of this design keeps:
    whole file, where today such a value was dropped alone (3.5); (d) the default key path moves to
    `/var/lib/risha/keys/anthropic.key` (decision 6, DC09; a test that sets `RISHA_API_KEY_FILE` is not affected);
    (e) the brain's open-once file check of 3.5 (DS20); (f) new keys in events and audit lines and the new audit kind
-   `owner_table_absent`. Unknown top-level keys and unknown row keys are IGNORED, never a reason to refuse (the frozen
+   `owner_table_absent`. (Corrected 2026-12-22, item 14 above: this sentence holds for the in-process door only; the
+   product's door refuses them.) Unknown top-level keys and unknown row keys are IGNORED, never a reason to refuse (the frozen
    evaluation table has the top-level keys `about`, `house`, `house_about` and `servers`). `crown_hold` called with
    no `started` (the console, the frozen driver) keeps today's result (3.4).
 3. **No new names for the model.** No tool the model sees is renamed, removed or given new arguments. New keys may be
@@ -402,6 +432,7 @@ Why 0640 and not 0644 (CH-18): `unix_users` says owner-added MCP servers run as 
 Today's keys, read by `Policy.load_owner_table` (policy.py 817-840): `servers` {server: {tool: "allow"|"confirm"|
 "never"}}, `house` {entity: {"class", "device_class", "name", "area", "devices"}}, `guests_may_use_comfort` (bool),
 `owner_name` (str). The new keys (S2, section 4.2) are all optional; a file without them means exactly today.
+Corrected 2026-12-22: in the policy folder no other key may stand in the file, at any level (item 14 of the dated note).
 
 ### 2.4 Atomic writes and previous versions
 
@@ -1020,12 +1051,13 @@ Brain changes in `policy.py`:
   of dicts whose values are exactly `allow`, `confirm` or `never` (another value refuses the file, where today it was
   silently dropped: stricter); `house` a dict of dicts; `guests_may_use_comfort` absent or bool; `owner_name` absent
   or a string; every S2 key as 4.2.4 says; unknown top-level keys and unknown row keys are ignored, never a reason
-  to refuse (DC06); (4) only when all is valid, assign at once: `connectors.servers` = a deep
+  to refuse (DC06; corrected 2026-12-22, item 14 at the top: the product's door refuses them); (4) only when all is valid, assign at once: `connectors.servers` = a deep
   copy of the default servers (taken once, at the first load, before any row is laid over) updated with the file's
   rows; `house_table` = the file's rows; `guest_house_allowed` = the file's value or `GUEST_HOUSE_CONTROLS_DEFAULT`
   (False); `owner_name` = the file's or None; the S2 keys; `self._grants.clear()`; audit `owner_table_loaded`.
 - A refused file: the defaults (as above with no file), `_grants` cleared, audit `owner_table_refused` with the
-  reason, and the app sends an owner notice `owner_table_refused`. None of its rows applies.
+  reason, and the app sends an owner notice `owner_table_refused`. None of its rows applies. (Added 2026-12-22, item 16
+  at the top: a refused RELOAD keeps the stricter rows of the table that was in force.)
 - `load_owner_table(path)` keeps its name and return shape and calls `replace_owner_table(path)`. On a fresh policy
   (start, and the frozen driver) the result equals today's merge, except that a refused file no longer leaves its
   `servers` rows applied (U2's G-TABLE-PARTIAL; stricter).
@@ -1046,7 +1078,7 @@ Brain changes in `policy.py`:
 Tests (`test_setup_reload.py`): `test_reload_drops_a_removed_allow_row` (U2's reload.py experiment as a test),
 `test_reload_without_the_switch_key_turns_guests_off`, `test_refused_file_applies_no_row` (partial.py),
 `test_refused_reload_gives_defaults_an_audit_line_and_a_notice`, `test_reload_clears_grants`,
-`test_wrong_value_refuses_the_file`, `test_unknown_keys_are_ignored` (DC06), `test_symlinked_table_refused` and
+`test_wrong_value_refuses_the_file`, `test_unknown_keys_are_ignored` (DC06; since 2026-12-22 for the in-process door), `test_symlinked_table_refused` and
 `test_table_in_a_folder_the_brain_can_write_refused` (DS20), `test_every_policy_file_gets_the_owner_check` (DC07, one
 case per file, S2 and S3 files as their stages land), `test_evaluation_table_loads_as_before` (`persona/evals/owner_connectors.json`
 loaded through run.py's `apply_owner_table` gives the same `connector_decision` for every tool and the same
@@ -1255,7 +1287,10 @@ spec's 13 (U1 TAB-14); the call-time check is the MIND lane's.
 
 #### 4.2.4 The new keys of the table file and what the brain does with each (decisions 11, 12, 14)
 
-(Read with the dated note of 2026-12-22 at the top of this file, which wins.)
+(Read with the dated notes of 2026-12-22 at the top of this file, which win. From the second one: the R01 row also
+takes `kamera`, `monitor`, `rtsp`, the Arabic camera words and the makers' names; `CAMERA_APP_NAMES` is one list with
+every camera maker and app the brain knows; a `camera_sources` name counts for every player; `money_servers` names are
+compared folded; and a key of this table at another level refuses the file.)
 
 All optional. A file without them behaves exactly as today. A key of the wrong type refuses the whole file (3.5).
 
@@ -1269,7 +1304,8 @@ All optional. A file without them behaves exactly as today. A key of the wrong t
 | `plain_channels` | a `media_player` row | list of channel names or numbers | the same, for `play_media` with `media_content_type` channel on exactly that player | 12 |
 | `house_devices.json` | separate file | snapshot (2.3), with every alias of each entity and a `gen` equal to the table's | a name or area in a call is matched against every snapshot device's name, every alias and its area in the SQUEEZED form (NFKC, case folded, spaces, hyphens, underscores and punctuation removed; a looser match gives a stricter result; DC03). It is security when it matches more than one snapshot device, or a device with no row or a security row (spec `named_calls`, 6498). An AREA call therefore is security whenever the area holds more than one device, also for a guest's "the lights in the kitchen" with the guest switch on: this is decision 14's own wording and the spec's ("several matches ... makes it security"), stricter than today's W02 area rule, and it holds only when a snapshot exists (DC10). A snapshot that exists but is refused, unreadable or of another `gen` makes every name or area call security (DC07, DS10). With no snapshot file: today | 14 |
 
-Limits: each list at most 32 entries, each entry 1-64 characters, no control characters.
+Limits: each list at most 32 entries, each entry 1-64 characters, no control characters. (And, since 2026-12-22, those
+of item 15 at the top.)
 
 setupd's side: `feeds` is asked for every `switch` row; setupd proposes "a camera or a recorder" for a name or id
 with a camera word or a camera system's name, matched as a whole word or the start of a token (decision 11; the
@@ -1722,6 +1758,7 @@ Added after the design checks of 2026-12-19:
   without the robot seeing it; any contradiction comes back to S2 as a stricter fix.
 - EXAMINER lane (DC06): please confirm, before the "after" half, that the r11 frozen owner table loads through the
   new loader on the final commit (unknown keys are ignored; a known key of the wrong type refuses the file).
+  (2026-12-22: true of `load_owner_table`, the door the evaluation uses; the policy folder's door refuses unknown keys.)
 
 ## Response to the design checks
 
@@ -1776,7 +1813,7 @@ and SP-SETUP-10 widened).
 | DC03 snapshot without aliases | The alias behaviour of the house server was not tried by the checker or here; the strict side is taken anyway | 2.3, 4.2.4: the snapshot keeps every alias; names, aliases and areas matched in a squeezed form, in the brain and in setupd's save check; `reload` re-reads it; the page shows its age; the HOUSE-SERVER lane is asked to confirm (Appendix B) | `test_snapshot_alias_match_is_security`, `test_snapshot_squeezed_spelling_match_is_security`, `test_save_refused_when_an_alias_equals_a_comfort_name` (S2) |
 | DC04 where the plain rule sits | Yes (experiment repeated: a guest gets every comfort call) | 4.2.4: only in the owner branch of `_decide_outside`, after `house_class`; every value of a doubled key; exactly one player by entity | `test_plain_source_guest_with_the_switch_on_still_refused`, `test_plain_source_doubled_key_with_an_unmarked_value_asks`, `test_plain_source_two_players_or_an_area_asks` (S2) |
 | DC05 the fresh test checks itself | Yes | 2.8: a hand-written table of the spec's list compared with `ROUTES`; every POST is FRESH or PRESENCE except a named list | `test_every_post_route_is_fresh_except_the_named_list`; planted fault "a FRESH route declared SESSION" (S1) |
-| DC06 "absent means today" exceptions | Yes (the frozen table's keys read again: `about`, `house`, `house_about`, `servers`) | Section 0 rule 2 lists every exception; 3.5: unknown keys ignored; the EXAMINER lane is asked to load the r11 table through the new loader (Appendix B) | `test_unknown_keys_are_ignored` (S1) |
+| DC06 "absent means today" exceptions | Yes (the frozen table's keys read again: `about`, `house`, `house_about`, `servers`) | Section 0 rule 2 lists every exception; 3.5: unknown keys ignored (since 2026-12-22 at the in-process door only); the EXAMINER lane is asked to load the r11 table through the new loader (Appendix B) | `test_unknown_keys_are_ignored` (S1) |
 | DC07 the other owner files | Yes | 3.5, 4.2.4: every policy-folder file gets the open-once owner check; a refused snapshot makes name and area calls security; refused settings, skills or servers files keep the defaults | `test_every_policy_file_gets_the_owner_check` (S1, S2, S3) |
 | DC08 a spec conflict not recorded | Yes | SP-SETUP-11 (`stored` against `unix_users`), SP-SETUP-10 widened ("each named and removable"); 2.3: every history version is kept until a factory reset | `test_every_version_kept` (S2) |
 | DC09 two key paths | Yes (`app_defaults.json` 69) | 4.3 item 1, CH-19: one default path `/var/lib/risha/keys/anthropic.key` with or without the link; `RISHA_API_KEY_FILE` still overrides | `test_default_key_path_is_under_var_lib` (S3) |

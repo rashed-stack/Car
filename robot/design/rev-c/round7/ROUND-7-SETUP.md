@@ -503,3 +503,148 @@ not lost that way. From one address it cannot keep a paired phone off the page. 
   what was measured, not a promise.
 - The size at rest on the robot (its memory pages may be larger) and the kernel's own buffers for connections, which
   are not in these figures, need the robot. If the program is much larger there, `MEMORY_FULL` must be set again.
+
+## The house step, brain side: fix round 1
+
+Date: 2026-12-22. It closes the findings of the review of commit 3c98f0c (`CHECK-HOUSE-7.md`: U7-01 to U7-12, H7-01 to
+H7-10) and the leftovers of the mind lane (`CHECK-MIND-7.md`: M7-2R01 to M7-2R05), by the lead's decisions. Files:
+`owner_files.py`, `house_rule.py`, `policy.py`, `app/house_snapshot.py`, `app/house_line.py`, `app/session.py` and
+`app/confirm_text.py` in `brain/risha_brain`. New tests: `brain/tests/test_round7_house_fix1.py`. No name or argument
+of a tool that the model sees changed, and the answer line of a question is word for word as before.
+
+### In short
+
+- A stop can no longer wait for a large answer of the house server or for the owner's file.
+- A misspelt or misplaced key in the owner's file is refused and named. No file can keep the brain from starting.
+- What the house itself says a device is counts on the strict side. A cover opens with no question only when the house
+  confirms that it is a blind, a shade, a curtain, an awning or a shutter.
+- An open question ends with the owner's unlock. Only the phone that holds the unlock can allow.
+- Camera names are read in Arabic, Persian and Urdu spellings and with look-alike letters.
+
+### What changed, finding by finding
+
+| Finding | State | What was done | Test (`test_round7_house_fix1.py`) |
+|---|---|---|---|
+| U7-01 a lying house server holds the main loop | fixed | One raw answer: at most 16 million signs and items, 100,000 entries in one list, counted before any use. 32 other names of a device or a room, 2,000 in all. Over a limit there is no new list | `test_u7_01_*` |
+| U7-02 scenes in scenes hold the loop | fixed | Each row is worked out once. Limits on rows, scenes, depth and size (below). The model's `[house]` line of a large table is worked out in steps of 5 ms | `test_u7_02_*` |
+| U7-03 and H7-07 a key in the wrong place or misspelt | fixed | The policy folder's door refuses any key it does not read, at any level, and names the key and the level. The in-process door ignores unknown keys as before; it refuses only a key new in round 7 in a wrong place | `test_u7_03_h7_07_*` |
+| U7-04 a refused file stops the brain | fixed | Text with half a letter is refused. The audit log writes such a text escaped and never raises. Every error of the loader is a refusal | `test_u7_04_*` |
+| U7-05 the defaults are not always stricter | fixed for a reload | A refused reload keeps the "never" rows, the "confirm" rows where the default allows, the money servers and the plugs that need the phone. The owner's notice says what is true in each case. The start stays open, see below | `test_u7_05_*` |
+| U7-06 the spelling of a shop | fixed | Names are compared folded, and the server is found by its whole prefix. A "never" row too | `test_u7_06_*` |
+| U7-07 any phone may allow when no holder is known | fixed | Then only a no is taken. `phone_answer` (in-process) is unchanged; it is no product door | `test_u7_07_*` |
+| U7-08 a question outlives the lock | fixed | A lock, a new unlock or another holder answers it with no, with an audit line. The unlock is compared again before a yes counts, for the deep-model question too, whose answer is now in the audit with who gave it | `test_u7_08_*` |
+| U7-09 the audit does not name the door | fixed | "phone:<id>", "phone (not named)" or "phone (in-process, no id)". No product file calls `phone_answer` | `test_u7_09_*` |
+| U7-10 silent faults of the folder | fixed | "May not look" is a refusal; an absent table is written in the audit at a start too; one notice when the list cannot be stored | `test_u7_10_*` |
+| U7-11 seven faults no test caught | tests added | The code was right | `test_u7_11_*`; the deep question's id in `test_u7_08_the_deep_model_*`, the asking again in `test_u7_10_the_fetchers_*` |
+| U7-12 a linked folder; reasons that quote | fixed | A linked policy folder is refused. Reasons give the row's number, never its name | `test_u7_12_*` |
+| H7-01 a read of a camera's plug needs the crown only | fixed | Every call on such a plug asks for the phone | `test_h7_01_*` |
+| H7-02 the table is not compared with the house's list | fixed | The list's kind wins on the strict side, by name, id, room, and inside scenes and groups. When the two differ, or there is no fresh list for a cover, every call on it asks for the phone, closing and reading too | `test_h7_02_*` |
+| H7-03 a name with a dot at its end | fixed | An id in a name field counts only as the whole text. Every name that matches nothing asks for the phone | `test_h7_03_*` |
+| H7-04 camera names in another spelling | fixed | Arabic marks, Persian and Urdu letters, digits for letters; two alphabets in one word; one list of makers and apps | `test_h7_04_*` |
+| H7-05 plain on one player, a camera on another | fixed | A camera's name on any player is plain on none | `test_h7_05_*` |
+| H7-06 plugs named in Arabic | fixed | The same words for plugs, and the makers' names as whole words | `test_h7_06_*` |
+| H7-08 an id in a room field | fixed | It is never a device: the phone, and the question does not name the device | `test_h7_08_*` |
+| H7-09 what is in a group | fixed | A group is read like a scene; members that a fresh list gives are checked | `test_h7_09_*` |
+| H7-10 test gaps | tests added | A security player named like its room; a camera name that only the house's list has | `test_h7_10_*` |
+
+### The two doors to the owner's table
+
+- **The product's door** is the policy folder (`load_policy_folder`, `replace_owner_table`). All of the above holds there.
+- **The in-process door** (`load_owner_table`, used by tests and the evaluation) reads older tables as before: unknown
+  keys are ignored, no limit applies, and a cover the table calls comfort stays comfort with no list. The rules for
+  names, camera words and R01 (H7-01, H7-03 to H7-06, H7-08) hold there too, and only make a call stricter.
+
+### Limits, and the longest time the main loop was held
+
+| What | Limit |
+|---|---|
+| The owner's table | 750,000 bytes; 1,000 device rows; 5,000 tool rows; 250 names of inputs, apps and channels in all |
+| Scenes and groups | 250 devices each, 5,000 in all, 4 levels deep (a circle is refused) |
+| The stored device list | 900,000 bytes; 1,500 devices; 32 other names each, 2,000 in all |
+
+| Input | Before | After (80 ms allowed) |
+|---|---|---|
+| A device with 2,000,000 other names | 1,327 to 2,872 ms | 2 ms, refused |
+| Three levels of 40 scenes each (75 kB) | 6,600 ms | 3 ms, accepted |
+| The largest accepted tables (eight kinds, one with everything at once) | up to 243 ms | worst step 59 ms |
+| The largest accepted device lists, all in Arabic letters | not measured | 59 ms at a start |
+
+One slower figure was seen, 93 ms, while several test programs kept many tables in memory: the pause was Python's own
+clean-up of memory, not the reading. The robot's own computer may be slower, so these figures need the robot.
+
+### How many honest names are now caught
+
+| Set | Names | Caught before | Caught now |
+|---|---|---|---|
+| Inputs, apps and channels in the earlier reviews' files, honest ones | 142 were accepted, of 327 | | 27 more are refused: 26 are the reviewers' own camera names and look-alikes; the other is `Monitor` |
+| My list of inputs, apps and channels, three languages | 122 | 3 | 6: added `Monitor`, `Second monitor` and one Japanese channel that joins Latin and Japanese letters |
+| Plugs in the earlier reviews' files | 245 | 64 | 75: the 11 added are all camera names |
+| My list of plugs, three languages | 68 | 1 | 18: five more with "monitor" in the name, and plugs named after Tapo, Kasa, Tuya, Smart Life, UniFi and Ubiquiti, who make cameras and plugs |
+
+A name caught wrongly costs a phone question, never an opening. For a plug the owner's answer "feeds: comfort" lifts it.
+Left out of the makers for plugs, because they are ordinary words: `ring` (a ring light), `blink`, `nest`, `canary`, and
+`yi` (too short).
+
+### Decisions compared
+
+| Set | Result |
+|---|---|
+| The 613 shapes | 613 of 613 identical to commit 50ade95; 578 run with no question, as before |
+| The 2,558 calls of all shape modules | 27 differ from 50ade95, all stricter: N1, R01 and, new, 2 by H7-01 and H7-06 |
+| The mind lane's 840 decisions, and its 1,400 seeded calls | 6 and 5 decisions differ from its last commit, all stricter (N1, R01, H7-01, H7-06, an id in a room field); some reasons are worded differently |
+| The reviewer's 21,327 decisions (six files, 6,719 of them for R01) | none looser than the code under fix, 1,142 stricter. Against 50ade95 the looser ones are decision 12, N4 and N5 only |
+| The house trial's calls and seeded ones, 1,363 calls with three speakers | looser than 50ade95: decision 12, N4 and N5 only |
+
+### Leftovers of the mind lane
+
+| Finding | State | What was done | Test |
+|---|---|---|---|
+| M7-2R01 a note of the owner's turn after a lock | fixed | An entry belongs to the unlock in which its turn BEGAN. A task call of a turn whose unlock is over is refused, and its words are in no event, no audit line and no later prompt | `test_m7_2r01_*`, the re-checker's four cases to the guest's prompt |
+| M7-2R02 a shortened room | fixed | The check uses the room as it is spoken too; when it fails, the id is said | `test_m7_2r02_*` |
+| M7-2R03 long questions | fixed | Beside the id the short name is said, when it is no other device's. Of the worst-case table 29 English questions are over 30 words (57 before) and no Arabic one (15 before) | `test_m7_2r03_*` |
+| M7-2R04 two missing tests | tests added | The code was right | `test_m7_2r04_*` |
+| M7-2R05 an empty room | fixed | It is no room: "every house device it reaches" | `test_m7_2r05_*` |
+
+### Changes to earlier tests
+
+- `test_round7_house_step.py`: after a refused reload the money server stays (U7-05); an allow needs the phone that holds
+  the unlock (U7-07); the lock answers the open question (U7-08); the old door's name in the audit (U7-09).
+- `test_round7_house_snapshot.py`: a device of the list has one more field, its members (H7-09).
+- `test_round7_bg_lock.py`: a yes after the lock finds no question any more, because the lock answered it (U7-08).
+- `test_round7_wording.py`: the short name may stand beside the id; its two counts went down (M7-2R03).
+- `test_revc_privacy.py`: at a start the audit has the line that says there is no table (U7-10).
+
+No test was dropped and no limit was widened.
+
+### Results (all on this computer, 2026-12-22)
+
+| What | Result |
+|---|---|
+| Whole brain suite, private copy, final code, quiet machine | 3,354 passed, 0 failed in 1,570 s (3,182 before). No speed test missed. An earlier run gave 3,348 of 3,348, before six cases were added |
+| New tests on the code before the fix | 115 of the first 152 cases fail. The others are controls (honest names, what must stay allowed) and the findings where the code was right |
+| Planted faults, each in its own copy | 73 plants, 73 caught. In the first run 6 were missed: four got a new test, one a stronger test, and one had to be planted in two places, because two checks do the same work |
+| Persona tests | 136 passed (with the persona text as it lay in the working tree) |
+| Character checks | `validate_expressions.py`, `check_skills.py`, `evals/run.py --validate` (78 scenarios) and `--selftest`, the r7b and r8 checks and `gen_expressions.py --check` all pass |
+| `integration/run_all.sh`, one run | firmware, protocol 334, persona 136, integration 76 and 76, differential 82 of 82 and cross-package 18 passed. The brain test count in the documents is stale (known). 107 brain tests and the three brain-lost timing runs failed there, each with "cannot assign requested address": another task's load tests had used up the computer's local ports. Alone on a quiet machine all of them pass: the suite above, and the timing runs with at most 989, 975 and 1,285 ms of 1,400 |
+| `spec.json` (both), `limits.json` | unchanged (sha256 7c9fa276..., 9dc2e59b...) |
+| Paid model calls | none |
+
+### What this means for the robot
+
+The owner may hear some more phone questions: for a plug with "monitor" or a camera maker in its name, and for every
+cover until a real house server confirms what it is. A mistake in the owner's file is said at once, by the key's name.
+
+### Ports that need the robot
+
+- The real house connection must refuse a message over 16 million bytes before it reads it (`HousePort.MAX_ANSWER_BYTES`),
+  and must give a scene's and a group's members (the state's `entity_id` field, as in the trial).
+- The times above on the robot's own computer.
+
+### Left open
+
+- At a START beside a refused file there is no earlier table: a "never" row, a shop and a camera's plug are not known
+  until the file is repaired. The notice says so. A copy of the last good strict rows would close it; it is not built.
+- When the house's list gives no members for a scene or a group, the hand-written ones count.
+- A camera maker or word on no list is still caught only by the owner's answer.
+- Look-alike letters of one single alphabet (a whole word in Cyrillic letters) are not read as Latin.
+- The mind lane's open sentence: `ROUND-7-MIND.md`, "Leftovers after the second re-check".

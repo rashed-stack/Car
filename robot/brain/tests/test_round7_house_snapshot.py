@@ -62,7 +62,8 @@ def test_the_real_shapes_become_one_list():
     assert by["light.lamp"] == {
         "entity_id": "light.lamp", "name": "Lantern", "registry_name": "Entrance light",
         "aliases": ["Hall light", "Night light"], "area": "Hallway", "area_id": "hall", "area_aliases": ["Entrance"],
-        "domain": "light", "device_class": None, "platform": "demo", "exposed": True}
+        "domain": "light", "device_class": None, "platform": "demo", "exposed": True, "members": None}
+    assert by["scene.movie"]["members"] == ["light.lamp"]             # fix round 1 (H7-09)
     assert by["media_player.tv"]["platform"] == "cast" and by["media_player.tv"]["area"] == "Lounge"
     assert by["media_player.tv"]["device_class"] == "tv"
     assert "sensor.battery" not in by                     # hidden from the assistant, and nothing the brain could switch

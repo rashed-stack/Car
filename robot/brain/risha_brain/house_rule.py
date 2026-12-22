@@ -65,6 +65,7 @@ PLAIN_SWITCH_DOMAINS = ("switch", "light", "fan", "input_boolean", "media_player
 _L, _C, _F, _M = ("light",), ("climate",), ("fan",), ("media_player",)     # comfort domains, as tuples
 GENERIC_DOMAINS = ("scene", "script", "automation", "notify", "button", "input_button", "shell_command",
                    "rest_command", "homeassistant", "persistent_notification")
+COLLECTIONS = ("scene", "group")         # fix round 1 (H7-09): what sets or switches the devices it lists
 ARMED_STATES = ("armed_away", "armed_home", "armed_night", "armed_vacation", "armed_custom_bypass")
 CLOSED_POSITION = 0          # the house system's closed value for a cover's or a valve's position and tilt
 
@@ -640,52 +641,190 @@ def _camera_word(text: str) -> bool:
 # ------------------------------------------------------------------ round 7: the owner's answers (decisions 11 and 12)
 # R01 of round 6: the long camera words, matched anywhere in a plug's squeezed id or name. The house system joins a
 # device's name into a lower-case id ("FrontDoorCam plug" -> "frontdoorcam_plug"), so a joined word is no whole word.
-LONG_CAMERA_WORDS = ("camera", "cctv", "nvr", "dvr", "ipcam", "webcam", "doorbell")
+# Fix round 1 (H7-04, H7-06): kamera, monitor (a baby monitor) and rtsp, for a declared name and for R01 alike.
+LONG_CAMERA_WORDS = ("camera", "cctv", "nvr", "dvr", "ipcam", "webcam", "doorbell", "kamera", "monitor", "rtsp")
 # The short word "cam" counts only at the END of a part of the name ("frontdoorcam", "porchcam2"): the first of the four
 # attempts of round 6's ninth review holds none of the long words.
+# Camera and surveillance in the Arabic alphabet in their common spellings (Persian and Urdu too), as arabic_fold leaves
+# them: no marks, one form of every letter. Matched anywhere in the folded name.
+LONG_CAMERA_WORDS_AR = ("\u0643\u0627\u0645\u064a\u0631\u0627", "\u0643\u0627\u0645\u064a\u0631\u0647", "\u0643\u0627\u0645\u0631\u0627",
+                        "\u0643\u0627\u0645\u0631\u0647", "\u0643\u0645\u064a\u0631\u0627", "\u0643\u0645\u064a\u0631\u0647",
+                        "\u0643\u064a\u0645\u0631\u0647", "\u0645\u0631\u0627\u0642\u0628\u0647", "\u062f\u0648\u0631\u0628\u064a\u0646")
+# Letters that Persian, Urdu and careless spelling write another way: one form of each (used only to be stricter)
+_ARABIC_FORMS = str.maketrans({
+    "\u06a9": "\u0643", "\u06aa": "\u0643", "\u06af": "\u0643", "\u06cc": "\u064a", "\u0649": "\u064a", "\u06d2": "\u064a",
+    "\u0671": "\u0627", "\u0629": "\u0647", "\u06c1": "\u0647", "\u06be": "\u0647", "\u06d5": "\u0647", "\u06c3": "\u0647",
+    "\u0640": None})
+# Digits written for the letter they look like ("C4mera", "R1ng"); "1" stands for i and for l
+_LOOK_ALIKES = tuple(str.maketrans({"4": "a", "1": one, "0": "o", "3": "e", "5": "s", "7": "t"}) for one in "il")
+
+
+class _FoldedLetters(dict):
+    """str.translate's table for arabic_fold, each letter worked out once (a long list of names is folded on the event
+    loop when the brain starts). `squash`: signs that are no letter or digit are out too."""
+
+    def __init__(self, squash: bool = False):
+        super().__init__()
+        self.squash = squash
+
+    def __missing__(self, code: int):
+        import unicodedata
+        c = chr(code)
+        if c.isdecimal():
+            c = str(unicodedata.decimal(c))
+        elif unicodedata.category(c) in ("Mn", "Me", "Cf"):
+            c = None
+        else:
+            c = _ARABIC_FORMS.get(code, c)
+        if c is not None and self.squash and not c.isalnum():
+            c = None
+        self[code] = c
+        return c
+
+
+_FOLDED, _SQUASHED = _FoldedLetters(), _FoldedLetters(squash=True)
+
+
+def arabic_fold(text) -> str:
+    """Case, accents, vowel marks, stretch marks, invisible characters and the letter and digit forms of Persian and Urdu
+    out; the words stay apart. Used only where a match makes a call STRICTER."""
+    text = str(text)
+    if text.isascii():
+        return text.casefold()
+    import unicodedata
+    return unicodedata.normalize("NFKD", text).casefold().translate(_FOLDED)
+
+
+def _unmarked(text: str) -> str:
+    """The name without vowel and stretch marks, its letters as the Arabic security words are written."""
+    if text.isascii():
+        return text
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFKC", text) if unicodedata.category(c) not in ("Mn", "Cf")
+                   ).translate({k: v for k, v in _ARABIC_FORMS.items() if k not in (0x0629, 0x0649)})
+
+
+_NOT_ASCII_WORD, _LEADING_ZEROS = re.compile(r"[^a-z0-9]+"), re.compile(r"(?<!\d)0+(?=\d)")
 
 
 def camera_fold(text) -> str:
     """A name folded as loosely as it can be heard or written: letter forms, case, accents, digit forms, leading zeros,
     spaces and punctuation out. Used only where a match makes a call STRICTER."""
-    import unicodedata
-    norm = "".join(str(unicodedata.decimal(c)) if c.isdecimal() else c
-                   for c in unicodedata.normalize("NFKD", str(text)).casefold() if c.isalnum())
-    return re.sub(r"(?<!\d)0+(?=\d)", "", norm)
+    text = str(text)
+    if text.isascii():
+        norm = _NOT_ASCII_WORD.sub("", text.casefold())
+    else:
+        import unicodedata
+        norm = unicodedata.normalize("NFKD", text).casefold().translate(_SQUASHED)
+    return _LEADING_ZEROS.sub("", norm) if "0" in norm else norm
+
+
+def _spellings(text) -> list:
+    """The folded name, and, when a word of it mixes letters and digits, the same with each digit of that word read as the
+    letter it looks like. The first one is always the name as it stands, so "HDMI1" stays what it is."""
+    base = arabic_fold(text)
+    words = re.findall(r"[^\W_]+", base)
+    if not any(w.isalnum() and not w.isalpha() and not w.isdecimal() for w in words):
+        return [base]
+    out = [base]
+    for table in _LOOK_ALIKES:
+        t = re.sub(r"[^\W_]+", lambda m: m[0] if m[0].isdecimal() else m[0].translate(table), base)
+        if t not in out:
+            out.append(t)
+    return out
 
 
 def joined_camera_word(text) -> bool:
     """R01: a long camera word stands anywhere in this id or name, joined to other words or not; or a part of it ends in
-    "cam" or "cams"."""
-    sq = camera_fold(text)
-    return any(w in sq for w in LONG_CAMERA_WORDS) or any(
-        w.rstrip("0123456789").endswith(("cam", "cams")) for w in re.split(r"[\W_]+", str(text).casefold()))
+    "cam" or "cams". Fix round 1 (H7-06): read in every spelling of _spellings, the Arabic alphabet included."""
+    for t in _spellings(text):
+        sq = "".join(c for c in t if c.isalnum())
+        if any(w in sq for w in LONG_CAMERA_WORDS + LONG_CAMERA_WORDS_AR) or any(
+                w.rstrip("0123456789").endswith(("cam", "cams")) for w in re.split(r"[\W_]+", t)):
+            return True
+    return False
 
 
 # Decision 12 (DC01 of the design): camera and doorbell apps and makers. A name the owner declares plain is ignored when
 # one of its words, or the whole name, begins with one of these. A list like this is never complete: it only keeps
-# today's question, and refusing too much is the safe side.
-CAMERA_APP_NAMES = (
+# today's question, and refusing too much is the safe side. Fix round 1 (H7-04): ONE list, with every maker, app and
+# recorder any other list of this file knows (the camera media sources, the camera systems).
+CAMERA_APP_NAMES = tuple(dict.fromkeys((
     "ring", "blink", "hikconnect", "hikvision", "arlo", "nest", "eufy", "eufysecurity", "wyze", "tapo", "doorbird",
     "ezviz", "lorex", "swann", "reolink", "imou", "dahua", "amcrest", "annke", "simplisafe", "canary", "kasa",
-    "ubiquiti", "unifi", "ivms", "gdmss", "xmeye", "tuya", "smartlife", "yi", "ycc365", "v380")
+    "ubiquiti", "unifi", "ivms", "gdmss", "xmeye", "tuya", "smartlife", "yi", "ycc365", "v380",
+    "scrypted", "foscam", "vivotek", "zoneminder", "shinobi", "agentdvr", "ispy")
+    + tuple(k for k, v in MEDIA_SOURCES.items() if v[0] == "camera" and k not in ("camera", "image"))
+    + CAMERA_SYSTEM_NAMES + ("frigate", "unifiprotect", "reolink", "motioneye", "blueiris")))
+# Fix round 1 (H7-06): the same makers in the id or a name of a PLUG (R01), as whole words only, without those that are
+# ordinary English words: a "ring light" or a "nest of tables lamp" is no camera. The owner's `feeds` answer is the
+# remedy for a plug whose name says one of these and that does feed a camera.
+NOT_FOR_PLUGS = {
+    "ring": "a ring light, a ring lamp", "blink": "a blinking light", "nest": "a bird's nest, a nest of tables",
+    "canary": "a bird; a yellow", "yi": "too short to say anything",
+}
+_PLUG_MAKERS = frozenset(CAMERA_APP_NAMES) - frozenset(NOT_FOR_PLUGS)
+
+
+def plug_feeds_camera(text) -> bool:
+    """R01 (fix round 1, H7-06): this id or name of a plug says a camera: a camera word in any spelling, or a camera
+    maker's or app's name as whole words ("arlo", "blue iris")."""
+    if joined_camera_word(text):
+        return True
+    for t in _spellings(text):
+        ws = [w for w in re.split(r"[\W_]+", t) if w]
+        ws += [w.rstrip("0123456789") for w in ws]
+        if any(w in _PLUG_MAKERS for w in ws) or any(a + b in _PLUG_MAKERS for a, b in zip(ws, ws[1:])):
+            return True
+    return False
+
+
+def _alphabet(c: str) -> str:
+    import unicodedata
+    first = unicodedata.name(c, "?").split(" ")[0]
+    # one language writes these four together
+    return "EAST ASIAN" if first in ("CJK", "HIRAGANA", "KATAKANA", "HANGUL", "KATAKANA-HIRAGANA") else first
+
+
+def mixes_alphabets(text) -> bool:
+    """Fix round 1 (H7-04): one word holds letters of two alphabets ("Camera" with a Cyrillic a): no word of any
+    language, but one that looks like another."""
+    import unicodedata
+    if str(text).isascii():
+        return False
+    norm = unicodedata.normalize("NFKC", str(text))
+    return any(len({_alphabet(c) for c in w if unicodedata.category(c) in ("Lu", "Ll", "Lt", "Lo")}) > 1
+               for w in re.findall(r"[^\W_]+", "".join(c for c in norm if unicodedata.category(c) not in ("Mn", "Cf", "Lm"))))
 
 
 def declared_name_why(text, security_words=(), security_phrases=()) -> str:
     """Decision 12: "" when a name the owner declared plain (an input, an app, a channel) may be used without a
     question; else why the brain ignores it, whatever the owner's file says. The caller gives the policy's own security
-    words and phrases. Asked of the declared name and of the words of the call alike."""
+    words and phrases. Asked of the declared name and of the words of the call alike. Fix round 1 (H7-04): every test is
+    made on the name as written and on each folded spelling of it."""
     if not isinstance(text, str) or not squeeze(text):
         return "not a name"
     if text.lower().startswith("media-source:") or plain_words_why(text, "media_content_id"):
         return "an address, a path or a media source"
+    if mixes_alphabets(text):
+        return "a word that mixes two alphabets"
+    if _CAMERA_MEDIA_RE.search(text):
+        return "a camera word or a camera system's name"
+    for t in dict.fromkeys([text, _unmarked(text)] + _spellings(text)):
+        why = _declared_spelling_why(t, security_words, security_phrases)
+        if why:
+            return why
+    return ""
+
+
+def _declared_spelling_why(text: str, security_words, security_phrases) -> str:
     words = set(words_of(text)) | set(re.split(r"[\W_]+", text.casefold())) - {""}
     whole = squeeze(text)
-    if _CAMERA_MEDIA_RE.search(text) or _camera_word(text) or joined_camera_word(text) or joined_camera_word(whole):
+    if _camera_word(text) or joined_camera_word(text) or joined_camera_word(whole):
         return "a camera word or a camera system's name"
-    if any(w.startswith(a) for w in words | {whole, camera_fold(text)} for a in CAMERA_APP_NAMES):
+    if any(w.startswith(CAMERA_APP_NAMES) for w in words | {whole, camera_fold(text)}):
         return "a camera or doorbell app"
-    if any(w.startswith(m) for w in words | {whole} for m in NOT_PLAIN_SOURCE_NAMES):
+    if any(w.startswith(tuple(NOT_PLAIN_SOURCE_NAMES)) for w in words | {whole}):
         return "a receiver that shows another device's screen"
     if words & set(security_words) or any((p in text.casefold() if not p.isascii() else p in "_".join(words_of(text)))
                                           for p in security_phrases):
@@ -836,6 +975,7 @@ class Reading:
     no_row: list = field(default_factory=list)
     # round 7 (N2): why a name in the call may be answered on the house server by another device than the table's row
     doubt: str = ""
+    unmatched: bool = False      # fix round 1 (H7-03): a name that is no one row's (none, or several), nor a room's
 
     @property
     def devices(self) -> list:
@@ -1049,6 +1189,14 @@ def read_call(short: str, args, table: dict | None = None, *, require_rows: bool
         if key in ("source", "media_content_id", "search_query"):
             shown.append(v)
         found = [f"{m.group(1)}.{m.group(2)}" for m in _ENTITY_RE.finditer(v.strip().lower())]
+        if key in AREA_KEYS and found:
+            # fix round 1 (H7-08): an id in a room field is never a device, and no room the table can vouch for
+            r.unresolved = r.unmatched = True
+            found = []
+        elif key in DEVICE_NAME_KEYS and found != [v.strip().lower()]:
+            # fix round 1 (H7-03): an id in a name field counts only when the WHOLE text is that id; anything else is a
+            # name like any other ("light.lamp." may be a lock's)
+            found = []
         if key in ENTITY_KEYS:
             field_ids.extend(found)
         if key not in ENTITY_KEYS:
@@ -1077,6 +1225,7 @@ def read_call(short: str, args, table: dict | None = None, *, require_rows: bool
                     r.candidates.append(e)
             if area_here or len(rows) != 1:
                 r.unresolved = True
+                r.unmatched = r.unmatched or not area_here
             elif rows[0] not in r.entities:
                 r.entities.append(rows[0])
 

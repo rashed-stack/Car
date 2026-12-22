@@ -103,6 +103,7 @@ def in_force(p):
 
 
 EMPTY = (None, [], False, None, [])
+KEPT = (None, [], False, None, ["shop"])      # after a refused reload: the row stricter than the default (fix round 1, U7-05)
 
 
 def test_reload_replaces_and_a_removed_row_is_gone(folder):
@@ -162,7 +163,7 @@ def test_a_refused_file_applies_none_of_its_rows(folder, what):
     f = write(folder, BAD_FILES[what])
     out = p.load_policy_folder(folder)
     assert out["table"] == "refused" and out["table_why"], what
-    assert in_force(p) == EMPTY, what
+    assert in_force(p) == KEPT, what
     line = [e for e in p.audit.entries if e["kind"] == "owner_table_refused"][-1]
     assert line["path"] == str(f) and line["why"] == out["table_why"]
 
@@ -270,6 +271,7 @@ def refusals(policy_):
 
 def test_the_products_door_takes_only_the_pending_questions_id(tmp_path):
     async def body(app, pol):
+        pol.unlock_from_phone(PHONE_A)                   # fix round 1 (U7-07): an allow is the holder's alone
         assert app.answer_question("0" * 16, True) == "no_question"
         first, qa = await ask(app, pol, 1)
         assert app.answer_question(qa, False, phone=PHONE_A) == "answered"
@@ -305,10 +307,9 @@ def test_only_the_phone_that_holds_the_unlock_may_allow(tmp_path):
         assert app.answer_question(q, False, phone=PHONE_B) == "answered"              # a no is always taken
         assert (await task).behavior == "deny"
         task, q = await ask(app, pol, 2)
-        pol.lock()
-        assert app.answer_question(q, True, phone=PHONE_A) == "not_unlocked"
-        app.answer_question(q, False)
-        await task
+        pol.lock()                                       # fix round 1 (U7-08): the lock answers it, no
+        assert app.answer_question(q, True, phone=PHONE_A) == "no_question"
+        assert (await task).behavior == "deny"
     with_app(tmp_path, body)
 
 
@@ -318,7 +319,7 @@ def test_the_in_process_door_is_unchanged_and_the_crown_is_named(tmp_path):
         task, _q = await ask(app, pol)
         assert app.phone_answer(True) is True
         assert (await task).behavior == "allow"
-        assert [e for e in pol.audit.entries if e["kind"] == "confirmation"][-1]["by"] == "phone"
+        assert [e for e in pol.audit.entries if e["kind"] == "confirmation"][-1]["by"] == "phone (in-process, no id)"
         assert app.events[-1]["kind"] != "confirm_answer" or app.events[-1]["by"] == "phone"
     with_app(tmp_path, body)
 

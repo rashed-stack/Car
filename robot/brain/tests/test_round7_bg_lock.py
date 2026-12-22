@@ -420,7 +420,8 @@ def test_a_question_of_the_background_task_is_not_asked_after_the_lock(tmp_path)
         s.app.tts.cancel()
         await asyncio.sleep(0.2)
         assert not any("zebra42" in x for x in s.said), s.said
-        s.app._confirm_future.set_result(True)                        # even a yes lets nothing through now
+        # house step, fix round 1 (U7-08): the lock itself answered it with no; a later yes finds no question
+        assert s.app.phone_answer(True) is False
         assert (await ask).behavior == "deny"
         # the same question from the person's own turn is an ordinary one
         assert type(s.app._owner_speech("x", "mail")) is S.OwnerSpeech

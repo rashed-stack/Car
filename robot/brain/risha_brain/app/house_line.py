@@ -14,9 +14,13 @@ there are; for a guest with the switch off, any device at all (only the spec's s
 """
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import re
+import time
+
+from .. import owner_files
 
 HOUSE_TOOL = "mcp__homeassistant__turn_on"      # the probe call: what deciding one device's comfort call would see
 MAX_LISTED = 30
@@ -76,25 +80,26 @@ def _security_hint(entity: str, row: dict) -> bool:
     return any(w in joined for w in SECURITY_WORDS_AR)
 
 
-def usable_rows(policy) -> list[tuple[str, str]]:
+def usable_rows(policy, known: dict | None = None) -> list[tuple[str, str]]:
     """[(entity id, owner's name or "")] of the rows the present speaker may switch, sorted by id: the row is comfort
     by the owner's table (security domains and classes stay security whatever the row says), a one-device call to it
     is classed comfort by the policy's own house_class, and its id, name and area hold no security word. For a guest
     with the guest switch off: none."""
     if getattr(policy, "role", "guest") != "owner" and not getattr(policy, "guest_house_allowed", False):
         return []
-    out = []
-    for e, row in sorted((getattr(policy, "house_table", None) or {}).items()):
-        row = row if isinstance(row, dict) else {}
-        if policy.entity_class(e) != "comfort":
-            continue
-        if policy.house_class(HOUSE_TOOL, {"entity": e})[0] != "comfort":
-            continue
-        if _security_hint(e, row):
-            continue
-        name = str(row.get("name") or "").strip()[:NAME_CHARS]
-        out.append((e, name))
-    return out
+    return [x for e, row in sorted((getattr(policy, "house_table", None) or {}).items())
+            for x in (_usable(policy, e, row, known),) if x is not None]
+
+
+def _usable(policy, e: str, row, known: dict | None = None) -> tuple[str, str] | None:
+    """(id, owner's name) of a row that may be listed, or None. `known`: what was worked out before (HouseLine.warm)."""
+    if known is not None and e in known:
+        return known[e]
+    row = row if isinstance(row, dict) else {}
+    if _security_hint(e, row) or policy.entity_class(e) != "comfort" \
+            or policy.house_class(HOUSE_TOOL, {"entity": e})[0] != "comfort":
+        return None
+    return e, str(row.get("name") or "").strip()[:NAME_CHARS]
 
 
 def _row_text(e: str, name: str) -> str:
@@ -109,7 +114,7 @@ def connected(policy, servers=()) -> bool:
                                                                                  "home", "hass", "ha") for s in servers)
 
 
-def build_house_line(policy, is_connected: bool | None = None) -> str:
+def build_house_line(policy, is_connected: bool | None = None, known: dict | None = None) -> str:
     """The [house] line for this turn, or "" when the house is not set up."""
     if not (connected(policy) if is_connected is None else is_connected):
         return ""
@@ -118,7 +123,7 @@ def build_house_line(policy, is_connected: bool | None = None) -> str:
         return LINE_GUESTS_OFF.format(sentence=policy.house_refusal("guests_off"),
                                       security=security_sentence_guests_off(policy))
     more = LINE_OWNER_MORE if owner else ""
-    rows = usable_rows(policy)
+    rows = usable_rows(policy, known)
     if not rows:
         return LINE_NONE + more
     if len(rows) <= MAX_LISTED:
@@ -140,33 +145,75 @@ class HouseLine:
     """build_house_line with a cache keyed by the table, the speaker's role and the guest switch (P13: a lock between
     two turns changes the role, so the next line is built again)."""
 
+    WARM_ROWS = 40                   # a table of more rows is worked out in steps (fix round 1, U7-02)
+    WARM_S = 0.005                   # the event loop gets a turn after so long
+
     def __init__(self):
         self._key = None
         self._line = ""
+        self._known: dict = {}       # row -> what _usable says of it, under _known_key
+        self._known_key = None
+
+    def known(self, policy) -> dict | None:
+        """The rows worked out by warm(), when they still hold for this table, device list and time."""
+        if self._known_key is None or self._known_key != (self.rows_key(policy), self._digest(policy)):
+            return None
+        return self._known
+
+    @staticmethod
+    def _digest(policy) -> str:
+        table = json.dumps(getattr(policy, "house_table", None) or {}, sort_keys=True, ensure_ascii=False, default=str)
+        return hashlib.sha256(table.encode("utf-8", "backslashreplace")).hexdigest()
+
+    @staticmethod
+    def rows_key(policy) -> tuple:
+        """What a row's place in the line hangs on besides the speaker: the table, the house's own list, and whether that
+        list is fresh (H7-02: a blind is no comfort device without it)."""
+        snap = getattr(policy, "house_snapshot", None)
+        return (id(getattr(policy, "house_table", None)), len(getattr(policy, "house_table", None) or ()),
+                getattr(policy, "files_epoch", 0), bool(getattr(policy, "from_policy_folder", False)), id(snap),
+                owner_files.snapshot_fresh(snap, policy.clock()) if snap is not None else False)
+
+    async def warm(self, policy):
+        """Work out the rows of a large table in small steps, so that building the line or answering house_devices never
+        holds the event loop (a stop, the heartbeat). A change of the table while it runs: nothing is kept."""
+        table = getattr(policy, "house_table", None) or {}
+        if len(table) <= self.WARM_ROWS or self.known(policy) is not None:
+            return
+        key, digest = self.rows_key(policy), self._digest(policy)
+        known, began = {}, time.perf_counter()
+        for e, row in list(table.items()):
+            known[e] = _usable(policy, e, row)
+            if time.perf_counter() - began > self.WARM_S:
+                await asyncio.sleep(0)
+                if self.rows_key(policy) != key:
+                    return
+                began = time.perf_counter()
+        self._known, self._known_key = known, (key, digest)
 
     @staticmethod
     def key(policy, is_connected) -> str:
-        table = json.dumps(getattr(policy, "house_table", None) or {}, sort_keys=True, ensure_ascii=False, default=str)
-        return hashlib.sha256("|".join((table, str(getattr(policy, "role", "guest")),
+        return hashlib.sha256("|".join((HouseLine._digest(policy), str(getattr(policy, "role", "guest")),
                                         str(bool(getattr(policy, "guest_house_allowed", False))),
-                                        str(policy.owner_name), str(is_connected))).encode()).hexdigest()
+                                        str(HouseLine.rows_key(policy)[2:] if hasattr(policy, "clock") else ""),
+                                        str(policy.owner_name), str(is_connected))).encode("utf-8", "backslashreplace")).hexdigest()
 
     def line(self, policy, is_connected: bool | None = None) -> str:
         k = self.key(policy, is_connected)
         if k != self._key:
-            self._line = build_house_line(policy, is_connected)
+            self._line = build_house_line(policy, is_connected, self.known(policy))
             self._key = k
         return self._line
 
 
-def house_devices_result(policy, args: dict | None) -> tuple[str, bool]:
+def house_devices_result(policy, args: dict | None, known: dict | None = None) -> tuple[str, bool]:
     """(text, is_error) of the house_devices tool: at most MAX_FOUND usable rows matching the words or the kind, id
     and name only. The same "nothing found" whether or not a security row matched; for a guest with the switch off,
     the spec's sentence."""
     args = args or {}
     if getattr(policy, "role", "guest") != "owner" and not getattr(policy, "guest_house_allowed", False):
         return policy.house_refusal("guests_off"), True
-    rows = usable_rows(policy)
+    rows = usable_rows(policy, known)
     kind = str(args.get("kind") or "").strip().lower()
     if kind in KINDS:
         rows = [(e, n) for e, n in rows if e.split(".", 1)[0] in KINDS[kind]]

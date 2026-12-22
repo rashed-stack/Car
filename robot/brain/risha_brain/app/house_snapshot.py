@@ -19,13 +19,17 @@ import threading
 import time
 from pathlib import Path
 
-from ..owner_files import MAX_BYTES, MAX_DEVICES, Refused, Snapshot
+from ..owner_files import ENTITY_RE, MAX_ALIASES, MAX_BYTES, MAX_DEVICES, MAX_MEMBERS, MAX_TEXT, Refused, Snapshot
 
 log = logging.getLogger("risha.house")
 
 MAX_PERIOD_S = 900.0          # N2: at most 15 minutes
 DEADLINE_S = 60.0             # for one whole fetch
 MAX_ROWS = 20_000             # of one answer of the house server
+# Fix round 1 (U7-01): one raw answer, counted as signs of text plus items. The real port must refuse a longer message
+# before it reads it (HousePort.MAX_ANSWER_BYTES); the join counts it again, whatever the port is.
+MAX_ANSWER = 16_000_000
+MAX_ITEMS = 100_000           # of one list or set of fields in an answer
 # hidden from the assistant and only ever read: not kept (N2 asks for the devices the server shows; a hidden device that
 # can be switched is kept too, because a service called for a whole room reaches it)
 READ_ONLY = frozenset({"binary_sensor", "calendar", "device_tracker", "event", "image", "person", "sensor", "sun",
@@ -44,6 +48,7 @@ class HousePort:
 
     REQUESTS = ("get_states", "config/entity_registry/list", "config/entity_registry/get",
                 "config/device_registry/list", "config/area_registry/list", "homeassistant/expose_entity/list")
+    MAX_ANSWER_BYTES = MAX_ANSWER      # part of the contract: a longer message is an error before it is parsed
 
     def ask(self, request: str, **fields):
         raise NotImplementedError
@@ -55,7 +60,57 @@ class RobotHousePort(HousePort):
 
 
 def _text(v) -> str | None:
+    if isinstance(v, str) and len(v) > MAX_TEXT:
+        raise Refused("a name of the house server longer than a name is")
     return v if isinstance(v, str) and v.strip() else None
+
+
+def _other_names(v) -> list:
+    """The aliases of a device or a room: counted before anything is done with them (U7-01)."""
+    if not isinstance(v, (list, tuple, set, frozenset)) or len(v) > MAX_ALIASES:
+        raise Refused("a device or a room of the house server with no proper list of other names")
+    return sorted(a for a in v if _text(a))                  # a set on the server: no order of its own
+
+
+def _members(entity: str, attrs: dict) -> list | None:
+    """The devices a scene or a group sets, as the server lists them (its state's `entity_id`), or None: it does not say
+    (fix round 1, H7-09)."""
+    v = attrs.get("entity_id")
+    if v is None:
+        return None
+    if not isinstance(v, (list, tuple)) or len(v) > MAX_MEMBERS or not all(
+            isinstance(x, str) and len(x) <= MAX_TEXT and ENTITY_RE.fullmatch(x) for x in v):
+        raise Refused("a scene or a group of the house server with no proper list of devices")
+    return [x for x in v if x != entity]
+
+
+class _Counted:
+    """The port, each answer counted before it is used: a list too long for one step, or an answer too long as a whole,
+    ends the fetch. Counting is done in small steps, so the event loop keeps its turns."""
+
+    def __init__(self, port):
+        self.port = port
+
+    def ask(self, request: str, **fields):
+        v = self.port.ask(request, **fields)
+        left, todo, n = MAX_ANSWER, [v], 0
+        while todo:
+            x = todo.pop()
+            if isinstance(x, (str, bytes)):
+                left -= len(x)
+            elif isinstance(x, (dict, list, tuple, set, frozenset)):
+                if len(x) > MAX_ITEMS:
+                    raise Refused("an answer of the house server too long to read")
+                left -= len(x)
+                todo.extend(x)
+                if isinstance(x, dict):
+                    todo.extend(x.values())
+            if left < 0:
+                raise Refused("an answer of the house server too long to read")
+            n += 1
+            if n % 20_000 == 0:
+                time.sleep(0.0005)
+        return v
 
 
 def _rows(v, what: str) -> list:
@@ -66,6 +121,7 @@ def _rows(v, what: str) -> list:
 
 def build_snapshot(port: HousePort, taken_at: float, go_on=lambda: True) -> Snapshot:
     """One whole device list, or Refused (or the port's own error). `go_on()` false: the fetch was given up."""
+    port = _Counted(port)
     states = _rows(port.ask("get_states"), "device list")
     registry = {r.get("entity_id"): r for r in _rows(port.ask("config/entity_registry/list"), "registry")}
     devices = {r.get("id"): r for r in _rows(port.ask("config/device_registry/list"), "hardware list")}
@@ -74,7 +130,7 @@ def build_snapshot(port: HousePort, taken_at: float, go_on=lambda: True) -> Snap
         shown = port.ask("homeassistant/expose_entity/list")["exposed_entities"]      # needs an administrator's token
         if not isinstance(shown, dict):
             raise TypeError
-    except NeedsRobot:
+    except (NeedsRobot, Refused):
         raise
     except Exception:  # noqa: BLE001 - not allowed to ask: every device then counts as shown (the stricter reading)
         shown = None
@@ -99,7 +155,7 @@ def build_snapshot(port: HousePort, taken_at: float, go_on=lambda: True) -> Snap
             more = port.ask("config/entity_registry/get", entity_id=e)
             if not isinstance(more, dict) or not isinstance(more.get("aliases"), list):
                 raise Refused("a device of the house server with no list of other names")
-            aliases = sorted(a for a in more["aliases"] if _text(a))     # a set on the server: no order of its own
+            aliases = _other_names(more["aliases"])
         reg = reg or {}
         area_id = reg.get("area_id") or (devices.get(reg.get("device_id")) or {}).get("area_id")
         area = areas.get(area_id) or {}
@@ -107,7 +163,7 @@ def build_snapshot(port: HousePort, taken_at: float, go_on=lambda: True) -> Snap
             "entity_id": e, "name": _text(attrs.get("friendly_name")) or e.split(".", 1)[1].replace("_", " "),
             "registry_name": _text(reg.get("name")) or _text(reg.get("original_name")), "aliases": aliases,
             "area": _text(area.get("name")), "area_id": _text(area_id),
-            "area_aliases": sorted(a for a in area.get("aliases") or [] if _text(a)),
+            "area_aliases": _other_names(area.get("aliases") or []), "members": _members(e, attrs),
             "domain": e.split(".", 1)[0], "device_class": _text(attrs.get("device_class")),
             "platform": _text(reg.get("platform")),
             "exposed": exposed})
@@ -193,6 +249,9 @@ class HouseFetcher:
             snapshot = build_snapshot(self.port, now, wanted)
             try:
                 store_snapshot(snapshot, self.path, wanted)
+            except UnicodeEncodeError:                          # half a letter in a name (U7-04): no list to rely on
+                snapshot = None
+                raise Refused("a text that is not clean text (half a letter)") from None
             except (OSError, Refused) as e:
                 why = f"not stored ({e.__class__.__name__})"    # it is still true, and used until the next start
         except NeedsRobot:

@@ -222,9 +222,10 @@ def test_only_a_colliding_name_takes_a_question_over_30_words():
                 _d, q = ask(_table(name), tool, args, lang)
                 if q is not None and words(q) > 30:
                     told = ("(id " if lang == "en" else "(معرّفه ") in q
-                    assert name in q and (told or CT.spoken_name(name) != name), (words(q), name, tool, q)
+                    short = CT.spoken_name(name)      # beside the id the short form will do (M7-2R03, house step fix round 1)
+                    assert (name in q or (told and short in q)) and (told or short != name), (words(q), name, tool, q)
                     over[lang] += 1
-    assert over == {"en": 57, "ar": 15}, over
+    assert over == {"en": 29, "ar": 0}, over                # 57 and 15 before M7-2R03
 
 
 def test_the_warning_form_names_no_account_and_the_named_form_keeps_it():

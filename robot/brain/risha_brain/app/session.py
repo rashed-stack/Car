@@ -152,6 +152,7 @@ def bg_cut_notice(label: str) -> str:
 
 
 BG_NOT_STARTED = "Not started: the owner's unlock has ended."
+BOARD_UNLOCK_ENDED = "Not done: the owner's unlock has ended."      # a task-board call of a turn that began in it
 BG_CANCEL_AGAIN_S = 1.0        # a background task that has not ended after its cancel is cancelled again this often
 BG_BOARD_WAIT_S = 2.0          # how long a cancelled task waits for its own task-board update
 # True inside the background worker: its run, its tool calls and the permission questions they raise
@@ -320,16 +321,18 @@ class RishaApp:
         self.policy.guest_skills = guest_open_skills(self.persona)     # round 4, step 6
         if self.policy.confirm is None:
             self.policy.confirm = self._confirm
+        self.policy.on_unlock_changed = self._unlock_changed        # round 7, house step fix round 1 (U7-08)
         self.state_dir = Path(self.config.state_dir)
         self._owner_file_notices: list = []       # round 7 (decision 5): kept until notify_owner is set, below
         self._table_owner_name: str | None = None
+        self._list_not_stored_told = False
         self.house_fetcher = None                 # round 7 (decision 14): the house's device list, fetched beside the loop
         if self.policy.mode == "product":
             self._attach_state()
             if house_port is not None:
                 self.house_fetcher = HouseFetcher(
                     house_port, self.policy_dir / SNAPSHOT_FILE, clock=self.policy.clock,
-                    on_snapshot=self.policy.set_house_snapshot, on_event=self.policy.audit.record)
+                    on_snapshot=self.policy.set_house_snapshot, on_event=self._house_list_event)
         self.reflex = reflex
         if reflex is not None:
             reflex.voice = self.policy.speech_voice       # quiet hours lower reflex speech too (B10)
@@ -391,6 +394,7 @@ class RishaApp:
         # owner (the front door lock, a device's state)
         self._model_role: str | None = None
         self._house = HouseLine()                 # round 6 (G2, G3): the [house] line
+        self.policy.known_rows = lambda: self._house.known(self.policy)
         self._turn: TurnResult | None = None
         self._turn_t0 = 0.0
         self._stderr: list[str] = []
@@ -429,6 +433,8 @@ class RishaApp:
         self._bg_label = ""
         self._bg_handlers: dict[str, Callable] = {}
         self._board_checked: tuple | None = None  # the role and unlock the task board was last checked for (N12)
+        self._board_own: str | None = None        # the background task that ran at that moment
+        self._turn_unlock: int | None = None      # the owner's unlock in which the last turn began (M7-2R01)
         try:
             body.devices.tasks.stamp = self._board_stamp
         except AttributeError:                    # a stand-in body without a task board
@@ -491,10 +497,17 @@ class RishaApp:
     def _load_owner_files(self) -> dict:
         """Round 7 (decision 5): the policy folder as it is now takes the place of what was read before."""
         out = self.policy.load_policy_folder(self.policy_dir, keep_snapshot=self.house_fetcher is not None)
+        # fix round 1 (U7-05): what the notice says is true at a start (built-in rules alone) and at a reload (the stricter
+        # rows of the last good file stay)
+        rules = ("I use my built-in rules: I ask you about every house device and about every tool I have no rule of my "
+                 "own for, and guests can't use the house controls.")
         for part, kind, text in (
                 ("table", "owner_table_refused", "I can't use the file with your house and tool settings ({why}), so "
-                 "none of it applies: I ask you about every tool and every house device, and guests can't use the "
-                 "house controls."),
+                 "none of it applies. " + (
+                     "The settings before it are gone too, except the strictest ones: the tools you marked never or ask, "
+                     "your shops and banks, and the plugs that may feed a camera stay as they were. For the rest "
+                     if out.get("kept") else "What it marks as never, or as a shop, I can't know until it is repaired. ")
+                 + rules),
                 ("snapshot", "house_devices_refused", "I can't use the stored list of your house's devices ({why}), so "
                  "I ask you about every device called by its name.")):
             if out[part] == "refused":
@@ -509,6 +522,20 @@ class RishaApp:
             self._table_owner_name = None if name in self.memory.owner_names else name
             self.memory.owner_names.add(name)
         return out
+
+    def _house_list_event(self, kind: str, **fields):
+        """The fetcher's report: always in the audit log; one notice when the list cannot be stored (fix round 1, U7-10)."""
+        self.policy.audit.record(kind, **fields)
+        why = str(fields.get("why") or "")
+        if kind != "house_devices_fetched" or not why:
+            self._list_not_stored_told = self._list_not_stored_told and kind != "house_devices_fetched"
+            return
+        if not self._list_not_stored_told:
+            self._list_not_stored_told = True
+            self._owner_file_notices.append(("house_devices_not_stored", "I can't store the list of your house's devices "
+                                             f"({why}). I use it now, but after my next start I ask you about every "
+                                             "device called by its name until the house answers again."))
+            self._send_owner_file_notices()
 
     def _send_owner_file_notices(self):
         while self._owner_file_notices:
@@ -605,12 +632,17 @@ class RishaApp:
             return {"content": [{"type": "text", "text": "Not done: someone spoke while this turn was running, so "
                                  "the body was held and this movement was dropped."}], "is_error": True}
 
+        def over():
+            return {"content": [{"type": "text", "text": BOARD_UNLOCK_ENDED}], "is_error": True}
+
         async def handler(args):
             if name in ("body.task", "bg.body.task") and _FROM_BACKGROUND.get():       # fix round 2 (N12)
                 args = self._bg_board_args(args)
                 if args is None:
                     return {"content": [{"type": "text", "text": "Not done: this task is no longer on the board."}],
                             "is_error": True}
+            elif name == "body.task" and self._turn_unlock_over():      # M7-2R01: nothing of it is kept or shown
+                return over()
             # fix round 6 (G1): the call carries the value of its turn (the model's tool calls arrive on the agent
             # library's own task, so it is passed here, not inherited)
             token = self._bg_token if name.startswith("bg.") else self._turn_token if self._turn is not None else None
@@ -637,6 +669,8 @@ class RishaApp:
                 self._moving_calls.pop(id(pending), None)
             if moving and held_since_turn_began():      # held while the thinking pose ended: still dropped
                 return dropped(args)
+            if name == "body.task" and not _FROM_BACKGROUND.get() and self._turn_unlock_over():
+                return over()                            # the lock landed while the call waited (M7-2R01)
             self._tools_in_flight += 1
             call = ToolCall(name, dict(args or {}), self._ms())
             if self._turn is not None:
@@ -729,8 +763,16 @@ class RishaApp:
         return {"content": [{"type": "text", "text": text}], "is_error": err}
 
     async def _house_devices_tool(self, args):
-        text, err = house_devices_result(self.policy, args or {})     # round 6 (G2, G3)
+        await self._warm_house()
+        text, err = house_devices_result(self.policy, args or {}, self._house.known(self.policy))     # round 6 (G2, G3)
         return {"content": [{"type": "text", "text": text}], "is_error": err}
+
+    async def _warm_house(self):
+        """Fix round 1 (U7-02): the rows of a large table are worked out in small steps before they are listed."""
+        try:
+            await self._house.warm(self.policy)
+        except Exception:  # noqa: BLE001 - a fault here never stops a turn
+            log.exception("house line failed")
 
     def house_block(self) -> str:
         """Round 6 (G2, G3): the [house] line for this turn ("" when the owner's table is empty)."""
@@ -752,8 +794,15 @@ class RishaApp:
     # an entry the owner's own turn opened carries its unlock and leaves the board when that unlock ends.
 
     def _board_stamp(self) -> int | None:
-        """The owner's unlock a task-board entry opened now belongs to (None while the robot is locked)."""
+        """The owner's unlock a task-board entry opened now belongs to (None: none). House step, fix round 1 (M7-2R01):
+        inside a turn, the unlock in which the TURN BEGAN: a lock in its middle does not make its words a guest's."""
+        if self._turn is not None:
+            return self._turn_unlock
         return self.policy.unlock_epoch if self.policy.role == "owner" else None
+
+    def _turn_unlock_over(self) -> bool:
+        """The turn that runs (or the last one, for a call that comes late) began in an owner's unlock that has ended."""
+        return self._turn_unlock is not None and self._unlock_over(self._turn_unlock)
 
     def _board_entry_over(self, t: dict) -> bool:
         return t.get("unlock") is not None and self._unlock_over(t["unlock"])
@@ -777,16 +826,15 @@ class RishaApp:
     def _board_check(self):
         """When the owner's unlock has ended, take the entries opened in it off the board. The background task's own
         entry (its name and state only) stays until the task's end closes it as failed."""
-        now = (self.policy.role, self.policy.unlock_epoch)
-        if now == self._board_checked:
-            return
-        self._board_checked = now
-        try:
+        try:                                     # every time: an entry of an ended unlock can also arrive late (M7-2R01)
             board = self.body.devices.tasks
         except AttributeError:
             return
-        own = self._bg_label if self._bg is not None and not self._bg.done() else None
-        if board.drop(lambda t: self._board_entry_over(t) and t["label"] != own) and self.reflex:
+        now = (self.policy.role, self.policy.unlock_epoch)
+        if now != self._board_checked:           # the task that ran when the unlock ended: its entry, closed later, stays
+            self._board_checked = now
+            self._board_own = self._bg_label if self._bg is not None and not self._bg.done() else None
+        if board.drop(lambda t: self._board_entry_over(t) and t["label"] != self._board_own) and self.reflex:
             self.reflex.tasks_changed()
 
     def _drop_owner_speech(self, x: OwnerSpeech, *, cut: bool = False):
@@ -870,10 +918,23 @@ class RishaApp:
             env=self._sdk_env(), stderr=self._stderr_line, cwd=str(self.memory.root),
             extra_args={"no-session-persistence": None}, **role.sdk_kwargs())
 
-    async def _hook(self, input_data, tool_use_id=None, context=None):
+    def _board_call_over(self, tool_name) -> bool:
+        """M7-2R01: a task-board call of the owner's turn after its unlock ended is refused before the policy sees it, so
+        that its words are in no audit line and no event."""
+        if tool_name != "mcp__body__task" or not self._turn_unlock_over():
+            return False
+        self.policy.audit.record("decision", layer="hook", tool=tool_name, role=self.policy.role, decision="deny",
+                                 reason=BOARD_UNLOCK_ENDED, rule="unlock_ended")
+        self.emit("policy", tool=tool_name, decision="deny", reason=BOARD_UNLOCK_ENDED)
+        return True
+
+    async def _hook(self, input_data, tool_use_id=None, context=None, *, background: bool = False):
         """PreToolUse. Fails closed (revision B): a hook that throws falls through to the normal
         permission flow in the Agent SDK, so any error here, in the policy or in the event log, is a deny."""
         try:
+            if not background and self._board_call_over((input_data or {}).get("tool_name")):
+                return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                                               "permissionDecisionReason": BOARD_UNLOCK_ENDED}}
             out = await self.policy.pre_tool_use_hook(input_data, tool_use_id, context)
             hso = out.get("hookSpecificOutput", {})
             if hso.get("permissionDecision") not in ("allow", "deny", "ask"):
@@ -894,6 +955,9 @@ class RishaApp:
     async def _can_use_tool(self, tool_name, input_data, context=None):
         """can_use_tool. Fails closed like the hook: an error is a deny."""
         try:
+            if not _FROM_BACKGROUND.get() and self._board_call_over(tool_name):
+                from claude_agent_sdk import PermissionResultDeny  # noqa: PLC0415
+                return PermissionResultDeny(message=BOARD_UNLOCK_ENDED)
             r = await self.policy.can_use_tool(tool_name, input_data, context)
         except Exception:  # noqa: BLE001 - never fail open
             log.exception("can_use_tool failed")
@@ -1209,7 +1273,7 @@ class RishaApp:
         """Revision C (Q26): "Allow" or "Deny" on the paired phone answers any pending question."""
         if self._confirm_future is None or self._confirm_future.done():
             return False
-        self._confirm_answered_by = "phone"
+        self._confirm_answered_by = "phone (in-process, no id)"      # fix round 1 (U7-09): the audit names the door
         self._confirm_future.set_result(bool(allow))
         self.emit("confirm_answer", allow=bool(allow), by="phone")
         return True
@@ -1220,7 +1284,8 @@ class RishaApp:
     def answer_question(self, question: str, allow: bool, phone: str | None = None) -> str:
         """Answer the pending question with this id (`question_id` of its confirm_asked event). Returns "answered", or
         why nothing was approved: "bad_args", "no_question", "stale_question" (a late, wrong, missing or used id),
-        "not_unlocked" or "not_holder" (an allow from another phone than the one that holds the unlock)."""
+        "not_unlocked" or "not_holder" (an allow from another phone than the one that holds the unlock, or while no
+        phone is known to hold it: then only a no is taken; fix round 1, U7-07)."""
         named = phone if isinstance(phone, str) and PHONE_ID_RE.fullmatch(phone) else None
         if type(allow) is not bool or (phone is not None and named is None):
             return self._answer_refused("bad_args", named)
@@ -1231,13 +1296,24 @@ class RishaApp:
             return self._answer_refused("stale_question", named)
         if allow and self.policy.unlock_remaining_s <= 0:
             return self._answer_refused("not_unlocked", named)
-        if allow and self.policy.unlock_phone and named != self.policy.unlock_phone:
+        if allow and (not self.policy.unlock_phone or named != self.policy.unlock_phone):
             return self._answer_refused("not_holder", named)
-        self._confirm_answered_by = f"phone:{named}" if named else "phone"
+        self._confirm_answered_by = f"phone:{named}" if named else "phone (not named)"
         self._confirm_qid = None                  # used once
         self._confirm_future.set_result(allow)
         self.emit("confirm_answer", allow=allow, by="phone", phone=named)
         return "answered"
+
+    def _unlock_changed(self, why: str):
+        """Fix round 1 (U7-08): the unlock ended, a new one began or another phone holds it: a question asked before is
+        answered no, whatever is said to it later."""
+        if self._confirm_future is None or self._confirm_future.done():
+            return
+        self._confirm_answered_by = "the lock"
+        self._confirm_qid = None
+        self._confirm_future.set_result(False)
+        self.policy.audit.record("question_closed", why=why)
+        self.emit("confirm_answer", allow=False, by="lock", why=why)
 
     def _answer_refused(self, why: str, phone: str | None) -> str:
         """Audited without the id that came. A flood of them is counted, not written line by line: the audit file is on
@@ -1541,6 +1617,7 @@ class RishaApp:
         self._superseded = False
         res = TurnResult(model=self.voice.model, stop_first=stop_heard, plan=plan.as_dict())
         self._turn = res
+        self._turn_unlock = self.policy.unlock_epoch if self.policy.role == "owner" else None
         self._turn_token = token
         self._turn_gen = self._hold_gen
         self._turn_active = True
@@ -1579,6 +1656,7 @@ class RishaApp:
                 return await self._offline(text, res)
             if self.reflex and not quiet:        # the thinking pose runs alongside the model call
                 self._thinking_on = asyncio.create_task(self.reflex.thinking(True))
+            await self._warm_house()
             deep = await self._maybe_deep(text, res)
             if self._superseded:                 # barged in before the model was even asked
                 res.interrupted = True
@@ -1655,6 +1733,7 @@ class RishaApp:
             self.emit("deep_refused", reason="owner only")
             return False
         if deep.needs_spoken_confirmation:
+            asked_in, self._confirm_answered_by = self.policy.unlock_epoch, None
             lang = getattr(self, "_speech_lang", None) or "en"
             q = deep_question_text(lang, how=HOW_TO_ANSWER)          # round 6 (G1, P05)
             self.speak(q)
@@ -1675,6 +1754,9 @@ class RishaApp:
                 self._confirm_future = None
                 self._confirm_qid = None
                 self._confirm_question = ""
+            if ok and self._unlock_over(asked_in):       # fix round 1 (U7-08): no approval after a lock
+                ok = False
+            self.policy.audit.record("confirmation", tool="deep_model", answer=ok, by=self._confirm_answered_by)
             if not ok:
                 return False
         await self.client.set_model(deep.model)
@@ -1850,7 +1932,8 @@ class RishaApp:
                                 for s in chunker.feed(b.text + " ") + chunker.flush():
                                     self.speak(s)
                         elif isinstance(b, ToolUseBlock):
-                            self.emit("tool_use", name=b.name, input=b.input, ms=self._ms())
+                            over = b.name == "mcp__body__task" and self._turn_unlock_over()      # M7-2R01
+                            self.emit("tool_use", name=b.name, input={} if over else b.input, ms=self._ms())
                             if res.first_tool_ms is None:
                                 res.first_tool_ms = self._ms()
                 elif isinstance(m, UserMessage):
@@ -1979,7 +2062,7 @@ class RishaApp:
         if name == "mcp__body__task":              # N12: the policy's audit line holds the task's own name only
             input_data = dict(input_data, tool_input=self._bg_board_args(input_data.get("tool_input"),
                                                                          must_be_open=False))
-        return await self._hook(input_data, tool_use_id, context)
+        return await self._hook(input_data, tool_use_id, context, background=True)
 
     async def _bg_can_use_tool(self, tool_name, input_data, context=None):
         """can_use_tool for the background worker: the same decision; its question carries the task's unlock (N10)."""

@@ -469,19 +469,24 @@ def days_phrase(days: int, lang: str) -> str:
 def _entities(args: dict) -> list[str]:
     texts: list[str] = []
 
-    def walk(v, depth=0):
+    def walk(v, depth=0, key=""):
         if depth > 6:
             return
         if isinstance(v, str):
+            # round 7, house step fix round 1 (H7-03, H7-08): as house_rule.read_call reads it, an id in a name field is
+            # a device only when the whole text is that id, and one in a room field never is
+            if key in house_rule.AREA_KEYS or (key in house_rule.DEVICE_NAME_KEYS
+                                               and not _ENTITY.fullmatch(v.strip().lower())):
+                return
             texts.append(v)
         elif isinstance(v, dict):
             for k, x in v.items():
                 if depth == 0 and k in SERVICE_KEYS:
                     continue              # fix round (M02): "lock.unlock" is a service, not a device
-                walk(x, depth + 1)
+                walk(x, depth + 1, str(k).strip().lower())
         elif isinstance(v, (list, tuple)):
             for x in v:
-                walk(x, depth + 1)
+                walk(x, depth + 1, key)
     walk(args or {})
     out = []
     for s in texts:
@@ -804,7 +809,7 @@ def _row_comfort(entity: str, names: dict | None) -> bool:
     d = house_rule.domain_of(entity)
     if str(row.get("class", "")).lower() != "comfort":
         return False
-    if d == "scene":
+    if d in house_rule.COLLECTIONS:
         return _sets_only_comfort(entity, names)
     if d == "cover":
         return str(row.get("device_class") or "") in house_rule.COMFORT_COVER_CLASSES
@@ -833,7 +838,7 @@ def _sets_only_comfort(entity: str | None, names: dict | None) -> bool:
         return False
     names = names or {}
     row = names.get(entity) or {}
-    if house_rule.domain_of(entity) != "scene" or str(row.get("class", "")).lower() != "comfort":
+    if house_rule.domain_of(entity) not in house_rule.COLLECTIONS or str(row.get("class", "")).lower() != "comfort":
         return False
     devs = row.get("devices") or []
     if not devs or not isinstance(devs, list):
@@ -856,8 +861,9 @@ def _place(args: dict, r) -> str | None:
         v = args.get(k)
         if isinstance(v, str) and v.strip() and v.strip().lower() in r.areas:
             return "area:" + v.strip()
-    if r.areas:
-        return "area:" + str(r.areas[0])      # an area given inside a target or data field
+    rooms = [a for a in r.areas if str(a).strip()]      # an empty room is no room (M7-2R05)
+    if rooms:
+        return "area:" + str(rooms[0])        # an area given inside a target or data field
     for k in ("name", "device", "area", "room"):
         v = args.get(k)
         if isinstance(v, str) and v.strip():
@@ -873,7 +879,7 @@ def _is_number(w: str) -> bool:
     return bool(re.fullmatch(r"\d+[a-z]?", w, re.IGNORECASE))
 
 
-@lru_cache(maxsize=4096)
+@lru_cache(maxsize=16384)
 def spoken_name(name, max_words: int = AR_LATIN_WORDS) -> str:
     """Round 7 (decision 15, U3-02): the short form of a device or area name: at most NAME_CHARS characters, cut at a word
     boundary (never mid-word), keeping a trailing number; one word longer than that is cut at NAME_CHARS; and at most
@@ -907,12 +913,15 @@ def _first_words_of(name: str, max_words: int = AR_LATIN_WORDS) -> str:
 
 # ---- round 7, fix round 1 (N8): the name said points at one row of the owner's table
 
-@lru_cache(maxsize=4096)
+@lru_cache(maxsize=16384)
 def _fold_name(text) -> str:
     """A name as it is heard: any letter case, spacing, punctuation, vowel mark, letter form or digit form (fix round 2,
     N15: "Lamp 2" and "Lamp ٢" are one name)."""
+    text = str(text or "")
+    if text.isascii():                  # nothing to fold but case, spacing and punctuation
+        return " ".join(w for w in re.split(r"[\W_]+", text.casefold()) if w)
     norm = "".join(str(unicodedata.decimal(c)) if c.isdecimal() else c
-                   for c in unicodedata.normalize("NFKD", str(text or "")).casefold()
+                   for c in unicodedata.normalize("NFKD", text).casefold()
                    if c != "\u0640" and unicodedata.category(c) not in ("Mn", "Cf"))
     return " ".join(w for w in re.split(r"[\W_]+", norm) if w)
 
@@ -1076,8 +1085,17 @@ def device_phrase(args: dict, kind: str, lang: str, names: dict | None, bare: bo
         if _room_tells_apart(ents[0], name, twins, names, lang):
             return t("device_in_room", lang, device=said,
                      area=_area_words(names[ents[0]]["area"], lang, names, AR_LATIN_WORDS))
-        said = t("device_told_apart", lang, device=said, id=re.sub(r"[._]+", " ", ents[0]))
+        # M7-2R03: beside the id the name's short form will do, when it is no other name's
+        sh = _dress(ents[0], _short_beside_id(ents[0], full, twins, names, max_words), kind, lang, bare, own)[1]
+        said = t("device_told_apart", lang, device=said.replace(name, sh, 1), id=re.sub(r"[._]+", " ", ents[0]))
     return said
+
+
+def _short_beside_id(entity: str, full: str, twins: list, names: dict | None, max_words: int) -> str:
+    sh = spoken_name(full, max_words)
+    others = {_fold_name(x) for e, row in (names or {}).items() if e != entity and e not in twins
+              for n in _row_names(e, row) for x in (n, spoken_name(n), spoken_name(n, max_words))}
+    return full if sh != full and _points_elsewhere(sh, full, others) else sh
 
 
 def _area_words(area, lang: str, names: dict | None, max_words: int) -> str:
@@ -1088,7 +1106,8 @@ def _area_words(area, lang: str, names: dict | None, max_words: int) -> str:
 
 def _room_tells_apart(entity: str, name: str, twins: list, names: dict | None, lang: str) -> bool:
     """Fix round 2 (N15): the room tells a device from the others of its name when its row records one, every other
-    such row records another one, and "<name> in <room>" is itself no row's name or the beginning of one."""
+    such row records another one, and "<name> in <room>", with the room whole and as it is spoken (M7-2R02: a long
+    room name is said short), is itself no row's name or the beginning of one."""
     def room(e):
         row = (names or {}).get(e)
         area = row.get("area") if isinstance(row, dict) else None
@@ -1097,8 +1116,10 @@ def _room_tells_apart(entity: str, name: str, twins: list, names: dict | None, l
     mine = room(entity)
     if not mine or any(room(x) in ("", mine) for x in twins):
         return False
-    said = _fold_name(t("device_in_room", lang, device=name, area=names[entity]["area"]))
-    return not any((_fold_name(n) + " ").startswith(said + " ") for e, row in names.items() for n in _row_names(e, row))
+    area = names[entity]["area"]
+    said = [_fold_name(t("device_in_room", lang, device=name, area=a)) + " "
+            for a in (area, _area_words(area, lang, names, AR_LATIN_WORDS))]
+    return not any((_fold_name(n) + " ").startswith(x) for e, row in names.items() for n in _row_names(e, row) for x in said)
 
 
 def undo_clause(undo: str, lang: str, undo_days: int, has_recipients: bool) -> str:
