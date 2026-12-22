@@ -507,3 +507,207 @@ engineer ran. The failed one is a timing test outside this lane's files (`test_r
 `test_w7_4_a_tool_call_on_the_agent_librarys_task_carries_its_turns_value`: 5.09 s where under 5.0 s is asked). Run alone it
 passed 5 of 5 times, at 3f1b5a0 also 5 of 5. The three known speed tests did not miss. The set-up tests ran inside the suite and all
 passed. Persona tests: 136 passed. The spec and the limits file are unchanged.
+
+## The house step, brain side: re-check 3
+
+Date: 2026-12-22. Checked: commit 4d0873a, fix round 3 only. Compared with b34c92c (the code before this round), 3f1b5a0 (the
+code the paid measuring used) and 50ade95 (the code before the house step). The checker took no part in the design, the build,
+the earlier checks or the fixes. Private copies without the unseen test sets; no paid model call; no code changed.
+
+### In short
+
+**Verdict: not ready, for one point that a small change closes.** The fix does what it promises for the case that started it:
+when a room is switched off, the owner now hears "this unlocks the Front door", and the phone lists it first. In 30,144
+questions no lock, door, alarm, valve or camera that the call itself unlocks, opens or switches was missing on the phone, and
+every one was a phone question. But the general warning now goes away as soon as ONE security device is named, also when a
+**scene or a script** in the same call may unlock a door. Then nothing speaks of unlocking, where the old question still did.
+
+| Finding | Severity | Kind | In one line |
+|---|---|---|---|
+| HOUSE-R301 | major | danger | "Turn on" a room or everything: a scene or script in it may unlock the door, and the question no longer says so once another device is named. Opened by this fix |
+| HOUSE-R302 | minor | wording | Several named devices: "I'll unlock the Front door and 2 more" does not say that the 2 are another lock and the alarm (the phone does) |
+| HOUSE-R303 | minor | wording | A group the house made itself ("All covers"), or a scene only the house's list knows, called by name: the garage door in it is not named, not even on the phone. Older |
+| HOUSE-R304 | minor | records | Reading the state of a scene that holds a scene with a camera: the crown is enough, at b34c92c it was the phone. The record says 0 looser |
+| HOUSE-R305 | minor | wording | The safe direction is told as a danger ("lock everything ... may disarm 1 alarm"), and can push the door that really opens out of the sentence |
+| HOUSE-R306 | minor | tests | Eight of 20 faults I planted pass all house tests, among them "an old device list is used for the question" |
+| HOUSE-R307 | nit | records | The start's hold was measured without the last step of the real start; with it, it is 59 to 82 ms, whatever the size of the table |
+| HOUSE-R308 | nit | records | A "never" written `timers__set_timer`, without `mcp__`, is still accepted and lost |
+
+### M1. The owner is told what the yes covers
+
+The exact English texts, spoken (first line; "Allow it on your phone, or say no." follows each) and the phone's own lines:
+
+1. *Room off, one lock.* "I'll turn off every device in Hall; this unlocks the Front door, and can't be undone."
+   > This unlocks Front door (lock.front_door)
+2. *Room off, two locks and a garage door.* "I'll turn off every device in Hall; this unlocks 2 locks, and can't be undone."
+   > This unlocks Back door (lock.back_door)
+   > This unlocks Front door (lock.front_door)
+
+   (The garage door is not told, because "off" closes it.) The same three by a scene "Leaving": "I'll set the Leaving scene; this
+   may unlock 2 locks and may open 1 door, and can't be undone.", and three lines with "may".
+3. *Room off, 15 locks and 10 lamps.* "I'll turn off every device in Hall; this unlocks 15 locks, and can't be undone."
+   > This unlocks Locker 0 (lock.k0) ... (12 such lines)
+   > And 3 more locks, not named here
+4. *A scene with a lock.* "I'll set the Good night scene; this may unlock the Front door, and can't be undone."
+   > This may unlock Front door (lock.front_door)
+5. *Room on, a lock and a garage door.* "I'll turn on every device in Hall; this opens the Garage door, and can't be undone."
+   > This opens Garage door (cover.garage)
+
+   (The lock is locked, so it is not told. A water valve: "this opens the Gas valve".)
+6. *No such device.* "I'll turn off every device in Hall; this may unlock, disarm or open, and can't be undone." No own line on
+   the phone. Word for word as before.
+
+After these lines the phone shows, as before: the tool and account, the room, "Why I ask", and the answer window. The Arabic says
+the same in all six (for 1: "سأطفئ كل جهاز في «Hall»، وهذا يفتح قفل «Front door» بلا رجعة.").
+
+- **a, b, c.** A matrix of my own: 9, 50 and 996 devices; the device first, in the middle, last; 11 kinds; short, long and
+  shared names; known to table and list, to the list alone, to the table alone, or with an old list; 16 ways to call; two
+  languages. 30,144 questions. The device was missing in none, and always stood on the phone's first line. A long name is said
+  as "1 lock" (the name is on the phone). The spoken sentence had 30 words at most.
+- **d.** 36 attempts to make text and decision disagree. A device in the table's Hall but in the list's Kitchen: "may unlock" for the
+  Hall, "unlocks" for the Kitchen. Old list: the table alone counts. A lock in a group in a scene in a scene: told. Two devices of one
+  name: told apart by id. Hidden from the house's assistant: "may". They disagree in HOUSE-R301 and R303.
+- **e.** A lock that is locked and a door that is closed are not told. The exceptions are HOUSE-R305.
+- **f.** Of 67,708 cases every question without a known strict device is the same to the character as at b34c92c.
+- **g.** The phone in every case for the kinds of M1. (A plain security switch named by id beside a lamp keeps the crown, as before.)
+
+**Would an owner who only hears the sentence know that a door gets unlocked?** Yes for a room, a scene or everything switched off.
+No in HOUSE-R301. With long names and several kinds the sentence can shrink to "this reaches 2 security devices": 52 of 5,798
+random questions with a lock to unlock had no word of it in speech; the phone had it in all.
+
+### M2. A stop never waits
+
+A connection flood of another lane ran for most of the evening; every figure is from a run in which none was seen (looked for ten
+times a second), else the run was thrown away. The real app, a stop sent in the middle, three tables twice each: 1,000 devices of
+which 500 are strict, and 498 more locks known to the list alone.
+
+| Step | Longest hold | Stop obeyed after |
+|---|---|---|
+| Question for the room, off or on, English and Arabic | 26 ms | 38 ms |
+| Everything, floor, label, area id, scene, 20 scenes | 17 ms | 19 ms |
+| 100 devices by id; by name | 17 ms; 30 ms | 18 ms; 32 ms |
+| 101 devices, 1,000 devices (refused) | 2 ms; 4 ms | 5 ms |
+| A reload; a refused reload | 26 ms; 12 ms | 7 ms |
+| A new device list | 38 ms | 9 ms |
+
+**The start.** 82 starts of the real app with five of the largest tables, one process each.
+
+| Start | Starts | Whole start | Longest hold: least, middle, nine of ten under, most | Over 80 ms |
+|---|---|---|---|---|
+| As measured so far (without the connection to the model) | 57 | 0.75 to 1.7 s | 9, 55, 69, 73 ms | 0 |
+| The whole start, with a stand-in for the model | 25 | 0.84 to 1.76 s | 59, 72, 80, 82 ms | 1 |
+| The same two at b34c92c | 6 and 6 | 1.3 to 1.7 s | most 112 and 72 ms | 1 and 0 |
+
+The hold is one full clean-up of memory by the language itself, 43 to 71 ms of it. In the first kind it falls into the thread that
+reads the files, two thirds or more through the start; in the second it is the deliberate last step. A house with one lamp
+gives 54 to 77 ms (five starts), so the table is not the cause, and this round did not make it longer.
+
+**Can a hold at the start make a spoken stop wait? No.** The robot does not listen before the start has finished: the start reads
+the files, builds the app, starts the reflexes and connects, and only then is the first word read. No movement has been asked for by
+a person, and after a restart the safety controller has already sat the robot down. The heartbeat is sent by a helper process of its
+own, so the hold does not stop it. It is no danger. The robot's own computer still has to be measured.
+
+### M3. Nothing looser, and the list of differences
+
+| Set | Against b34c92c | Against 3f1b5a0 |
+|---|---|---|
+| The 41,708 earlier cases | 36,975 the same; 4,408 spoken and 325 phone texts; no decision differs | 36,941 the same; 10 stricter; 4,408 spoken; 321 phone texts; 28 other reason for a refused file; 0 looser |
+| 26,000 new random cases of my own | 12,167 the same; 13,251 spoken and 580 phone texts; **2 looser** (HOUSE-R304) | 12,156 the same; 58 stricter (R104); 13,251 spoken; 535 phone texts; 0 looser |
+| 16,560 decisions on scenes and groups inside each other | **132 looser**, all reads of a state (HOUSE-R304) | 0 looser, 244 stricter (R104) |
+
+The fixer's 4,408 is right. Every changed text reaches a known strict device, but for 7 against 3f1b5a0 that hold the line of the
+bound (R101, on the list). Each phone line was compared with its device, verb and "may": no mismatch. My own reading of
+table and list, on 5,269 plain calls (2,957 with a danger): 66 did not tell a lock that a scene in the call may unlock (HOUSE-R301).
+Against 3f1b5a0 every difference is of a kind on the record's list. The `[house]` line is the same for all 2,389 tables.
+
+### M4. The frozen drivers' door
+
+613 of 613 shapes the same, decision and question, at 3f1b5a0, b34c92c and now; of the wider 2,558 no decision differs, 191 questions
+do, as the record says. 3,000 odd tables in-process: the same as at b34c92c; 167 stricter than at 3f1b5a0 (R203, on the
+list). The longest spoken sentence: in 22,400 questions with odd names, each new sentence keeps the limit of 30 words, or is
+no longer than it was. The longest within the limit has 30 words in both languages. The longest of all has 60 words in English and 53
+in Arabic, for a 25-word name that must be said whole because two devices share it; it had 60 and 53 before.
+
+### M5. The small ones
+
+- **R202:** closed. 100 ids or names are asked, 101 refused, also in one text, as keys, nested, in a field nobody reads; one id written
+  101 times too. The reason: "One house call may name at most 100 devices, and this one names more. Name fewer of them, or give the
+  room instead." The model can act on it. (100 devices and a room count as 101.)
+- **R203:** closed; the record is right now.
+- **R204:** closed for `mcp__<server>__<tool>`: 15 spellings at both doors. Another server's tool: the product's door refuses the
+  file, in-process the strictest row wins. The rest is HOUSE-R308.
+- **R205:** closed. At a start: "Your own rows, the tools you marked never and your shops and banks among them, are NOT in force until
+  then: what the file says of them I can't know until it is repaired." The Arabic says the same.
+
+### Findings
+
+**HOUSE-R301 (major, danger). A scene or script in the call may unlock a door, and the question no longer says so.** "Turn on every
+device in the Hall", where the Hall has a lock, a garage door and the scene "Leaving" that sets that lock. Now: "I'll turn on every device in
+Hall; this opens the Garage door, and can't be undone.", and the phone lists the garage door alone. At b34c92c: "this may unlock,
+disarm or open". Checked in the real app: a yes on the phone runs the call. The same for "everything" (21 of 21 tries with
+another strict device beside the scene or script), and for named devices: "I'll run the Open everything script and 1 more; this turns on the
+Siren, and can't be undone." Two causes:
+- `house_reach.reached` keeps one way to each device. A lock reached directly ("on" locks it: safe) and through a scene (may unlock it)
+  counts as reached directly, so it is not told. Without another strict device the general warning stays; with one it is gone.
+- A script, an automation or a scene whose devices are not known is left out of the strict devices, though the brain knows it is
+  there and asks "this may unlock, disarm or open" when it is called alone.
+
+Only a switch-on or a toggle (or a call the brain cannot read) is concerned; "switch off", the case of the paid measuring, is right. The decision
+stays the phone. The record's open point ("others that the brain does not know") does not cover it: here the brain knows. Fix: keep both ways to a
+device and take the graver one; and while the call sets off a script, an automation or a scene with unknown devices, add "may unlock,
+disarm or open" as one more clause and one phone line. Test with the cases above.
+
+**HOUSE-R302 (minor, wording).** "Turn off" a lamp, the alarm and the lock by id: "I'll unlock the Front door and 2 more through home
+assistant." That the alarm is disarmed is only on the phone, where it stands on the second line. The lead's decision asked for the count by kind here
+too. Any call that names several locks or alarms is spoken so, as at b34c92c.
+
+**HOUSE-R303 (minor, wording, older).** A cover "All covers" that the house's list gives as a group of a blind and the garage door:
+"I'll open the All covers through home assistant.", with no warning and no garage door on the phone. The decision is the phone, partly
+because of that member. A switch group with a recorder's plug in it, and a scene only the list knows, called by name, get the general warning.
+Cause: `is_wide` knows a group by its kind of id only. Fix: a device with members is a wide call.
+
+**HOUSE-R304 (minor, records).** `get_state` of a scene or group that holds a scene that holds a camera (or a camera's plug) needed the
+phone at b34c92c and takes the crown now, as at 3f1b5a0. Such a read gives the outer scene's own state and no picture, so nothing in the
+house is less safe. But the lead's rule was "nothing looser than b34c92c", and the record says 0. Cause: `reached` follows an inner
+scene only for a switch-on. Fix: follow it for a read too, or write it down.
+
+**HOUSE-R305 (minor, wording).** "Lock everything": "this may disarm 1 alarm and may open 1 door". "Close all covers": "this may
+unlock 1 lock and may disarm 1 alarm". Neither service touches these devices. In a room switched on with an alarm, a garage door, a camera
+and a siren: "this may disarm 1 alarm and reaches 3 more security devices"; the garage door that really opens is only on the phone. Fix:
+for a service of one kind of device, tell that kind alone; put what is sure before what is only possible.
+
+**HOUSE-R306 (minor, tests).** The new test file caught 11 of 20 planted faults, at least one for each of the five fixes; the other house and wording tests
+caught one more. Missed: an old device list used for the reach; the list's own devices left out of "everything", a floor or a label; a
+device whose room nobody knows left out; one device listed twice on the phone; two devices of one name not told apart in the new
+sentence; the last, shortest form longer than allowed; an own tool written in full under another server, in-process; a scene's effect said
+as sure (this one changes nothing one can see). The code is right in all of them today.
+
+**HOUSE-R307 (nit, records).** The start of the app ends with one deliberate full clean-up of memory on the main loop (older than this stage). The earlier
+figures come from a test start that leaves this step out. See M2.
+
+**HOUSE-R308 (nit, records).** `{"timers": {"timers__set_timer": "never"}}`, the fifth case of the second re-checker's own script, is accepted and the
+timer runs with no question. The open point "a misspelt tool of an outside server cannot be known" covers it, but this one could be known.
+
+### The old findings, one by one
+
+| Finding | Result |
+|---|---|
+| R201 | closed as it was written: in the finder's 5,544 questions every device was named first, except where the call does the safe thing or the list alone cannot know what a plug feeds. What the fix opened is HOUSE-R301 |
+| R202 | closed: 1,000 ids take 2 to 4 ms |
+| R203 | closed: record and test |
+| R204 | closed but for HOUSE-R308 |
+| R205 | closed |
+
+### Other checks
+
+- Nothing configured: 700 fresh plain calls, 1,400 decisions, the same as at 50ade95.
+- 115 fresh spoken and typed answers, 920 tries on a room, everything, a scene and two locks: none approved. A forget was approved 64 of
+  230 times.
+- The finders' own scripts for R201, R202, R203 and R204 were run again on the new code: results in the table above.
+
+### Test runs
+
+Whole brain suite on the copy, the set-up tests of the same commit in it, without the unseen sets: 3,521 passed, 1 failed in 1,623 s. The
+failed one (`test_c_virtual_controller_uses_the_firmware_sit_margin`) reads a firmware file that my copy did not hold; with the
+firmware beside it, it passed. The three known speed tests did not miss. No earlier test was changed in this round. The spec and the limits
+file are unchanged.
