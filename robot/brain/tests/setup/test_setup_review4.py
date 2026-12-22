@@ -190,6 +190,8 @@ class Memory:
 def newcomer(gate, i, peer=None):
     s = Sock()
     s.ok = gate.admit(s, (peer or f"10.0.{i // 200}.{i % 200}", 1000 + i), ("192.168.1.50", 443))
+    if s.ok:
+        gate.handshaken((peer or f"10.0.{i // 200}.{i % 200}", 1000 + i), ("192.168.1.50", 443))     # S1A-R401
     return s
 
 

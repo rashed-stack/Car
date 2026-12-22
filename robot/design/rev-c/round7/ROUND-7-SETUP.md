@@ -683,3 +683,149 @@ Tests: `test_h7_06_*` (8 camera names and 12 honest ones added; `Netatmo`, expec
 it is marked "also plugs") and
 `test_n20_every_name_of_the_one_list_is_marked_and_a_players_names_are_judged_as_before`. Nine planted faults, both ways:
 9 caught. Whole brain suite: 3,374 passed, 0 failed in 1,614 s (20 cases more), no speed test missed.
+
+## Set-up core: fix round 5
+
+Written 2026-12-22 by the SETUP lane, after re-check 4 ("Set-up core: re-check 4" in `CHECK-SETUP-7.md`: 1 major, 1
+minor) and the lead's decision N19. The fault was first repeated with the re-checker's own attacks on the code as it was.
+Built and tested on a private copy of `robot/brain` from commit `e8abedf`; only `risha_setup` and `tests/setup` changed, so
+the whole brain suite was not run again. MB here is 1,048,576 bytes, as in the unit's `MemoryMax=128M`.
+
+### What was found
+
+- **What held the memory.** Not garbage: a connection that was closed or cut off early leaves nothing. asyncio takes the
+  whole waiting queue (up to 2,048) in one go and starts TLS for every connection, also for those the gate has already
+  hung up on and those the visitor has already left. Before one batch was done the next was taken, so thousands of
+  unfinished connections were alive at once.
+- **A small leftover besides.** After a reset or a failed handshake, asyncio's transport and its own method hold each
+  other until a garbage collection.
+- **Half-open handshakes were worse than the 102 MB of S1A-R402**: 147 MB here, and one kill under the supervisor.
+
+### What changed, finding by finding
+
+| Finding | State | What was done | Test that fails without it |
+|---|---|---|---|
+| S1A-R401 (major) connections that end before the handshake drive the program past its limit | fixed for every attack tried; one written limit | `gate.py`, for each port: a connection its visitor has left is closed before anything is built; at most 48 unfinished handshakes, the oldest goes first (before it, one of an address with more than 6); 4 s for a handshake; no more are accepted while 32 that were hung up on have not ended. For both ports: memory given back after every 500 accepted connections from 68 MB on; at most 100 newcomers a second from 78 MB on. The leftover above is freed at the close. `server.py` tells the gate when a handshake is done | `test_setup_review5.py`, 12 tests |
+| S1A-R402 (minor) the design's figures were not the worst case | fixed | Design 1.7 has the figures below, for every path, and says what they do not hold; 2.9 item 0 has the new limits | |
+
+### Before (the old code, 40 s each)
+
+"Memory" is the highest the program ever reached when nothing stopped it (VmHWM); "kills" is a second run under the
+re-checker's supervisor, which kills at 128 MB.
+
+| Attack, addresses | Memory, MB | Kills | Unlock gone after |
+|---|---|---|---|
+| connect and close, 150 | 224.7 | 34 | 1.1 s |
+| connect and close, 250 | 232.6 | 37 | 4.2 s |
+| handshake broken off, 150 | 210.5 | 0 (125.6 MB) | kept |
+| handshake broken off, 250 | 128.3 | 3 | 17.9 s |
+| half-open handshakes, 150 | 146.8 | 0 (123.0 MB) | kept |
+| half-open handshakes, 250 | 145.7 | 1 | 1.1 s |
+| half-open, opened again when cut, 150 | 135.5 | 4 | 4.4 s |
+| 16 kB first record never whole, 150 | 236.5 | 1 | 2.1 s |
+| whole first message then cut, 150 | 102.7 | 0 | kept |
+| whole first message then held, 150 | 105.1 | 0 | kept |
+| the first two, from one address | 49.3 | 0 | kept |
+
+### After: the whole matrix
+
+Each line is one run of the real program (`--fake`, loopback; 48 MB at rest) under that supervisor, with a paired and
+unlocked owner asking all the time. On the connection the owner already had, every request was answered in every run.
+
+| Attack, addresses | New connections a second | Seconds | VmHWM, MB | Kills | Unlock | Owner's new connections answered |
+|---|---|---|---|---|---|---|
+| connect and close, 1, re-check's rate | 7,935 | 120 | 49.2 | 0 | kept | 385 of 385 |
+| connect and close, 1, as fast as it goes | 27,500 | 120 | 49.4 | 0 | kept | 354 of 354 |
+| handshake broken off, 1, re-check's rate | 327 | 120 | 49.6 | 0 | kept | 385 of 385 |
+| handshake broken off, 1, as fast as it goes | 654 | 120 | 49.7 | 0 | kept | 385 of 385 |
+| half-open handshakes, 1, re-check's | held | 120 | 49.4 | 0 | kept | 385 of 385 |
+| half-open handshakes, 1, opened again when cut, twice as many | 421 | 120 | 49.5 | 0 | kept | 385 of 385 |
+| whole first message then cut, 1 | 1,793 | 120 | 49.7 | 0 | kept | 382 of 382 |
+| whole first message then held, 1 | 2,984 | 120 | 49.8 | 0 | kept | 385 of 385 |
+| connect and close, 150, re-check's rate | 7,933 | 120 | 53.7 | 0 | kept | 380 of 382 |
+| connect and close, 150, as fast as it goes (2) | 24,526 | 120 | 54.0 | 0 | kept | 138 of 330 |
+| handshake broken off, 150, re-check's rate | 5,847 | 120 | 54.8 | 0 | kept | 16 of 352 |
+| handshake broken off, 150, as fast as it goes (2) | 7,190 | 120 | 54.7 | 0 | kept | 7 of 266 |
+| half-open handshakes, 150, re-check's | 15 | 120 | 53.6 | 0 | kept | 385 of 385 |
+| half-open handshakes, 150, opened again when cut, twice as many | 5,601 | 120 | 53.5 | 0 | kept | 4 of 117 |
+| whole first message then cut, 150 | 3,323 | 120 | 54.7 | 0 | kept | 38 of 247 |
+| whole first message then held, 150 | 1,811 | 120 | 54.6 | 0 | kept | 6 of 43 |
+| connect and close, 250, re-check's rate | 7,927 | 120 | 53.7 | 0 | kept | 382 of 384 |
+| connect and close, 250, as fast as it goes | 12,855 | 120 | 54.0 | 0 | kept | 273 of 337 |
+| handshake broken off, 250, re-check's rate | 5,843 | 120 | 54.8 | 0 | kept | 17 of 349 |
+| handshake broken off, 250, as fast as it goes | 5,679 | 120 | 54.8 | 0 | kept | 30 of 306 |
+| half-open handshakes, 250, re-check's | 25 | 120 | 53.6 | 0 | kept | 383 of 384 |
+| half-open handshakes, 250, opened again when cut, twice as many (2) | 4,552 | 120 | 53.6 | 0 | kept | 3 of 82 |
+| whole first message then cut, 250 | 3,019 | 120 | 54.6 | 0 | kept | 12 of 149 |
+| whole first message then held, 250 | 1,581 | 120 | 54.7 | 0 | kept | 5 of 37 |
+| connect and reset, 1 | 32,830 | 120 | 49.4 | 0 | kept | 365 of 365 |
+| handshake reset, 1 | 1,309 | 120 | 49.7 | 0 | kept | 385 of 385 |
+| 16 kB first record never whole, 250 | 4,538 | 120 | 55.7 | 0 | kept | 3 of 63 |
+| port 80 connect and reset, 250 | 13,777 | 120 | 50.2 | 0 | kept | 348 of 348 |
+| port 80 half a request, 250 | 5,588 | 120 | 50.5 | 0 | kept | 326 of 326 |
+| round 4: 600/s cut answers, 250 | 600 | 120 | 53.5 | 0 | kept | 372 of 372 |
+| round 4: small 1x12 | 317 | 120 | 51.5 | 0 | kept | 382 of 382 |
+| round 4: nested 6x12 (2) | 222 | 120 | 66.0 | 0 | kept | 376 of 376 |
+| round 4: held bodies, both ports (2) | held | 120 | 76.6 | 0 | kept | 361 of 361 |
+| round 4: unread answers, both ports (2) | held | 120 | 68.4 | 0 | kept | 168 of 168 |
+| round 4: TLS 1.2 without tickets | 1,400 | 120 | 49.6 | 0 | kept | 385 of 385 |
+| re-check: midcut 150 | 285 | 120 | 54.8 | 0 | kept | 375 of 375 |
+| re-check: combo (2) | mixed | 120 | 65.9 | 0 | kept | 105 of 303 |
+| EVERYTHING AT ONCE, together (2) | mixed | 120 | 67.2 | 0 | kept | 31 of 101 |
+| EVERYTHING AT ONCE, places held first (2) | mixed | 120 | 77.2 | 0 | kept | 81 of 151 |
+| EVERYTHING AT ONCE, unread answers first (2) | mixed | 120 | 66.7 | 0 | kept | 50 of 76 |
+
+How to read it:
+
+- **Which code.** The first pass of the matrix found a step back: with held bodies the owner got only 67 of 382 new
+  connections, because the attacker used up the 100 newcomers a second, which then began at 68 MB. They now begin at 78 MB.
+  Lines marked (2) ran again on the final code: all that had passed 60 MB, and three others. The other lines are from the first pass; none
+  of them came above 56 MB, and below 68 MB the two versions do the same. The highest figure of the first pass was 77.1 MB.
+- **Rates.** "Re-check's rate" is 8,000 a second for connect and close and 5,900 for broken-off handshakes; the other
+  lines went as fast as attackers and program could. Twice the rate was reached for connect and close (24,526 and more; 12,855
+  from 250 addresses), NOT for broken-off handshakes: the program itself takes no more than 5,700 to 8,900 a second, and one address
+  can hold only 12 at a time.
+- **Shared machine.** Other test runs shared the computer during the matrix. That can lower the rates and the owner's
+  answers; it does not lower what VmHWM shows.
+- **Ports.** The attackers used source ports 10000 to 29999 of 127.0.0.20 to 127.0.0.219, 127.0.1.10 to 127.0.1.209 and
+  127.0.2.10 to 127.0.2.59, the owner those of 127.0.3.x. My earlier runs that day, the before figures included, took ports
+  from the machine's common range (32768 to 60999) and made 107 tests of another lane fail; they were stopped.
+  The short check with silent connections below (127.1.0.x) still used the common range.
+
+Besides the matrix:
+
+| What | Result |
+|---|---|
+| Silent connections from 128 addresses, 25 to 1,353 new ones a second; the owner opens 4 at once | 80 of 80 answered at each of the six rates (round 4: 0 to 2 of 80 at 1,400) |
+| Held bodies, two tries of 60 s on the final code | 76.1 and 79.1 MB; 367 of 368 of the owner's new connections answered |
+| The kernel's own limit of 128 MB, 60 s each: connect and close, broken-off handshakes, 16 kB records, held bodies | alive, the limit never touched. VmHWM 53.7, 54.5, 55.4 and 79.7 MB, **the highest figure of the round** |
+
+In the first try under the kernel's limit the program was not there when the owner's phone was to be paired, before any
+attack. Its log was lost with the next start. The kernel reports no kill of it; the likely cause is that another program had
+its port at that moment. Two repeats ran clean.
+
+### Results of the end checks (final code)
+
+| What | Result |
+|---|---|
+| `tests/setup` | 497 passed, 0 failed in 403 s (485 earlier + 12 new) |
+| Planted faults | 162 plants (151 earlier, 11 new): 162 caught, 0 baseline failures |
+| Browser check (Chromium) | 12 of 12 passed |
+| 200 honest requests, middle of 20 runs, before and after | a new connection each: 565 and 557 ms; all on one: 154 and 153 ms |
+| The tests of rounds 2 to 5 and of the server with uvicorn 0.55.0 (the robot's), before the last change of two numbers | 197 passed |
+
+One helper of `test_setup_review4.py` now tells the gate that its made-up connections are through their handshake.
+`test_s1ar301_a_held_connection_takes_little` (round 4) failed once while a flood of mine ran beside it, and passed in every other run.
+
+### What this means for the robot
+
+A device in the house can no longer get the set-up program restarted with any attack tried here, so the owner's unlock
+and a pairing in progress are not lost that way. Cost: USD 0.
+
+### Left open
+
+- Design 1.7, a written limit: a device with 150 or more addresses that starts thousands of handshakes a second still
+  keeps most of a paired phone's NEW connections out while it goes on (3 to 15 of 100 answered). The connection the phone
+  already has keeps working.
+- Needs the robot: the size at rest there, and the kernel's own buffers for connections, also for those waiting in the
+  system's queue. The unit's limit counts them; the figures here do not.

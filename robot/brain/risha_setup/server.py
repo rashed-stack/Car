@@ -35,6 +35,9 @@ class PageProtocol(H11Protocol):
         else:
             transport.max_size = C.CONN_BUFFER       # read at most so much at a time
         transport.set_write_buffer_limits(C.CONN_BUFFER)
+        gate = getattr(self.config, "gate", None)
+        if gate is not None:
+            gate.handshaken(self.client, self.server)
 
     def connection_lost(self, exc) -> None:
         super().connection_lost(exc)
@@ -93,7 +96,7 @@ class GatedServer(uvicorn.Server):
 
     def __init__(self, config, gate: ConnectionGate):
         super().__init__(config)
-        self.gate = gate
+        self.gate = config.gate = gate               # PageProtocol tells it when a handshake is done (S1A-R401)
 
     async def serve(self, sockets=None) -> None:
         if sockets is None:

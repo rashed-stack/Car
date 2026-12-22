@@ -298,10 +298,11 @@ DS08, DS15, DS04):
   the 128 places again and again. Corrected 2026-12-22 (S1A-R205; this said "a newcomer always gets in"): a newcomer
   is let in, but may be dropped again before it is answered, and that includes a NEW connection of the owner's own
   page, because a browser that opens several at once holds the most. The gate closes connections older than 2 s
-  first. Measured with silent connections from 128 addresses and an owner opening 4 connections at once: all 80 of 80
-  answered at 25 and at 50 new connections a second; from 75 a second on every place is taken by a connection younger
-  than 2 s, the protection no longer helps, and 26 to 47 of 80 were answered at 75 to 100 a second, 16 to 20 at 400 and
-  0 to 2 at 1,400 (measured again 2026-12-22 after S1A-R301). A connection that already carried a paired phone's session is never dropped for a newcomer and kept working
+  first. Since S1A-R401 connections still in their handshake have only 48 of the places, so silent ones no longer push
+  out who is through: with silent connections from 128 addresses and an owner opening 4 at once, all 80 of 80 were
+  answered at every rate measured, 25 to 1,353 new connections a second (before, 0 to 2 at 1,400). What is left is a
+  device that opens thousands a second and starts a handshake on each: the figures are in "The memory a visitor can
+  take" below. A connection that already carried a paired phone's session is never dropped for a newcomer and kept working
   at every rate. The robot's processor is kept busy with TLS meanwhile.
   Nothing is lost and no check is skipped; the audit names the addresses (16 a minute). The owner finds and removes
   the device, as with "Pairing kept closed".
@@ -321,19 +322,29 @@ DS08, DS15, DS04):
   closed".
 - **The memory a visitor can take** (added 2026-12-22, S1A-R301). Before, one unpaired device that opened and cut
   connections quickly drove setupd from 48 MB to about 800 MB in 25 s; its unit allows 128 MB, so the robot would have
-  restarted it again and again, and the owner's unlock and any pairing in progress were lost each time. Closed: a
-  finished connection leaves nothing, and a held one can take little (2.9 item 0). Measured on a computer with the real
-  program (--fake), 120 s each: connections cut after the first bytes of the answer, 20 to 600 new ones a second, from
-  one address and from 250: 49 to 63 MB at the highest moment, no restart, the owner's unlock kept, 1,843 of the
-  owner's 1,844 new connections answered. Connections held in the most costly ways found, all 128 places of both ports
-  taken: at most 81 MB, 84 MB when one such attack followed another, the owner answered every time.
-  What is left: all of these at once (600 a second from 250 addresses, all places of both ports held, TLS 1.2 besides)
-  came to 95.7 MB, the memory guard at work. That is under the 128 MB, and nothing was restarted or lost, but the
-  owner's NEW connections were then mostly refused (11 of 327 answered; without the guard 48 of 129, at 95.1 MB). So a
-  device that takes many addresses can still keep a paired phone from opening NEW connections for as long as it keeps
-  on. A connection the phone already has is never closed for it, by the gate or by the guard. The memory on the robot
-  itself, whose processor and memory pages differ, and the kernel's own buffers for connections (not in these figures)
-  need the robot.
+  restarted it again and again, and the owner's unlock and any pairing in progress were lost each time. Closed for
+  finished and held connections in fix round 4. Corrected 2026-12-22 (S1A-R401, S1A-R402): this said that a flood ends
+  in no restart, with 95.7 MB as the most. That was untrue for connections that end BEFORE the secure handshake is done
+  (connect and close; a handshake broken off or left half open), from about 150 addresses: up to 237 MB, killed up to
+  37 times in 40 s under a supervisor that kills at 128 MB, the unlock gone after 1 to 18 s. Now the gate limits them
+  before any handshake work (2.9 item 0). Measured on a computer with the real program (--fake), 120 s for each attack,
+  as the highest memory the process ever reached (VmHWM; 48 MB at rest):
+  - connections that end before the handshake, from 1, 150 and 250 addresses, on both ports, up to 32,800 a second:
+    at most 55.7 MB;
+  - finished connections, cut or held in the most costly ways found, all places of both ports taken: at most 77.1 MB;
+  - everything at once: 66.7 to 77.2 MB. The highest figure of any run, a shorter one of 60 s
+    with held connections, was 79.7 MB.
+  In none of these runs did the supervisor kill the program, and the owner's unlock was kept in all of them.
+  These are figures of what was tried, not a proof for every attack; the memory guard stands behind them from 84 MB on.
+  What is left, a written limit: a device that takes many addresses (150 or 250) can still keep a paired phone from
+  opening NEW connections for as long as it keeps on. Of the owner's new connections were answered: connect and close,
+  nearly all at 7,900 a second and 49 of 310 to 273 of 337 at 12,900 to 26,800; handshakes broken off or opened again
+  and again at 1,600 to 8,900 a second, 3 to 15 of 100 (7 of 266 to 38 of 247 in the single runs); everything at once,
+  31 of 101 to 50 of 76. From one address nearly all were answered at every rate. A connection the phone already has
+  is never closed for a newcomer, by the gate or by the guard, and answered every request in every run.
+  Not in these figures, and to be measured on the robot: its size at rest (its processor and memory pages differ) and
+  the kernel's own buffers for connections, also for those that wait in the system's queue (up to 2,048 a port) until
+  the gate takes them; the unit's limit counts them too.
 - **A clock that is wrong when setupd starts** (added 2026-12-22, S1A-R204). While setupd runs, a wrong wall clock
   erases nothing (2.12). At a start there is nothing to measure the wall clock against: if it stands more than the
   retention days ahead at that moment (a bad real-time clock, or a forged network time that the clock kept over a
@@ -734,6 +745,15 @@ or port takes a picture, a voice sample or a fingerprint reading.
    gives back what it can (at most once a second), keeps 16 connections a port, and those of paired phones always, until
    10 s after, and lets in one newcomer a second, so that memory that stays high shuts nobody out for good. It looks at
    every new connection and once a second. Tests: `test_setup_review4.py::test_s1ar301_*`.
+   **Before the handshake** (added 2026-12-22, S1A-R401). asyncio takes every waiting connection in one go and starts TLS
+   for each, also for those the gate has already hung up on; thousands were alive at once. Now, for each port: a
+   connection the other side has already left is closed before anything is built for it; at most 48 are in their
+   handshake, and for one more the oldest goes, first one of an address that holds more than a browser's 6; a handshake
+   not done after 4 s is ended (looked at once a second); while 32 of those hung up on have not ended yet, no more are
+   accepted (they wait in the system's queue). For both ports together: from 68 MB on memory is given back after every
+   500 accepted connections, whatever the clock says, and from 78 MB on at most 100 newcomers a second are taken.
+   `server.PageProtocol` tells the gate when a handshake is done. A failed handshake no longer leaves asyncio's
+   transport holding itself until a garbage collection. Tests: `test_setup_review5.py::test_s1ar401_*`.
 1. **Peer address** (`checks.peer_ok`): `ipaddress.ip_address(scope["client"][0])`, an IPv4-mapped IPv6 address
    unwrapped; allowed: IPv4 `10/8`, `172.16/12`, `192.168/16`, `127/8`, `169.254/16`; IPv6 `::1`, `fe80::/10`,
    `fc00::/7`. Everything else, `100.64/10` and every global IPv6 address included, is refused with 403 and an audit
@@ -1946,3 +1966,13 @@ and an older sentence differ, this section holds.
   can keep; the store of TLS sessions; the memory guard.
 - 4.3 item 10 (S1A-R301): the size at rest is to be measured on the robot.
 - S1A-R302: three parts of fix round 3 got the tests they lacked; no behaviour changed.
+
+## Corrections after re-check 4 of the set-up core (2026-12-22)
+
+The findings are S1A-R401 and S1A-R402 in `CHECK-SETUP-7.md`; the tests are `test_setup_review5.py`. Where this section
+and an older sentence differ, this section holds.
+
+- 1.7 (S1A-R401, S1A-R402): the memory point claimed a bound that connections ending before their handshake broke; it now
+  has the true highest figures of every path and says what they do not hold (the robot, the kernel's own buffers). The
+  figures for many silent connections are new too.
+- 2.9 item 0 (S1A-R401): the limits before the handshake.
