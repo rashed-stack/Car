@@ -268,8 +268,8 @@ DS08, DS15, DS04):
   page, because a browser that opens several at once holds the most. The gate closes connections older than 2 s
   first. Measured with silent connections from 128 addresses and an owner opening 4 connections at once: all 80 of 80
   answered at 25 and at 50 new connections a second; from 75 a second on every place is taken by a connection younger
-  than 2 s, the protection no longer helps, and 26 to 39 of 80 were answered at 75 to 100 a second, 17 at 400 and 2 at
-  1,400. A connection that already carried a paired phone's session is never dropped for a newcomer and kept working
+  than 2 s, the protection no longer helps, and 26 to 47 of 80 were answered at 75 to 100 a second, 16 to 20 at 400 and
+  0 to 2 at 1,400 (measured again 2026-12-22 after S1A-R301). A connection that already carried a paired phone's session is never dropped for a newcomer and kept working
   at every rate. The robot's processor is kept busy with TLS meanwhile.
   Nothing is lost and no check is skipped; the audit names the addresses (16 a minute). The owner finds and removes
   the device, as with "Pairing kept closed".
@@ -279,11 +279,29 @@ DS08, DS15, DS04):
   its connection. What is left: 24 connections from 6 addresses that leave their answers unread, or read them slowly,
   and are opened again each time, hold the 24 slots of unpaired visitors most of the time (measured over 60 s: 40 of 60
   new visits refused, the paired phone answered 60 of 60 times). This is accepted, because
-  it gains the device nothing else: it cannot pair, unlock, read anything, change a record or keep a paired phone out
-  (8 slots are kept for paired phones), and the robot's crown, voice and safety do not depend on the page. Closing it
+  it gains the device nothing else: it cannot pair, unlock, read anything or change a record, and it does not take the
+  paired phone's places (8 slots are kept for paired phones; the phone was answered 60 of 60 times). Corrected
+  2026-12-22 (S1A-R301): this said that such a device cannot "keep a paired phone out". That was untrue, because of the
+  memory (next point), and from many addresses it is still not wholly true for the phone's NEW connections (the point
+  above). And the robot's crown, voice and safety do not depend on the page. Closing it
   would take a judgement of who is honest among devices that all look alike before they are paired. The audit names the
   addresses (`answer_unread`, `body_slow`, `slots`); the owner finds and removes the device, as with "Pairing kept
   closed".
+- **The memory a visitor can take** (added 2026-12-22, S1A-R301). Before, one unpaired device that opened and cut
+  connections quickly drove setupd from 48 MB to about 800 MB in 25 s; its unit allows 128 MB, so the robot would have
+  restarted it again and again, and the owner's unlock and any pairing in progress were lost each time. Closed: a
+  finished connection leaves nothing, and a held one can take little (2.9 item 0). Measured on a computer with the real
+  program (--fake), 120 s each: connections cut after the first bytes of the answer, 20 to 600 new ones a second, from
+  one address and from 250: 49 to 63 MB at the highest moment, no restart, the owner's unlock kept, 1,843 of the
+  owner's 1,844 new connections answered. Connections held in the most costly ways found, all 128 places of both ports
+  taken: at most 81 MB, 84 MB when one such attack followed another, the owner answered every time.
+  What is left: all of these at once (600 a second from 250 addresses, all places of both ports held, TLS 1.2 besides)
+  came to 95.7 MB, the memory guard at work. That is under the 128 MB, and nothing was restarted or lost, but the
+  owner's NEW connections were then mostly refused (11 of 327 answered; without the guard 48 of 129, at 95.1 MB). So a
+  device that takes many addresses can still keep a paired phone from opening NEW connections for as long as it keeps
+  on. A connection the phone already has is never closed for it, by the gate or by the guard. The memory on the robot
+  itself, whose processor and memory pages differ, and the kernel's own buffers for connections (not in these figures)
+  need the robot.
 - **A clock that is wrong when setupd starts** (added 2026-12-22, S1A-R204). While setupd runs, a wrong wall clock
   erases nothing (2.12). At a start there is nothing to measure the wall clock against: if it stands more than the
   retention days ahead at that moment (a bad real-time clock, or a forged network time that the clock kept over a
@@ -675,6 +693,14 @@ or port takes a picture, a voice sample or a fingerprint reading.
    `connections`), and the server's own log takes at most 5 lines of one text a minute, the rest counted (the lines
    of asyncio too: S1A-R201). Tests: `test_setup_review2.py::test_s1ar109_*`,
    `test_setup_review3.py::test_s1ar201_*`, `::test_s1ar205_*`.
+   **Memory** (added 2026-12-22, S1A-R301). `server.py` uses its own small protocol class in place of `http="h11"`: it
+   stops uvicorn's keep-alive timer when a connection is cut (the timer held each cut connection for 5 s, and after
+   that the two held each other), and it lets a connection keep 8 kB each way at a time instead of asyncio's 256 kB in
+   and 512 kB out. The TLS context is made anew when it holds 256 sessions of TLS 1.2 (OpenSSL keeps up to 20,480 for
+   2 hours). The last wall is `gate.MemoryGuard`: from 84 MB of resident memory on, whatever the cause, the program
+   gives back what it can (at most once a second), keeps 16 connections a port, and those of paired phones always, until
+   10 s after, and lets in one newcomer a second, so that memory that stays high shuts nobody out for good. It looks at
+   every new connection and once a second. Tests: `test_setup_review4.py::test_s1ar301_*`.
 1. **Peer address** (`checks.peer_ok`): `ipaddress.ip_address(scope["client"][0])`, an IPv4-mapped IPv6 address
    unwrapped; allowed: IPv4 `10/8`, `172.16/12`, `192.168/16`, `127/8`, `169.254/16`; IPv6 `::1`, `fe80::/10`,
    `fc00::/7`. Everything else, `100.64/10` and every global IPv6 address included, is refused with 403 and an audit
@@ -1385,7 +1411,9 @@ Each part below: its routes (FRESH unless said), its files, its tests, what need
    Needs the robot (the radio, NetworkManager, the card).
 10. **The unit files and permission rules (N-02)**, `brain/deploy/`: `risha-mind.service` (User=risha),
     `risha-setup.service` (User=setup, `Type=notify`, `Before=systemd-timesyncd.service time-sync.target` (DS04,
-    1.6), `MemoryMax=128M` (DS07: setupd can never take the brain's memory), `AmbientCapabilities=CAP_NET_BIND_SERVICE`,
+    1.6), `MemoryMax=128M` (DS07: setupd can never take the brain's memory; setupd itself stays under it, 2.9 item 0 and
+    1.7; its size at rest, 48 MB on a computer, is to be measured on the robot, and `MEMORY_FULL` looked at again if it
+    is much larger there), `AmbientCapabilities=CAP_NET_BIND_SERVICE`,
     `NoNewPrivileges=yes`, `ProtectSystem=strict`, `ReadWritePaths=/var/lib/risha/setup /var/lib/risha/policy
     /var/lib/risha/keys`, `ProtectHome=yes`), `risha-mcp@.service` (User=mcp, `InaccessiblePaths=/var/lib/risha/keys
     /var/lib/risha/state /var/lib/risha/memory /var/lib/risha/policy /var/lib/risha/setup`, `ProtectHome=yes`,
@@ -1866,3 +1894,16 @@ and an older sentence differ, this section holds.
 - 2.12 (S1A-R204): a wall clock that jumped erases no line while setupd runs; new kind `tidy_skipped` in
   `setup/audit.jsonl`. The tidy at start is a written limit in 1.7.
 - S1A-R206: four parts of the earlier fixes got the tests they lacked; no behaviour changed.
+
+## Corrections after re-check 3 of stage S1, part A (2026-12-22)
+
+The findings are S1A-R301 and S1A-R302 in `CHECK-SETUP-7.md`; the tests are `test_setup_review4.py`. Where this section
+and an older sentence differ, this section holds.
+
+- 1.7 (S1A-R301): the sentence that a device in the house cannot "keep a paired phone out" was untrue and is corrected;
+  a new point says what the memory does under a flood, with the figures, and what a device with many addresses can
+  still do to a paired phone's new connections.
+- 2.5 and 2.9 item 0 (S1A-R301): `http` is setupd's own protocol class, not `"h11"`; the limits of what a connection
+  can keep; the store of TLS sessions; the memory guard.
+- 4.3 item 10 (S1A-R301): the size at rest is to be measured on the robot.
+- S1A-R302: three parts of fix round 3 got the tests they lacked; no behaviour changed.

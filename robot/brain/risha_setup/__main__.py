@@ -14,6 +14,7 @@ from pathlib import Path
 from . import config as C
 from .clock import SystemClock
 from .core import SetupCore
+from .gate import MemoryGuard
 from .link import MindLink
 from .ports import robot_ports
 from .server import servers
@@ -47,7 +48,7 @@ async def run(args):
                     peer_uid=cfg.mind_uid)
     core.link = link
     await link.start()
-    srvs = servers(core, hosts=[args.host] if args.fake else None)
+    srvs = servers(core, hosts=[args.host] if args.fake else None, memory=MemoryGuard(clock))
     stop = asyncio.Event()
     loop = asyncio.get_running_loop()
     for sig in (signal.SIGTERM, signal.SIGINT):

@@ -430,3 +430,76 @@ device that is not in the table asks for the phone too.
 - When a file is refused, its "never" rows and money servers go too: those tools are then asked, not denied. The
   brain's own money rules still stand in front.
 - The `[house]` line the model sees is unchanged: no measured case asked for more.
+
+## Set-up core: fix round 4
+
+Written 2026-12-22 by the SETUP lane, after re-check 3 of the core ("Re-check 3 of stage S1, part A" in
+`CHECK-SETUP-7.md`: 0 major, 1 minor, 1 nit) and the lead's decision N18. The fault was first repeated with the
+re-checker's own scripts on the code as it was. Built and tested on a private copy of commit `b69018b`; nothing under
+`brain/risha_brain` was touched, and nothing about limits, speeds, the drive or the safety controller. MB here is
+1,048,576 bytes, as in the unit's `MemoryMax=128M`.
+
+### What was found
+
+- **The cause of S1A-R301 is not quite the one the re-check named.** When a visitor cuts its connection, uvicorn does not
+  stop its keep-alive timer. The timer holds the connection, with asyncio's 256 kB TLS buffer, for 5 s more; that is why
+  a garbage collection each second still left 520 MB. After the 5 s the connection and its timer hold each other until
+  a full garbage collection. A connection that ends in order leaves nothing. uvicorn 0.55.0, which the robot's lock file
+  pins, has the same code (0.54.0 is installed here).
+- **Three more ways to the same end, found while measuring.** With the cause fixed, connections that are only HELD still
+  took 95 to 118 MB when all 128 places were full, and 231 MB when they sent requests without end and read no answer.
+  Port 80 has its own 128 places and adds to it. OpenSSL keeps up to 20,480 sessions of TLS 1.2 visitors: 24 MB more.
+
+### What changed, finding by finding
+
+| Finding | State | What was done | Test that fails without it |
+|---|---|---|---|
+| S1A-R301 (minor) one device drives the program past its memory limit | fixed for the attack found; one written limit | `server.py`: the timer is stopped when a connection is lost; a connection keeps 8 kB each way at a time; the TLS context is made anew at 256 kept sessions. `gate.py`: a memory guard from 84 MB on, whatever the cause (gives memory back, keeps 16 connections a port and every paired phone's, lets in one newcomer a second). Design 1.7, 2.5, 2.9 and 4.3 corrected | `test_s1ar301_*` (11) |
+| S1A-R302 (nit) three parts without a test | fixed | One test each: the 10 s are for the whole answer; a sign over the Persian yeh does not end the word; an alef beside a Latin letter is an "l" | `test_s1ar302_*` (3) |
+
+### Measured before and after (the real program with `--fake`, on loopback; 48 MB at rest)
+
+| What | Before | After |
+|---|---|---|
+| 600 connections cut after the first bytes, 50 a second (`v_rate.py partget`) | 197 MB | 48 MB |
+| One address, 12 at a time, as fast as it goes (`v_mem.py small 1x12`) | 812 MB in 25 s | 51 MB over 120 s (283 a second) |
+| Six addresses, 12 each (`v_mem.py`) | 1,158 MB in 25 s | 66 MB over 120 s |
+| New connections offered at 20, 155, 300 and 600 a second for 120 s, one address (`v_flood.py`) | not run | highest moment 49, 51, 51, 51 MB (at 600: 497 a second answered) |
+| The same from 250 addresses | not run | 49, 51, 51, 63 MB (at 600: 599 answered) |
+| The owner during those eight floods | | 1,843 of 1,844 new connections answered; the unlock kept |
+| The re-checker's supervisor that kills at 128 MB (`v_kill.py`) | 132 a second for 40 s: killed 17 times, the unlock gone after 2.2 s | 154 and 284 a second for 120 s each: never killed, the unlock kept, every owner's request answered |
+| The kernel's own limit, 128 MB for what the program takes after its start | killed by the kernel | 60 s each of cut, held and unread connections: alive |
+| Held connections, all places of both ports, the costliest ways found (`v_hold.py`) | 231 MB with one port (cause fixed, buffers not) | 81 MB over 120 s; 84 MB when a second attack followed the first |
+| TLS 1.2 without tickets, 57,000 connections | 71 MB | 48 MB |
+| The guard alone, the fix of the cause taken out (120 s, three floods) | | 85 MB; with asyncio's own buffers too, that is the old fault itself: 90 MB |
+| **Everything at once**: 600 a second from 250 addresses, all places of both ports held, TLS 1.2 besides | not run | 95.7 MB. The unlock was kept, but 11 of 327 of the owner's NEW connections were answered. Without the guard 95.1 MB in 60 s and 48 of 129 answered |
+| 200 honest requests, a new connection each; best and middle of 20 runs | 518 and 547 ms | 475 and 546 ms |
+| 200 honest requests on one connection | 116 and 151 ms | 119 and 141 ms |
+
+### Results of the end checks
+
+| What | Result |
+|---|---|
+| New tests (`tests/setup/test_setup_review4.py`) | 14 passed; on the old code 11 of the 14 fail. The three of S1A-R302 test parts that already worked; the planted faults prove them |
+| `tests/setup` | 485 passed, 0 failed (471 earlier + 14 new) in 406 s |
+| Planted faults (each alone in its own copy) | 151 plants (131 earlier, 20 new): 151 caught, 0 baseline failures. One earlier plant was fitted to the changed line; its fault is the same |
+| Browser check (Chromium) | 12 of 12 passed |
+| Whole brain suite (private copy of `b69018b` with this round) | 3009 passed, 0 failed in 1560 s; no speed test missed. An earlier run had one failure, in one of the new tests: it had counted memory that it should not; the test now measures three times and takes the smallest |
+| The gate's figures of fix round 3 | hold: 80 of 80 at 25 and 50 a second from 128 addresses; the ranges above that are widened in design 1.7 |
+| The tests of this round, of fix round 3 and of the server with uvicorn 0.55.0 (the robot's) | 88 passed |
+
+### What this means for the robot
+
+A device in the house can no longer make the set-up program restart, so the owner's unlock and a pairing in progress are
+not lost that way. From one address it cannot keep a paired phone off the page. The page is as fast as before. Cost: USD 0.
+
+### Left open
+
+- Design 1.7, a written limit: a device that takes many addresses and uses every way at once can still keep a paired
+  phone from opening NEW connections while it keeps on. The guard makes that somewhat worse there (it starts at 84 MB
+  so that the memory stays under 96 MB; that flood passes 84 MB). A higher start would favour the phone and give up the
+  96 MB; tried with 88 MB, the same flood came to 97.5 MB. The lead's to weigh.
+- 95.7 MB is hardly under 96. For every flood at the asked rates the room is large; for everything at once the figure is
+  what was measured, not a promise.
+- The size at rest on the robot (its memory pages may be larger) and the kernel's own buffers for connections, which
+  are not in these figures, need the robot. If the program is much larger there, `MEMORY_FULL` must be set again.

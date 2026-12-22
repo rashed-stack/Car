@@ -12,11 +12,16 @@ One device that opened 32 connections and sent nothing used to lock everyone out
   paired phone's session is never closed for a newcomer.
 The table holds the connections themselves, not the client's address and port: the same client port can be connected
 to two addresses of the robot at once, and both count (S1A-R201). A request finds its connection by both ends.
+MemoryGuard is the last wall under the unit's 128 MB (S1A-R301): while the program's memory is full, whatever the
+cause, the gate lets in one newcomer a second and keeps few connections.
 Every refusal is audited through the throttle (`request_refused`, check `connections`), so it cannot fill a file.
 LogLimit keeps the server's own log short: at most LOG_LINES_MIN lines of one text a minute, the rest counted."""
 from __future__ import annotations
 
+import ctypes
+import gc
 import logging
+import os
 import socket
 
 from . import config as C
@@ -53,11 +58,64 @@ class _Entry:
         self.active, self.trusted = 0, False
 
 
+def resident() -> int:
+    """The resident memory of this program in bytes (0 where the system does not tell)."""
+    try:
+        with open("/proc/self/statm", "rb") as f:
+            return int(f.read().split()[1]) * os.sysconf("SC_PAGE_SIZE")
+    except (OSError, ValueError, IndexError):
+        return 0
+
+
+def give_back() -> None:
+    """Collect the garbage and give the freed memory back to the system (glibc keeps it otherwise)."""
+    gc.collect()
+    try:
+        ctypes.CDLL(None).malloc_trim(0)
+    except (OSError, AttributeError):                # not glibc
+        pass
+
+
+class MemoryGuard:
+    """Whether the program's memory is full, after giving back what it can (at most once a second: it takes time)."""
+
+    def __init__(self, clock, *, full=C.MEMORY_FULL, read=resident, free=give_back):
+        self.clock, self.limit, self.read, self.free = clock, full, read, free
+        self.freed_at = self.let_in_at = self.full_at = None
+
+    def _once_a_second(self, name) -> bool:
+        now, last = self.clock.mono(), getattr(self, name)
+        if last is not None and now - last < 1.0:
+            return False
+        setattr(self, name, now)
+        return True
+
+    def full(self) -> bool:
+        if self.read() < self.limit:
+            return False
+        if self._once_a_second("freed_at"):
+            self.free()
+            if self.read() < self.limit:
+                return False
+        self.full_at = self.clock.mono()
+        return True
+
+    def most(self, usual: int) -> int:
+        """How many connections the gate may hold: few while the memory is full and for a while after it."""
+        if self.full_at is None or self.clock.mono() - self.full_at >= C.MEMORY_CALM_S:
+            return usual
+        return min(usual, C.MEMORY_CONNECTIONS)
+
+    def lets_in(self) -> bool:
+        """One newcomer a second while it is full, so that memory that stays high shuts nobody out for good."""
+        return not self.full() or self._once_a_second("let_in_at")
+
+
 class ConnectionGate:
     def __init__(self, clock, *, most=C.CONNECTIONS_MAX, per_peer=C.CONN_PER_PEER, idle_s=C.CONN_IDLE_S,
-                 on_refused=None):
+                 on_refused=None, memory=None):
         self.clock, self.most, self.per_peer, self.idle_s = clock, most, per_peer, idle_s
-        self.on_refused = on_refused
+        self.on_refused, self.memory = on_refused, memory
         self.entries: dict = {}            # the connection itself -> _Entry
         self.refused = self.dropped = 0
 
@@ -65,11 +123,26 @@ class ConnectionGate:
     def _count(self, peer) -> int:
         return sum(1 for e in self.entries.values() if e.peer == peer)
 
+    def _most(self) -> int:
+        return self.most if self.memory is None else self.memory.most(self.most)
+
+    def _must_wait(self) -> bool:
+        """The memory is full: this newcomer is not let in, and only few connections are kept, now."""
+        if self.memory is None or self.memory.lets_in():
+            return False
+        self._shed()
+        return True
+
+    def _shed(self) -> None:
+        while len(self.entries) > self._most() and self._make_room():
+            pass
+
     def admit(self, conn, addr, local=None) -> bool:
         """`addr` is the client's end, `local` the robot's end of the connection."""
         client = (str(addr[0]), int(addr[1]))
         peer = client[0].removeprefix("::ffff:")
-        if self._count(peer) >= self.per_peer or (len(self.entries) >= self.most and not self._make_room()):
+        if self._count(peer) >= self.per_peer or self._must_wait() or (
+                len(self.entries) >= self._most() and not self._make_room()):
             self.refused += 1
             if self.on_refused:
                 self.on_refused(peer)
@@ -137,6 +210,8 @@ class ConnectionGate:
         for e in list(self.entries.values()):
             if e.active == 0 and now - e.since >= self.idle_s:
                 self._drop(e)
+        if self.memory is not None and self.memory.full():
+            self._shed()
 
     # ---- the listening socket
     def listen(self, host: str, port: int) -> socket.socket:
