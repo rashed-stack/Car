@@ -517,3 +517,128 @@ or given a wider limit. The three 5 ms tests and their files are unchanged since
 - No paid run, no native Arabic review (still owed), no fix.
 - The controller comparison and the whole `integration/run_all.sh` were not run again; the brief asks only for the brain
   and persona suites. The fixer's run is in `ROUND-7-MIND.md`.
+
+## Mind re-check 2 (2026-12-22, of fix round 2 only)
+
+Checked: commit 50ade95 ("after"), against 1f4f479 ("before round 7") and dbbd950 (before fix round 2), in private
+copies without the unseen sets. The checker took no part in the build, the reviews or the fixes. No paid run, no fix.
+The rules used are the lead's notes N8 to N15.
+
+**Verdict: ready after fixes.** 0 blocker, 0 major, 2 minor, 3 small points. Both major findings of re-check 1 are
+closed.
+
+### For the founder
+
+- A note that a background job writes can no longer reach a guest. I tried this in 150 runs with random timing and in
+  a set of planned cases (before, during and after the lock, two jobs, a restart). None leaked.
+- When a job picks devices in a way the robot cannot check, the phone now always shows the warning.
+- The robot no longer says "it can't be undone" about locking a door.
+- Two devices with one name no longer get the same question, in about 42,000 questions.
+- What may be done, and who must approve it, is exactly as before.
+
+Two rare gaps are left. If the owner locks the robot while it is still answering the owner, a note it writes in that
+answer can still reach the next guest. And with a very long room name, the robot can say words that are another
+device's name. Both fixes are a few lines of software and cost no hardware.
+
+### The six findings of re-check 1
+
+| Finding | Closed? | Finder's script again | My variation |
+|---|---|---|---|
+| M7-1R01 | yes, for background tasks | `rc_label.py`: not in the guest's prompt or events (on dbbd950 it is) | `r2_fuzz.py`: 150 runs, 1 to 5 notes at random moments, one or two tasks, a lock, a run-out or a lock with a new unlock, speech before the lock in some: 0 in a prompt, an event, the board or a file. Planned cases in `r2_board.py`, a restart and a stop word among them: clean. The owner's own turn: M7-2R01 |
+| M7-1R02 | yes | `rc_mild.py`: all id, area id, label and floor calls get the warning | `r2_q.py`: 27,150 phone questions from 31 selector keys, 16 values and 5 places in the call: 622 mild, all by one room of the table or an empty room |
+| M7-1R03 | yes | `rc_undo.py`: no undo sentence for any security device or device with no row | the 27,150 questions, and 6,000 seeded calls: 0 false clauses for a house server the brain knows |
+| M7-1R04 | yes; one hole, M7-2R02 | `rc_names2.py`: 0 of 17,992 point at another device | `r2_twins.py`: 41,888 questions over 1,500 tables made to collide, with rooms, aliases and digits: 0 pairs of devices share a question (228 cases on dbbd950, on another seed) |
+| M7-1R05 | yes | the plant is caught | - |
+| M7-1R06 | the digits, as N15 orders | "Lamp 2" and "Lamp ٢" are told apart | Persian digits too. The rest is listed as open wording |
+
+### Permission decisions
+
+| Set | Compared | Different from 1f4f479 | Different from dbbd950 |
+|---|---|---|---|
+| the round's own set (the 613 calls are in it) | 2,558 calls | 0 | 0 |
+| the builder's seeded set | 840 decisions | 0 | 0 |
+| review 1's seeded set | 4,200 decisions | 0 | 0 |
+| review 1's house shapes | 504 decisions | 0 | 0 |
+| re-check 1's generator, new seed | 6,000 calls, 24,000 decisions | 0 | 0 |
+| 300 new plain calls (house, body, memory, mail, shop) | 1,200 decisions | 0 | not run |
+
+114 new spoken and typed answers, 2,736 tries on eight calls that are not a forget: 0 approved. Forgets: 132 of 342.
+
+### The two places where the fixer went beyond the brief
+
+- **Notes of the owner's own turn leave with the unlock.** No decision changed. The owner loses only the marker on the
+  board (and the tail's tick) when the unlock ends, after 30 minutes or at a lock. No reminder, memory or background
+  result hangs on it. A second unlock while the first still runs keeps the note.
+- **A call for two rooms gets the warning.** It needed the phone before and needs it now. Only the words changed.
+
+### Length: is every long question needed?
+
+No. In the test's worst table (every device has one name) 72 questions are over 30 words. All carry a name said whole,
+and most also carry the id. The id alone already tells the devices apart, so the short name with the id would do: the
+41-word question becomes 32 words, and 15 of the 72 come to 30 or fewer. See M7-2R03.
+
+### Checks
+
+| Check | Result |
+|---|---|
+| `integration/run_all.sh`, one whole run | every step passed except the known stale brain test count |
+| brain tests | 2,995 passed in 1,543 s, the 5 ms tests included |
+| persona tests | 120 passed |
+| integration | 76 and 76 passed; protocol 334; firmware 187 of 187; cross-package 18 of 18; the controller comparison passed |
+| brain lost to seated with motors off, driving straight (20 runs) | median 981 ms, longest 990 ms (budget 1,400 ms) |
+| the same, arcs and spins (20 runs) | median 918 ms, longest 975 ms |
+| the same, tall and not moving (10 runs) | median 1,280 ms, longest 1,285 ms |
+| background runs with a random lock (`rc_bg.py`, new seed) | 200, 0 bad |
+| spec files, `limits.json`, firmware, `run.py`, `owner_connectors.json`, the frozen sets r7, r7b and r8 | 0 files changed since 1f4f479 |
+| the tools the model sees, the answer lines | the same as at 1f4f479 |
+
+**Plants** (`r2_plants.py`): 16 of my own, 13 caught, at least one for every fix. Of the three missed, one changes
+nothing (1,680 calls give the same question without it) and two are M7-2R04.
+
+### Findings
+
+**M7-2R01 (minor): a note written by the owner's own turn after a lock in the middle of that turn reaches the guest**
+
+- What happens: an entry carries the unlock of the moment it is written, not of the turn that writes it. If the lock
+  lands while the owner's turn is still running, the entry is stored as "no unlock", so nothing takes it off. It is
+  given to the model when the next guest speaks, within 30 minutes.
+- Evidence (`r2_board.py`, first four cases): owner asks, lock after 0.3 s, the turn's `task` call at 0.8 s; or the
+  lock lands while an allowed call waits. The guest's prompt holds the note. The same on 1f4f479 and dbbd950.
+- Why minor: the words are not a background task's (N10 and N12 speak of those), the lock must land inside one answer,
+  and the rest of that answer is said aloud after the lock anyway, as before round 7. But `ROUND-7-MIND.md` says such
+  an entry "carries the owner's unlock and leaves the board"; here it does not.
+- Recommended fix: stamp the entry with the unlock in which the turn began, and refuse or drop a `task` call whose
+  turn's unlock is over. Test it through to the guest's prompt.
+
+**M7-2R02 (minor, opened by this fix): a shortened room name can make the question say another device's name**
+
+- What happens: the check that "<name> in <room>" is no other device's name uses the whole room name, but a room name
+  of more than four words is spoken shortened.
+- Evidence (`r2_len.py`): "Heater" in "Big upstairs guest room east wing", "Heater" in "Study", and a device named
+  "Heater in Big upstairs guest room". The crown question for the first is "I'll turn off the Heater in Big upstairs
+  guest room ...", the third one's exact name. On dbbd950 it said the id.
+- Why minor: it needs two devices of one name, a room of five words or more, and a third device named like that. The
+  phone shows the right device. N8 allows no such case.
+- Recommended fix: make the check with the room as it is spoken (`_area_words`), and say the id when it fails.
+
+**M7-2R03 (nit): some long questions are longer than they need to be**
+
+- See "Length" above. N15 allows them.
+- Recommended fix: when the id is said, use the short name if it is no other name's.
+
+**M7-2R04 (nit, test gap): two faults of the board check are not seen by a test**
+
+- Finished entries left in the board's list after the lock, and the board not cleaned when a background task is running
+  at the lock: 30 of 30 tests pass with each. The product does both right, and the words are also checked at the prompt.
+- Recommended fix: one test with a finished entry, one with an owner's entry beside a running task.
+
+**M7-2R05 (nit, older than round 7): an empty room is spoken as a gap**
+
+- `HassMediaPause` {"area": ""} is asked as "I'll operate every device in  through home assistant; it can be undone."
+- Recommended fix: treat an empty room as no room ("every house device it reaches").
+
+### What I did not do
+
+- No paid run, so no real model was asked to repeat a note. No native Arabic review (still owed). No fix.
+- Some house servers with a name the brain does not know (for example "house") still get "it can't be undone". The
+  fixer recorded this as open; it is not counted here.
