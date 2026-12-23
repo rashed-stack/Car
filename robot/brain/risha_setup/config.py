@@ -45,7 +45,8 @@ CONN_NEW_S = 2.0           # S1A-R205: when the gate is full, one held or used s
 CONN_BUFFER = 8192         # S1A-R301 (server.py): bytes read at a time, and held each way, for one connection
 CONN_SNDBUF = 16384        # S1A-R501 (gate.py): the kernel's buffer for what is sent on one connection, asked for (it takes
 CONN_RCVBUF = 8192         # twice that), and for what was received; fixed, or it grows to 4 MB and more
-LISTEN_BACKLOG = 128       # connections that may wait in the system's queue, per port
+LISTEN_BACKLOG = 128       # connections that may wait in the system's queue, per port: the longest that keeps the unit
+                           # within 100 MB when the queues are full too (design 1.7)
 LINGER_MAX = 32            # closed connections, per port, whose last bytes the visitor has not confirmed yet
 LINGER_S = 10.0            # and how long one of them may wait for that
 TLS_SESSIONS_MAX = 256     # TLS 1.2 sessions OpenSSL may hold before its store is emptied

@@ -976,9 +976,8 @@ ten lines it printed came from set r7 and from tests, none from the unseen sets.
 ## Stage S1, part A: fix round 6
 
 Written 2026-12-22 by the SETUP lane, after part 1 of re-check 5 (S1A-R501, major, and R502 to R505, minor) and the
-lead's decision N23. **Part A only.** The floods of thousands of connections wait for the lead's word (part B), because paid
-measurements ran on this computer: here never more than 300 connections were open at once, opened at no more than 50 a
-second. Built and tested on a private copy of `robot/brain` from commit `0c59e72`. Only `risha_setup` and `tests/setup`
+lead's decision N23. Done in two parts: part A with never more than 300 connections open at once, opened at no more than
+50 a second, because paid measurements ran on this computer; part B, the floods, after the lead's word. Built and tested on a private copy of `robot/brain` from commit `0c59e72`. Only `risha_setup` and `tests/setup`
 changed, so the whole brain suite was not run. MB is 1,048,576 bytes. All figures are on Python 3.11, the robot's version, unless
 3.13 is named. Cost: USD 0.
 
@@ -996,11 +995,11 @@ changed, so the whole brain suite was not run. MB is 1,048,576 bytes. All figure
 
 | Finding | State | What was done | Test that fails without it |
 |---|---|---|---|
-| S1A-R501 (major) the kernel's memory for connections drives the unit past 128 MB | fixed for every small attack; the floods are part B | Small fixed kernel buffers for every connection (16 kB out, 8 kB in; the kernel takes twice that). At most 128 wait in the system's queue for a port (2,048 before). A closed connection waits at most 10 s for its visitor, at most 32 for a port, then it is cut off. The transport below TLS keeps 8 kB, not 64. At the end the program hangs up on everybody | `test_setup_review6.py`, 10 tests `test_s1ar501_*` (11 cases) |
+| S1A-R501 (major) the kernel's memory for connections drives the unit past 128 MB | fixed for every attack tried, floods included (part B below) | Small fixed kernel buffers for every connection (16 kB out, 8 kB in; the kernel takes twice that). At most 128 wait in the system's queue for a port (2,048 before). A closed connection waits at most 10 s for its visitor, at most 32 for a port, then it is cut off. The transport below TLS keeps 8 kB, not 64. At the end the program hangs up on everybody | `test_setup_review6.py`, 11 tests `test_s1ar501_*` (12 cases) |
 | S1A-R502 (minor) a test left out too much | fixed | The memory test now leaves out only the table of interned names, and each connection first reads 40 answers. "Every answer kept" is caught | `test_s1ar301_a_held_connection_takes_little` |
 | S1A-R503 (minor) numbers of the gate that no test held | fixed | Two tests pin the numbers, their sum (102 MB), and that port 80 tells the gate; 5 plants | `test_s1ar503_*` |
-| S1A-R504 (minor) figures without a log, rates not given for each number of addresses | fixed | Design 1.7 gives each rate with its addresses. One figure without a log is withdrawn (below) | |
-| S1A-R505 (minor) measured on 3.13, the robot runs 3.11 | small attacks done; the floods on 3.11 are part B | Everything here is measured on 3.11 and tested on both. The remark on how 3.11 accepts connections is corrected in the code and in 2.9 | the TLS session test now holds on both |
+| S1A-R504 (minor) figures without a log, rates not given for each number of addresses | fixed | Design 1.7 gives each rate with its addresses. One figure without a log is measured again (part B below) | |
+| S1A-R505 (minor) measured on 3.13, the robot runs 3.11 | fixed; small attacks and floods measured on 3.11 | Everything here is measured on 3.11 and tested on both. The remark on how 3.11 accepts connections is corrected in the code and in 2.9 | the TLS session test now holds on both |
 
 ### Before and after: small attacks
 
@@ -1044,7 +1043,68 @@ Old and new code in turn, 8 rounds at 1,500 and 8 at 65,536 bytes, quiet compute
 The difference is within the scatter. A slow radio link (delay) cannot be played on this computer. The largest file fits
 whole into the kernel's buffer, so an answer does not wait for a round trip; a test holds that.
 
+### Part B: the floods
+
+Python 3.11, packets of 1,500 bytes, 150 addresses, as fast as attackers and program could unless a rate is named, 60 s
+each, the last two 120 s; the same supervisor. "Total" is program, kernel's connections and their records, against 128 MB.
+
+| Attack | New a second | Program, kernel, total | Kills | Unlock | Owner's NEW connections answered |
+|---|---|---|---|---|---|
+| connect and close | 10,300 | 51.5, 0.3, 53.8 MB | 0 | kept | 172 of 172 |
+| handshake broken off | 6,400 | 53.3, 0.4, 54.6 MB | 0 | kept | 9 of 113 |
+| handshake half open, opened again when cut | 5,500 | 52.2, 0.3, 53.4 MB | 0 | kept | 1 of 21 |
+| whole first message, then held | 1,900 | 52.5, 0.3, 53.6 MB | 0 | kept | 1 of 8 |
+| 16 kB first record that is never whole | 5,300 | 54.1, 1.3, 56.7 MB | 0 | kept | 1 of 16 |
+| bodies held, both ports | 2,100 | 71.7, 5.0, 78.8 MB | 0 | kept | 1 of 12 |
+| answers unread, both ports | 1,200 | 68.0, 8.2, 78.4 MB | 0 | kept | 1 of 10 |
+| the same, 100 a second a port, the visitor does not even close | 200 | 73.6, 10.1, 85.4 MB | 0 | kept | 6 of 154 |
+| answers unread and data sent on, both ports | 1,500 | 60.0, 8.1, 70.1 MB | 0 | kept | 1 of 14 |
+| everything at once | mixed | 73.0, 9.2, 84.5 MB | 0 | kept | 1 of 24; again 23 of 30 |
+| everything at once, held ones first | mixed | 73.0, 10.7, **86.0 MB** | 0 | kept | 1 of 18 |
+
+- **The connection the owner already had** was answered every time in every run. In the 30 s after each attack all of the owner's
+  new connections were answered.
+- **The highest total of the round stays 92.8 MB**, from part A: slower attackers keep more places full.
+- The code before this round, same floods: answers unread 87.0 MB (kernel 29.8), with data sent on 96.9 MB (kernel 38.9),
+  0 kills. The slow attack of part A was its weak spot, not the flood.
+- Another engineer's whole test run was on during the matrix's start; the runner waited 30 minutes and then went on.
+
+**The waiting queue: the lead decided the rule** (the longest of five lengths that keeps the unit within 100 MB with both
+queues full). One waiting connection costs the kernel at most 20 kB of data and 2.7 kB for its record. With 128 the
+worst total is 98.5 MB, with 256 it is 104 MB: 128 stays. This computer's kernel does not charge waiting connections to the unit until they
+are taken (measured: 0 MB); counted that way every length would pass. The rule counts them, because the memory is the
+robot's all the same: two queues of 2,048 are 90 MB. A test measures the cost and holds the rule. The price:
+
+| Queue | Worst total by the rule | Owner's new connections answered, handshakes broken off | half open |
+|---|---|---|---|
+| 128 (chosen) | 98.5 MB | 9 of 113, 10 of 134, 14 of 114, 10 of 113 | 1 of 21, 0 of 26, 1 of 30 |
+| 256 | 104 MB | 37 of 149, 27 of 126 | not run |
+| 512 | 115 MB | 46 of 149, 55 of 134 | 1 of 45, 1 of 37 |
+| 1,024 | 138 MB | 80 of 148, 93 of 146 | 1 of 62, 1 of 21 |
+| 2,048 (before) | 183 MB | 127 of 158, 132 of 157, 143 of 167 | 1 of 27, 1 of 22, 1 of 26 |
+
+A longer queue helps only against this one attack; one who leaves handshakes half open instead keeps the owner out at every length.
+Everything at once with 256: 86.5 MB, 0 kills, 24 of 33 answered, where 128 had 84.8 MB and 23 of 30 the same hour.
+
+**Silent connections, measured again** (S1A-R504). 128 addresses, 25 s for each rate, the owner opens 4 at once. Connections that
+say nothing at all, at 25, 50, 100, 300, 700 and 1,400 new ones a second: 196 of 196 answered at every rate. Connections that finish
+their handshake and then say nothing: 196 of 196 at 25 a second, 136 of 196 at 100, 62 of 200 at 300, 56 of 196 at 700. When
+the phone already holds a connection from the same address, as a real one does, fewer: 93 of 200 at 100, 14 of 200 at 300, 5 of 200 at 700,
+because the address that holds the most goes first. The code before this round gave the same (136 and 53 of 196 at 100 and 700; 92 of 200 at 100), so this
+is not new; it was not written down before, and now is in design 1.7. (That pass also had 1 to 3 refusals a run for connections that
+say nothing: the probe itself sent 5 requests at once from one address, where 4 are allowed.)
+
 ### Results of the end checks (final code)
+
+| What | Result |
+|---|---|
+| All of `tests/setup` at the end of part B, Python 3.11 | 511 passed, 0 failed in 426 s, none left out |
+| The same, Python 3.13 | 511 passed, 0 failed in 419 s, none left out |
+| Planted faults of this round at the end, both Pythons | 22 of 22 caught on each; 184 plants in all |
+| The 2 tests with 600 and 2,000 connections, and their 2 plants | 3 of 3 runs passed and both caught, on each Python |
+| Browser check with all its parts, E2E-07 included | 12 of 12 passed |
+
+The lines below are from part A. After it only a remark in `config.py`, one test and two plants were added.
 
 | What | Result |
 |---|---|
@@ -1061,14 +1121,13 @@ for is unchanged. It is one of the two tests left for part B.
 ### Correction to "Set-up core: fix round 5"
 
 The table "Besides the matrix" there gives silent connections "80 of 80 answered at each of the six rates". Its log was
-not kept (S1A-R504). It is not to be relied on until part B has measured it again. The flood figures of that round
+not kept (S1A-R504). The figures of part B above take its place. The flood figures of that round
 were taken on Python 3.13 and without the kernel's memory.
 
 ### Left open
 
-- **Part B**, after the lead's word: each kind of attack from 150 addresses for 60 s, then all at once for 120 s, on 3.11,
-  with the kernel's memory counted; the silent connections; the owner's new connections with the shorter waiting queue; the two tests,
-  their two plants and E2E-07. Until then no bound is claimed for a flood.
+- A written limit, as before: a device with 150 addresses keeps most of a paired phone's NEW connections out while it goes on.
+- These are figures of what was tried, not a proof for every attack.
 - Needs the robot: the size at rest there, and one run under its own limit, which counts program and kernel together.
 
 ## The house step, brain side: fix round 3
@@ -1133,7 +1192,8 @@ Quiet machine, the real app, a stop sent in the middle, the re-checker's six lar
 | The start of the app | at most 78 ms in 15 of 16 starts, **82 ms once** |
 
 The start did not get slower: seven starts each, in turn, gave 56 to 78 ms now and 56 to 74 ms before this round (same
-table). It is close to the limit, and it is before the robot listens. The robot's own computer has to be measured.
+table). (Corrected in the closing change below, HOUSE-R307: the start's hold is 59 to 82 ms, with any table, and it is the
+start's own last memory clean-up.)
 
 ### Every way in which a decision or a text can differ from commit 3f1b5a0, continued
 
@@ -1258,6 +1318,7 @@ No Arabic text of before was changed. The numbers 3 to 10 with a masculine noun 
 - The house's list has no floors and no labels, so such a call names every strict device known, with "may".
 - A plug that only the house's list knows, with no camera word in its name, cannot be known to feed a camera.
 - When one strict device is known, the question no longer says that there may be others that the brain does not know.
+  (Closed by the closing change below.)
 - A cover with no known kind, or a garage or gate, is counted as a "door"; its own name is on the phone.
 - A call for one device whose name another device may answer keeps the general warning.
 - In-process only: a comfort switch with a lock in its `devices` list is still not asked about (point 12).
@@ -1268,9 +1329,126 @@ No Arabic text of before was changed. The numbers 3 to 10 with a masculine noun 
 | What | Result |
 |---|---|
 | Whole brain suite | 3,509 passed, 0 failed in 1,656 s (3,442 at b34c92c), final code, private copy with the set-up core of commit 96dc30f, whose tests are in it. It ran as a step of `run_all.sh`, once. No speed test missed |
+| Set-up tests alone, with the set-up core of commit 46e0ecb | 510 passed in 424 s |
 | New test file | 67 cases, all pass. Of its first 64, 59 fail on the code before the fix; the 5 others are those of R203, where the code was right. The 3 added later came from the planted faults |
 | Planted faults, each alone in a throw-away copy | 26 plants, 26 caught. In the first run 5 were missed: tests were added for four, and the fifth showed a needless piece of code, which was removed |
 | Persona tests and character checks | 136 passed; `validate_expressions.py`, `check_skills.py`, `evals/run.py --validate` and `--selftest`, the r7b and r8 checks and `gen_expressions.py --check` pass |
 | `integration/run_all.sh`, one run | everything passed (protocol 334, persona 136, integration 76 and 76, cross-package 18, the differential test, the three brain-lost timing runs) but the brain test count in the documents, which is stale (known) |
+| `spec.json` (both), `limits.json` | unchanged (sha256 7c9fa276..., 9dc2e59b...) |
+| Paid model calls | none |
+
+## The house step, brain side: closing change
+
+Date: 2026-12-22 and 23. This closes HOUSE-R301 to HOUSE-R308, the last section of `CHECK-HOUSE-7.md`. No paid model call was
+made. The code before this change is commit 4d0873a.
+
+### The rule: named, and the general warning unless everything is known
+
+The general warning ("may unlock, disarm or open") is left out of a question only when `house_reach.whole_reach_known` is
+true: the house's fresh list holds every room and every device the call reaches, and nothing reached is a script, an
+automation, a button, or a scene or group whose devices the list does not tell. In every other case the known strict devices
+are named and the warning stays beside them. A question that reaches no known strict device is word for word what it was.
+
+| Case | English | Arabic |
+|---|---|---|
+| Room on: a garage door, and a scene whose devices are not known | I'll turn on every device in Hall; this opens the Garage door and may unlock others, and can't be undone. | سأشغّل كل جهاز في «Hall»، وهذا يفتح «Garage door» وقد يفتح قفلًا أو بابًا آخر أو يوقف إنذارًا بلا رجعة. |
+| Room off: one lock, known from the owner's table only, no list | I'll turn off every device in Hall; this unlocks the Front door and may unlock others, and can't be undone. | سأطفئ كل جهاز في «Hall»، وهذا يفتح قفل «Front door» وقد يفتح قفلًا أو بابًا آخر أو يوقف إنذارًا بلا رجعة. |
+| Room off: one lock, a fresh list, nothing unknown | I'll turn off every device in Hall; this unlocks the Front door, and can't be undone. | سأطفئ كل جهاز في «Hall»، وهذا يفتح قفل «Front door» بلا رجعة. |
+
+On the phone, after the lines of the strict devices and before anything else, the first two cases have: "This may also unlock,
+disarm or open others that I don't know of". The clause is "may unlock, disarm or open others" where the 30 words allow it.
+Where the names and the clause do not fit, the kinds are counted; where no form fits, the general warning stands alone, as at
+b34c92c, and the phone has the names.
+
+### The findings
+
+| Finding | State | What was done | Test (`brain/tests/test_round7_house_fix4.py`) |
+|---|---|---|---|
+| R301 what a scene or a script may unlock is hidden by a named device | fixed | The rule above. For each device both ways are kept (directly; through a scene) and the graver is told | `test_r301_*` |
+| R302 several named devices | fixed | "I'll unlock the Front door and 2 more; this unlocks 1 lock and disarms 1 alarm, and can't be undone." One strict device beside lamps reads as before: the sentence names it | `test_r302_*` |
+| R303 a device with members | fixed | A device that has members in the house's list is a wide call, by id or by name, also when only the list knows it | `test_r303_*` |
+| R304 a read looser than at b34c92c | fixed | Inner scenes are followed for a read too | `test_r304_*` |
+| R305 the safe direction told as a danger | fixed | A service of one kind of device tells that kind alone. What is surely unlocked, disarmed or opened comes first, then what may be, then the rest | `test_r305_*` |
+| R306 eight planted faults not caught | fixed | Seven are caught now. The eighth ("a scene's effect said as sure") changes nothing one can see: the way through a scene is never sure before that line is reached | `test_r306_*` |
+| R307 the start's hold | record corrected | See below | none |
+| R308 `timers__set_timer` | fixed | `<server>__<tool>` is read as `mcp__<server>__<tool>` is. With another server's name in front the product's door refuses the file, in-process the strictest row wins | `test_r308_*` |
+
+### The start's hold (R307)
+
+The start holds the event loop once for 59 to 82 ms, with any table (the re-checker's starts and mine of fix round 3, on this
+computer; 12 starts with this change: 54 to 73 ms). It is one deliberate full memory clean-up, the last step of
+`RishaApp.start` (`gc.collect()` and `gc.freeze()` in `app/session.py`), older than this stage. It keeps later clean-ups short.
+Nothing listens or moves on a person's word before the start has ended: `make_stack` (`app/stack.py`) waits for `app.start()`
+as its last step, and `main` in `app/__main__.py` makes the reader of the person's words only after `make_stack` has returned.
+To be measured on the robot's computer.
+
+### Every way in which a decision or a text can differ from commit 3f1b5a0, continued
+
+Points 1 to 9 stand in fix round 2, points 10 to 15 in fix round 3.
+
+16. **R301, text only (changes point 10).** The general warning gives way only when everything reached is known; otherwise it
+    stays beside the names, and the phone has one more line. This is so in many more questions than in fix round 3: every one
+    without a fresh list, with a floor, a label or an unknown room, or with a script, an automation, a button or a scene or
+    group whose devices are not known.
+17. **R302, text only.** A phone question that acts on several named devices, two or more of them strict, says what happens to
+    them, counted by kind, in place of "through home assistant". So does a phone question whose sentence gives a verb and
+    a room or "every house device" but had no such clause ("I'll unlock every device in Entrance"). Where that has no room
+    the sentence is the old one.
+18. **R303, text only.** A question for one device with members in the house's list says what happens to its strict members.
+19. **R305, text only.** A service of one kind of device names no device of another kind, and what is sure is said first.
+20. **R308, stricter.** A "never" or "confirm" written `<server>__<tool>` counts for that tool, at both doors. The product's
+    door refuses a file in which the server in front is another one that the file names or one of the robot's own. A front that
+    is no known server may be part of the tool's own name: the file loads, and the row counts for both readings. A file so
+    refused is point 14.
+
+R304 takes back a difference: such a read asks for the phone again, as at b34c92c.
+
+### New Arabic texts, for the native review
+
+| Key in `confirm_text.TEXT` | English | Arabic |
+|---|---|---|
+| `strict_general` | `may unlock, disarm or open others` | `قد يفتح قفلًا أو بابًا آخر أو يوقف إنذارًا` |
+| `strict_general_short` | `may unlock others` | `قد يفتح أقفالًا أخرى` |
+| `phone_general` | `This may also unlock, disarm or open others that I don't know of` | `وقد يفتح هذا أيضًا أقفالًا أو أبوابًا أخرى لا أعرفها أو يوقف إنذارًا` |
+
+The first two follow the word "and" (`و`) after a named device. No Arabic text of before was changed.
+
+### Tests of fix round 3 whose expected text changed on purpose
+
+All in `test_round7_house_fix3.py`; no other earlier test was changed. These cases have no list, so the warning stays.
+
+| Test | Expected before | Expected now |
+|---|---|---|
+| `test_r201_the_four_cases_of_the_check`, case 3 | this unlocks the Front door, and can't be undone | this unlocks the Front door and may unlock others, and can't be undone |
+| The same, case 4 | this unlocks 15 locks, and can't be undone | this unlocks 15 locks and may unlock, disarm or open others, and can't be undone (and the phone's general line after "And 3 more locks") |
+| `test_r201_the_lock_is_told_in_a_room_of_any_size` | as case 3 | as case 3 |
+| `test_r201_every_kind_of_wide_call` | this unlocks (may unlock) the Front door, and can't be undone | this unlocks (may unlock) the Front door and may unlock others, and can't be undone; for the scene and the group "and may unlock, disarm or open others" |
+| `test_r201_a_plug_that_feeds_a_camera` | this turns off the Porch cam (the Relay 4), and can't be undone | this turns off the Porch cam (the Relay 4) and may unlock others, and can't be undone |
+| `test_r201_counts_by_kind_with_their_verbs_in_both_languages` | this unlocks 2 locks and disarms 1 alarm, and can't be undone | this unlocks 2 locks, disarms 1 alarm and may unlock others, and can't be undone |
+| `test_r201_the_gravest_first_and_a_toggle_is_never_said_as_certain` | the order: by gravity alone | the order: what is sure first, then by gravity (R305) |
+
+The helper `names_the_lock` got the argument `known`; the cases with a fresh list keep their old sentence and state it.
+
+### Left open
+
+- A group the house made itself is counted beside its members: "All covers" with one garage door says "opens 2 doors" when the
+  group's kind is not known. Both are named on the phone.
+- One lock named by its id beside lamps, with no list, keeps its short sentence without the general warning: such a call
+  reaches nothing but what it names.
+- The other open points of fix rounds 1 to 3 stay open, but for the one marked closed there.
+
+### Results (all on this computer)
+
+| What | Result |
+|---|---|
+| Whole brain suite | @@SUITE@@ |
+| New test file | 72 cases, all pass; 61 of them fail on the code before the change |
+| Planted faults | the re-checker's 20: 19 caught (11 before), the 20th changes nothing one can see. My own 21, one for each part of the change: 21 caught |
+| The 41,708 earlier cases | 0 looser than b34c92c, than 4d0873a and than 3f1b5a0; 0 decisions differ from the first two. Against b34c92c 3,846 spoken and 245 phone texts changed, each with a known strict device |
+| The re-checker's 26,000 random cases | 0 looser than any of the three; 0 decisions differ from b34c92c, 2 are stricter than 4d0873a (R304) |
+| The re-checker's 16,560 nested cases | 0 decisions differ from b34c92c (132 were looser at 4d0873a) |
+| The 613 shapes | 613 of 613 the same, decision and question, against 3f1b5a0 too; of the wider 2,558 no decision differs, 209 questions do |
+| Length of the spoken text | none is over 30 words that was not so before; the longest changed one within the limit has 30, in both languages |
+| Longest hold | a question 49 ms, a reload or a new list 34 ms, the start 73 ms (12 starts); a stop waits at most 51 ms |
 | `spec.json` (both), `limits.json` | unchanged (sha256 7c9fa276..., 9dc2e59b...) |
 | Paid model calls | none |

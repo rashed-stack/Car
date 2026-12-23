@@ -299,10 +299,13 @@ DS08, DS15, DS04):
   is let in, but may be dropped again before it is answered, and that includes a NEW connection of the owner's own
   page, because a browser that opens several at once holds the most. The gate closes connections older than 2 s
   first. Since S1A-R401 connections still in their handshake have only 48 of the places, so silent ones no longer push
-  out who is through. Corrected 2026-12-22 (S1A-R504): a figure stood here for silent connections and an owner opening 4
-  at once, whose log was not kept; it is withdrawn until it is measured again. What is left is a
+  out who is through. Measured again 2026-12-22 with a kept log (S1A-R504; Python 3.11, 128 addresses, the owner opening
+  4 at once): connections that say nothing at all, 25 to 1,400 new ones a second, 196 of 196 of the owner's new ones
+  answered at each of six rates. What is left: silent connections that DO finish their handshake (196 of 196 answered at 25 a
+  second, 136 of 196 at 100, 62 of 200 at 300, 56 of 196 at 700; fewer when the phone already holds a connection from
+  the same address: 93, 14 and 5 of 200; the same before and after S1A-R501), and a
   device that opens thousands a second and starts a handshake on each: the figures are in "The memory a visitor can
-  take" below. A connection that already carried a paired phone's session is never dropped for a newcomer and kept working
+  take" and the point after it. A connection that already carried a paired phone's session is never dropped for a newcomer and kept working
   at every rate. The robot's processor is kept busy with TLS meanwhile.
   Nothing is lost and no check is skipped; the audit names the addresses (16 a minute). The owner finds and removes
   the device, as with "Pairing kept closed".
@@ -329,7 +332,7 @@ DS08, DS15, DS04):
   37 times in 40 s under a supervisor that kills at 128 MB, the unlock gone after 1 to 18 s. Now the gate limits them
   before any handshake work (2.9 item 0). Measured on a computer with the real program (--fake), 120 s for each attack,
   as the highest memory the process ever reached (VmHWM; 48 MB at rest). These figures were taken on Python 3.13, before
-  the change of the next point; the robot runs 3.11, and there the floods are still to be measured (S1A-R505):
+  the change of the next point; those on 3.11, the robot's, with the kernel's part, are in the next point (S1A-R505):
   - connections that end before the handshake, on both ports: at most 55.7 MB. The highest rates reached were 32,830 a
     second from 1 address, 24,526 from 150 and 13,777 from 250 (corrected 2026-12-22, S1A-R504);
   - finished connections, cut or held in the most costly ways found, all places of both ports taken: at most 77.1 MB;
@@ -365,10 +368,24 @@ DS08, DS15, DS04):
   kernel's own limit, set to 112 MB for the program with 16 MB set aside for the connections (this computer's kernel
   counts the two apart; they reached 13.8 MB at most).
   Every one of the owner's requests was answered, but for those sent while the program was stopped on purpose for 12 s to
-  fill the waiting queue. Connections that wait in that queue (128 a port) are not counted to the unit until the gate takes them.
+  fill the waiting queue.
   By calculation the kernel's part ends at 18 MB: 384 places of both ports, 48 kB each; with a program that is full (84 MB)
-  that is 102 MB. Not shown yet: the same under a flood of thousands of connections a second. On Python 3.13 the totals
-  were lower (83.9 MB for unread answers and data where 3.11 had 89.4).
+  that is 102 MB. On Python 3.13 the totals were lower (83.9 MB for unread answers and data where 3.11 had 89.4).
+  **Under floods** (added 2026-12-22, S1A-R505: Python 3.11, 1,500 bytes, each attack from 150 addresses as fast as it
+  went, 60 s, then all at once 120 s): the total was at most **86.0 MB of 128 MB** in 11 kinds of run, the program itself
+  at most 73.6 MB, the kernel's connections at most 10.7 MB; 0 kills, the unlock kept, every request on the connection
+  the owner already had answered, and after the end all of the owner's new connections answered. The owner's NEW connections during it are the written limit of the
+  point above: connect and close 172 of 172 and 180 of 180 (10,300 a second); handshakes broken off 9 of 113 to 14 of 114
+  (6,400 a second); handshakes left half open and opened again, bodies held, answers not read, as many as the places
+  take: 0 to 1 of 8 to 30, and 6 of 154 when opened 100 a second for each port; everything at once 1 of 18 to 23 of 30.
+  **The length of the waiting queue** is chosen by a rule: the longest of 128, 256, 512, 1,024 and 2,048 with which the unit
+  stays within 100 MB when both ports' queues are full too. A waiting connection that has sent all the kernel takes costs
+  the kernel at most 20 kB, and 2.7 kB for its record (measured with 128 and 2,048 waiting, at both packet sizes, data
+  sent in four ways). To the highest total, 92.8 MB, two full queues of 128 add 5.7 MB: 98.5 MB; of 256: 104 MB; of 2,048:
+  183 MB. So it is 128. This computer's kernel charges a waiting connection to the unit only when the program takes it; the rule
+  counts it all the same, because the memory is the robot's either way. **The price**: while a device breaks off handshakes from 150
+  addresses, 7 to 12 of 100 of the owner's new connections are answered; with 256 it would be 21 to 25, with 512 31 to 41, with 1,024 54 to
+  64, with 2,048 80 to 86. Against handshakes left half open no length helped (0 to 1 answered at every one).
 - **A clock that is wrong when setupd starts** (added 2026-12-22, S1A-R204). While setupd runs, a wrong wall clock
   erases nothing (2.12). At a start there is nothing to measure the wall clock against: if it stands more than the
   retention days ahead at that moment (a bad real-time clock, or a forged network time that the clock kept over a
@@ -784,7 +801,8 @@ or port takes a picture, a voice sample or a fingerprint reading.
    receiving; every connection inherits them, the kernel takes twice that (32 and 16 kB), and a fixed buffer never grows.
    The largest file of the page (12 kB) fits whole, so an answer never waits in the program for a round trip; a file that
    grows past that fails a test, and the size is then to be looked at again. The socket's own transport below the TLS layer
-   keeps 8 kB too (64 kB before). At most 128 connections wait in the system's queue for each port (2,048 before).
+   keeps 8 kB too (64 kB before). At most 128 connections wait in the system's queue for each port (2,048 before; the rule
+   and its price are in 1.7).
    A connection the program closes, or the gate refuses, while something is still on its way to the visitor stays with the
    gate: at most 32 for each port, 10 s each, then it is cut off, which frees the kernel's memory at once; when there are
    more, the one that has waited longest goes. An answer that was not read for 10 s goes with its connection. When the
@@ -1111,6 +1129,11 @@ general warning; the phone text lists them first. A page that shows a question a
 `house_too_many`). (3) A tool row may write its tool in full, `mcp__<server>__<tool>`; with another server's name in front, the
 product's door refuses the file. (4) In-process, a `devices` list on a row that is no scene or group is read, not ignored:
 where the row is a crown question, a member that needs the phone makes it the phone's. The product's door refuses the key there.
+
+**Dated note, 2026-12-23 (closing change of the house step, HOUSE-R301 to R308).** (1) The general warning stays beside the
+named devices unless the brain knows everything the call reaches. A page that shows a question again must pass on
+`ConfirmRequest.reach_known` too (without it the warning stays). (2) A tool row may also be written `<server>__<tool>`; with
+the name of another server of the file, or of the robot's own, in front, the product's door refuses the file.
 
 Brain changes in `policy.py`:
 
@@ -2038,6 +2061,8 @@ The findings are S1A-R501 to S1A-R505; the tests are `test_setup_review6.py` and
   point. The bound of 128 MB is for the program and the kernel's part together.
 - 2.9 item 0 (S1A-R501): the kernel's buffers, the waiting queue, and what happens to a connection that is closed while
   something is still on its way.
-- 1.7 (S1A-R504): the rate is given for each number of addresses; one figure without a kept log is withdrawn.
-- 1.7 and 2.9 item 0 (S1A-R505): the flood figures are from Python 3.13; the robot's 3.11 accepts connections a little
-  differently. The floods on 3.11 are still to be measured.
+- 1.7 (S1A-R504): the rate is given for each number of addresses; one figure without a kept log is replaced by a new
+  measurement.
+- 1.7 and 2.9 item 0 (S1A-R505): the older flood figures are from Python 3.13; the robot's 3.11 accepts connections a
+  little differently. The floods are now measured on 3.11 with the kernel's part (1.7), and the length of the waiting
+  queue follows a rule with its price written beside it (1.7).

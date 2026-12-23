@@ -19,6 +19,7 @@ from risha_setup import config as C
 from risha_setup import gate as G
 from risha_setup import routes
 from risha_setup import server as srv
+from risha_setup.clock import SystemClock
 from setup_rig import Rig, run
 from test_setup_review2 import ask, client_ctx
 from test_setup_review3 import dial_from, until
@@ -323,6 +324,33 @@ def test_s1ar501_few_wait_in_the_systems_queue():
             info = l.getsockopt(socket.IPPROTO_TCP, socket.TCP_INFO, 32)
             assert struct.unpack("I", info[28:32])[0] == C.LISTEN_BACKLOG       # of a listening socket: its queue's size
     with_both_ports(t)
+
+
+def test_s1ar501_the_queue_is_the_longest_that_fits_100_mb():
+    """The rule for the queue's length. What one waiting connection costs is measured here on the product's own listener:
+    nobody accepts, and each visitor sends in small pieces, the dearest way, until the kernel takes no more."""
+    gate = G.ConnectionGate(SystemClock())
+    port = free_port()
+    listener = gate.listen("127.0.0.1", port)
+    listener.listen(C.LISTEN_BACKLOG)
+    visitors = [dial_from(port, "127.0.0.1", f"127.0.0.{20 + i}") for i in range(20)]
+    for _ in range(12):
+        for s in visitors:
+            s.setblocking(False)
+            with contextlib.suppress(OSError):
+                for _ in range(25):
+                    s.send(b"a" * 100)
+        time.sleep(0.02)
+    held = [socket.socket(fileno=listener._accept()[0]) for _ in visitors]
+    cost = max(held_by_kernel(s) for s in held)
+    for s in visitors + held + [listener]:
+        s.close()
+    assert 12_000 < cost <= 20 * 1024                # design 1.7: 20 kB at most
+    record = 2368 + 320                              # the kernel's own record of a connection
+
+    def worst(length):                               # both queues full, beside the highest total measured (92.8 MB)
+        return 92.8 * MB + 2 * length * (20 * 1024 + record)
+    assert worst(C.LISTEN_BACKLOG) <= 100 * MB < worst(2 * C.LISTEN_BACKLOG)
 
 
 # ---------------------------------------------------------------------------------------------------- S1A-R503
