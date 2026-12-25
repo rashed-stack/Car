@@ -420,6 +420,7 @@ function chip(label, pressed, onClick) {
 }
 function buildFilters() {
   const bw = $("#brands"), ow = $("#occasions");
+  document.querySelectorAll("#brands .chip, #occasions .chip").forEach(x => x.remove());
   ["all", ...new Set(CARS.map(c => c.brand))].forEach(br =>
     bw.appendChild(chip(br === "all" ? "الكل" : br, br === "all", b => {
       activeBrand = br;
@@ -483,6 +484,7 @@ function validate() {
 function initBooking() {
   els.car.innerHTML = `<option value="">اختر السيارة…</option>` +
     CARS.map(c => `<option value="${c.id}">${esc(c.name)} ${c.year} — ${kwd(c.rate)} د.ك/ساعة</option>`).join("");
+  els.branch.length = 1;
   CONFIG.branches.forEach(b => els.branch.add(new Option(b, b)));
   els.date.min = isoDate(new Date());
 
